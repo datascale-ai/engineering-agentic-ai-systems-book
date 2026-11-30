@@ -376,7 +376,7 @@ manifest = []
 # 14: A grounded task desk, where a tempting summary is less reliable than the clipboard.
 a = Art(
     14,
-    3,
+    1,
     "task-desk-scene",
     "工作桌上的摘要与当前任务",
     "助手面对散落摘要便笺、待审批任务夹板和行李，强调当前任务事实不能由便笺替代。",
@@ -420,7 +420,7 @@ manifest.append(a.save())
 # 15: The one-trip calendar must not become the permanent profile.
 a = Art(
     15,
-    3,
+    1,
     "memory-library-scene",
     "临时车票与长期偏好",
     "档案柜保留本人默认，墙上日历与车票只描述本次出行；人物和助手在同一阅读场景中检查范围。",
@@ -463,7 +463,7 @@ manifest.append(a.save())
 # 16: A researcher investigates the actual current policy, with a locked annex.
 a = Art(
     16,
-    3,
+    1,
     "evidence-reading-scene",
     "把答案放回原始材料",
     "旧版政策退到后景，当前条款在放大镜下可读；上锁附件表现部门边界，而不是额外的答案。",
@@ -506,7 +506,7 @@ manifest.append(a.save())
 # 17: A repair bench illustrates a candidate tested on both task types.
 a = Art(
     17,
-    3,
+    1,
     "repair-workbench-scene",
     "修好一处，也要检查其他地方",
     "助手把候选齿轮送到双项检测台，研究者观察原任务与保留任务；拒绝的零件留在托盘中。",
@@ -555,7 +555,7 @@ manifest.append(a.save())
 # 33: A cross-section office, people keep decision ownership.
 a = Art(
     33,
-    3,
+    1,
     "enterprise-office-scene",
     "跨部门服务中的人机分工",
     "两部门拥有各自档案与访问边界；共享服务桌上，助手准备材料，人类负责人签核具体申请。",
@@ -600,7 +600,7 @@ manifest.append(a.save())
 # 34: Three tangible engineering environments on a continuous workshop floor.
 a = Art(
     34,
-    5,
+    1,
     "project-workshop-scene",
     "从桌面助手到协作工作室与运行平台",
     "同一间工程工作室里，单人助手、角色协作和持久运行机柜表现三项目的工程尺度，未使用流程箭头。",
@@ -649,7 +649,7 @@ manifest.append(a.save())
 # 35: An editorial landscape, open horizon instead of a triumphal finish.
 a = Art(
     35,
-    3,
+    1,
     "long-horizon-expedition",
     "走向长程自主的研究旅程",
     "研究者和助手站在曲折山路起点，远方观测站、沿途检查点与未搭完的桥表现仍需验证的长程能力。",

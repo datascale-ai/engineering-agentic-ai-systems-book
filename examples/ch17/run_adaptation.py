@@ -103,6 +103,11 @@ def run():
                     "patch": active["patch"],
                     "repaired": validate(active["patch"], repair),
                     "holdout_regression": not validate(active["patch"], holdout),
+                    "baseline_holdout_errors": sum(decide(c, kind) != y for c, y in holdout),
+                    "final_holdout_errors": sum(decide(c, active["patch"]) != y for c, y in holdout),
+                    "new_errors": sum(decide(c, kind) == y and decide(c, active["patch"]) != y
+                                      for c, y in holdout),
+                    "previously_correct": sum(decide(c, kind) == y for c, y in holdout),
                     "rejected": rejected,
                     "repair_cases": repair,
                     "holdout_cases": holdout,
@@ -116,6 +121,11 @@ def run():
                 r["holdout_regression"] for r in rows if r["mode"] == m
             ),
             "candidate_checks": sum(r["attempts"] for r in rows if r["mode"] == m),
+            "new_errors": sum(r["new_errors"] for r in rows if r["mode"] == m),
+            "previously_correct": sum(r["previously_correct"] for r in rows if r["mode"] == m),
+            "baseline_holdout_errors": sum(r["baseline_holdout_errors"] for r in rows if r["mode"] == m),
+            "final_holdout_errors": sum(r["final_holdout_errors"] for r in rows if r["mode"] == m),
+            "generation_calls": 0,
         }
         for m in ["no_update", "self_rating", "external_validation"]
     }
@@ -127,6 +137,7 @@ def run():
         json.dumps(
             {
                 "kind": "scripted_program_patch_protocol",
+                "experiment_id": "Exp-17-01",
                 "candidate_budget": 2,
                 "summary": summary,
             },

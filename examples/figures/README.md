@@ -15,6 +15,8 @@ python3 examples/figures/build_d_illustrations.py
 
 生成文件位于 `docs/images/chNN/`，正文通过相对路径引用。修改插画时优先编辑生成脚本，再重新生成；也可在矢量编辑器中直接编辑 SVG，但重新运行脚本会覆盖直接修改。
 
+图号按各章首次出现的顺序排列。`figure_register.csv` 和 `table_register.csv` 记录编号、名称、许可、源路径及正文位置。`figure_labels_zh.csv` 为图中文字提供独立编号，英文列留给统一译校。
+
 插画由原生路径、形状、可编辑文字与分组构成，无嵌入位图或外部素材，沿用仓库的 MIT 许可。
 中文字体依次使用 Noto Sans CJK SC、苹方、微软雅黑和系统无衬线字体；出版导出时应统一字体并核对换字后的排版。
 

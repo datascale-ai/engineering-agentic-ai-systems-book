@@ -99,7 +99,7 @@ class Figure:
 manifest = []
 f = Figure(
     15,
-    "fig-15-01-memory-lifecycle",
+    "fig-15-02-memory-lifecycle",
     height=560,
     description="候选写入须验证来源与作用域，召回先筛选，删除反馈到派生层。",
 )
@@ -130,7 +130,7 @@ manifest.append(f.save())
 
 f = Figure(
     15,
-    "fig-15-02-scope-boundaries",
+    "fig-15-03-scope-boundaries",
     height=580,
     description="组织共享、个人与会话作用域相互嵌套，另一个主体不能跨界读取。",
 )
@@ -151,7 +151,7 @@ manifest.append(f.save())
 
 f = Figure(
     16,
-    "fig-16-01-permission-pipeline",
+    "fig-16-02-permission-pipeline",
     height=620,
     description="主体和目标时间约束知识集合，再检索、重排、打包与验证主张。",
 )
@@ -181,7 +181,7 @@ manifest.append(f.save())
 
 f = Figure(
     16,
-    "fig-16-02-retrieval-loop",
+    "fig-16-03-retrieval-loop",
     height=580,
     description="固定一次取证；按需路径在材料不足且有预算时改写补检。",
 )
@@ -210,7 +210,7 @@ manifest.append(f.save())
 
 f = Figure(
     17,
-    "fig-17-01-update-loop",
+    "fig-17-02-update-loop",
     height=610,
     description="反馈形成诊断与候选，修复和保留集共同验证，再批准发布或拒绝。",
 )
@@ -239,7 +239,7 @@ manifest.append(f.save())
 
 f = Figure(
     17,
-    "fig-17-02-adaptation-boundaries",
+    "fig-17-03-adaptation-boundaries",
     height=570,
     description="当前计划、跨任务经验与离线参数训练有不同作用范围和验证。",
 )
@@ -264,7 +264,7 @@ manifest.append(f.save())
 
 f = Figure(
     33,
-    "fig-33-01-enterprise-integration",
+    "fig-33-02-enterprise-integration",
     height=600,
     description="主体身份约束知识和业务，批准独立，审计串联主体、证据与结果。",
 )
@@ -287,7 +287,7 @@ manifest.append(f.save())
 
 f = Figure(
     33,
-    "fig-33-02-adoption-stages",
+    "fig-33-03-adoption-stages",
     height=490,
     description="阶段验收决定扩大，失败回到修复，停止时保留人工服务。",
 )
@@ -313,7 +313,7 @@ manifest.append(f.save())
 
 f = Figure(
     34,
-    "fig-34-01-project-progression",
+    "fig-34-02-project-progression",
     height=590,
     description="PRJ-1核心链、PRJ-2角色交接、PRJ-3持久控制逐步递进。",
 )
@@ -342,7 +342,7 @@ manifest.append(f.save())
 
 f = Figure(
     34,
-    "fig-34-02-single-agent-chain",
+    "fig-34-03-single-agent-chain",
     height=530,
     description="申请取证、验收、查询与幂等提交形成闭环，缺少条件则保留。",
 )
@@ -369,7 +369,7 @@ manifest.append(f.save())
 
 f = Figure(
     34,
-    "fig-34-03-role-handoff",
+    "fig-34-04-role-handoff",
     height=620,
     description="控制器、研究、核验、执行四泳道中的可校验交接。",
 )
@@ -397,7 +397,7 @@ manifest.append(f.save())
 
 f = Figure(
     34,
-    "fig-34-04-platform-control",
+    "fig-34-05-platform-control",
     height=620,
     description="控制面约束执行面，持久状态与事件支持恢复和取消。",
 )
@@ -428,7 +428,7 @@ manifest.append(f.save())
 
 f = Figure(
     35,
-    "fig-35-01-evidence-map",
+    "fig-35-02-evidence-map",
     height=620,
     description="证据可复现程度与环境覆盖作为两条轴，避免用局部实验推出普遍成熟。",
 )
@@ -446,7 +446,7 @@ manifest.append(f.save())
 
 f = Figure(
     35,
-    "fig-35-02-long-horizon-relations",
+    "fig-35-03-long-horizon-relations",
     height=620,
     description="长程任务的目标义务、状态、学习、身份和责任共同约束行动。",
 )
