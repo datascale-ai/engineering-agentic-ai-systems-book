@@ -1,0 +1,28 @@
+flowchart TB
+  Bundle["C候选包：50政策 / 60任务\n文档卡、任务ID、版本、许可与SHA-256"]
+  Input["固定业务请求\ntask_id / intent_id / topic / amount / attachment"]
+  Host["可信宿主配置\n主体、租户、scope、预置模拟批准"]
+  Policy["policy.retrieve\n精确主题 / 时效 / 冲突"]
+  Plan["adapters.make_plan + Ch09\n候选计划与可信环境分别校验"]
+  Budget["Ch11 Gateway → budget.check\n模拟只读余额"]
+  Gate["Ch11选择、版本、参数、权限\nWriteAdapter批准绑定与取消门"]
+  Preflight["已提交意图预查\n持久提交机会 ≤ 1"]
+  Write["Ch12 ActionExecutor\nticket.create / 本地方法API"]
+  Store[("本项SQLite\ntickets / operations / prj1_attempts")]
+  Query["提交后超时先查\nunknown不盲重提"]
+  Reader["business_reader.accept\n新只读连接核唯一性、载荷和状态"]
+  Verdict["Ch13三值验收\npass / fail / unknown"]
+  Offline["独立离线candidate_verify\n直接读SQL，核输入、证据与预算\n不覆盖运行期unknown"]
+  Logs["每例输入、事件、报告、数据库\n同作者候选，非正式冻结资产"]
+  Bundle --> Policy
+  Input --> Policy --> Plan --> Budget --> Gate
+  Host --> Gate
+  Gate --> Preflight --> Write --> Store
+  Store --> Preflight
+  Write -. 超时 .-> Query
+  Store --> Query
+  Query --> Reader
+  Write --> Reader
+  Store --> Reader --> Verdict --> Logs
+  Bundle --> Offline
+  Store --> Offline --> Logs
