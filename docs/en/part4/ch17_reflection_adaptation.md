@@ -40,8 +40,8 @@ By the end of this chapter, readers should be able to:
 
 ## 4. Figure and table placeholders
 
-- `Fig-17-01`: core architecture or workflow (source and license to be registered).
-- `Fig-17-02`: failure path or validation workflow.
+- `Fig-17-02`: core architecture or workflow (source and license to be registered).
+- `Fig-17-03`: failure path or validation workflow.
 - `Tab-17-01`: terminology, interface, or metric comparison.
 - `Tab-17-02`: case, experiment, or acceptance matrix.
 
