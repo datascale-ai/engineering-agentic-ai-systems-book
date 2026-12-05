@@ -1,15 +1,3 @@
----
-title: "Ch33 企业级智能体系统与组织融合"
-chapter: 33
-part: 8
-owner: "D"
-author: "王柯"
-affiliation: "待作者确认"
-status: zh-draft
-version: zh-draft-0.2
-updated: 2026-11-23
----
-
 # Ch33 企业级智能体系统与组织融合
 
 **Enterprise Agent Systems and Organizational Integration**

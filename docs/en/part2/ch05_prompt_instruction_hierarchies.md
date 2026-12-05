@@ -1,11 +1,3 @@
----
-title: "Chapter 5: Prompting and Instruction Hierarchies"
-chapter: 5
-part: 2
-owner: "B"
-status: scaffold
----
-
 # Chapter 5: Prompting and Instruction Hierarchies
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

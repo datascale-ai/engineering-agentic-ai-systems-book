@@ -1,13 +1,3 @@
----
-title: "Ch38 评估回归、故障注入与可观测测试"
-chapter: 38
-part: 9
-owner: "F"
-status: zh-draft
-version: zh-draft-0.3
-updated: 2026-11-27
----
-
 # Ch38 评估回归、故障注入与可观测测试
 
 **Evaluation Regression, Fault Injection, and Observability Testing**

@@ -1,11 +1,3 @@
----
-title: "Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone"
-chapter: 39
-part: 9
-owner: "F"
-status: scaffold
----
-
 # Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

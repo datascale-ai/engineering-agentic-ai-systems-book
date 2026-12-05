@@ -1,11 +1,3 @@
----
-title: "Chapter 21: Agent Perception and Environment Interaction"
-chapter: 21
-part: 5
-owner: "E"
-status: scaffold
----
-
 # Chapter 21: Agent Perception and Environment Interaction
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

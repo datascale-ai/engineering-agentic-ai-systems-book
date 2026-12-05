@@ -1,13 +1,3 @@
----
-title: "Ch37 智能体单元测试、集成测试与端到端测试"
-chapter: 37
-part: 9
-owner: "E"
-status: zh-draft
-version: zh-draft-0.2
-updated: 2026-11-20
----
-
 # Ch37 智能体单元测试、集成测试与端到端测试
 
 **Agent Unit, Integration, and End-to-End Testing**

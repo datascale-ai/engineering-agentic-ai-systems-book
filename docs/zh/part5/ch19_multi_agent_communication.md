@@ -1,13 +1,3 @@
----
-title: "Ch19 多智能体通信与协调"
-chapter: 19
-part: 5
-owner: "E"
-status: zh-draft
-version: zh-draft-0.2
-updated: 2026-11-20
----
-
 # Ch19 多智能体通信与协调
 
 **Multi-Agent Communication and Coordination**

@@ -1,11 +1,3 @@
----
-title: "Chapter 11: Tool Discovery, Selection, and Calling"
-chapter: 11
-part: 3
-owner: "C"
-status: scaffold
----
-
 # Chapter 11: Tool Discovery, Selection, and Calling
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

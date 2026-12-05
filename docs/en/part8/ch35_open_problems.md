@@ -1,11 +1,3 @@
----
-title: "Chapter 35: Open Problems and Future Directions"
-chapter: 35
-part: 8
-owner: "D"
-status: scaffold
----
-
 # Chapter 35: Open Problems and Future Directions
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

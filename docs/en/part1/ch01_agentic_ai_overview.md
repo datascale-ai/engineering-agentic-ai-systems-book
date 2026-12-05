@@ -1,11 +1,3 @@
----
-title: "Chapter 1: Introduction to Agentic AI"
-chapter: 1
-part: 1
-owner: "A"
-status: scaffold
----
-
 # Chapter 1: Introduction to Agentic AI
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

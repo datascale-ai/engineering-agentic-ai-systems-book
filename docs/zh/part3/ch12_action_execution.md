@@ -1,13 +1,3 @@
----
-title: "Ch12 行动执行与副作用控制"
-chapter: 12
-part: 3
-owner: "C"
-status: zh-g1-draft
-version: "zh-g1-0.2"
-date: "2026-11-02"
----
-
 # Ch12 行动执行与副作用控制
 
 **Action Execution and Side-Effect Control**

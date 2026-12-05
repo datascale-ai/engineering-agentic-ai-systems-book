@@ -1,13 +1,3 @@
----
-title: "Ch20 集体推理、辩论与协商"
-chapter: 20
-part: 5
-owner: "E"
-status: zh-draft
-version: zh-draft-0.2
-updated: 2026-11-20
----
-
 # Ch20 集体推理、辩论与协商
 
 **Collective Reasoning, Debate, and Negotiation**

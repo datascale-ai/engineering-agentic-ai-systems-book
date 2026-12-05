@@ -1,11 +1,3 @@
----
-title: "Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing"
-chapter: 38
-part: 9
-owner: "F"
-status: scaffold
----
-
 # Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

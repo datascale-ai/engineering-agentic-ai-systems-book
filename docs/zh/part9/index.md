@@ -1,11 +1,3 @@
----
-title: "第九篇：工程实践、可运行代码与测试"
-owner: "F"
-status: zh-draft
-version: zh-draft-0.3
-updated: 2026-11-27
----
-
 # 第九篇：工程实践、可运行代码与测试
 
 **Engineering Practice, Runnable Code, and Testing**

@@ -1,11 +1,3 @@
----
-title: "Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning"
-chapter: 27
-part: 7
-owner: "A"
-status: scaffold
----
-
 # Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.
