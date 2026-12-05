@@ -1,11 +1,3 @@
----
-title: "Chapter 29: Security, System Safety, and Alignment"
-chapter: 29
-part: 7
-owner: "B"
-status: scaffold
----
-
 # Chapter 29: Security, System Safety, and Alignment
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

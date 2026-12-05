@@ -1,11 +1,3 @@
----
-title: "Chapter 28: Reliability and Failure Engineering"
-chapter: 28
-part: 7
-owner: "B"
-status: scaffold
----
-
 # Chapter 28: Reliability and Failure Engineering
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

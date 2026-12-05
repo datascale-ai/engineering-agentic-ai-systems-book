@@ -1,11 +1,3 @@
----
-title: "Chapter 33: Enterprise Agent Systems and Practice Adoption"
-chapter: 33
-part: 8
-owner: "D"
-status: scaffold
----
-
 # Chapter 33: Enterprise Agent Systems and Practice Adoption
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

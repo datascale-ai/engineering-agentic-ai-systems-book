@@ -1,11 +1,3 @@
----
-title: "Chapter 18: Multi-Agent Roles and Organizational Structures"
-chapter: 18
-part: 5
-owner: "E"
-status: scaffold
----
-
 # Chapter 18: Multi-Agent Roles and Organizational Structures
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

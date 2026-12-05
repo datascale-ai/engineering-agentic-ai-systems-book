@@ -1,11 +1,3 @@
----
-title: "Chapter 6: Context Engineering and Structured Outputs"
-chapter: 6
-part: 2
-owner: "B"
-status: scaffold
----
-
 # Chapter 6: Context Engineering and Structured Outputs
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

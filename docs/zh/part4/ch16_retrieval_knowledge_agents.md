@@ -1,15 +1,3 @@
----
-title: "Ch16 检索增强与知识驱动的智能体"
-chapter: 16
-part: 4
-owner: "D"
-author: "王柯"
-affiliation: "待作者确认"
-status: zh-draft
-version: zh-draft-0.2
-updated: 2026-11-23
----
-
 # Ch16 检索增强与知识驱动的智能体
 
 **Retrieval-Augmented and Knowledge-Grounded Agents**

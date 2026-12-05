@@ -1,11 +1,3 @@
----
-title: "Chapter 34: Capstone Projects and Reference Architectures"
-chapter: 34
-part: 8
-owner: "D"
-status: scaffold
----
-
 # Chapter 34: Capstone Projects and Reference Architectures
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

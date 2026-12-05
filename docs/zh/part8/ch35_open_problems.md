@@ -1,15 +1,3 @@
----
-title: "Ch35 开放问题与未来方向"
-chapter: 35
-part: 8
-owner: "D"
-author: "王柯"
-affiliation: "待作者确认"
-status: zh-draft
-version: zh-draft-0.2
-updated: 2026-11-23
----
-
 # Ch35 开放问题与未来方向
 
 **Open Problems and Future Directions**

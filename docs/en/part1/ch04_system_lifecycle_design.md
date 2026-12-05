@@ -1,11 +1,3 @@
----
-title: "Chapter 4: Agentic AI System Lifecycle and Design Principles"
-chapter: 4
-part: 1
-owner: "A"
-status: scaffold
----
-
 # Chapter 4: Agentic AI System Lifecycle and Design Principles
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

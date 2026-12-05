@@ -1,13 +1,3 @@
----
-title: "Ch09 任务分解与规划"
-chapter: 9
-part: 3
-owner: "C"
-status: draft
-version: "ch09-zh-0.3"
-date: "2026-11-20"
----
-
 # Ch09 任务分解与规划
 
 **Task Decomposition and Planning**

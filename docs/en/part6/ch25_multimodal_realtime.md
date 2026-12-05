@@ -1,11 +1,3 @@
----
-title: "Chapter 25: Multimodal Interaction and Real-Time Coordination"
-chapter: 25
-part: 6
-owner: "F"
-status: scaffold
----
-
 # Chapter 25: Multimodal Interaction and Real-Time Coordination
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

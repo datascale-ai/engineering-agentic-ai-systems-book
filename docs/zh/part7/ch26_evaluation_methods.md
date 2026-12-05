@@ -1,11 +1,3 @@
----
-title: "第26章 智能体评估方法论"
-chapter: 26
-part: 7
-owner: "A"
-status: draft
----
-
 # 第26章 智能体评估方法论
 
 ## 摘要

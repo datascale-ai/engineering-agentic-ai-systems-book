@@ -1,11 +1,3 @@
----
-title: "Chapter 30: Production Deployment, Monitoring, and Governance"
-chapter: 30
-part: 7
-owner: "B"
-status: scaffold
----
-
 # Chapter 30: Production Deployment, Monitoring, and Governance
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

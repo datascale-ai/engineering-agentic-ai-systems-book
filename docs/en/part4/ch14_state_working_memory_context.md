@@ -1,11 +1,3 @@
----
-title: "Chapter 14: Agent State, Working Memory, and Context Management"
-chapter: 14
-part: 4
-owner: "D"
-status: scaffold
----
-
 # Chapter 14: Agent State, Working Memory, and Context Management
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

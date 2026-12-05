@@ -1,11 +1,3 @@
----
-title: "第2章 从大语言模型到 AI 智能体"
-chapter: 2
-part: 1
-owner: "A"
-status: draft
----
-
 # 第2章 从大语言模型到 AI 智能体
 
 ## 摘要

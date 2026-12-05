@@ -1,15 +1,3 @@
----
-title: "Ch15 长期记忆与个性化"
-chapter: 15
-part: 4
-owner: "D"
-author: "王柯"
-affiliation: "待作者确认"
-status: zh-draft
-version: zh-draft-0.2
-updated: 2026-11-23
----
-
 # Ch15 长期记忆与个性化
 
 **Long-Term Memory and Personalization**

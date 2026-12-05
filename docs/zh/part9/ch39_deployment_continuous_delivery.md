@@ -1,13 +1,3 @@
----
-title: "Ch39 部署演练、持续交付与工程综合实践"
-chapter: 39
-part: 9
-owner: "F"
-status: zh-draft
-version: zh-draft-0.3
-updated: 2026-11-27
----
-
 # Ch39 部署演练、持续交付与工程综合实践
 
 **Deployment Drills, Continuous Delivery, and Engineering Capstone**

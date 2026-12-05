@@ -11,14 +11,6 @@ EXPECTED_PARTS = {
     1: (1, 4), 2: (5, 8), 3: (9, 13), 4: (14, 17), 5: (18, 21),
     6: (22, 25), 7: (26, 30), 8: (31, 35), 9: (36, 39),
 }
-EXPECTED_OWNERS = {
-    **{n: "A" for n in (1, 2, 3, 4, 26, 27)},
-    **{n: "B" for n in (5, 6, 7, 8, 28, 29, 30)},
-    **{n: "C" for n in (9, 10, 11, 12, 13, 31, 32)},
-    **{n: "D" for n in (14, 15, 16, 17, 33, 34, 35)},
-    **{n: "E" for n in (18, 19, 20, 21, 36, 37)},
-    **{n: "F" for n in (22, 23, 24, 25, 38, 39)},
-}
 
 
 def chapter_files(locale: str):
@@ -36,15 +28,13 @@ def test_bilingual_chapter_set_is_complete_and_aligned():
     assert numbers == list(range(1, 40))
 
 
-def test_part_boundaries_and_owner_continuity():
+def test_part_boundaries_and_chapter_content():
     for part, (start, end) in EXPECTED_PARTS.items():
         files = sorted((DOCS / "zh" / f"part{part}").glob("ch*.md"))
         nums = [int(re.search(r"ch(\d{2})_", p.name).group(1)) for p in files]
         assert nums == list(range(start, end + 1))
         for path in files:
-            number = int(re.search(r"ch(\d{2})_", path.name).group(1))
             text = path.read_text(encoding="utf-8")
-            assert f'owner: "{EXPECTED_OWNERS[number]}"' in text
             assert "Writing scaffold" not in text  # Chinese source has Chinese marker
             assert len(text.strip()) > 500
 

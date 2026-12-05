@@ -1,11 +1,3 @@
----
-title: "Chapter 8: Reasoning with Foundation Models"
-chapter: 8
-part: 2
-owner: "B"
-status: scaffold
----
-
 # Chapter 8: Reasoning with Foundation Models
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.
