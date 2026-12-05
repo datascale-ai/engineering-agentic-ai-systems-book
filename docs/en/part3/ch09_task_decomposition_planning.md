@@ -1,11 +1,3 @@
----
-title: "Chapter 9: Task Decomposition and Planning"
-chapter: 9
-part: 3
-owner: "C"
-status: scaffold
----
-
 # Chapter 9: Task Decomposition and Planning
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

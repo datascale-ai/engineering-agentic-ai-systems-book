@@ -1,11 +1,3 @@
----
-title: "Chapter 2: From Large Language Models to AI Agents"
-chapter: 2
-part: 1
-owner: "A"
-status: scaffold
----
-
 # Chapter 2: From Large Language Models to AI Agents
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

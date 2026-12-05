@@ -1,11 +1,3 @@
----
-title: "Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts"
-chapter: 24
-part: 6
-owner: "F"
-status: scaffold
----
-
 # Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

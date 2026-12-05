@@ -1,13 +1,3 @@
----
-title: "Ch18 多智能体角色与组织结构"
-chapter: 18
-part: 5
-owner: "E"
-status: zh-draft
-version: zh-draft-0.2
-updated: 2026-11-06
----
-
 # Ch18 多智能体角色与组织结构
 
 **Multi-Agent Roles and Organizational Structures**

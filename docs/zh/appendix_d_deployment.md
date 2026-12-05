@@ -1,11 +1,3 @@
----
-title: "附录D：部署档位与验收模板"
-owner: "E"
-status: zh-draft
-version: zh-draft-0.1
-updated: 2026-11-20
----
-
 # 附录D：部署档位与验收模板
 
 **Deployment Tiers and Acceptance Records**

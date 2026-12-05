@@ -1,11 +1,3 @@
----
-title: "图表目录"
-owner: "F"
-status: zh-draft
-version: zh-draft-0.2
-updated: 2026-11-27
----
-
 # 图表目录
 
 **List of Figures and Tables**

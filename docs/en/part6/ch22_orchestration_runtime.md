@@ -1,11 +1,3 @@
----
-title: "Chapter 22: Agent Orchestration and Execution Runtimes"
-chapter: 22
-part: 6
-owner: "F"
-status: scaffold
----
-
 # Chapter 22: Agent Orchestration and Execution Runtimes
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

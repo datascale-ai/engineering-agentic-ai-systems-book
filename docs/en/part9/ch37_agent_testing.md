@@ -1,11 +1,3 @@
----
-title: "Chapter 37: Agent Unit, Integration, and End-to-End Testing"
-chapter: 37
-part: 9
-owner: "E"
-status: scaffold
----
-
 # Chapter 37: Agent Unit, Integration, and End-to-End Testing
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

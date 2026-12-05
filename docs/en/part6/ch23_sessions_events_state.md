@@ -1,11 +1,3 @@
----
-title: "Chapter 23: Sessions, Events, and State Machines"
-chapter: 23
-part: 6
-owner: "F"
-status: scaffold
----
-
 # Chapter 23: Sessions, Events, and State Machines
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

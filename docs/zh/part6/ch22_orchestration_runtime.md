@@ -1,13 +1,3 @@
----
-title: "Ch22 智能体编排与执行运行时"
-chapter: 22
-part: 6
-owner: "F"
-status: zh-draft
-version: zh-draft-0.3
-updated: 2026-11-27
----
-
 # Ch22 智能体编排与执行运行时
 
 **Agent Orchestration and Runtime Design**

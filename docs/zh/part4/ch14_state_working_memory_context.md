@@ -1,15 +1,3 @@
----
-title: "Ch14 任务状态与工作记忆"
-chapter: 14
-part: 4
-owner: "D"
-author: "王柯"
-affiliation: "待作者确认"
-status: zh-draft
-version: zh-draft-0.2
-updated: 2026-11-23
----
-
 # Ch14 任务状态与工作记忆
 
 **Task State and Working Memory**

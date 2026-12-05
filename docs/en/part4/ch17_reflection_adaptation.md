@@ -1,11 +1,3 @@
----
-title: "Chapter 17: Reflection, Self-Correction, and Continuous Adaptation"
-chapter: 17
-part: 4
-owner: "D"
-status: scaffold
----
-
 # Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

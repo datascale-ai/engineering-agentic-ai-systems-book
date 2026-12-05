@@ -1,11 +1,3 @@
----
-title: "Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments"
-chapter: 36
-part: 9
-owner: "E"
-status: scaffold
----
-
 # Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

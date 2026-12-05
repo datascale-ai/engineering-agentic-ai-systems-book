@@ -1,11 +1,3 @@
----
-title: "Chapter 19: Multi-Agent Communication and Coordination"
-chapter: 19
-part: 5
-owner: "E"
-status: scaffold
----
-
 # Chapter 19: Multi-Agent Communication and Coordination
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

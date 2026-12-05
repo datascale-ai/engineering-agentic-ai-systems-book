@@ -1,13 +1,3 @@
----
-title: "Ch32 行业智能体应用：教育、医疗与金融"
-chapter: 32
-part: 8
-owner: "C"
-status: "zh-g1-draft"
-version: "ch32-zh-0.3"
-updated: "2026-11-02"
----
-
 # Ch32 行业智能体应用：教育、医疗与金融
 
 **Industry Applications of AI Agents: Education, Healthcare, and Finance**

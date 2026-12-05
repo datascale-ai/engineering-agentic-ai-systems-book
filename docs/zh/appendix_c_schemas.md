@@ -1,11 +1,3 @@
----
-title: "附录C：接口、模式与事件轨迹"
-owner: "F"
-status: zh-draft
-version: zh-draft-0.2
-updated: 2026-11-27
----
-
 # 附录C：接口、模式与事件轨迹
 
 **Interfaces, Schemas, and Event Traces**
