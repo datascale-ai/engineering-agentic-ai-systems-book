@@ -1,12 +1,10 @@
-# Ch23 会话、事件与状态机
+# 第23章 会话、事件与状态机
 
 **Sessions, Events, and State Machines**
 
 **摘要**　长时交互智能体常常跨越多次网络重连、人工审批暂停、进程重启与模式版本升级，仅保存一段非结构化聊天记录无法可靠重建权威业务状态。本章从一次网络重连导致工单重复创建且恢复快照落后于已确认事件的教学事故出发，将长会话建模为显式状态机与追加式事件日志，严格分离命令意图、已发生事件、物化状态与快照，并结合事件溯源、Temporal 确定性回放、LangGraph 检查点以及 Anthropic 长程智能体结构化状态移交实践，给出 `session_id`、`turn_id`、`event_id`、`sequence` 与 `schema_version` 公共协议、确定性归约器、模式升级器与客户端重连协调规则。在 3 条完整会话与 20 种断连、缺序号、乱序、重复与旧快照故障变体的对照实验中，事件加快照方案实现 20/20 终态字节一致与零重复外部副作用，显著优于仅存聊天文本基线的 2/20 一致与 4 次重复副作用。
 
 **关键词**　会话生命周期（session lifecycle）；事件溯源（event sourcing）；状态机（state machine）；确定性归约器（deterministic reducer）；快照与回放（snapshot and replay）；重连协调（reconnection reconciliation）；命令幂等（command idempotency）；模式迁移（schema upcasting）。
-
-本章拟定主笔为 Xuhong Cao，内部执笔学生 F，独立审稿学生 A，当前版本为 `zh-draft-0.3`（2026-11-27），属于 P0 公共接口章，无商业利益冲突。先修知识为 [Ch03 智能体架构基础](../part1/ch03_agent_architecture.md) 与 [Ch14 任务状态与工作记忆](../part4/ch14_state_working_memory_context.md)。代码与契约入口为 `examples/ch23/session_state_machine.yaml`、`event_schema.json` 与 `session_replay.py`，沿用 MIT 许可，公共事件模式同步冻结至 [附录 C](../appendix_c_schemas.md)。正文包含 `Fig-23-01`、`Fig-23-02` 与 `Tab-23-01` 至 `Tab-23-03`，30 等效页为混排预算。
 
 ---
 
@@ -24,9 +22,9 @@
 
 ### 23.1.2 与 Ch14、Ch24 的分工及开源实践印证
 
-本书把状态相关职责清晰切分到三个章节：[Ch14 任务状态与工作记忆](../part4/ch14_state_working_memory_context.md) 定义业务状态字段的语义、来源与摘要边界；**本章**解决这些状态如何通过命令、事件、快照与确定性回放实现持久化与一致恢复；[Ch24](ch24_streaming_interrupts.md) 则聚焦单个轮次内毫秒级流式分片失效与背压清理。
+本书把状态相关职责清晰切分到三个章节：[Ch14 智能体状态、工作记忆与上下文管理](../part4/ch14_state_working_memory_context.md) 定义业务状态字段的语义、来源与摘要边界；**本章**解决这些状态如何通过命令、事件、快照与确定性回放实现持久化与一致恢复；[Ch24](ch24_streaming_interrupts.md) 则聚焦单个轮次内毫秒级流式分片失效与背压清理。
 
-这一分层在近年开源智能体工程报告中已成共识。Anthropic 在 *Effective harnesses for long-running agents*[^r23-anthropic-harness] 中指出，仅靠对话上下文窗口无法跨越长程任务中断，必须将进度固化为结构化状态工件而非易被模型改写的自由文本；Temporal 的持久化执行模型[^r23-temporal] 与 LangGraph 基于 `thread_id` 的检查点机制[^r23-langgraph] 分别从确定性事件历史重放与超步状态快照两条路线印证了同一底线——**状态重建必须与外部副作用彻底隔离，回放绝不能重新执行已提交的工具动作**。DeepSeek Harness 同样把会话事件流作为独立插件与推理循环解耦[^r23-dsh]，使审计、断点续跑和测试回放共享同一套事件协议。
+这一分层在近年开源智能体工程报告中已成共识。Anthropic 在 *Effective harnesses for long-running agents*[23-4](#ref-23-4) 中指出，仅靠对话上下文窗口无法跨越长程任务中断，必须将进度固化为结构化状态工件而非易被模型改写的自由文本；Temporal 的持久化执行模型[23-2](#ref-23-2) 与 LangGraph 基于 `thread_id` 的检查点机制[23-3](#ref-23-3) 分别从确定性事件历史重放与超步状态快照两条路线印证了同一底线——**状态重建必须与外部副作用彻底隔离，回放绝不能重新执行已提交的工具动作**。DeepSeek Harness 同样把会话事件流作为独立插件与推理循环解耦[23-5](#ref-23-5)，使审计、断点续跑和测试回放共享同一套事件协议。
 
 ---
 
@@ -36,23 +34,27 @@
 
 如果只靠 `is_done` 布尔标志或最后一条自然语言消息来猜测会话进度，一旦遇到人工审批暂停、工具超时未知或用户中途取消，系统就会立刻陷入语义混乱。本章在 `examples/ch23/session_state_machine.yaml` 中定义六种互斥状态。三种非终态分别为：`created` 表示会话已建档并绑定模式版本，尚未开始轮次；`running` 表示当前存在活跃轮次，允许受控推理与已授权工具调用；`paused` 表示正在等待人工审批、外部回调或用户补充输入，检查点已落盘。三种终态分别为：`completed` 表示目标通过独立后置验收；`cancelled` 表示主动取消、算力已释放且既有副作用已如实登记；`failed` 表示因不可恢复错误、预算耗尽或契约违背终止。
 
-显式状态机真正的工程威力不在“画出一张正常流程图”，而在用硬守卫强制拦截**禁止转换**，如图 **Fig-23-01** 红色虚线所示。未经任何执行轮次与独立验收，系统禁止从 `created` 直接跃迁至 `completed`；一旦落入 `completed`、`cancelled` 或 `failed` 任一终态，绝不允许复活回到 `running`，后续新需求必须开启新会话并显式关联父会话；即使远端工具在取消之后才迟到返回成功，`cancelled` 终态也不得被翻转为 `completed`，只能将事实追加进审计记录。
+显式状态机真正的工程威力不在“画出一张正常流程图”，而在用硬守卫强制拦截**禁止转换**，如**图23-1** 红色虚线所示。未经任何执行轮次与独立验收，系统禁止从 `created` 直接跃迁至 `completed`；一旦落入 `completed`、`cancelled` 或 `failed` 任一终态，绝不允许复活回到 `running`，后续新需求必须开启新会话并显式关联父会话；即使远端工具在取消之后才迟到返回成功，`cancelled` 终态也不得被翻转为 `completed`，只能将事实追加进审计记录。
 
 ![显式会话状态机与禁止转换规则](../../images/ch23/fig-23-01-session-fsm.svg)
 
-**Fig-23-01　显式会话状态机与禁止转换规则。** 实线箭头表示合法事件驱动的状态迁移，红色虚线表示被 `apply_event` 强制拒绝的非法迁移。图为本书原创可编辑 SVG。
+<a id="fig-23-1"></a>
+
+*图23-1　显式会话状态机与禁止转换规则。 实线箭头表示合法事件驱动的状态迁移，红色虚线表示被 `apply_event` 强制拒绝的非法迁移。图为本书原创可编辑 SVG。*
 
 ### 23.2.2 五类核心标识符的清晰分工
 
-重连与回放故障大多始于标识符混用。表 **Tab-23-01** 给出了同步至 `examples/ch23/event_schema.json` 与 [附录 C](../appendix_c_schemas.md) 的公共事件核心字段。其中最关键的一条纪律是：**分布式状态排序以权威存储分配的单调 `sequence` 为准，绝不拿客户端本地墙钟 `occurred_at_ms` 决定先后**。
+重连与回放故障大多始于标识符混用。**表23-1** 给出了同步至 `examples/ch23/event_schema.json` 与 [附录 C](../appendix_c_schemas.md) 的公共事件核心字段。其中最关键的一条纪律是：**分布式状态排序以权威存储分配的单调 `sequence` 为准，绝不拿客户端本地墙钟 `occurred_at_ms` 决定先后**。
 
-**Tab-23-01　Ch23 公共事件字段规范（`schema_version: event-v2`，同步至附录 C）。**
+<a id="tab-23-1"></a>
+
+*表23-1　Ch23 公共事件字段规范（`schema_version: event-v2`，同步至附录 C）。*
 
 | 字段名 | 类型与约束 | 权威生成方 | 核心职责 | 严禁混用点 |
 | --- | --- | --- | --- | --- |
 | `session_id` | 非空字符串，最长 128 | 会话入口服务 | 标识一条完整持久会话及其独立事件流分区 | 不得在网络重连或进程重启时重新随机生成 |
 | `turn_id` | 非空字符串，最长 128 | 会话协调器 | 标识会话内的一次用户—智能体交互轮次 | 不替代 `session_id`，也不等同于 [Ch24](ch24_streaming_interrupts.md) 的流代次 `generation_id` |
-| `event_id` | 非空字符串，最长 128 | 事件生产者 | 在 `producer` 命名空间内唯一标识已发生事实，参考 CloudEvents 1.0.2[^r23-cloudevents] | 重投递同一事件保持不变；不同事实禁止复用 |
+| `event_id` | 非空字符串，最长 128 | 事件生产者 | 在 `producer` 命名空间内唯一标识已发生事实，参考 CloudEvents 1.0.2[23-6](#ref-23-6) | 重投递同一事件保持不变；不同事实禁止复用 |
 | `sequence` | 正整数，从 1 起 | **权威事件存储** | 单会话内严格连续单调递增序号，决定唯一全序 | 绝不由客户端本地时钟或并发线程自行分配 |
 | `schema_version` | `event-v1` / `event-v2` | 事件生产者 | 显式声明载荷格式版本，供读时升级器安全迁移 | 不得静默忽略未知主版本 |
 | `command_id` | 可空字符串 | 客户端或触发源 | 客户端命令幂等键，服务端据此去重并返回原回执 | 命令是待审意图，事件是既成事实，二者分离 |
@@ -65,7 +67,7 @@
 
 ### 23.3.1 四种对象的边界分离
 
-**事件溯源**（event sourcing）[^r23-fowler] 的核心思想，是不直接覆盖数据库的“当前状态字段”，而是把每一次经验证的状态变化按顺序追加记录下来，再由这些不可变事件推导出当前状态。为此必须严格区分四类对象：**命令**表达外部意图，携带 `command_id`，允许被校验拒绝或在重发时直接命中幂等账本返回原回执；**事件**表达已持久化落盘的不可变事实，追加后严禁就地修改，纠错只能追加新的补偿事件；**物化状态**是对截至 `last_sequence` 的事件流依次应用归约器得到的内存或查询视图；**快照**只是物化状态在某个确切序号处的只读缓存副本，用于避免长会话每次都从第 1 条事件重放。快照不是真相源，随时可以从头重放重新校验。
+**事件溯源**（event sourcing）[23-1](#ref-23-1) 的核心思想，是不直接覆盖数据库的“当前状态字段”，而是把每一次经验证的状态变化按顺序追加记录下来，再由这些不可变事件推导出当前状态。为此必须严格区分四类对象：**命令**表达外部意图，携带 `command_id`，允许被校验拒绝或在重发时直接命中幂等账本返回原回执；**事件**表达已持久化落盘的不可变事实，追加后严禁就地修改，纠错只能追加新的补偿事件；**物化状态**是对截至 `last_sequence` 的事件流依次应用归约器得到的内存或查询视图；**快照**只是物化状态在某个确切序号处的只读缓存副本，用于避免长会话每次都从第 1 条事件重放。快照不是真相源，随时可以从头重放重新校验。
 
 ### 23.3.2 确定性归约器与零副作用重放
 
@@ -73,7 +75,7 @@
 
 $$S_k = \text{reduce}(S_{k-1}, e_k), \quad \text{且对任意快照位置 } m \le n: \quad \text{reduce}(S_m, [e_{m+1}, \dots, e_n]) \equiv \text{reduce}(S_0, [e_1, \dots, e_n])$$
 
-沿用 Temporal 确定性工作流的核心约束[^r23-temporal]，归约器函数内部绝不允许读取系统当前时间、生成随机数或发起任何网络与工具调用。首次执行工具时产生的工单号、审批人标识或错误码，必须在落盘 `tool_effect_committed` 等事件时固化进载荷；后续无论为了进程恢复、客户端重连还是离线回归测试重放多少次，归约器都只读事件载荷推演内存状态，从结构上保证合法重放绝不会重复触发外部副作用。
+沿用 Temporal 确定性工作流的核心约束[23-2](#ref-23-2)，归约器函数内部绝不允许读取系统当前时间、生成随机数或发起任何网络与工具调用。首次执行工具时产生的工单号、审批人标识或错误码，必须在落盘 `tool_effect_committed` 等事件时固化进载荷；后续无论为了进程恢复、客户端重连还是离线回归测试重放多少次，归约器都只读事件载荷推演内存状态，从结构上保证合法重放绝不会重复触发外部副作用。
 
 以下为 `examples/ch23/session_replay.py` 中确定性归约与快照增量重放的核心片段：
 
@@ -101,19 +103,23 @@ def replay_from_snapshot(session_id, events, snapshot=None):
 
 ### 23.3.3 读时模式升级器
 
-系统长期运行必然遭遇事件格式演进。例如 `event-v1` 时代尚未记录 `command_id` 与因果字段，工单号字段名叫 `ticket_ref`，而 `event-v2` 统一更名为 `ticket_id`。直接改写历史数据库会破坏审计不可变性，把一堆版本分支塞进归约器又会让状态逻辑迅速腐化。成熟的工程做法是在读取入口放置无副作用的**模式升级器**（upcaster）[^r23-young]：读取历史 `event-v1` 时在内存中确定性地转换为 `event-v2`，磁盘上的原始事件逐字节不动，归约器只面向最新模式编写；一旦遇到未知主版本则立即显式报错，拒绝静默吞错。
+系统长期运行必然遭遇事件格式演进。例如 `event-v1` 时代尚未记录 `command_id` 与因果字段，工单号字段名叫 `ticket_ref`，而 `event-v2` 统一更名为 `ticket_id`。直接改写历史数据库会破坏审计不可变性，把一堆版本分支塞进归约器又会让状态逻辑迅速腐化。成熟的工程做法是在读取入口放置无副作用的**模式升级器**（upcaster）[23-8](#ref-23-8)：读取历史 `event-v1` 时在内存中确定性地转换为 `event-v2`，磁盘上的原始事件逐字节不动，归约器只面向最新模式编写；一旦遇到未知主版本则立即显式报错，拒绝静默吞错。
 
 ---
 
 ## 23.4 客户端重连与权威状态协调
 
-真实网络通道天然伴随重传、丢包缺口和乱序到达。若客户端盲目相信收到的每一帧推送，或者用本地旧快照直接覆盖内存状态，界面很快就会与后台事实分道扬镳。稳健的重连协议坚持**服务端权威**：服务端事件日志是唯一裁决者，客户端协调器在本地严格按连续序号推进，遇到缺口就先暂存乱序事件并向服务端请求补传，收到旧快照时绝不向后倒退，并在加载快照后强制追齐尾部增量事件。这一完整交互时序见图 **Fig-23-02**，六类投递异常的判定规则汇总于表 **Tab-23-02**。
+真实网络通道天然伴随重传、丢包缺口和乱序到达。若客户端盲目相信收到的每一帧推送，或者用本地旧快照直接覆盖内存状态，界面很快就会与后台事实分道扬镳。稳健的重连协议坚持**服务端权威**：服务端事件日志是唯一裁决者，客户端协调器在本地严格按连续序号推进，遇到缺口就先暂存乱序事件并向服务端请求补传，收到旧快照时绝不向后倒退，并在加载快照后强制追齐尾部增量事件。这一完整交互时序见**图23-2**，六类投递异常的判定规则汇总于**表23-2**。
 
 ![快照加增量事件回放的重连协调时序](../../images/ch23/fig-23-02-snapshot-replay-reconnect.svg)
 
-**Fig-23-02　快照加增量事件回放的重连协调时序。** 客户端断连重发同一 `command_id` 命中服务端幂等账本，避免重复创建外部工单；重连载入旧快照后按 `last_sequence` 请求缺口补传并经确定性归约器收敛至一致终态。图为本书原创可编辑 SVG。
+<a id="fig-23-2"></a>
 
-**Tab-23-02　重连与投递异常协调判定矩阵（对应 `ClientReconciler` 实现）。**
+*图23-2　快照加增量事件回放的重连协调时序。 客户端断连重发同一 `command_id` 命中服务端幂等账本，避免重复创建外部工单；重连载入旧快照后按 `last_sequence` 请求缺口补传并经确定性归约器收敛至一致终态。图为本书原创可编辑 SVG。*
+
+<a id="tab-23-2"></a>
+
+*表23-2　重连与投递异常协调判定矩阵（对应 `ClientReconciler` 实现）。*
 
 | 异常场景 | 可观测信号 | 客户端与服务端判定规则 | 最终状态与安全保证 |
 | --- | --- | --- | --- |
@@ -136,9 +142,11 @@ def replay_from_snapshot(session_id, events, snapshot=None):
 
 ### 23.5.2 沙箱重放实验结果对比
 
-表 **Tab-23-03** 直接汇总了本地沙箱重放实验结果。
+**表23-3** 直接汇总了本地沙箱重放实验结果。
 
-**Tab-23-03　`Exp-23-01` 20 种中断、重连与投递变体沙箱重放结果汇总（来源：`examples/ch23/results/replay_report.json`）。**
+<a id="tab-23-3"></a>
+
+*表23-3　`Exp-23-01` 20 种中断、重连与投递变体沙箱重放结果汇总（来源：`examples/ch23/results/replay_report.json`）。*
 
 | 评价维度 | `chat_text_only`（仅存聊天文本基线） | `events_plus_snapshots`（本章方案） | 差异根因 |
 | --- | ---: | ---: | --- |
@@ -153,13 +161,17 @@ def replay_from_snapshot(session_id, events, snapshot=None):
 
 ---
 
-## 23.6 小结、公共协议冻结与工程证据索引
+## 23.6 小结、局部协议与跨章映射与工程证据索引
 
-### 23.6.1 公共协议冻结与跨章交接
+### 23.6.1 局部协议与跨章映射与跨章交接
 
 本章将 `examples/ch23/event_schema.json` 与 `session_state_machine.yaml` 送入 [附录 C：接口、模式与事件轨迹](../appendix_c_schemas.md) 作为全书公共会话与事件基线。向上承接 [Ch03](../part1/ch03_agent_architecture.md) 的 `Event` 语义、[Ch14](../part4/ch14_state_working_memory_context.md) 的业务状态定义与 [Ch19](../part5/ch19_multi_agent_communication.md) 的多智能体消息关联；向下为 [Ch22](ch22_orchestration_runtime.md) 提供持久化状态契约，为 [Ch24](ch24_streaming_interrupts.md) 提供 `session_id` 与 `turn_id` 作用域边界，并与 [Ch36](../part9/ch36_reference_implementation.md) 的双 SQLite 跨进程恢复以及 [Ch38](../part9/ch38_regression_fault_injection.md) 的轨迹回放断言保持一致。
 
 ### 23.6.2 工程证据索引
+
+<a id="tab-23-4"></a>
+
+*表23-4　工程证据索引*
 
 | 主张 ID | 正文位置 | 输入与环境 | 接口与权限边界 | 实现入口 | 独立验收条件 | 成功与失败证据 | 证据状态与适用范围 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -194,15 +206,44 @@ def replay_from_snapshot(session_id, events, snapshot=None):
 
 ---
 
-## 参考文献与版本记录
+## 参考文献
 
-[^r23-fowler]: Fowler M. *Event Sourcing*. martinfowler.com, Dec 2005: [https://martinfowler.com/eaaDev/EventSourcing.html](https://martinfowler.com/eaaDev/EventSourcing.html)（核验：2026-11-27）。事件溯源、状态重放与快照重建的基础理论来源。
-[^r23-temporal]: Temporal Technologies. *Deterministic Constraints and Event History Replay*. Temporal Documentation: [https://docs.temporal.io/workflow-definition](https://docs.temporal.io/workflow-definition)（核验：2026-11-27）。确定性重放约束与将非确定性副作用隔离在 Activity 中的工业实践。
-[^r23-langgraph]: LangChain / LangGraph. *Persistence, Checkpointers, and Threads (`thread_id`)*. Documentation: [https://langchain-ai.github.io/langgraph/concepts/persistence/](https://langchain-ai.github.io/langgraph/concepts/persistence/)（核验：2026-11-27）。用于对照超步检查点快照与基于事件的回放模型差异。
-[^r23-anthropic-harness]: Anthropic. *Effective harnesses for long-running agents*. Anthropic Engineering Blog, Nov 2025: [https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)（核验：2026-11-27）。阐述跨会话结构化 JSON 状态工件相对于非结构化文本历史在防状态漂移上的优势。
-[^r23-dsh]: DeepSeek-AI. *DeepSeek Harness (`dsh`)*. GitHub Repository: [https://github.com/deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)（核验：2026-11-27）。参考其会话事件日志与推理核心解耦的插件化组织方式。
-[^r23-cloudevents]: Cloud Native Computing Foundation (CNCF). *CloudEvents Specification v1.0.2*. [https://cloudevents.io/](https://cloudevents.io/)（核验：2026-11-28）。参考 `(source, id)` 唯一标识命名空间与重投递去重约定。
-[^r23-jsonschema]: JSON Schema Specification Draft 2020-12: [https://json-schema.org/draft/2020-12/schema](https://json-schema.org/draft/2020-12/schema)（核验：2026-11-27）。用于规范 `event_schema.json` 结构校验。
-[^r23-young]: Young G. *Versioning in an Event Sourced System*. Leanpub, 2017. 事件溯源系统中不可变日志与读时 Upcaster 模式演进的经典实践。
+<a id="fn:r23-fowler"></a>
+<a id="ref-23-1"></a>
 
-本版：`zh-draft-0.3`，2026-11-27。已完成两张原创可编辑 SVG、公共事件模式、状态机契约、20 项故障变体实跑验证与全书文风统一润色。
+[23-1] Fowler M. *Event Sourcing*. martinfowler.com, Dec 2005: [https://martinfowler.com/eaaDev/EventSourcing.html](https://martinfowler.com/eaaDev/EventSourcing.html)（核验：2026-11-27）。事件溯源、状态重放与快照重建的基础理论来源。
+
+<a id="fn:r23-temporal"></a>
+<a id="ref-23-2"></a>
+
+[23-2] Temporal Technologies. *Deterministic Constraints and Event History Replay*. Temporal Documentation: [https://docs.temporal.io/workflow-definition](https://docs.temporal.io/workflow-definition)（核验：2026-11-27）。确定性重放约束与将非确定性副作用隔离在 Activity 中的工业实践。
+
+<a id="fn:r23-langgraph"></a>
+<a id="ref-23-3"></a>
+
+[23-3] LangChain / LangGraph. *Persistence, Checkpointers, and Threads (`thread_id`)*. Documentation: [https://langchain-ai.github.io/langgraph/concepts/persistence/](https://langchain-ai.github.io/langgraph/concepts/persistence/)（核验：2026-11-27）。用于对照超步检查点快照与基于事件的回放模型差异。
+
+<a id="fn:r23-anthropic-harness"></a>
+<a id="ref-23-4"></a>
+
+[23-4] Anthropic. *Effective harnesses for long-running agents*. Anthropic Engineering Blog, Nov 2025: [https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)（核验：2026-11-27）。阐述跨会话结构化 JSON 状态工件相对于非结构化文本历史在防状态漂移上的优势。
+
+<a id="fn:r23-dsh"></a>
+<a id="ref-23-5"></a>
+
+[23-5] DeepSeek-AI. *DeepSeek Harness (`dsh`)*. GitHub Repository: [https://github.com/deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)（核验：2026-11-27）。参考其会话事件日志与推理核心解耦的插件化组织方式。
+
+<a id="fn:r23-cloudevents"></a>
+<a id="ref-23-6"></a>
+
+[23-6] Cloud Native Computing Foundation (CNCF). *CloudEvents Specification v1.0.2*. [https://cloudevents.io/](https://cloudevents.io/)（核验：2026-11-28）。参考 `(source, id)` 唯一标识命名空间与重投递去重约定。
+
+<a id="fn:r23-jsonschema"></a>
+<a id="ref-23-7"></a>
+
+[23-7] JSON Schema Specification Draft 2020-12: [https://json-schema.org/draft/2020-12/schema](https://json-schema.org/draft/2020-12/schema)（核验：2026-11-27）。用于规范 `event_schema.json` 结构校验。
+
+<a id="fn:r23-young"></a>
+<a id="ref-23-8"></a>
+
+[23-8] Young G. *Versioning in an Event Sourced System*. Leanpub, 2017. 事件溯源系统中不可变日志与读时 Upcaster 模式演进的经典实践。

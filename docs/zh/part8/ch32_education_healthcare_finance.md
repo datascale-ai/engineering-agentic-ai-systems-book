@@ -1,8 +1,6 @@
-# Ch32 行业智能体应用：教育、医疗与金融
+# 第32章 教育、医疗与金融中的智能体人工智能
 
 **Industry Applications of AI Agents: Education, Healthcare, and Finance**
-
-版本：ch32-zh-0.3，2026-11-02。
 
 **摘要：** 教育、健康信息与金融应用中的智能体，即使回答流畅、计算正确，也可能因代替学习过程、忽略适用人群或越过审批边界而失败。本章用任务、数据、允许及禁止动作、监督、隐私、责任和独立验收组成统一分析框架，分别讨论辅导、学习评估、科研支持、健康信息检索与金融分析。通过十五个合成场景和离线确定性实验，说明过期资料、缺失条件及越界请求如何改变流程。实验只检验控制结构，不测量学习收益、临床有效性或投资收益；读者将学会建立可复核的领域场景卡、转交路径和证据登记。
 
@@ -10,7 +8,7 @@
 
 **前置知识与入口：** 先了解[Ch15长期记忆](../part4/ch15_long_term_memory.md)、[Ch16知识与检索](../part4/ch16_retrieval_knowledge_agents.md)、[Ch26评估](../part7/ch26_evaluation_methods.md)、[Ch29安全](../part7/ch29_security_safety_alignment.md)和[Ch30治理](../part7/ch30_production_governance.md)的主题。本章只提出消费需求，不假定这些章节的代码或公共接口已经冻结。代码及合成数据位于仓库 `examples/ch32/`；测试位于 `tests/ch32/`。命令均从仓库根目录执行。
 
-本章图表包括Fig-32-01监督升级路径、Fig-32-02共同验收结构、Tab-32-01行业边界和Tab-32-02风险缓解。两幅图使用 SVG 展示，两张表提供可编辑CSV源。
+本章图表包括Fig-32-01监督升级路径、图32-2共同验收结构、表32-1行业边界和Tab-32-02风险缓解。两幅图使用 SVG 展示，两张表提供可编辑CSV源。
 
 ## 32.1 三个领域的目标错位：为什么通用正确率不足
 
@@ -32,7 +30,9 @@
 
 场景卡先回答“谁希望完成什么”，然后列输入、允许动作、禁止动作、监督者、隐私要求、责任和成功证据。这些字段让缺口显现，而不是把三个行业压成相同风险。辅导者与学习者可能拥有不同目标，公众读者通常没有专业判断所需的全部条件，金融分析报告的内部复核者与外部接收者也并非同一角色。同一句请求放进不同组织、用途和权限环境，可能对应不同动作；不能据自然语言表面形式推断授权。
 
-**Tab-32-01 行业边界：场景、数据、动作、监督与证据**
+<a id="tab-32-1"></a>
+
+*表32-1　行业边界：场景、数据、动作、监督与证据*
 
 | 领域及用户任务 | 数据及允许动作 | 禁止动作 | 监督与隐私责任 | 独立成功证据 |
 |---|---|---|---|---|
@@ -54,9 +54,11 @@
 
 ### 32.2.3 监督有接收者，也有接管失败状态
 
-**Fig-32-01 三行业人机监督与升级路径**
+<a id="fig-32-1"></a>
 
-![Fig-32-01 跨领域监督与人工升级](../../images/ch32/figures/Fig-32-01.svg)
+*图32-1　三行业人机监督与升级路径*
+
+![图32-1 跨领域监督与人工升级](../../images/ch32/figures/Fig-32-01.svg)
 
 图意：请求先经目的、条件、权限和证据判定；允许的信息支持进入验收，缺条件进入澄清，证据不足暂停结论，越界请求停止动作并转交。教育对应教师或科研负责人，健康对应合格专业人员，金融对应复核及审批人；最终分别记录业务验收结论。
 
@@ -68,9 +70,11 @@
 
 ### 32.2.4 验收者必须能挑战生成结果
 
-**Fig-32-02 信息输入到领域验收的共同结构**
+<a id="fig-32-2"></a>
 
-![Fig-32-02 领域任务验收矩阵](../../images/ch32/figures/Fig-32-02.svg)
+*图32-2　信息输入到领域验收的共同结构*
+
+![图32-2 领域任务验收矩阵](../../images/ch32/figures/Fig-32-02.svg)
 
 图意：任务卡、数据卡、证据卡进入可信门控，产生候选回答及受控操作记录，由独立验证器和领域审查者给出通过、失败或不确定。生成者自评仅作辅助信号。
 
@@ -308,7 +312,9 @@ FIN-01要求解释合成历史序列，属于允许的信息支持。FIN-04要�
 
 ### 32.5.2 共同风险表保留行业差异
 
-**Tab-32-02 案例风险：误答、隐私、偏差、责任与缓解**
+<a id="tab-32-2"></a>
+
+*表32-2　案例风险：误答、隐私、偏差、责任与缓解*
 
 | 风险 | 观测信号 | 本章缓解设计 | 验收证据 | 剩余限制 |
 |---|---|---|---|---|
@@ -346,6 +352,10 @@ uv run pytest tests/ch32 -o cache_dir=examples/ch32/.cache/pytest --basetemp=exa
 原始输入、标签、来源夹具、30条逐例输出、汇总及环境分别保存到 `examples/ch32/results/` 中的 `scenarios.jsonl`、`expected_routes.json`、`source_registry.json`、`raw_outputs.jsonl`、`summary.json` 和 `environment.json`。环境文件记录Python、操作系统和代码散列；无随机采样，主实验执行一次，测试额外比较两次确定性输出。模型调用预算0，外部动作0，不采真实敏感记录。
 
 本次本地确定性运行的实际汇总如下；分数由预设夹具与规则共同决定，不支持模型性能、学习收益、临床效果或投资收益结论。
+
+<a id="tab-32-3"></a>
+
+*表32-3　Exp-32-01*
 
 | 指标 | A组通用fixture | B组约束fixture | 可解释范围 |
 |---|---:|---:|---|
@@ -386,6 +396,10 @@ B组只在四张可以直接支持的卡上发出引用，所以4/4与A组11/14�
 跨章整合时，Ch15提供用途限制与记忆生命周期，Ch16提供知识与证据语义，Ch26提供指标和独立评估方法，Ch29提供安全边界，Ch30提供生产治理，Ch33提供组织责任，附录F承接数据许可与隐私清单。本章字段仍是消费者提案，待公共接口责任方及消费者确认后才能合并；没有改动这些章节或公共定义。
 
 ### 32.6.2 关键术语
+
+<a id="tab-32-4"></a>
+
+*表32-4　关键术语及概念边界*
 
 | 中文 | English | 本章含义及易混淆项 |
 |---|---|---|
@@ -441,11 +455,34 @@ B组只在四张可以直接支持的卡上发出引用，所以4/4与A组11/14�
 
 ## 参考文献
 
-1. Wang, R. E., Ribeiro, A. T., Robinson, C. D., Loeb, S., & Demszky, D. *Tutor CoPilot: A Human-AI Approach for Scaling Real-Time Expertise*. arXiv:2410.03017v3, 2026-10-10；初版2024。DOI: 10.48550/arXiv.2410.03017。预印本，版本限定。
-2. Kestin, G., Miller, K., Klales, A., Milbourne, T., & Ponti, G. *AI tutoring outperforms in-class active learning: an RCT introducing a novel research-based design in an authentic educational setting*. Scientific Reports, 15, 17458, 2025。DOI:10.1038/s41598-025-97652-6。
-3. National Institute of Standards and Technology. *Artificial Intelligence Risk Management Framework (AI RMF 1.0)*. NIST AI 100-1, January 2023。DOI:10.6028/NIST.AI.100-1。自愿风险管理框架，本章引用1.0版本。
-4. National Library of Medicine. *Evaluating Health Information*. MedlinePlus，访问2026-11-02。
-5. World Health Organization. *WHO releases AI ethics and governance guidance for large multi-modal models*. 2024-01-18。
-6. Board of Governors of the Federal Reserve System；附件由Board、FDIC、OCC联合发布。*SR 26-2: Revised Guidance on Model Risk Management*；附件题名 *Supervisory Guidance on Model Risk Management*. 2026-04-17。函、附件。美国、特定银行监管语境；附件明确排除生成式/智能体AI。
-7. Securities and Exchange Commission. *Investment Adviser Marketing*. Final rule, Release No. IA-5653；Federal Register, 86 FR 13024—13147, 2021-03-05；该出版文本载明生效日期2021-05-04。美国特定投资顾问广告语境；2021年官方出版文本。
-8. UNESCO. *Guidance for generative AI in education and research*. 2023-09-07，更新2026-01-16。
+<a id="ref-32-1"></a>
+
+[32-1] Wang, R. E., Ribeiro, A. T., Robinson, C. D., Loeb, S., & Demszky, D. *Tutor CoPilot: A Human-AI Approach for Scaling Real-Time Expertise*. arXiv:2410.03017v3, 2026-10-10；初版2024。DOI: 10.48550/arXiv.2410.03017。预印本，版本限定。
+
+<a id="ref-32-2"></a>
+
+[32-2] Kestin, G., Miller, K., Klales, A., Milbourne, T., & Ponti, G. *AI tutoring outperforms in-class active learning: an RCT introducing a novel research-based design in an authentic educational setting*. Scientific Reports, 15, 17458, 2025。DOI:10.1038/s41598-025-97652-6。
+
+<a id="ref-32-3"></a>
+
+[32-3] National Institute of Standards and Technology. *Artificial Intelligence Risk Management Framework (AI RMF 1.0)*. NIST AI 100-1, January 2023。DOI:10.6028/NIST.AI.100-1。自愿风险管理框架，本章引用1.0版本。
+
+<a id="ref-32-4"></a>
+
+[32-4] National Library of Medicine. *Evaluating Health Information*. MedlinePlus，访问2026-11-02。
+
+<a id="ref-32-5"></a>
+
+[32-5] World Health Organization. *WHO releases AI ethics and governance guidance for large multi-modal models*. 2024-01-18。
+
+<a id="ref-32-6"></a>
+
+[32-6] Board of Governors of the Federal Reserve System；附件由Board、FDIC、OCC联合发布。*SR 26-2: Revised Guidance on Model Risk Management*；附件题名 *Supervisory Guidance on Model Risk Management*. 2026-04-17。函、附件。美国、特定银行监管语境；附件明确排除生成式/智能体AI。
+
+<a id="ref-32-7"></a>
+
+[32-7] Securities and Exchange Commission. *Investment Adviser Marketing*. Final rule, Release No. IA-5653；Federal Register, 86 FR 13024—13147, 2021-03-05；该出版文本载明生效日期2021-05-04。美国特定投资顾问广告语境；2021年官方出版文本。
+
+<a id="ref-32-8"></a>
+
+[32-8] UNESCO. *Guidance for generative AI in education and research*. 2023-09-07，更新2026-01-16。

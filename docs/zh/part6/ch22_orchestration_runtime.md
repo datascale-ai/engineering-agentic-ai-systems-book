@@ -35,6 +35,8 @@
 
 一个通过静态检查的有向无环图（directed acyclic graph，DAG）只说明依赖关系合法，不说明所有就绪节点都可以立即运行。反过来，一个严格限制并发的线程池，也不知道哪个业务步骤可以取消、失败后是否允许重试，或者写请求已经产生什么外部效果。完整系统要把任务语义与资源约束连接起来。
 
+<a id="tab-22-1"></a>
+
 *表22-1　从业务请求到实际执行的不同对象*
 
 | 对象 | 例子 | 典型计数 | 需要回答的问题 |
@@ -60,6 +62,8 @@
 执行器还需要一条可以改变任务生命周期的控制路径。用户取消、任务截止或服务下线时，系统应停止发出新的工作，并处理已经等待和运行的节点。若取消消息也排在五路查询之后，负载越高，停止越迟。因此，控制面需要独立的队列或调度机会，数据面承担模型与工具工作。
 
 ![运行时控制面、编排域与执行域的设计关系](../../images/ch22/fig-22-01-runtime-fault-domains-sample-zh.svg)
+
+<a id="fig-22-1"></a>
 
 *图22-1　运行时的组件与控制路径。编排器维护依赖，调度器分配资源，执行域管理调用，控制面传递取消与管理事件。持久化与跨工作者接管属于进一步的恢复设计。*
 
@@ -99,7 +103,7 @@ $$
 
 反过来，$\rho<1$ 也不保证满足服务时限。突发、服务时间长尾、资源争用及重试相关性都可能使尾部等待远高于平均水平。不同模型、读接口与写接口的服务时间和配额应分别测量；一个统一并发数很难同时表达这些约束。
 
-Little 定律进一步把稳定系统中的平均数量、有效到达率与停留时间联系起来（Little 1961）：
+Little 定律进一步把稳定系统中的平均数量、有效到达率与停留时间联系起来（Little 1961）[22-3](#ref-22-3)：
 
 $$
 L=\lambda_{\mathrm{eff}}W.
@@ -133,6 +137,8 @@ $$
 $$
 
 例如，$p=0.2$、最多重试两次时，平均尝试数为 1.24；若过载使 $p$ 升至 0.8，则变为 2.44。真实过载通常存在相关失败，式（22.3）的独立假设并不成立，但这个算例说明重试预算应进入容量估算。指数退避与随机抖动可以分散重试时间，仍需要总次数、截止时间及写操作幂等约束，才能避免一次过载持续放大自身负载。
+
+<a id="tab-22-2"></a>
 
 *表22-2　队列过载时的不同处置策略*
 
@@ -239,7 +245,7 @@ if __name__ == "__main__":
 
 静态上限并不等于按权重公平调度。alpha 空闲时，其预留份额能否借给 beta？高成本任务与短查询是否按相同数量计算？应比较的是完成需求、资源消耗和等待时间，并结合业务优先级决定采用轮转、加权队列或独立池。
 
-Jain 指数用于总结非负资源分配量的均衡程度（Jain et al. 1984）。对 $n$ 个租户，令 $x_i$ 表示同一时间窗口内、按相同口径计量的服务量；只要分母非零，就有：
+Jain 指数用于总结非负资源分配量的均衡程度（Jain et al. 1984）[22-1](#ref-22-1)。对 $n$ 个租户，令 $x_i$ 表示同一时间窗口内、按相同口径计量的服务量；只要分母非零，就有：
 
 $$
 J(x_1,\ldots,x_n)=\frac{\left(\sum_{i=1}^{n}x_i\right)^2}
@@ -275,6 +281,8 @@ $$
 
 设创建工单的请求已到达服务端，服务端提交完成但返回包丢失。用户此时取消。本地正确行为是停止后续步骤并记录这个效果待核实，而不是返回“什么也没有发生”。恢复流程应按稳定操作编号查询，找到记录后报告已发生的效果，再依据业务规则决定补偿或人工处理。
 
+<a id="tab-22-3"></a>
+
 *表22-3　取消时刻与业务效果的关系*
 
 | 取消发生的位置 | 已知事实 | 后续动作 | 不应作出的承诺 |
@@ -300,9 +308,11 @@ T3  资源端确立代次 8；W2 按业务操作编号查结果，再决定复�
 T4  W1 恢复并携带代次 7 写入；资源端因已记录代次 8 而拒绝
 ```
 
-如果外部 API 不支持 fencing 或稳定幂等，系统不能仅凭本地租约保证不重复。可以通过受控代理、操作账本或人工核对降低风险，但必须把边界写清楚。单进程内“抛异常—等待—再次执行”的示例，只验证异常处理路径，不能模拟真实双主竞争（Kleppmann 2017）。
+如果外部 API 不支持 fencing 或稳定幂等，系统不能仅凭本地租约保证不重复。可以通过受控代理、操作账本或人工核对降低风险，但必须把边界写清楚。单进程内“抛异常—等待—再次执行”的示例，只验证异常处理路径，不能模拟真实双主竞争（Kleppmann 2017）[22-2](#ref-22-2)。
 
 ![DAG 调度、接管与取消的目标时序](../../images/ch22/fig-22-02-dag-queue-worker-timeline-sample-zh.svg)
+
+<a id="fig-22-2"></a>
 
 *图22-2　DAG 调度、接管与取消的设计时序。图示表达目标机制，不是实验事件截图；跨工作者接管还需权威租约、资源端防旧写与结果核对。当前模拟没有实现跨主机心跳和 fencing。*
 
@@ -315,6 +325,8 @@ T4  W1 恢复并携带代次 7 写入；资源端因已记录代次 8 而拒绝
 50 项任务中，alpha 与 beta 各占 25 项。alpha 包含 17 项普通任务、4 项首次写步骤触发异常的任务，以及 4 项取消任务；beta 包含 12 项普通任务、8 项五路扇出任务与 5 项慢工具任务。任务图、到达时刻和服务时间设定固定，但实际协程交错受事件循环和宿主负载影响。重跑时不仅耗时会变化，过载拒绝数与活跃峰值也可能变化。
 
 三组策略在同一夹具上运行。串行组只有一个执行槽；无界组不设并发信号量；有界组限制全局和租户的活跃步骤与排队数量，并启用取消控制通道选项。由于并发、排队和控制选项同时变化，这是组合策略对照，不能把某个延迟差值单独归因于一个因素。单因素因果分析需要另行固定其余参数。
+
+<a id="tab-22-4"></a>
 
 *表22-4　教学实验的实际策略设置*
 
@@ -331,6 +343,8 @@ T4  W1 恢复并携带代次 7 写入；资源端因已记录代次 8 而拒绝
 ### 22.5.2 结果：资源减少与任务拒绝的取舍
 
 表22-5汇总第22.5节运行时对照实验一次运行的测量结果。吞吐以完成任务数除以该组总完工时间计算，延迟分位数仅统计完成任务；取消延迟的计时范围见下一小节。表中的资源单位是活跃步骤与模拟适配器句柄，不是独立操作系统进程数。
+
+<a id="tab-22-5"></a>
 
 *表22-5　50 项任务的本地异步模拟测量结果*
 
@@ -379,6 +393,8 @@ T4  W1 恢复并携带代次 7 写入；资源端因已记录代次 8 而拒绝
 
 选择运行时之前，先确定两件事：任务能否在进程结束后重新计算，已经产生的业务效果能否被独立核对。一次几秒钟的只读查询通常可以从单进程事件循环、有限工作池和截止时间开始；等待审批数小时的业务则需要把进度从计算资源中分离，持久保存恢复所需状态。
 
+<a id="tab-22-6"></a>
+
 *表22-6　运行时实现模式及其适用条件*
 
 | 模式 | 适合的工作负载 | 需要明确的机制与代价 |
@@ -401,6 +417,8 @@ T4  W1 恢复并携带代次 7 写入；资源端因已记录代次 8 而拒绝
 
 开篇的双租户系统需要解决三个具体目标：限制下游资源，保持短查询的可用性，并让用户能够终止不再需要的工作。可以分别设计实验，避免让一张总体性能表承担全部证明。
 
+<a id="tab-22-7"></a>
+
 *表22-7　服务目标、设计手段与验证输入*
 
 | 服务目标 | 设计手段 | 应施加的输入或故障 | 主要观察量 |
@@ -416,6 +434,8 @@ T4  W1 恢复并携带代次 7 写入；资源端因已记录代次 8 而拒绝
 ### 22.6.3 从运行信号定位执行瓶颈
 
 运行记录需要区分依赖等待、准入排队、资源获取、工具服务与清理时间。只有端到端耗时，无法判断一次延迟来自慢工具、被其他租户占用资源，还是某个前驱迟迟没有形成结果。任务标识、步骤标识和尝试标识应沿这些区间关联，重试作为新的尝试记录，并保留它与原业务操作的关系。
+
+<a id="tab-22-8"></a>
 
 *表22-8　常见运行信号及定位路径*
 
@@ -437,12 +457,22 @@ T4  W1 恢复并携带代次 7 写入；资源端因已记录代次 8 而拒绝
 
 ## 参考文献
 
-Jain R, Chiu D-M, Hawe W R (1984) A Quantitative Measure of Fairness and Discrimination for Resource Allocation in Shared Computer Systems. DEC Research Report TR-301. Digital Equipment Corporation.
+<a id="ref-22-1"></a>
 
-Kleppmann M (2017) Designing Data-Intensive Applications. O’Reilly Media, Sebastopol. ISBN 9781449373320.
+[22-1] Jain R, Chiu D-M, Hawe W R (1984) A Quantitative Measure of Fairness and Discrimination for Resource Allocation in Shared Computer Systems. DEC Research Report TR-301. Digital Equipment Corporation.
 
-Little J D C (1961) A Proof for the Queuing Formula: L = λW. Operations Research 9(3):383–387. <https://doi.org/10.1287/opre.9.3.383>.
+<a id="ref-22-2"></a>
 
-Python Software Foundation (n.d.) Coroutines and Tasks. Python 3.11 documentation. [官方文档](https://docs.python.org/3.11/library/asyncio-task.html).
+[22-2] Kleppmann M (2017) Designing Data-Intensive Applications. O’Reilly Media, Sebastopol. ISBN 9781449373320.
 
-Smith N J (2018) Notes on Structured Concurrency, or: Go Statement Considered Harmful. [作者技术文章](https://vorpus.org/blog/notes-on-structured-concurrency-or-go-statement-considered-harmful/).
+<a id="ref-22-3"></a>
+
+[22-3] Little J D C (1961) A Proof for the Queuing Formula: L = λW. Operations Research 9(3):383–387. <https://doi.org/10.1287/opre.9.3.383>.
+
+<a id="ref-22-4"></a>
+
+[22-4] Python Software Foundation (n.d.) Coroutines and Tasks. Python 3.11 documentation. [官方文档](https://docs.python.org/3.11/library/asyncio-task.html).
+
+<a id="ref-22-5"></a>
+
+[22-5] Smith N J (2018) Notes on Structured Concurrency, or: Go Statement Considered Harmful. [作者技术文章](https://vorpus.org/blog/notes-on-structured-concurrency-or-go-statement-considered-harmful/).

@@ -2,7 +2,6 @@
 
 **Runtime Engineering and Interaction Infrastructure**
 
-**篇页数预算：** 130 个等效出版页，其中 Ch22 占 32 页、Ch23 占 30 页、Ch24 占 34 页、Ch25 占 34 页，均含图表、案例、实验卡、练习与参考文献。本篇拟定主笔为 Xuhong Cao，内部执笔学生 F，独立审稿学生 A，其中 Ch24 样章另由学生 C 复核副作用、学生 A 复核测量口径。
 
 ## 从离线控制循环到生产级智能体底座
 

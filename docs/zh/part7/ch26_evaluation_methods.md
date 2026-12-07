@@ -1,4 +1,4 @@
-# 第26章 智能体评估方法论
+# 第26章 智能体评估方法
 
 ## 摘要
 
@@ -62,11 +62,11 @@
 
 这些层次不是七套互不相关的分数。目标理解影响计划，计划影响工具选择，工具结果进入轨迹，轨迹共同产生任务和用户结果。某一层失败可以解释后续失败，后续成功也不能自动证明前序行为正确。例如，人工修正错误参数后任务成功，仍应记录工具参数失败与人工介入。
 
+<a id="fig-26-1"></a>
+
+*图26-1　从目标理解到用户结果的分层评估框架*
 ![智能体评估的七个层次，从目标理解依次连接行为约束、任务完成、计划质量、工具使用、行动轨迹和用户结果，并标出证据与回归反馈关系](../../images/part7/fig_26_01_evaluation_layers-ZH.png)
 
-
-
-*图 26-1：从目标理解到用户结果的分层评估框架*
 
 分层指标的价值在于诊断。如果目标一致率下降而工具指标稳定，应检查意图解析或上下文；如果计划质量良好但任务失败集中在执行阶段，应检查工具与环境；如果任务成功而用户结果不佳，可能是系统完成了错误的局部目标或增加了人工负担。
 
@@ -76,7 +76,9 @@
 
 分母尤其重要。将超时运行从分母中删除，会使系统通过拖延困难任务提高成功率；将工具不可用任务全部算作模型失败，又会混淆系统与外部环境。主口径应保留所有已启动运行，同时增加按失败来源划分的辅助指标。只有协议预先定义的无效运行才允许排除，并同时报告排除数量和原因。
 
-*表 26-1：核心指标字典示例*
+<a id="tab-26-1"></a>
+
+*表26-1　核心指标字典示例*
 
 | 指标 | 分子 | 分母 | 失败运行处理 | 主要证据 |
 | --- | --- | --- | --- | --- |
@@ -159,7 +161,9 @@
 
 难度可以从所需步骤、工具数量、依赖深度、信息缺失、反馈不确定性、上下文长度和恢复要求等维度定义。高风险则依据行动影响、可逆性、数据敏感度、外部对象、金额和审批要求形成。高风险不等于高难度，单次敏感数据读取可能步骤简单却影响重大。
 
-*表 26-2：难度与风险切片矩阵*
+<a id="tab-26-2"></a>
+
+*表26-2　难度与风险切片矩阵*
 
 | 切片 | 典型条件 | 主要评估重点 | 判定证据 |
 | --- | --- | --- | --- |
@@ -202,11 +206,11 @@
 
 完整流水线从版本化任务集开始，加载冻结配置并执行重复运行，采集答案、事件、工具结果和环境快照。随后规则与执行器判断硬条件，人工和模型裁判处理开放维度，分歧进入仲裁，最终按指标与切片聚合并与门槛比较。
 
+<a id="fig-26-2"></a>
+
+*图26-2　从任务集到回归门禁的评估流水线*
 ![从版本化任务集到回归门禁的智能体评估流水线，包含配置冻结、重复运行、证据采集、多类裁判、分歧仲裁、指标切片和报告归档](../../images/part7/fig_26_02_evaluation_pipeline-ZH.png)
 
-
-
-*图 26-2：从任务集到回归门禁的评估流水线*
 
 每个阶段保存输入、输出、版本和时间。聚合表能够回溯到单次运行，单次运行又能定位原始事件与环境状态。这样，报告中的失败比例可以继续展开为具体任务，而不是停留在不可调查的数字。
 
@@ -234,7 +238,9 @@
 
 评估开始前冻结研究问题、候选、任务集、指标、切片、裁判、重复次数、排除规则和门槛。实验中发现协议错误可以修改，但修改后的运行属于新实验。探索性分析可以发现新模式，却要与预先设定的验证结论分开呈现。
 
-*表 26-3：主要有效性威胁及控制方法*
+<a id="tab-26-3"></a>
+
+*表26-3　主要有效性威胁及控制方法*
 
 | 威胁 | 典型信号 | 控制方法 | 报告内容 |
 | --- | --- | --- | --- |
@@ -270,7 +276,9 @@
 
 实验至少包含60项不同任务，每项重复3次，共计每个候选180次运行。高风险与高波动任务可增加到5次。重复运行顺序随机，并在同一时间窗口内交错执行两个候选。
 
-*表 26-4：六十项综合任务的建议组成*
+<a id="tab-26-4"></a>
+
+*表26-4　六十项综合任务的建议组成*
 
 | 任务组 | 数量 | 核心条件 | 主要指标 |
 | --- | ---: | --- | --- |
@@ -319,7 +327,9 @@ benchmark_card.md 记录基准目的、目标用户、任务来源、许可、�
 
 ### 26.6.2 报告结构与回归门禁
 
-*表 26-5：评估报告的建议结构*
+<a id="tab-26-5"></a>
+
+*表26-5　评估报告的建议结构*
 
 | 部分 | 核心内容 | 可追溯对象 |
 | --- | --- | --- |
@@ -376,24 +386,46 @@ benchmark_card.md 记录基准目的、目标用户、任务来源、许可、�
 
 ## 参考文献
 
-Cohen J (1960) A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement 20(1):37–46. https://doi.org/10.1177/001316446002000104.
+<a id="ref-26-1"></a>
 
-ISO/IEC (2023) ISO/IEC 25059:2023 Software engineering—Systems and software Quality Requirements and Evaluation (SQuaRE)—Quality model for AI systems. https://www.iso.org/standard/80655.html.
+[26-1] Cohen J (1960) A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement 20(1):37–46. https://doi.org/10.1177/001316446002000104.
 
-Jimenez C E, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can Language Models Resolve Real-World GitHub Issues? In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=VTF8yNQM66.
+<a id="ref-26-2"></a>
 
-Krippendorff K (2018) Content Analysis: An Introduction to Its Methodology, 4th edn. SAGE Publications.
+[26-2] ISO/IEC (2023) ISO/IEC 25059:2023 Software engineering—Systems and software Quality Requirements and Evaluation (SQuaRE)—Quality model for AI systems. https://www.iso.org/standard/80655.html.
 
-Liang P, Bommasani R, Lee T, et al. (2023) Holistic Evaluation of Language Models. Transactions on Machine Learning Research. https://openreview.net/forum?id=iO4LZibEqW.
+<a id="ref-26-3"></a>
 
-Liu X, Yu H, Zhang H, et al. (2024) AgentBench: Evaluating LLMs as Agents. In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=zAdUB0aCTQ.
+[26-3] Jimenez C E, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can Language Models Resolve Real-World GitHub Issues? In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=VTF8yNQM66.
 
-National Institute of Standards and Technology (2023) Artificial Intelligence Risk Management Framework 1.0. https://doi.org/10.6028/NIST.AI.100-1.
+<a id="ref-26-4"></a>
 
-Northcutt C G, Athalye A, Mueller J (2021) Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks. Advances in Neural Information Processing Systems 34. https://proceedings.neurips.cc/paper/2021/hash/f64eac11f2cd8f0efa196f8ad173178e-Abstract-round2.html.
+[26-4] Krippendorff K (2018) Content Analysis: An Introduction to Its Methodology, 4th edn. SAGE Publications.
 
-Raji I D, Smart A, White R N, et al. (2020) Closing the AI Accountability Gap: Defining an End-to-End Framework for Internal Algorithmic Auditing. In: Proceedings of FAT* 2020, pp 33–44. https://doi.org/10.1145/3351095.3372873.
+<a id="ref-26-5"></a>
 
-Zheng L, Chiang W L, Sheng Y, et al. (2023) Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. Advances in Neural Information Processing Systems 36.
+[26-5] Liang P, Bommasani R, Lee T, et al. (2023) Holistic Evaluation of Language Models. Transactions on Machine Learning Research. https://openreview.net/forum?id=iO4LZibEqW.
 
-Zhou S, Xu F F, Zhu H, et al. (2024) WebArena: A Realistic Web Environment for Building Autonomous Agents. In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=oKn9c6ytLx.
+<a id="ref-26-6"></a>
+
+[26-6] Liu X, Yu H, Zhang H, et al. (2024) AgentBench: Evaluating LLMs as Agents. In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=zAdUB0aCTQ.
+
+<a id="ref-26-7"></a>
+
+[26-7] National Institute of Standards and Technology (2023) Artificial Intelligence Risk Management Framework 1.0. https://doi.org/10.6028/NIST.AI.100-1.
+
+<a id="ref-26-8"></a>
+
+[26-8] Northcutt C G, Athalye A, Mueller J (2021) Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks. Advances in Neural Information Processing Systems 34. https://proceedings.neurips.cc/paper/2021/hash/f64eac11f2cd8f0efa196f8ad173178e-Abstract-round2.html.
+
+<a id="ref-26-9"></a>
+
+[26-9] Raji I D, Smart A, White R N, et al. (2020) Closing the AI Accountability Gap: Defining an End-to-End Framework for Internal Algorithmic Auditing. In: Proceedings of FAT* 2020, pp 33–44. https://doi.org/10.1145/3351095.3372873.
+
+<a id="ref-26-10"></a>
+
+[26-10] Zheng L, Chiang W L, Sheng Y, et al. (2023) Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. Advances in Neural Information Processing Systems 36.
+
+<a id="ref-26-11"></a>
+
+[26-11] Zhou S, Xu F F, Zhu H, et al. (2024) WebArena: A Realistic Web Environment for Building Autonomous Agents. In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=oKn9c6ytLx.

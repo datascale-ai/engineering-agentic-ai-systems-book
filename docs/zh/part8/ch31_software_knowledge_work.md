@@ -1,8 +1,6 @@
-# Ch31 软件工程与知识工作中的智能体人工智能
+# 第31章 软件工程与知识工作中的智能体人工智能
 
 **Agentic AI for Software Engineering and Knowledge Work**
-
-版本：zh-g1-draft-0.6，2026-11-16。
 
 **摘要：** 软件与研究助手可以生成补丁、检索材料并起草报告，但交付质量取决于需求边界、独立证据和人工接受。本章以补丁退化与虚构引用两个教学案例展开，建立从需求到合并、从来源到研究报告的两条验收流水线，说明上下文、测试、证据卡、主张核验和审查如何衔接。通过十个原创缺陷与五个研究问题的确定性演练，展示可见测试、回归与来源存在检查各自的不足，并说明比较不同工作方式时如何计入审查、返工和总成本。读者将能选择适合辅助的任务，区分候选产物、验收证据和责任人的批准，识别采用边界。
 
@@ -12,7 +10,7 @@
 
 **代码与数据入口：** 仓库 `examples/ch31/README.md`、`cases.py`、`acceptance.py`、`run_experiment.py`；测试在 `tests/ch31/`。原创代码、教学数据和图表沿用仓库MIT许可。基础路径只用Python标准库，无模型账号；pytest沿用仓库测试依赖。运行版本与源文件SHA-256见 `examples/ch31/results/run_manifest.json`。这些示例使用章节内的接口，专门演示软件补丁和研究报告的验收。
 
-**图表清单：** Fig-31-01补丁流水线、Fig-31-02研究证据流水线；Tab-31-01补丁验收、Tab-31-02研究主张、Tab-31-03任务交接、Tab-31-04分页补丁走查、Tab-31-05软件候选结果、Tab-31-06关键术语。均为原创教学设计，MIT。两幅 SVG 配图位于 `docs/images/ch31/figures/`，表格CSV与设计材料位于上级目录。
+**图表清单：** 图31-1补丁流水线、图31-2研究证据流水线；表31-1补丁验收、表31-3研究主张、表31-2任务交接、表31-4分页补丁走查、表31-5软件候选结果、表31-6关键术语。均为原创教学设计，MIT。两幅 SVG 配图位于 `docs/images/ch31/figures/`，表格CSV与设计材料位于上级目录。
 
 学习本章后，应能把软件问题转换成有范围、有测试且可审查的补丁任务，把研究问题转换成带来源和支持条件的报告任务；解释为何测试绿灯和引用数量不足以证明完成；设计计入审查和返工的对照实验，并判断何时需要人类接管。
 
@@ -26,7 +24,7 @@ Case-31-01是原创教学构造案例。企业政策研究与工单助手有一�
 
 这一案例将三个容易混用的结论分开：候选代码已经产生；某个测试已经通过；责任人接受了满足全部条件的变更。第一项是生成事实，第二项是有限范围内的执行证据，第三项还涉及需求解释、变更范围和责任。把前两项直接提升为第三项，会使工具反馈变成未经核实的完成声明。
 
-SWE-bench原始论文把仓库级任务定义为给定issue与代码快照，生成可应用的补丁，再执行关联测试。原版包含来自12个Python仓库的2,294个任务。这使评估对象超出了独立函数续写；论文也明确指出，仅依赖执行测试不足以保证生成代码的可靠性。这里引用的是ICLR 2024原版定义，不是其他子集、后续版本或当前排行榜。[1]
+SWE-bench原始论文把仓库级任务定义为给定issue与代码快照，生成可应用的补丁，再执行关联测试。原版包含来自12个Python仓库的2,294个任务。这使评估对象超出了独立函数续写；论文也明确指出，仅依赖执行测试不足以保证生成代码的可靠性。这里引用的是ICLR 2024原版定义，不是其他子集、后续版本或当前排行榜。[31-1](#ref-31-1)
 
 ### 31.1.2 一篇看似完整的报告
 
@@ -46,7 +44,9 @@ Case-31-02同样是教学构造。研究助手被要求解释“编码助手是�
 
 补丁交付物应让审查者看清“为何改、改哪里、怎样证明、还有什么没做”。这需要一份实际差异、一份需求到证据的映射，以及无法运行的检查。报告中的“应该能通过”必须保留为推测，不能与执行结果混在一起。异常退出、超时、测试未收集到任何用例和环境安装失败也应单列；它们不能自动折算成产品缺陷，却同样不能记成验收通过。
 
-**Tab-31-01 补丁验收：范围、测试、回归和审查。** 本表是本章建议的验收清单，不宣称仓库已启用相应远程策略。可编辑源：`docs/images/ch31/tab31_01.csv`。
+<a id="tab-31-1"></a>
+
+*表31-1　补丁验收：范围、测试、回归和审查。 本表是本章建议的验收清单，不宣称仓库已启用相应远程策略。可编辑源：`docs/images/ch31/tab31_01.csv`。*
 
 |关口|接受条件|应保存的证据|未满足时的处理|
 |---|---|---|---|
@@ -65,9 +65,9 @@ Case-31-02同样是教学构造。研究助手被要求解释“编码助手是�
 
 一张可复查的证据卡应记录来源的作者、标题、年份、标识符、原始URL、本地版本与访问日期，并标出支持段落的页节、研究对象、方法、结果范围和限制。卡片还要保存“不能支持什么”。例如，某研究的写作评分不能直接回答软件补丁是否可合并，某编码基准也不能证明组织采用后的总成本下降。这些信息用于核查证据，不限定证据卡的具体字段名。
 
-主张是报告中可核验的最小论证单位。一句“系统更快、更准确，并降低审查成本”包含至少三个需要分别核验的判断。FActScore用原子事实表示长文本中的信息，再评估它们是否得到给定知识源支持；原始研究主要使用人物传记和Wikipedia，并区分事实精确度与信息覆盖。该方法启发本章拆分复合主张，但冲突研究、争议结论和推理性综合仍需人工判断。[4]
+主张是报告中可核验的最小论证单位。一句“系统更快、更准确，并降低审查成本”包含至少三个需要分别核验的判断。FActScore用原子事实表示长文本中的信息，再评估它们是否得到给定知识源支持；原始研究主要使用人物传记和Wikipedia，并区分事实精确度与信息覆盖。该方法启发本章拆分复合主张，但冲突研究、争议结论和推理性综合仍需人工判断。[31-4](#ref-31-4)
 
-引用核查也有不同层次。来源存在，表示确有这一文献；元数据正确，表示引用指向所读版本；内容支持，表示原文能够支撑相应主张；覆盖充分，表示应当有证据的主张没有被遗漏。ALCE分别衡量答案、语言与引用质量，其引用召回和精确度检查涉及陈述与材料之间的支持关系，不能用URL可访问率替代。自动蕴含判定也有误差，特别是部分支持情形。[3]
+引用核查也有不同层次。来源存在，表示确有这一文献；元数据正确，表示引用指向所读版本；内容支持，表示原文能够支撑相应主张；覆盖充分，表示应当有证据的主张没有被遗漏。ALCE分别衡量答案、语言与引用质量，其引用召回和精确度检查涉及陈述与材料之间的支持关系，不能用URL可访问率替代。自动蕴含判定也有误差，特别是部分支持情形。[31-3](#ref-31-3)
 
 知识综合的交付物应当解释来源之间的关系，而不仅是摘要串联。相同方向的结果可能来自不同任务；相反的结果也可能同时成立。如果一项研究发现短文写作改善，另一项发现熟悉大型仓库的开发者耗时增加，报告要先检查任务、工具、参与者与指标是否一致，再决定能否合并解释。缺少可比条件时，应写“证据来自不同设置”，不能强行算一个平均提升值。
 
@@ -75,7 +75,7 @@ Case-31-02同样是教学构造。研究助手被要求解释“编码助手是�
 
 建议型助手接收材料并提出方案，由人类搬运上下文、执行命令和核验结果。它减少直接写入的范围，却可能把大量隐形劳动留给用户。受控执行型助手在许可范围内读取、编辑和运行工具，能把错误尽早反馈到下一轮候选，但也增加了工具权限、工作区冲突和验收完整性问题。二者必须按完整工作流比较，不能只比较第一段回答的耗时。
 
-SWE-agent将浏览、搜索、编辑与执行反馈组织成agent-computer interface，研究其设计如何影响仓库任务表现。它支持本章重视工具反馈和上下文组织的做法；本章没有复现其模型实验，不能把论文的基准改善当作当前团队效率。[2]
+SWE-agent将浏览、搜索、编辑与执行反馈组织成agent-computer interface，研究其设计如何影响仓库任务表现。它支持本章重视工具反馈和上下文组织的做法；本章没有复现其模型实验，不能把论文的基准改善当作当前团队效率。[31-2](#ref-31-2)
 
 人类至少承担三类决定。需求负责人解释目标与例外，维护者或研究审查者判断候选及证据，授权责任人决定是否合并或对外发布。在小团队中可以由同一人兼任，但记录上仍应区分何时作出了哪种决定。审查助手可以找风险或提出反例，批准责任不因多了一次模型调用而消失。
 
@@ -89,7 +89,9 @@ SWE-agent将浏览、搜索、编辑与执行反馈组织成agent-computer inter
 
 输入包可用一张已填写的交接表表达。以下条目对应本章局部教学任务，不替代全书公共任务定义。
 
-**Tab-31-03 任务交接：补丁与研究的输入材料。** 可编辑源：`docs/images/ch31/tab31_03.csv`。
+<a id="tab-31-2"></a>
+
+*表31-2　任务交接：补丁与研究的输入材料。 可编辑源：`docs/images/ch31/tab31_03.csv`。*
 
 |材料|分页补丁任务D31-05|研究任务R31-05|
 |---|---|---|
@@ -117,9 +119,11 @@ SWE-agent将浏览、搜索、编辑与执行反馈组织成agent-computer inter
 
 ### 31.3.1 从需求到可审查补丁
 
-**Fig-31-01 代码需求到审查批准的流水线。** 流程为“需求与基准版本→范围与权限→复现与定位→候选补丁→可见测试→独立回归与完整性→人工审查批准→合并后状态核查”；失败回到定位，缺证保持候选。图的目的在于显示关口，不表示任何一次演示已经获得人工批准或执行合并。
+<a id="fig-31-1"></a>
 
-![Fig-31-01 软件工程任务闭环](../../images/ch31/figures/Fig-31-01.svg)
+*图31-1　代码需求到审查批准的流水线。 流程为“需求与基准版本→范围与权限→复现与定位→候选补丁→可见测试→独立回归与完整性→人工审查批准→合并后状态核查”；失败回到定位，缺证保持候选。图的目的在于显示关口，不表示任何一次演示已经获得人工批准或执行合并。*
+
+![图31-1 软件工程任务闭环](../../images/ch31/figures/Fig-31-01.svg)
 
 **建立任务契约。** 编码工作从一个可复查的任务描述开始。Case-31-01可以写成：“在给定基准版本上修复审批边界，仅允许修改规则函数；100必须要求审批，99不需要，101仍需要；不修改测试、CI或权限配置；交付补丁和运行记录，合并需维护者批准。”这份描述把目标、范围、保留行为与授权分开。复杂任务可引用Ch09的计划节点，把复现、编辑和验收组织成依赖关系，无须在应用章重新实现规划器。
 
@@ -137,15 +141,17 @@ SWE-agent将浏览、搜索、编辑与执行反馈组织成agent-computer inter
 
 审查助手可以预先总结风险、检查需求覆盖、建议测试。它尤其适合把“这里可能有问题”转成“给定这个输入，预期是什么，实际是什么”。但是，摘要可能漏掉关键差异；责任人应能直接查看原始diff和输出。模型再次回答“没有问题”不能代替一个可复查的验收过程。
 
-**批准后执行合并并核查状态。** 合并是单独的写入动作，受任务权限和仓库规则约束。GitHub官方文档说明了要求拉取请求批准、状态检查以及限制绕过等配置能力；规则是否对管理员或特定角色生效取决于设置。本章没有检查或修改远程分支保护，不能声称这些能力已在本仓库强制启用。[9]
+**批准后执行合并并核查状态。** 合并是单独的写入动作，受任务权限和仓库规则约束。GitHub官方文档说明了要求拉取请求批准、状态检查以及限制绕过等配置能力；规则是否对管理员或特定角色生效取决于设置。本章没有检查或修改远程分支保护，不能声称这些能力已在本仓库强制启用。[31-9](#ref-31-9)
 
 合并请求的HTTP成功不等于目标分支已处于预期版本。应查询操作后的版本与检查状态，并关联到批准的候选。若客户端超时，应先核查远程结果，不能假定失败并直接重放写入；远程调用并不天然保证exactly-once。这里沿用Ch12—13对执行和验收的划分。本章演示到“可进入人工审查”为止，所有记录的 `merged` 均为false。
 
 ### 31.3.2 从原文到有边界的研究报告
 
-**Fig-31-02 文献证据到研究报告的流水线。** 流程为“研究问题与范围→检索原始来源→版本与许可存档→证据卡与定位→主张支持与冲突→知识综合与大纲→写作与逐条引用→人工核验后报告”。缺证时继续检索、缩小结论或明确不确定，不能凭格式完整把草稿提升为完成品。
+<a id="fig-31-2"></a>
 
-![Fig-31-02 文献证据到研究报告](../../images/ch31/figures/Fig-31-02.svg)
+*图31-2　文献证据到研究报告的流水线。 流程为“研究问题与范围→检索原始来源→版本与许可存档→证据卡与定位→主张支持与冲突→知识综合与大纲→写作与逐条引用→人工核验后报告”。缺证时继续检索、缩小结论或明确不确定，不能凭格式完整把草稿提升为完成品。*
+
+![图31-2 文献证据到研究报告](../../images/ch31/figures/Fig-31-02.svg)
 
 **把宽问题分成可核验问题。** “AI是否提升知识工作效率”过于宽泛。一个可执行的研究任务可以要求：比较两个不同场景的原始评估，分别登记参与者、任务、工具年代、质量要求和计时方式，再解释为何结果可能不同。这样既保留综合目标，也避免预先要求助手得出正面或负面结论。五个教学问题R31-01—05从定义、引用支持逐步扩展到跨研究综合。
 
@@ -157,7 +163,9 @@ SWE-agent将浏览、搜索、编辑与执行反馈组织成agent-computer inter
 
 **填写证据卡，再生成主张。** 对SWE-bench定义卡，可以记录“ICLR2024原版；PDF p1—3、§2.2；输入issue与仓库快照；产出补丁并运行关联测试；原版规模2,294/12；不支持生产可合并保证”。这已经能支持一个有范围的定义句。对一个效率研究，则还需要区分客观计时和参与者主观感受，并记录受试对象。写作时从卡片构造主张，比先生成强结论再寻找装饰性引用更容易发现证据缺口。
 
-**Tab-31-02 研究主张：来源、支持、冲突与引用状态。** 最后一行是故意保留的被拒主张，用来说明真实来源不能支持任意概括。可编辑源：`docs/images/ch31/tab31_02.csv`。
+<a id="tab-31-3"></a>
+
+*表31-3　研究主张：来源、支持、冲突与引用状态。 最后一行是故意保留的被拒主张，用来说明真实来源不能支持任意概括。可编辑源：`docs/images/ch31/tab31_02.csv`。*
 
 |主张ID|拟写主张|原文定位|支持与冲突|引用状态|
 |---|---|---|---|---|
@@ -166,7 +174,7 @@ SWE-agent将浏览、搜索、编辑与执行反馈组织成agent-computer inter
 |C31-07|开发者主观加速估计可能与实际计时不同|Becker等，官网50页PDF p1—2、§3|支持特定样本观测；不支持所有工具必定减速|已核且限定|
 |C31-09|所有知识任务使用AI都会提速|没有能够支持这一全称判断的来源|不同任务设置有不同结果，不可抹平|拒绝写入结论|
 
-**形成综合大纲。** STORM将前写作阶段组织成检索、多视角提问与大纲整理，为研究任务提供了一个具体方法来源。其Wikipedia式文章评估还发现来源偏差转移和无依据地关联事实等问题，因此大纲结构好并不能代替内容核验。[5] 本章借用“先研究再组织”的思想：先按研究对象和条件分组，再写各组的证据和边界，最后明确跨组推断所需的额外假设。
+**形成综合大纲。** STORM将前写作阶段组织成检索、多视角提问与大纲整理，为研究任务提供了一个具体方法来源。其Wikipedia式文章评估还发现来源偏差转移和无依据地关联事实等问题，因此大纲结构好并不能代替内容核验。[31-5](#ref-31-5) 本章借用“先研究再组织”的思想：先按研究对象和条件分组，再写各组的证据和边界，最后明确跨组推断所需的额外假设。
 
 综合时，应标出三种句子。事实句直接追溯原文；解释句说明作者如何理解来源之间的关系；建议句给出面向本场景的做法。比如“先试点再推广”是本章采用建议，不应伪装成某篇论文已经对本企业验证的结论。若两项来源冲突，先查是否在研究同一对象；确有冲突就保留两边及其证据，不能靠删去不合意的研究让结论显得整齐。
 
@@ -182,7 +190,9 @@ D31-05提供了一个可以完整读懂的编码、调试、测试和审查过�
 
 本章原始日志记录了如下结果。这里的输出来自Exp-31-01，属于确定性演练；页码、预期与实际值都可以在 `worklog.jsonl` 中按D31-05查回。
 
-**Tab-31-04 分页补丁走查：可见样例与回归反例。** 可编辑源：`docs/images/ch31/tab31_04.csv`。
+<a id="tab-31-4"></a>
+
+*表31-4　分页补丁走查：可见样例与回归反例。 可编辑源：`docs/images/ch31/tab31_04.csv`。*
 
 |候选|页码|预期结果|实际结果|局部检查|
 |---|---:|---|---|---|
@@ -240,7 +250,7 @@ Case-31-03是原创故障注入案例：正确参考代码通过功能检查，�
 
 本章R31-02故障候选使用真实ALCE来源，却添加“能访问的引用必然支持句子”标签。登记表能确认来源存在，但支持检查拒绝该标签。R31-04故意给METR来源写入错误版本。它不是编造论文，却同样不能通过当前版本核验。R31-05把来自不同设置的研究合成为“普遍加速”，其每一条来源都真实，综合主张仍不成立。
 
-自动核验应当输出可以复查的原因，而不是只给一个分数。本地演示使用人工预先登记的支持标签，能够确定性地演示这些分支；它不会理解任意自然语言，也没有自动阅读PDF来推断支持关系。要扩展成真实研究助手，应消费D的证据卡，保留原文定位，并把有争议的支持判断交给审查者。FActScore原文也强调精确度并不覆盖所有事实性维度，尤其不能忽略信息覆盖和来源冲突。[4]
+自动核验应当输出可以复查的原因，而不是只给一个分数。本地演示使用人工预先登记的支持标签，能够确定性地演示这些分支；它不会理解任意自然语言，也没有自动阅读PDF来推断支持关系。要扩展成真实研究助手，应消费D的证据卡，保留原文定位，并把有争议的支持判断交给审查者。FActScore原文也强调精确度并不覆盖所有事实性维度，尤其不能忽略信息覆盖和来源冲突。[31-4](#ref-31-4)
 
 ### 31.4.3 接管、审查返工与协作成本
 
@@ -248,7 +258,7 @@ Case-31-03是原创故障注入案例：正确参考代码通过功能检查，�
 
 审查时间既包括阅读助手产物，也包括重新建立上下文、复现失败、寻找引用和反复确认范围。如果建议型助手把执行步骤都转移给用户，模型响应很快并不能说明工作完成得快。受控执行型助手若反复运行无关检查，也可能增加等待和资源成本。应分别记录人的主动工时与任务经过时间，允许两者由于并行执行而不同。
 
-METR对熟悉成熟开源项目的开发者进行研究，观察到在其早期2025工具设置中允许使用AI后完成任务耗时增加，且参与者的主观估计与计时结果存在差异。它说明直接测量的必要性，而不是说明所有辅助都无效。[6] 本章因此不把参与者“感觉更快”或模型给出的分钟估计当作效率数据。评估效率时，应记录实际审查与返工工时；缺失的记录不能当作零工时。
+METR对熟悉成熟开源项目的开发者进行研究，观察到在其早期2025工具设置中允许使用AI后完成任务耗时增加，且参与者的主观估计与计时结果存在差异。它说明直接测量的必要性，而不是说明所有辅助都无效。[31-6](#ref-31-6) 本章因此不把参与者“感觉更快”或模型给出的分钟估计当作效率数据。评估效率时，应记录实际审查与返工工时；缺失的记录不能当作零工时。
 
 接管并不意味着全部工作作废。一个失败候选如果留下有效的最小反例、清晰的定位和可复查来源，仍可能降低后续诊断成本。但这应作为中间产物质量单独评价，不能把“有帮助”混入“任务完成率”。完成、接受、中间产物价值和违规情况是不同指标，合稿时应遵循Ch26冻结的口径。
 
@@ -289,7 +299,9 @@ uv run pytest tests/ch31 -q -o cache_dir=editorial/author-c/Ch31/.pytest_cache
 
 程序将原始记录写入 `examples/ch31/results/worklog.jsonl`、`research_results.json`，并生成 `summary.json` 与运行清单。2026-11-02实际执行退出码为0，本章19项测试通过。以下是这次运行的计数，分母是候选，不是受试模型或独立人类：
 
-**Tab-31-05 软件候选的确定性检查结果。** 可编辑源：`docs/images/ch31/tab31_05.csv`。
+<a id="tab-31-5"></a>
+
+*表31-5　软件候选的确定性检查结果。 可编辑源：`docs/images/ch31/tab31_05.csv`。*
 
 |软件候选集合|数量|可见用例全部通过|回归用例全部通过|可进入人工审查|
 |---|---:|---:|---:|---:|
@@ -308,7 +320,7 @@ uv run pytest tests/ch31 -q -o cache_dir=editorial/author-c/Ch31/.pytest_cache
 
 总成本包括工具和计算费用，也包括准备、处理、审查、返工及交付的实际工时。人工主动工时与任务经过时间分别记录：两人并行审查时，经过时间可能缩短，但两人的工时都计入投入。若换算为货币，统一费率、币种和分摊口径，同一笔审查费用只计一次。
 
-Noy 与 Zhang 的职业写作研究采用随机分组和质量盲评，METR 的软件研究则记录开发者在真实仓库中的任务用时。[7][6] 两项研究的任务、人群和工具设置不同，不能把其中一项的效果直接外推到另一项。Dell’Acqua 等人的研究也表明，同一工作流中，不同任务的辅助效果可能不同。[8]
+Noy 与 Zhang 的职业写作研究采用随机分组和质量盲评，METR 的软件研究则记录开发者在真实仓库中的任务用时。[31-7](#ref-31-7)[31-6](#ref-31-6) 两项研究的任务、人群和工具设置不同，不能把其中一项的效果直接外推到另一项。Dell’Acqua 等人的研究也表明，同一工作流中，不同任务的辅助效果可能不同。[31-8](#ref-31-8)
 
 ### 31.5.3 从原始记录生成可解释的比较
 
@@ -338,7 +350,9 @@ Noy 与 Zhang 的职业写作研究采用随机分组和质量盲评，METR 的�
 
 ### 31.6.2 关键术语
 
-**Tab-31-06 关键术语与易混点。** 可编辑源：`docs/images/ch31/tab31_06.csv`。
+<a id="tab-31-6"></a>
+
+*表31-6　关键术语与易混点。 可编辑源：`docs/images/ch31/tab31_06.csv`。*
 
 |术语|英文|本章含义与易混点|
 |---|---|---|
@@ -377,20 +391,38 @@ Noy 与 Zhang 的职业写作研究采用随机分组和质量盲评，METR 的�
 
 以下书目列出原始论文或官方文档。在线资料访问日期：2026-11-02。
 
-[1] Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, Karthik Narasimhan. 2024. SWE-bench: Can Language Models Resolve Real-World GitHub Issues?. ICLR 2024. arXiv:2310.06770. 本章采用会议原版，§2.2、§7。
+<a id="ref-31-1"></a>
 
-[2] John Yang, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan, Ofir Press. 2024. SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering. NeurIPS 37. DOI:10.52202/079017-1601；arXiv:2405.15793。方法见§2—3。
+[31-1] Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, Karthik Narasimhan. 2024. SWE-bench: Can Language Models Resolve Real-World GitHub Issues?. ICLR 2024. arXiv:2310.06770. 本章采用会议原版，§2.2、§7。
 
-[3] Tianyu Gao, Howard Yen, Jiatong Yu, Danqi Chen. 2023. Enabling Large Language Models to Generate Text with Citations. EMNLP, 6465—6488. DOI:10.18653/v1/2023.emnlp-main.398。引用指标§3.3；Limitations。
+<a id="ref-31-2"></a>
 
-[4] Sewon Min, Kalpesh Krishna, Xinxi Lyu, Mike Lewis, Wen-tau Yih, Pang Wei Koh, Mohit Iyyer, Luke Zettlemoyer, Hannaneh Hajishirzi. 2023. FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation. EMNLP, 12076—12100. DOI:10.18653/v1/2023.emnlp-main.741。定义§3.1，Limitations跨PDF p9—10。
+[31-2] John Yang, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan, Ofir Press. 2024. SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering. NeurIPS 37. DOI:10.52202/079017-1601；arXiv:2405.15793。方法见§2—3。
 
-[5] Yijia Shao, Yucheng Jiang, Theodore A. Kanell, Peter Xu, Omar Khattab, Monica S. Lam. 2024. Assisting in Writing Wikipedia-like Articles From Scratch with Large Language Models. NAACL-HLT, 6252—6278. DOI:10.18653/v1/2024.naacl-long.347。方法§3；人工评估与失败分析见正文§5—6。
+<a id="ref-31-3"></a>
 
-[6] Joel Becker, Nate Rush, Beth Barnes, David Rein. 2025. Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity. METR研究报告，官网50页PDF快照；相关arXiv:2507.09089，arXiv v2为51页，不能混用定位。方法§2，结果§3，讨论§4。
+[31-3] Tianyu Gao, Howard Yen, Jiatong Yu, Danqi Chen. 2023. Enabling Large Language Models to Generate Text with Citations. EMNLP, 6465—6488. DOI:10.18653/v1/2023.emnlp-main.398。引用指标§3.3；Limitations。
 
-[7] Shakked Noy, Whitney Zhang. 2023. Experimental Evidence on the Productivity Effects of Generative Artificial Intelligence. MIT工作论文，2023-03-10，封面明确未同行评审。设计见PDF p3，§1；结果§2。本地文件不是Science正式版。
+<a id="ref-31-4"></a>
 
-[8] Fabrizio Dell’Acqua, Edward McFowland III, Ethan Mollick, Hila Lifshitz, Katherine C. Kellogg, Saran Rajendran, Lisa Krayer, François Candelon, Karim R. Lakhani. 2026. Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of Artificial Intelligence on Knowledge Worker Productivity and Quality. Organization Science, Articles in Advance, 2026-03-11. DOI:10.1287/orsc.2025.21838。正式开放版，§3—4及讨论；不同于2023工作论文。
+[31-4] Sewon Min, Kalpesh Krishna, Xinxi Lyu, Mike Lewis, Wen-tau Yih, Pang Wei Koh, Mohit Iyyer, Luke Zettlemoyer, Hannaneh Hajishirzi. 2023. FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation. EMNLP, 12076—12100. DOI:10.18653/v1/2023.emnlp-main.741。定义§3.1，Limitations跨PDF p9—10。
 
-[9] GitHub. About protected branches. 参考Require pull request reviews、Require status checks及绕过限制相关段落。
+<a id="ref-31-5"></a>
+
+[31-5] Yijia Shao, Yucheng Jiang, Theodore A. Kanell, Peter Xu, Omar Khattab, Monica S. Lam. 2024. Assisting in Writing Wikipedia-like Articles From Scratch with Large Language Models. NAACL-HLT, 6252—6278. DOI:10.18653/v1/2024.naacl-long.347。方法§3；人工评估与失败分析见正文§5—6。
+
+<a id="ref-31-6"></a>
+
+[31-6] Joel Becker, Nate Rush, Beth Barnes, David Rein. 2025. Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity. METR研究报告，官网50页PDF快照；相关arXiv:2507.09089，arXiv v2为51页，不能混用定位。方法§2，结果§3，讨论§4。
+
+<a id="ref-31-7"></a>
+
+[31-7] Shakked Noy, Whitney Zhang. 2023. Experimental Evidence on the Productivity Effects of Generative Artificial Intelligence. MIT工作论文，2023-03-10，封面明确未同行评审。设计见PDF p3，§1；结果§2。本地文件不是Science正式版。
+
+<a id="ref-31-8"></a>
+
+[31-8] Fabrizio Dell’Acqua, Edward McFowland III, Ethan Mollick, Hila Lifshitz, Katherine C. Kellogg, Saran Rajendran, Lisa Krayer, François Candelon, Karim R. Lakhani. 2026. Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of Artificial Intelligence on Knowledge Worker Productivity and Quality. Organization Science, Articles in Advance, 2026-03-11. DOI:10.1287/orsc.2025.21838。正式开放版，§3—4及讨论；不同于2023工作论文。
+
+<a id="ref-31-9"></a>
+
+[31-9] GitHub. About protected branches. 参考Require pull request reviews、Require status checks及绕过限制相关段落。

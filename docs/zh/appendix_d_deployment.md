@@ -6,7 +6,7 @@
 
 **关键词**　部署档位（deployment tier）；验收（acceptance）；灰度（canary rollout）；回滚（rollback）；退役（decommissioning）；责任交接（handoff）。
 
-主责学生 E，正式姓名、单位和适用声明随全书确认。篇幅预算约 7 个等效出版页，实际页数待模板试排。原创示例、代码与夹具沿用仓库 MIT 许可；无真实业务或个人数据。方法前提见 [Ch30](part7/ch30_production_governance.md)、[Ch33](part8/ch33_enterprise_adoption.md)、[Ch36](part9/ch36_reference_implementation.md) 和 [Ch37](part9/ch37_agent_testing.md)；发布流程由 [Ch39](part9/ch39_deployment_continuous_delivery.md) 统一衔接。本附录当前为中文初稿，F 的独立复核另行记录。
+原创示例、代码与夹具沿用仓库 MIT 许可；无真实业务或个人数据。方法前提见 [Ch30](part7/ch30_production_governance.md)、[Ch33](part8/ch33_enterprise_adoption.md)、[Ch36](part9/ch36_reference_implementation.md) 和 [Ch37](part9/ch37_agent_testing.md)；发布流程由 [Ch39](part9/ch39_deployment_continuous_delivery.md) 统一衔接。独立复核状态随具体记录保留，不从作者自检推定。
 
 ## D.1 怎样使用部署档位与验收记录
 
@@ -28,6 +28,16 @@
 | 独立复核 | F 待复核；非作者独立复现待安排 | 作者自检、团队批准、独立复现分别记录 |
 
 ## D.2 三种部署档位
+
+这里的档位描述架构能力，第39章的local/test/staging描述环境阶段。两者按下表交叉记录，不能相互代替。
+
+| 架构档位 | local开发 | test测试 | staging预发布 |
+| --- | --- | --- | --- |
+| 单机 | 最小闭环与固定夹具 | 隔离副本、故障与恢复测试 | 同制品演练；单机不自动具备容灾能力 |
+| 队列worker | 可用本地替身解释协议 | 验证领取、重投递、接管与持久身份 | 在目标队列、存储与网络条件下重新验收 |
+| 多租户 | 合成身份只解释边界 | 独立测试身份、数据、配额与恢复路径 | 使用真实受控身份与隔离配置验证；不能沿用夹具结论 |
+
+这些单元格描述应检查的能力，不是声称本书已验证了九种环境组合。
 
 ### D.2.1 单机：先把状态和作用解释清楚
 

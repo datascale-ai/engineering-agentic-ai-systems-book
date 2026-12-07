@@ -1,4 +1,4 @@
-# 第27章 基准评测、性能剖析与容量规划
+# 第27章 基准测试、性能分析与容量规划
 
 ## 摘要
 
@@ -70,11 +70,11 @@
 
 人工审批时间属于业务周转时间。容量报告可以分别给出系统主动处理时间、系统排队时间和人工等待时间，使技术优化与流程优化各自有明确对象。
 
+<a id="fig-27-1"></a>
+
+*图27-1　智能体任务端到端时间分解*
 ![智能体任务端到端调用瀑布图，展示调度等待、模型调用、检索、并行工具、验证、状态写入、传输和呈现，并区分服务时间与等待时间](../../images/part7/fig_27_01_end_to_end_waterfall-ZH.png)
 
-
-
-*图 27-1：智能体任务端到端时间分解*
 
 ### 27.2.3 模型、检索、工具与平台时间
 
@@ -140,7 +140,9 @@
 
 负载升高时同时观察成功吞吐、P50、P95、P99、队列长度、等待时间、错误率和资源利用率。吞吐停止增长而延迟继续升高，通常表示系统已经越过有效容量。
 
-*表 27-1：负载档位与主要观察目标*
+<a id="tab-27-1"></a>
+
+*表27-1　负载档位与主要观察目标*
 
 | 档位 | 相对预计峰值 | 主要目的 | 重点信号 |
 | --- | ---: | --- | --- |
@@ -236,15 +238,17 @@
 
 单看吞吐曲线容易误判。应将负载、成功吞吐、P95延迟、错误率和队列长度放在同一时间轴或同一负载横轴上。当到达率继续上升、成功吞吐趋平、P95和错误率明显上升时，系统接近或越过容量拐点。
 
+<a id="fig-27-2"></a>
+
+*图27-2　负载、成功吞吐、P95延迟与错误率的联合容量曲线*
 ![不同负载水平下的成功吞吐、P95延迟和错误率曲线，标出线性区、排队区、饱和点和保护区](../../images/part7/fig_27_02_load_capacity_curves-ZH.png)
 
 
-
-*图 27-2：负载、成功吞吐、P95延迟与错误率的联合容量曲线*
-
 建议运行上限通常低于实验饱和点，以吸收流量波动、故障和外部服务抖动。余量大小由业务期限、扩容速度和风险决定，不能简单固定为某个百分比。
 
-*表 27-2：常见瓶颈信号与验证实验*
+<a id="tab-27-2"></a>
+
+*表27-2　常见瓶颈信号与验证实验*
 
 | 候选瓶颈 | 主要信号 | 验证方法 | 可能措施 |
 | --- | --- | --- | --- |
@@ -274,7 +278,9 @@
 
 质量、延迟和成本需要在同一任务集与预算上比较。一个低成本候选若成功率更低，可能具有更高的每成功任务成本；一个高质量候选若调用过多，也可能超出业务可接受范围。
 
-*表 27-3：每成功任务成本的报告口径*
+<a id="tab-27-3"></a>
+
+*表27-3　每成功任务成本的报告口径*
 
 | 成本项 | 统计范围 | 分配方法 | 注意事项 |
 | --- | --- | --- | --- |
@@ -323,7 +329,9 @@
 
 模型先用低负载测量建立单任务资源需求，再用混合负载校正竞争效应。估算结果必须由阶梯与突发实验验证，偏差返回模型参数。容量规划因此是“估算—测试—修正”的循环。
 
-*表 27-4：容量规划的核心输入与输出*
+<a id="tab-27-4"></a>
+
+*表27-4　容量规划的核心输入与输出*
 
 | 类别 | 核心字段 | 来源 |
 | --- | --- | --- |
@@ -374,7 +382,9 @@ profiling_report.md 汇总环境、时间分解、负载曲线、瓶颈证据、
 
 ### 27.6.3 性能报告使用统一结构
 
-*表 27-5：性能剖析报告的建议结构*
+<a id="tab-27-5"></a>
+
+*表27-5　性能剖析报告的建议结构*
 
 | 部分 | 主要内容 | 关键证据 |
 | --- | --- | --- |
@@ -429,26 +439,50 @@ profiling_report.md 汇总环境、时间分解、负载曲线、瓶颈证据、
 
 ## 参考文献
 
-Barroso L A, Clidaras J, Hölzle U (2013) The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines, 2nd edn. Morgan & Claypool. https://doi.org/10.2200/S00516ED2V01Y201306CAC024.
+<a id="ref-27-1"></a>
 
-Dean J, Barroso L A (2013) The Tail at Scale. Communications of the ACM 56(2):74–80. https://doi.org/10.1145/2408776.2408794.
+[27-1] Barroso L A, Clidaras J, Hölzle U (2013) The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines, 2nd edn. Morgan & Claypool. https://doi.org/10.2200/S00516ED2V01Y201306CAC024.
 
-Gregg B (2020) Systems Performance: Enterprise and the Cloud, 2nd edn. Addison-Wesley.
+<a id="ref-27-2"></a>
 
-Gunther N J (2007) Guerrilla Capacity Planning: A Tactical Approach to Planning for Highly Scalable Applications and Services. Springer. https://doi.org/10.1007/978-3-540-31010-5.
+[27-2] Dean J, Barroso L A (2013) The Tail at Scale. Communications of the ACM 56(2):74–80. https://doi.org/10.1145/2408776.2408794.
 
-Jain R (1991) The Art of Computer Systems Performance Analysis. Wiley.
+<a id="ref-27-3"></a>
 
-Kleppmann M (2017) Designing Data-Intensive Applications. O'Reilly Media.
+[27-3] Gregg B (2020) Systems Performance: Enterprise and the Cloud, 2nd edn. Addison-Wesley.
 
-Kreps J (2014) Questioning the Lambda Architecture. O'Reilly Radar. https://www.oreilly.com/radar/questioning-the-lambda-architecture/.
+<a id="ref-27-4"></a>
 
-Little J D C (1961) A Proof for the Queuing Formula L = λW. Operations Research 9(3):383–387. https://doi.org/10.1287/opre.9.3.383.
+[27-4] Gunther N J (2007) Guerrilla Capacity Planning: A Tactical Approach to Planning for Highly Scalable Applications and Services. Springer. https://doi.org/10.1007/978-3-540-31010-5.
 
-Menasce D A, Almeida V A F, Dowdy L W (2004) Performance by Design: Computer Capacity Planning by Example. Prentice Hall.
+<a id="ref-27-5"></a>
 
-NIST (2011) The NIST Definition of Cloud Computing. Special Publication 800-145. https://doi.org/10.6028/NIST.SP.800-145.
+[27-5] Jain R (1991) The Art of Computer Systems Performance Analysis. Wiley.
 
-Schroeder B, Wierman A, Harchol-Balter M (2006) Open Versus Closed: A Cautionary Tale. In: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and Implementation, pp 239–252. https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale.
+<a id="ref-27-6"></a>
 
-Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley.
+[27-6] Kleppmann M (2017) Designing Data-Intensive Applications. O'Reilly Media.
+
+<a id="ref-27-7"></a>
+
+[27-7] Kreps J (2014) Questioning the Lambda Architecture. O'Reilly Radar. https://www.oreilly.com/radar/questioning-the-lambda-architecture/.
+
+<a id="ref-27-8"></a>
+
+[27-8] Little J D C (1961) A Proof for the Queuing Formula L = λW. Operations Research 9(3):383–387. https://doi.org/10.1287/opre.9.3.383.
+
+<a id="ref-27-9"></a>
+
+[27-9] Menasce D A, Almeida V A F, Dowdy L W (2004) Performance by Design: Computer Capacity Planning by Example. Prentice Hall.
+
+<a id="ref-27-10"></a>
+
+[27-10] NIST (2011) The NIST Definition of Cloud Computing. Special Publication 800-145. https://doi.org/10.6028/NIST.SP.800-145.
+
+<a id="ref-27-11"></a>
+
+[27-11] Schroeder B, Wierman A, Harchol-Balter M (2006) Open Versus Closed: A Cautionary Tale. In: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and Implementation, pp 239–252. https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale.
+
+<a id="ref-27-12"></a>
+
+[27-12] Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley.

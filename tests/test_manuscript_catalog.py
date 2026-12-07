@@ -1,0 +1,131 @@
+"""Check reader-facing cross references and generated whole-book material."""
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def catalog_module():
+    path = ROOT / 'scripts/book_catalog.py'
+    assert path.exists(), 'whole-book catalog checker is missing'
+    spec = importlib.util.spec_from_file_location('book_catalog', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_catalog_covers_every_chapter_and_matches_generated_pages():
+    book = catalog_module()
+    records = book.collect(ROOT)
+    assert [item['number'] for item in records] == list(range(1, 40))
+    assert all(item['references'] for item in records)
+    assert all(item['figures'] for item in records)
+    assert all(item['tables'] for item in records)
+    assert book.validate(ROOT, records) == []
+    assert book.check_generated(ROOT, records) == []
+
+
+def test_broken_citation_is_reported_instead_of_silently_omitted():
+    book = catalog_module()
+    assert any('ref-8-99' in error for error in book.citation_errors(
+        '第8章', '[8-99](#ref-8-99)\n<a id="ref-8-1"></a>\n[8-1] Known source'))
+
+
+def test_nonbibliographic_footnote_and_code_are_not_treated_as_references():
+    book = catalog_module()
+    source = '正文[^note]\n\n[^note]: 一般解释\n\n```text\n[8-99](#ref-8-99)\n```\n'
+    assert book.citation_errors('说明页', source) == []
+
+
+def test_missing_chapter_fails_loudly(tmp_path):
+    book = catalog_module()
+    (tmp_path / 'docs/zh').mkdir(parents=True)
+    with pytest.raises(ValueError, match='39'):
+        book.collect(tmp_path)
+
+
+def test_new_public_materials_are_substantive_and_have_no_placeholder():
+    for filename in ('reader_guide.md', 'abbreviations.md', 'appendix_e_config.md', 'appendix_f_security.md'):
+        text = (ROOT / 'docs/zh' / filename).read_text()
+        assert '写作占位' not in text
+        assert '占位页' not in text
+        assert len(text) > 1200
+
+
+def test_interface_registry_matches_source_schema_declarations():
+    import json
+    registry = json.loads((ROOT / 'manuscript_metadata/interfaces.json').read_text())
+    assert len(registry['interfaces']) == 6
+    for item in registry['interfaces']:
+        schema = json.loads((ROOT / item['source']).read_text())
+        assert item['title'] == schema.get('title')
+        assert item['schema_id'] == schema.get('$id')
+        assert item['required'] == schema.get('required', [])
+        assert item['version_constraint'] == schema.get('properties', {}).get('schema_version')
+
+
+def test_appendix_event_example_is_valid_against_its_declared_schema():
+    import json
+    import re
+    import jsonschema
+    appendix = (ROOT / 'docs/zh/appendix_c_schemas.md').read_text()
+    sample = json.loads(re.search(r'```json\n(.*?)\n```', appendix, re.S)[1])
+    schema = json.loads((ROOT / 'examples/ch23/event_schema.json').read_text())
+    jsonschema.validate(sample, schema)
+    invalid = dict(sample, schema_version='invented-v99')
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(invalid, schema)
+
+
+def test_generated_page_drift_is_reported(tmp_path):
+    book = catalog_module()
+    records = book.collect(ROOT)
+    for filename, content in book.generated(records).items():
+        path = tmp_path / filename
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+    assert book.check_generated(tmp_path, records) == []
+    (tmp_path / 'docs/zh/figures_tables.md').write_text('# Stale index\n')
+    assert len(book.check_generated(tmp_path, records)) == 1
+    assert 'figures_tables.md' in book.check_generated(tmp_path, records)[0]
+
+
+def test_relocated_caption_links_keep_the_original_asset_target():
+    book = catalog_module()
+    source = '[数据](../../images/ch09/Tab-09-01.csv) 与 [来源](#ref-9-1)'
+    assert book.relocated_links(source, 'part3/ch09_task_decomposition_planning.md') == (
+        '[数据](../images/ch09/Tab-09-01.csv) 与 '
+        '[来源](part3/ch09_task_decomposition_planning.md#ref-9-1)')
+
+
+def test_chapters_have_only_one_reader_caption_per_exhibit():
+    import re
+    book = catalog_module()
+    for chapter in book.collect(ROOT):
+        source = book.without_code((ROOT / chapter['file']).read_text())
+        assert not re.search(r'^\*{1,2}[图表]\d+-\d+[ ：:]', source, re.M), chapter['file']
+        assert not re.search(r'[图表]\d+-0\d', source), chapter['file']
+
+
+def test_svg_internal_figure_numbers_match_the_reader_caption():
+    import re
+    from xml.etree import ElementTree
+    book = catalog_module()
+    for chapter in book.collect(ROOT):
+        for figure in chapter['figures']:
+            path = ROOT / figure['asset']
+            if path.suffix != '.svg':
+                continue
+            visible = ' '.join(ElementTree.parse(path).getroot().itertext())
+            for ch, n in re.findall(r'(?:Fig[-. ]*|图)(\d+)[-.](\d+)', visible):
+                assert (int(ch), int(n)) == tuple(map(int, figure['id'].split('-')[1:])), str(path)
+
+
+def test_citation_conversion_does_not_turn_code_arrays_into_links():
+    book = catalog_module()
+    bad = '`[31-4](#ref-31-4)`\n<a id="ref-31-4"></a>'
+    assert 'inline code' in book.citation_errors('case', bad)[0]
+    text = (ROOT / 'docs/zh/part8/ch31_software_knowledge_work.md').read_text()
+    assert '`[31-4](#ref-31-4)`' not in text
