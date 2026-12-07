@@ -1,4 +1,5 @@
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
 
@@ -7,6 +8,19 @@ STUDY=ROOT/'examples/student_b/studies/deepseek_2026-12-02'
 spec=importlib.util.spec_from_file_location('score_student_b',ROOT/'examples/student_b/analyze_model_studies.py')
 score=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(score)
+
+
+def test_frozen_study_bytes_survive_repository_checkout():
+    frozen = json.loads((STUDY/'frozen_hashes.json').read_text(encoding='utf-8'))
+    for name, digest in frozen.items():
+        assert hashlib.sha256((STUDY/name).read_bytes()).hexdigest() == digest, name
+    assert hashlib.sha256((STUDY/'responses.jsonl').read_bytes()).hexdigest() == (STUDY/'responses.sha256').read_text().strip()
+    for name, digest in json.loads((STUDY/'runner_hashes.json').read_text()).items():
+        assert hashlib.sha256((ROOT/'examples/student_b'/name).read_bytes()).hexdigest() == digest, name
+    cpu = ROOT/'examples/student_b/studies/cpu_2026-12-02'
+    for name, digest in json.loads((cpu/'source_hashes.json').read_text()).items():
+        path = cpu/name if name.endswith('.jsonl') else ROOT/'examples/student_b'/name
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, name
 
 
 def test_verifier_rejects_duplicate_or_disallowed_assignment():
