@@ -2,8 +2,6 @@
 
 **Runtime Engineering and Interaction Infrastructure**
 
-**篇页数预算：** 130 个等效出版页，其中 Ch22 占 32 页、Ch23 占 30 页、Ch24 占 34 页、Ch25 占 34 页，均含图表、案例、实验卡、练习与参考文献。本篇拟定主笔为 Xuhong Cao，内部执笔学生 F，独立审稿学生 A，其中 Ch24 样章另由学生 C 复核副作用、学生 A 复核测量口径。
-
 ## 从离线控制循环到生产级智能体底座
 
 前五篇依次解决了单步模型交互、任务规划与工具行动、工作与长期记忆以及多智能体组织协作问题。然而，一个在单线程原型中表现良好的智能体进入多用户并发、长时跨会话、流式输出和实时音视频交互的现实环境后，系统失效往往不再源于模型不够聪明，而是源于包围在模型外部的**运行时底座**失控。近年来多份开源工程报告——包括 DeepSeek 开源的插件化运行时 DeepSeek Harness、Anthropic 关于长程智能体底座的工程总结以及 OpenAI 关于 Harness Engineering 的实践报告——不约而同地收敛到同一条公式：
@@ -18,37 +16,29 @@ $$\text{Agent} = \text{Model (Cognition)} + \text{Harness (Runtime Infrastructur
 
 | 章节 | 预算 | 核心问题与读完应能完成的工作 | 向下游交付的公共产物 |
 | --- | ---: | --- | --- |
-| [Ch22 智能体编排与执行运行时](ch22_orchestration_runtime.md) | 32 页 | 将任务图落实为有资源边界的异步运行时；掌握 DAG 调度、有界公平队列、租户隔离、worker 租约接管与控制面取消 | 运行时分层契约、`async_runtime.py`、`runtime_config.yaml` 与负载报告 |
-| [Ch23 会话、事件与状态机](ch23_sessions_events_state.md) | 30 页 | 将长会话建模为显式状态机与追加式事件日志；实现确定性归约器、快照加增量回放、v1 到 v2 模式升级与零重复副作用重连 | `session_state_machine.yaml`、`event_schema.json`、`session_replay.py`（送入附录 C） |
-| [Ch24 流式流水线、流量控制与用户打断](ch24_streaming_interrupts.md) | 34 页 | **提案指定样章**。设计多通道增量流、高低水位背压缓冲、带外取消传播、`generation_id` 围栏与五时间点打断延迟评测 | `stream_interrupt_demo.py`、`realtime_sse_benchmark.py`、`live_api_sse_benchmark.py`、样章验收清单与模拟尾延迟图 |
-| [Ch25 多模态交互与实时协调](ch25_multimodal_realtime.md) | 34 页 | 统一文本、语音、视觉、文件与传感器五类模态进入共享状态；区分事件时间与接收时间，处理增量转写修订、重叠轮次与优雅降级 | `multimodal_event_schema.json`、`media_sync_cases.jsonl`、`degradation_matrix.md` |
+| [Ch22 智能体编排与执行运行时](ch22_orchestration_runtime.md) | 32 页 | 将任务图落实为有资源边界的异步运行时；掌握 DAG 调度、有界公平队列、租户隔离、worker 租约接管与控制面取消 | 运行时分层契约、资源配置与负载判据 |
+| [Ch23 会话、事件与状态机](ch23_sessions_events_state.md) | 30 页 | 将长会话建模为显式状态机与追加式事件日志；实现确定性归约器、快照加增量回放、v1 到 v2 模式升级与零重复副作用重连 | 状态机、事件字段与回放不变量（见附录C） |
+| [Ch24 流式流水线、流量控制与用户打断](ch24_streaming_interrupts.md) | 34 页 | **提案指定样章**。设计多通道增量流、高低水位背压缓冲、带外取消传播、`generation_id` 围栏与五时间点打断延迟评测 | 三类实验口径、打断验收条件与尾延迟图 |
+| [Ch25 多模态交互与实时协调](ch25_multimodal_realtime.md) | 34 页 | 统一文本、语音、视觉、文件与传感器五类模态进入共享状态；区分事件时间与接收时间，处理增量转写修订、重叠轮次与优雅降级 | 多模态事件、合成用例与降级矩阵 |
 
 四章构成逐层递进的运行时纵深：Ch22 保证任务在受控算力与配额内异步推进；Ch23 为任意中断与跨进程重启提供权威事件真相与确定性恢复；Ch24 在单轮次与亚秒级尺度上管理增量输出、背压与用户打断；Ch25 将实时通道扩展至多模态双时钟同步与降级韧性。
 
 ## 贯穿案例与公共输入输出接口
 
-本篇沿用全书统一的企业政策研究与工单助手主线，并在 Ch24 与 Ch25 中结合语音、屏幕共享审批辅助与仓储巡检传感器侧线。所有实验均基于原创合成夹具与确定性模拟端点，严格区分控制逻辑验证与真实模型或生产容量测量。
+本篇沿用全书统一的企业政策研究与工单助手主线，并在 Ch24 与 Ch25 中结合语音、屏幕共享审批辅助与仓储巡检传感器侧线。确定性模拟采用原创合成夹具；Ch24另外报告本地回环和在线流式测量。不同证据分别说明，均不能替代生产容量验证。
 
-| 接口契约 | 提供章 → 消费章 | 最小必填语义与关键不变量 | 仓库实现与规范位置 |
+| 接口契约 | 提供章 → 消费章 | 最小必填语义与关键不变量 | 正文入口 |
 | --- | --- | --- | --- |
-| 运行时配置与插件上下文 | Ch22 → Ch27 / Ch30 / Ch36 | `global_max_workers`、队列上限、租户配额、租约时长、控制面独立通道；插件卸载须可逆清理 | `examples/ch22/runtime_config.yaml`、`async_runtime.py` |
-| 会话状态机与事件模式 | Ch23 → Ch19 / Ch22 / Ch24 / Ch36 / 附录 C | `session_id`、`turn_id`、`event_id`、`sequence`、`schema_version`、`command_id`；单会话序号严格递增，合法重放零重复写入 | `examples/ch23/session_state_machine.yaml`、`event_schema.json` |
-| 流式分片与打断围栏 | Ch24 → Ch25 / Ch27 / Ch34 | `turn_id`、`generation_id`、`channel`、五时间点 `t0..t4`；旧代次不得混入新轮次，取消不宣称撤销已提交外部副作用 | `examples/ch24/stream_interrupt_demo.py`、`interrupt_timeline.jsonl` |
-| 多模态事件与降级契约 | Ch25 → Ch27 / Ch29 / Ch35 / 附录 C | `modality`、`event_time_ms`、`receive_time_ms`、`revision`、`ref_target_id`、`state_version`；高版本覆盖低版本，陈旧传感器阻断自动写入 | `examples/ch25/multimodal_event_schema.json`、`degradation_matrix.md` |
+| 运行时配置与插件上下文 | Ch22 → Ch27 / Ch30 / Ch36 | `global_max_workers`、队列上限、租户配额、租约时长、控制面独立通道；插件卸载须可逆清理 | [Ch22](ch22_orchestration_runtime.md) |
+| 会话状态机与事件模式 | Ch23 → Ch19 / Ch22 / Ch24 / Ch36 / 附录 C | `session_id`、`turn_id`、`event_id`、`sequence`、`schema_version`、`command_id`；单会话序号严格递增，合法重放零重复写入 | [Ch23](ch23_sessions_events_state.md) |
+| 流式分片与打断围栏 | Ch24 → Ch25 / Ch27 / Ch34 | `turn_id`、`generation_id`、`channel`、五时间点 `t0..t4`；旧代次不得混入新轮次，取消不宣称撤销已提交外部副作用 | [Ch24](ch24_streaming_interrupts.md) |
+| 多模态事件与降级契约 | Ch25 → Ch27 / Ch29 / Ch35 / 附录 C | `modality`、`event_time_ms`、`receive_time_ms`、`revision`、`ref_target_id`、`state_version`；高版本覆盖低版本，陈旧传感器阻断自动写入 | [Ch25](ch25_multimodal_realtime.md) |
 
 ## 建议阅读与实践路径
 
 系统与平台工程师可按 Ch22 到 Ch25 顺序通读，随后衔接 [Ch27 性能剖析与容量规划](../part7/ch27_benchmarking_capacity.md) 以及 [第九篇工程实践](../part9/index.md)。实时语音与多模态应用开发者可以先读 [Ch24 指定样章](ch24_streaming_interrupts.md) 掌握背压、带外取消与代次围栏，再看 [Ch25](ch25_multimodal_realtime.md) 的双时钟对齐与适应性打断，最后回到 Ch23 补齐断连状态协调。
 
-从仓库根目录运行以下离线命令，无需外部密钥即可复现本篇全部实验：
-
-```powershell
-python examples/ch22/async_runtime.py
-python examples/ch23/session_replay.py
-python examples/ch24/stream_interrupt_demo.py
-python examples/ch25/multimodal_coordinator.py
-python -m pytest tests/ch22_25/test_part6_runtime.py -q
-```
+各章分别说明输入、对照策略、判定口径与实验范围。Ch23与Ch25采用确定性模拟；Ch24另列本地回环与在线流式测量，不能把它们统称为无需密钥的离线实验。工程环境与测试方法见[第九篇](../part9/index.md)。
 
 ## 篇末综合练习：构建可打断、可重连的多模态工单运行时切片
 

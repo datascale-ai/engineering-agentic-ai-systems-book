@@ -1,6 +1,17 @@
-# 作者信息
+# 编者与贡献者信息
 
-## 作者机构与联系方式
+本页区分提案所列编者与书稿已登记贡献者。两者承担的角色不同；现有贡献记录予以保留，出版署名、作者顺序与机构信息以最终确认稿为准。
+
+## 提案所列编者
+
+| 编者 | English name | 单位 | 联系邮箱 |
+| --- | --- | --- | --- |
+| 於俊 | Jun Yu | 中国科学技术大学，合肥，中国 | [harryjun@ustc.edu.cn](mailto:harryjun@ustc.edu.cn) |
+| 陈长汶 | Changwen Chen | 香港理工大学，香港，中国 | [changwen.chen@polyu.edu.hk](mailto:changwen.chen@polyu.edu.hk) |
+
+根据本书提案，陈长汶为香港理工大学视觉计算讲座教授，曾任 IEEE Transactions on Multimedia 和 IEEE Transactions on Circuits and Systems for Video Technology 主编，为 IEEE Fellow、SPIE Fellow、欧洲科学院院士。本页未登记其 ORCID；出版前应由本人确认个人简介与联系方式。
+
+## 已登记贡献者的机构与联系方式
 
 | 作者 | 单位 | 邮箱 | ORCID |
 | --- | --- | --- | --- |

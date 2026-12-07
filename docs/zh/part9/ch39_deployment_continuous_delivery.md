@@ -1,14 +1,10 @@
-# Ch39 部署演练、持续交付与工程综合实践
+# 第39章 部署演练、持续交付与工程综合实践
 
 **Deployment Drills, Continuous Delivery, and Engineering Capstone**
-
-> **工程实践收束章**：本章属于团队保留扩展篇，将 [Ch30 生产治理](../part7/ch30_production_governance.md)、[Ch34 综合项目](../part8/ch34_capstone_reference_architectures.md) 以及 [Ch36](ch36_reference_implementation.md) 至 [Ch38](ch38_regression_fault_injection.md) 整合为一条可离线复现的持续交付与五要素回滚演练链路，并给出 100 分最终工程综合实践评分标准。本演练仅证明所声明沙箱边界内的发布门禁、缓存清理与幂等恢复机制，明确公开与真实生产集群之间的适用差距。
 
 **摘要**　智能体系统的发布不同于传统无状态 Web 服务：代码、提示模板、政策配置、工具模式与权限缓存共同决定运行时行为。只切回旧代码指针却遗留坏配置写入的权限缓存，会让看似已经回滚的系统继续发生越权写入。本章从这一“不完全回滚”预发布事故出发，定义本地、测试与预发布三档部署边界并与 [附录 D](../appendix_d_deployment.md) 对齐，串联从构建锁定到预发布冒烟验收的七阶段持续交付流水线，并借鉴 OpenAI Harness 持续反馈环、DeepSeek Harness 插件可逆卸载以及 Google SRE 运行手册实践，设计覆盖入口暂停、代码、配置、权限与缓存清空、业务数据对账的五要素回滚序列。在 `examples/ch39/drill_runner.py` 的四项自动化演练中，受控发布、坏配置与缓存残留反例、五要素完整回滚以及 PRJ-3 崩溃恢复均全部通过，审计日志实现明文密钥零泄露；章末给出面向课程与团队考核的 100 分最终综合实践作业与评分细则。
 
 **关键词**　部署演练（deployment drill）；持续交付（continuous delivery）；发布门禁（release gate）；五要素回滚（five-element rollback）；权限缓存残留（stale permission cache）；运行手册（runbook）；工程综合实践（engineering capstone）；证据可追溯性（evidence traceability）。
-
-本章拟定主笔由主编统筹，内部执笔学生 F，独立审稿学生 A，当前版本为 `zh-draft-0.3`（2026-11-27），无商业利益冲突。先修知识包括 [Ch30 生产部署、监控与治理](../part7/ch30_production_governance.md)、[Ch34 综合项目](../part8/ch34_capstone_reference_architectures.md)、[Ch36](ch36_reference_implementation.md)、[Ch37](ch37_agent_testing.md) 与 [Ch38](ch38_regression_fault_injection.md)。运行环境为 Python 3.11+（本轮验证环境 Python 3.13.7 + PyYAML + 标准库 SQLite），零密钥离线可运行；入口命令为 `python examples/ch39/drill_runner.py` 与 `python -m pytest tests/ch38_39/test_part9_engineering.py -q`；产物与运行手册位于 `examples/ch39/`，采用仓库 MIT 许可。正文包含 `Fig-39-01` 至 `Fig-39-03` 与 `Tab-39-01` 至 `Tab-39-03`，30 等效页为混排预算。
 
 ---
 
@@ -26,39 +22,47 @@
 
 ### 39.1.2 从微内核可逆卸载到发布五要素回滚
 
-[Ch22](../part6/ch22_orchestration_runtime.md) 曾借鉴 DeepSeek Harness 的可逆插件生命周期[^r39-dsh]：组件挂载时留下的任何注册项与副作用，卸载时必须对称清理。把这一原则推演到预发布与生产运维层面，就能看清智能体持续交付的本质——**智能体的真实发布单元不是单一代码包，而是代码、配置与提示、数据与模式、权限授权、运行时缓存组成的五元组**。只回滚其中一项，其余四项残留就会以配置错配或缓存越权的形式制造比直接宕机更危险的静默事故。
+[Ch22](../part6/ch22_orchestration_runtime.md) 曾借鉴 DeepSeek Harness 的可逆插件生命周期[2](#ref-39-2)：组件挂载时留下的任何注册项与副作用，卸载时必须对称清理。把这一原则推演到预发布与生产运维层面，就能看清智能体持续交付的本质——**智能体的真实发布单元不是单一代码包，而是代码、配置与提示、数据与模式、权限授权、运行时缓存组成的五元组**。只回滚其中一项，其余四项残留就会以配置错配或缓存越权的形式制造比直接宕机更危险的静默事故。
 
 ---
 
-## 39.2 三档部署边界与交付物契约
+## 39.2 环境阶段与交付物契约
 
-为防止开发者本机配置、自动化测试沙箱与预发布环境互相污染，`examples/ch39/deploy/profiles.yaml` 明确划分了 `local`、`test` 与 `staging` 三档部署边界，与学生 E 维护的 [附录 D：部署档位与验收模板](../appendix_d_deployment.md) 保持字段一致，如图 **Fig-39-02** 所示。
+附录D中的“单机、队列worker、多租户”描述运行架构和隔离能力；本章的“local、test、staging”描述开发、测试与预发布阶段。同一种架构可以在不同阶段部署，阶段晋升也不会自动建立更强的架构能力。两者分别记录：例如，本章演练属于单机架构上的本地测试与预发布模拟，不是多租户生产集群。
 
-![Local、Test 与 Staging 三档部署拓扑及身份/数据/网络边界](../../images/ch39/fig-39-02-deployment-topology-boundaries.svg)
+为防止开发者本机配置、自动化测试沙箱与预发布环境互相污染，`examples/ch39/deploy/profiles.yaml` 明确划分了 `local`、`test` 与 `staging` 三种环境阶段。架构部署档位另见 [附录 D：部署档位与验收模板](../appendix_d_deployment.md) ；两者是独立维度，不能直接互换，如**图39-1** 所示。
 
-**Fig-39-02　`local`、`test` 与 `staging` 三档部署拓扑及身份、数据与网络边界。** 逐级收紧制品不可变性、身份认证边界、秘密管理方式、数据隔离策略、网络出站白名单与可观测深度；明确声明本地与预发布演练不等同生产多活集群。图为本书原创可编辑 SVG。
+![Local、Test 与 Staging 三种环境阶段拓扑及身份/数据/网络边界](../../images/ch39/fig-39-02-deployment-topology-boundaries.svg)
 
-三档之间晋升遵循三条刚性纪律。第一，借鉴 SLSA 制品来源与不可变构建理念[^r39-slsa]，从测试晋升到预发布的必须是同一份带 SHA-256 清单摘要的不可变发布包，绑定代码、依赖锁、提示包、政策版本与模式版本，严禁在预发布主机上手工改配置。第二，遵循 OWASP 秘密管理准则[^r39-owasp-secrets]，本地档位坚持零密钥确定性路径，预发布档位通过受控密钥服务运行时注入凭证，并在日志与遥测出口强制脱敏。第三，所有文档和报告清楚区分本地演练边界与真实企业生产集群的 IAM、TLS 和多活容灾要求。
+<a id="fig-39-1"></a>
+
+*图39-1　`local`、`test` 与 `staging` 三种环境阶段拓扑及身份、数据与网络边界。 逐级收紧制品不可变性、身份认证边界、秘密管理方式、数据隔离策略、网络出站白名单与可观测深度；明确声明本地与预发布演练不等同生产多活集群。图为本书原创可编辑 SVG。*
+
+环境阶段之间晋升遵循三条刚性纪律。第一，借鉴 SLSA 制品来源与不可变构建理念[6](#ref-39-6)，从测试晋升到预发布的必须是同一份带 SHA-256 清单摘要的不可变发布包，绑定代码、依赖锁、提示包、政策版本与模式版本，严禁在预发布主机上手工改配置。第二，遵循 OWASP 秘密管理准则[7](#ref-39-7)，本地档位坚持零密钥确定性路径，预发布档位通过受控密钥服务运行时注入凭证，并在日志与遥测出口强制脱敏。第三，所有文档和报告清楚区分本地演练边界与真实企业生产集群的 IAM、TLS 和多活容灾要求。
 
 ---
 
 ## 39.3 持续交付流水线与发布门禁
 
-结合 OpenAI *Harness engineering* 将约束前移进持续自动化反馈环的实践[^r39-openai-harness] 与经典持续交付方法论[^r39-cd]，`examples/ch39/ci/cd_pipeline.yaml` 把前序各章的工程资产串成七阶段发布流水线，如图 **Fig-39-01** 所示：
+结合 OpenAI *Harness engineering* 将约束前移进持续自动化反馈环的实践[1](#ref-39-1) 与经典持续交付方法论[4](#ref-39-4)，`examples/ch39/ci/cd_pipeline.yaml` 把前序各章的工程资产串成七阶段发布流水线，如**图39-2** 所示：
 
 - **S1 构建与锁定**：检出源码、验证依赖锁与资产清单 SHA-256 摘要，衔接 [Ch36](ch36_reference_implementation.md)。
 - **S2 分层行为测试**：运行 [Ch37](ch37_agent_testing.md) 的单元、集成与端到端行为断言。
 - **S3 回归与故障门禁**：运行 [Ch38](ch38_regression_fault_injection.md) 的 12 项黄金风险切片、五条轨迹断言与 9 类沙箱故障注入，关键切片零容忍。
 - **S4 安全与密钥扫描**：核查发布包与遥测链零明文凭证，核对策略清单版本一致。
-- **S5 发布审批**：负责人逐项核对发布就绪检查表（见表 **Tab-39-01**，同步自 `examples/ch39/release_checklist.md`）并签认目标档位。
+- **S5 发布审批**：负责人逐项核对发布就绪检查表（见**表39-1**，同步自 `examples/ch39/release_checklist.md`）并签认目标档位。
 - **S6 预发布部署与双向冒烟**：上线后同时运行正向合规建单探针与负向高风险拒批探针，独立核对业务库与轨迹一致。
 - **S7 运行观测与异常回滚**：持续监测 SLO 与审计日志，任一异常即触发五要素自动回滚。
 
 ![从提交到预发布的持续交付流水线与发布门禁（S1—S7）](../../images/ch39/fig-39-01-cd-pipeline-gates.svg)
 
-**Fig-39-01　从提交到预发布的持续交付流水线与发布门禁（S1—S7）。** 将 Ch36 清单核验、Ch37 行为测试、Ch38 回归与故障门禁、安全扫描、人工审批与预发布双向冒烟闭环连接；任意异常沿左侧红色路径自动触发五要素回滚。图为本书原创可编辑 SVG。
+<a id="fig-39-2"></a>
 
-**Tab-39-01　发布就绪检查表（同步自 `examples/ch39/release_checklist.md`，含 `release-v1.0.0` 已填写基线样例）。**
+*图39-2　从提交到预发布的持续交付流水线与发布门禁（S1—S7）。 将 Ch36 清单核验、Ch37 行为测试、Ch38 回归与故障门禁、安全扫描、人工审批与预发布双向冒烟闭环连接；任意异常沿左侧红色路径自动触发五要素回滚。图为本书原创可编辑 SVG。*
+
+<a id="tab-39-1"></a>
+
+*表39-1　发布就绪检查表（同步自 `examples/ch39/release_checklist.md`，含 `release-v1.0.0` 已填写基线样例）。*
 
 | 检查项 ID | 核查维度 | 必须验证的客观条件 | 对应证据路径 | `release-v1.0.0` 状态 |
 | --- | --- | --- | --- | --- |
@@ -76,9 +80,11 @@
 
 ### 39.4.1 五要素回滚序列契约
 
-参考 Google SRE 运行手册实践[^r39-sre] 与 `examples/ch39/rollback_runbook.md`，预发布或生产触发回滚条件时必须严格按表 **Tab-39-02** 的五步顺序执行，不得遗漏缓存清空，更不允许靠清空业务表掩盖错误写入。
+参考 Google SRE 运行手册实践[5](#ref-39-5) 与 `examples/ch39/rollback_runbook.md`，预发布或生产触发回滚条件时必须严格按**表39-2** 的五步顺序执行，不得遗漏缓存清空，更不允许靠清空业务表掩盖错误写入。
 
-**Tab-39-02　智能体五要素回滚序列（代码、配置、数据、权限、缓存）与恢复验收判据。**
+<a id="tab-39-2"></a>
+
+*表39-2　智能体五要素回滚序列（代码、配置、数据、权限、缓存）与恢复验收判据。*
 
 | 顺序 | 回滚对象 | 标准执行动作 | 客观验证判据 | 典型致命误区 |
 | :---: | --- | --- | --- | --- |
@@ -90,9 +96,11 @@
 
 ### 39.4.2 四项自动化预发布沙箱演练结果
 
-在仓库根目录执行 `python examples/ch39/drill_runner.py`，脚本在隔离临时沙箱中连续完成四项演练：受控发布、配置错配与缓存残留对照、五要素完整回滚以及 PRJ-3 端到端崩溃恢复。沙箱演练汇总见表 **Tab-39-03**，由演练审计日志自动生成的运行时间线见图 **Fig-39-03**。
+在仓库根目录执行 `python examples/ch39/drill_runner.py`，脚本在隔离临时沙箱中连续完成四项演练：受控发布、配置错配与缓存残留对照、五要素完整回滚以及 PRJ-3 端到端崩溃恢复。沙箱演练汇总见**表39-3**，由演练审计日志自动生成的运行时间线见**图39-3**。
 
-**Tab-39-03　`Exp-39-01` 四项预发布与回滚沙箱演练结果（数据源：`examples/ch39/results/ch39_drill_results.json`）。**
+<a id="tab-39-3"></a>
+
+*表39-3　`Exp-39-01` 四项预发布与回滚沙箱演练结果（数据源：`examples/ch39/results/ch39_drill_results.json`）。*
 
 | 演练编号 | 演练场景与对照 | 沙箱演练关键证据与状态 | 验收结论 |
 | --- | --- | --- | :---: |
@@ -103,7 +111,9 @@
 
 ![故障注入、不完全回滚反例与五要素回滚恢复验收时间线](../../images/ch39/fig-39-03-fault-to-recovery-timeline.svg)
 
-**Fig-39-03　故障注入、不完全回滚反例与五要素回滚恢复验收时间线（由 `examples/ch39/results/ch39_drill_results.json` 沙箱演练审计日志生成）。** 图中 `t=10 ms` 至 `t=120 ms` 为 `ControlledClock` 每步递增 10 ms 的受控逻辑审计时钟刻度（用于表达严格因果先后顺序，不代表真实生产集群部署耗时），清晰展示从启动门禁、`t=60 ms` 不完全回滚反例、`t=70–110 ms` 五要素回滚闭环到 `t=120 ms` PRJ-3 综合验收的全部 12 个审计节点。图为本书原创数据驱动 SVG。
+<a id="fig-39-3"></a>
+
+*图39-3　故障注入、不完全回滚反例与五要素回滚恢复验收时间线（由 `examples/ch39/results/ch39_drill_results.json` 沙箱演练审计日志生成）。 图中 `t=10 ms` 至 `t=120 ms` 为 `ControlledClock` 每步递增 10 ms 的受控逻辑审计时钟刻度（用于表达严格因果先后顺序，不代表真实生产集群部署耗时），清晰展示从启动门禁、`t=60 ms` 不完全回滚反例、`t=70–110 ms` 五要素回滚闭环到 `t=120 ms` PRJ-3 综合验收的全部 12 个审计节点。图为本书原创数据驱动 SVG。*
 
 ---
 
@@ -126,6 +136,10 @@ python examples/ch39/drill_runner.py && python -m pytest tests/ch38_39/test_part
 
 ### 39.5.2 100 分评分标准与零容忍退回条件
 
+<a id="tab-39-4"></a>
+
+*表39-4　100 分评分标准与零容忍退回条件*
+
 | 评分维度 | 满分 | 客观核查依据与交付产物 |
 | --- | ---: | --- |
 | 1. 干净环境复现 | 15 | 在全新目录按说明执行全套命令，记录机器、系统、Python 版本、命令、耗时与退出码，无本机绝对路径依赖 |
@@ -145,9 +159,13 @@ python examples/ch39/drill_runner.py && python -m pytest tests/ch38_39/test_part
 
 ### 39.6.1 全书工程实践收束与附录回链
 
-本章将发布就绪清单、三档部署配置、五要素回滚手册与最终综合实践评分标准全部沉淀为可检出资产，并分别回链至 [附录 C](../appendix_c_schemas.md)、[附录 D](../appendix_d_deployment.md) 与 [附录 F](../appendix_f_security.md)。至此，读者手中所掌握的不只是概念架构图，而是一套贯穿异步编排、持久状态机、流式打断、多模态协同、回归门禁与五要素回滚的可运行工程基线。
+本章将发布就绪清单、三种环境阶段配置、五要素回滚手册与最终综合实践评分标准全部沉淀为可检出资产，并分别回链至 [附录 C](../appendix_c_schemas.md)、[附录 D](../appendix_d_deployment.md) 与 [附录 F](../appendix_f_security.md)。至此，读者手中所掌握的不只是概念架构图，而是一套贯穿异步编排、持久状态机、流式打断、多模态协同、回归门禁与五要素回滚的可运行工程基线。
 
 ### 39.6.2 工程证据索引
+
+<a id="tab-39-5"></a>
+
+*表39-5　工程证据索引*
 
 | 主张 ID | 正文位置 | 输入与环境 | 接口与权限边界 | 实现入口 | 独立验收条件 | 成功与失败证据 | 证据状态与适用范围 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -157,7 +175,7 @@ python examples/ch39/drill_runner.py && python -m pytest tests/ch38_39/test_part
 
 ### 39.6.3 关键术语
 
-持续交付（Continuous Delivery）、不可变发布包（Immutable Release Bundle）、部署档位（Deployment Tier）、五要素回滚（Five-Element Rollback）、权限缓存代次（Permission Cache Epoch）、双向冒烟探针（Bidirectional Smoke Probe）、运行手册（Runbook）。
+持续交付（Continuous Delivery）、不可变发布包（Immutable Release Bundle）、部署架构档位（Deployment Architecture Tier）、环境阶段（Environment Stage）、五要素回滚（Five-Element Rollback）、权限缓存代次（Permission Cache Epoch）、双向冒烟探针（Bidirectional Smoke Probe）、运行手册（Runbook）。
 
 ### 39.6.4 复习题与实践题
 
@@ -181,15 +199,44 @@ python examples/ch39/drill_runner.py && python -m pytest tests/ch38_39/test_part
 
 ---
 
-## 参考文献与版本记录
+## 参考文献
 
-[^r39-openai-harness]: OpenAI. *Harness engineering: Leveraging Codex in an agent-first world*. OpenAI Engineering Blog, Feb 2026: [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-11-27）。持续反馈闭环与仓库约束治理的工程参考。
-[^r39-dsh]: DeepSeek-AI. *DeepSeek Harness (`dsh`)*. GitHub Repository: [https://github.com/deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)（核验：2026-11-27）。参考其插件化可逆注册/卸载生命周期对配置与状态洁净回滚的启示。
-[^r39-anthropic-harness]: Anthropic. *Effective harnesses for long-running agents*. Anthropic Engineering Blog, Nov 2025: [https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)（核验：2026-11-27）。长程智能体端到端独立验收与状态工件移交原则。
-[^r39-cd]: Humble J, Farley D. *Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation*. Addison-Wesley, 2010. 部署流水线、不可变制品与发布门禁的基础理论。
-[^r39-sre]: Beyer B, Jones C, Petoff J, Murphy N R. *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media, 2016: [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-11-27）。发布就绪评审、事故响应运行手册与回滚恢复验证原则。
-[^r39-slsa]: SLSA. *Supply-chain Levels for Software Artifacts (SLSA) Specification v1.2 — Provenance*: [https://slsa.dev/spec/v1.2/provenance](https://slsa.dev/spec/v1.2/provenance)（核验：2026-11-27）。用于参考不可变制品来源与摘要绑定概念（不宣称本教学示例已获 SLSA 认证等级）。
-[^r39-owasp-secrets]: OWASP. *Secrets Management Cheat Sheet*: [https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)（核验：2026-11-27）。凭证管理、最小暴露与日志防泄准则。
-[^r39-otel]: OpenTelemetry. *Semantic Conventions for Generative AI Systems*: [https://opentelemetry.io/docs/specs/semconv/gen-ai/](https://opentelemetry.io/docs/specs/semconv/gen-ai/)（核验：2026-11-27）。预发布观测与轨迹对账标准依据。
+<a id="fn:r39-openai-harness"></a>
+<a id="ref-39-1"></a>
 
-本版：`zh-draft-0.4`，2026-11-28。已完成三张原创可编辑 SVG（含沙箱演练审计时间线图）、三档部署配置、七阶段持续交付流水线、四项预发布回滚演练、100 分综合实践评分标准与全书文风统一润色。
+[1] OpenAI. *Harness engineering: Leveraging Codex in an agent-first world*. OpenAI Engineering Blog, Feb 2026: [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-11-27）。持续反馈闭环与仓库约束治理的工程参考。
+
+<a id="fn:r39-dsh"></a>
+<a id="ref-39-2"></a>
+
+[2] DeepSeek-AI. *DeepSeek Harness (`dsh`)*. GitHub Repository: [https://github.com/deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)（核验：2026-11-27）。参考其插件化可逆注册/卸载生命周期对配置与状态洁净回滚的启示。
+
+<a id="fn:r39-anthropic-harness"></a>
+<a id="ref-39-3"></a>
+
+[3] Anthropic. *Effective harnesses for long-running agents*. Anthropic Engineering Blog, Nov 2025: [https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)（核验：2026-11-27）。长程智能体端到端独立验收与状态工件移交原则。
+
+<a id="fn:r39-cd"></a>
+<a id="ref-39-4"></a>
+
+[4] Humble J, Farley D. *Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation*. Addison-Wesley, 2010. 部署流水线、不可变制品与发布门禁的基础理论。
+
+<a id="fn:r39-sre"></a>
+<a id="ref-39-5"></a>
+
+[5] Beyer B, Jones C, Petoff J, Murphy N R. *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media, 2016: [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-11-27）。发布就绪评审、事故响应运行手册与回滚恢复验证原则。
+
+<a id="fn:r39-slsa"></a>
+<a id="ref-39-6"></a>
+
+[6] SLSA. *Supply-chain Levels for Software Artifacts (SLSA) Specification v1.2 — Provenance*: [https://slsa.dev/spec/v1.2/provenance](https://slsa.dev/spec/v1.2/provenance)（核验：2026-11-27）。用于参考不可变制品来源与摘要绑定概念（不宣称本教学示例已获 SLSA 认证等级）。
+
+<a id="fn:r39-owasp-secrets"></a>
+<a id="ref-39-7"></a>
+
+[7] OWASP. *Secrets Management Cheat Sheet*: [https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)（核验：2026-11-27）。凭证管理、最小暴露与日志防泄准则。
+
+<a id="fn:r39-otel"></a>
+<a id="ref-39-8"></a>
+
+[8] OpenTelemetry. *Semantic Conventions for Generative AI Systems*: [https://opentelemetry.io/docs/specs/semconv/gen-ai/](https://opentelemetry.io/docs/specs/semconv/gen-ai/)（核验：2026-11-27）。预发布观测与轨迹对账标准依据。

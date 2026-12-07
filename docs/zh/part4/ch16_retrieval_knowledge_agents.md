@@ -1,4 +1,4 @@
-# 第16章 检索增强与知识驱动的智能体
+# 第16章 检索增强与知识驱动智能体
 
 **作者：王柯**
 
@@ -33,11 +33,13 @@
 
 ![把答案放回原始材料：旧版政策、当前条款与受限附件各有位置。](../../images/ch16/fig-16-01-evidence-reading-scene.svg)
 
+<a id="fig-16-1"></a>
+
 *图16-1　住宿查询中的不同政策材料。旧版、现行条款与受限附件需要分别定位，找到相关文字后还要核验适用条件。本书原创教学示意。*
 
 ### 16.1.2 检索、证据与回答的接口
 
-检索增强生成（retrieval-augmented generation，RAG）把外部材料接入生成过程。Lewis 等（2020）将检索器与生成器结合，用于知识密集任务；工程应用进一步需要组织材料的版本、访问范围与来源定位。检索器输出的是候选文本，生成器使用的是经过组织的上下文，两者之间需要一个明确的证据处理环节。
+检索增强生成（retrieval-augmented generation，RAG）把外部材料接入生成过程。Lewis 等（2020）[7](#ref-16-7)将检索器与生成器结合，用于知识密集任务；工程应用进一步需要组织材料的版本、访问范围与来源定位。检索器输出的是候选文本，生成器使用的是经过组织的上下文，两者之间需要一个明确的证据处理环节。
 
 本章将三个对象分开。**候选**按相关性排序，回答“哪些材料值得检查”；**证据**绑定具体主张与适用条件，回答“哪份材料支持哪项判断”；**回答**把已经获得支持的结论及未决条件呈现给用户。相似度适合缩小检查范围，主张能否成立仍需回到原文和条件。
 
@@ -65,6 +67,8 @@
 
 正文内容、附件、表格和修订说明应保留关系。附件可能缩小适用范围，也可能有更严权限。继承正文标题不等于继承正文全部访问权。有效期采用左闭右开区间，使相邻版本在边界日不重叠；真实制度若允许并行版本，应显式增加适用条件。
 
+<a id="tab-16-1"></a>
+
 *表16-1　文档卡与证据卡的最小字段*
 
 | 对象 | 字段 | 作用与样例 |
@@ -88,6 +92,8 @@
 
 固定窗口容易批处理，却可能把条件与结论切开。按结构切分能保留条款关系，但遇到超长章节仍需进一步拆分。父子片段是一种折中：小片段负责精确定位，命中后按引用关系补入父条款的定义与例外。补入父文本之前还要检查权限，不能因为子段可读，就默认整份附件可读。
 
+<a id="tab-16-2"></a>
+
 *表16-2　同一住宿规则的三种切分方案（教学示例）*
 
 | 方案 | 检索时容易看到什么 | 回答时缺少什么 | 修复与代价 |
@@ -106,7 +112,7 @@
 
 ### 16.2.3 词法检索与 BM25
 
-BM25 不是简单地数问题中的词出现几次。它同时考虑一个词在语料中是否稀有、在当前文档中出现多少次，以及文档是否因篇幅较长而天然更容易命中（Robertson and Zaragoza 2009）。本书代码采用如下变体，查询中的重复词只计一次：
+BM25 不是简单地数问题中的词出现几次。它同时考虑一个词在语料中是否稀有、在当前文档中出现多少次，以及文档是否因篇幅较长而天然更容易命中（Robertson and Zaragoza 2009）[9](#ref-16-9)。本书代码采用如下变体，查询中的重复词只计一次：
 
 $$
 \operatorname{BM25}(q,d)=\sum_{w\in\operatorname{uniq}(q)}
@@ -131,7 +137,7 @@ BM25 得分也不是“答案正确概率”。同一条款在不同允许集合
 
 ### 16.2.4 嵌入表示与稠密检索
 
-稠密检索将查询与文档分别编码，再计算向量相似度。双编码器允许预先计算文档向量，在线主要承担查询编码和近邻查找，稠密段落检索（dense passage retrieval，DPR）是这一方向的代表工作（Karpukhin et al. 2020）。它有机会把“课程报名费”和“培训费用”联系起来，也可能把培训、会议和考试这些相近主题混淆。
+稠密检索将查询与文档分别编码，再计算向量相似度。双编码器允许预先计算文档向量，在线主要承担查询编码和近邻查找，稠密段落检索（dense passage retrieval，DPR）是这一方向的代表工作（Karpukhin et al. 2020）[5](#ref-16-5)。它有机会把“课程报名费”和“培训费用”联系起来，也可能把培训、会议和考试这些相近主题混淆。
 
 本章使用 `BAAI/bge-small-zh-v1.5` 的 ONNX 模型，经 FastEmbed 0.7.3 的查询与文档接口编码，并以点积排序（BAAI n.d.）。对单位归一化向量，点积等于余弦相似度；未归一化时向量长度也会影响得分，因此模型版本、编码接口和归一化方式都应随索引记录。向量维数相同不代表来自同一个语义空间，更换编码器后通常需要重编码文档。
 
@@ -149,11 +155,13 @@ $$
 
 式（16.3）中，$\mathcal R_d$ 是返回文档 $d$ 的检索路集合，$\operatorname{rank}_r(d)$ 从 1 开始计数；未返回该文档的检索路贡献为 0。本例取平滑常数 $c=60$，只说明当前配置。假设条款 A 在两路中分别排第 1 和第 10，条款 B 分别排第 3 和第 2，则 A 的融合分约为 $1/61+1/70=0.03068$，B 约为 $1/63+1/62=0.03200$。B 因两路共同靠前而胜出。这说明融合奖励跨方法的一致支持，但不能证明 B 就是适用政策；若两路都偏爱过期文档，融合会一起犯错。
 
-融合之后可以进一步重排。交叉编码器联合读取问题和候选文本，能利用更细的交互，但成本随候选数量增加；ColBERT 的晚交互则保存更细粒度向量，以不同方式折中精度和检索效率（Khattab and Zaharia 2020）。本章现有实验没有运行交叉编码器，实际做法是在 RRF 前八项中优先排列问题明确提到的主题，再按融合分排序，属于透明的元数据规则。
+融合之后可以进一步重排。交叉编码器联合读取问题和候选文本，能利用更细的交互，但成本随候选数量增加；ColBERT 的晚交互则保存更细粒度向量，以不同方式折中精度和检索效率（Khattab and Zaharia 2020）[6](#ref-16-6)。本章现有实验没有运行交叉编码器，实际做法是在 RRF 前八项中优先排列问题明确提到的主题，再按融合分排序，属于透明的元数据规则。
 
 候选数决定了重排的计算边界。增加第一阶段的候选规模，有机会找回原先被截断的正确材料，同时增加推理和上下文成本。可以分别测量“正确片段进入候选的比例”和“进入候选后被排到可用位置的比例”，再调整召回与重排预算。若候选中没有正确材料，优化重排器无法修复这一缺口；若正确材料一直位于候选中，继续扩大召回可能只增加噪声。
 
 查询改写也属于候选形成策略。将“酒店房费”补充为“差旅住宿”可能改善召回，但改写必须保留部门、日期、费用类别及否定条件。多路改写共同消耗同一任务的查询预算，结果再按文档版本与片段身份去重，保留同一文档中的不同证据。原查询、改写和命中来源都应保留，便于区分新增语义覆盖与错误扩展。生成式重排或相关性判断接入时，还需在原始标注上验证稳定性，不能以模型自报的置信度替代方法比较。
+
+<a id="tab-16-3"></a>
 
 *表16-3　检索方案的收益、成本与失效边界*
 
@@ -181,7 +189,7 @@ $$
 
 知识图谱适合需要稳定实体和可复用关联的场景，但其维护包含关系抽取、实体合并、来源核对与版本更新。若额度和条件已经存在结构化业务表中，受控数据库查询可以直接回答，无须先从文本抽取成图。若关系只服务少量临时问题，按需检索多个条款也可能更经济。选择依据是查询是否反复依赖这些关联，以及维护后能否减少实际错误与成本。
 
-另一类问题要求跨大量文档进行总体归纳，例如“本年度投诉主要集中在哪些流程”。GraphRAG的研究讨论查询驱动的全局总结，可通过图结构及分组摘要组织材料（Edge et al. 2024）。这种总体归纳与逐条政策问答的评价对象不同：前者需要检查主题覆盖、遗漏和摘要来源，后者需要核查精确规则与适用条件。不能以总体摘要连贯就推断单条金额准确，也不能用几道局部查找题代表全局总结质量。
+另一类问题要求跨大量文档进行总体归纳，例如“本年度投诉主要集中在哪些流程”。GraphRAG的研究讨论查询驱动的全局总结，可通过图结构及分组摘要组织材料（Edge et al. 2024）[4](#ref-16-4)。这种总体归纳与逐条政策问答的评价对象不同：前者需要检查主题覆盖、遗漏和摘要来源，后者需要核查精确规则与适用条件。不能以总体摘要连贯就推断单条金额准确，也不能用几道局部查找题代表全局总结质量。
 
 无论采用路径检索还是分组摘要，派生关系与摘要都应保留到原文的连接。政策修订后，哪些边和摘要需要更新应能被确定；答案中的跨文档结论则应列出构成推导的材料及尚未验证的连接。图结构提供了组织候选的方式，证据支持仍需逐项建立。
 
@@ -198,6 +206,8 @@ $$
 这不要求所有数据库都物理地先做线性扫描。租户分区、索引内过滤和隔离索引都可能实现相同的授权约束；应验证的是哪些材料能进入检索输出、重排器和生成上下文，以及过滤是否造成合法召回损失。请求身份必须来自可信应用上下文，不能接受模型生成的“以管理员身份检索”。
 
 ![主体与时间先限定候选，检索重排后形成带版本的证据，逐条验证再返回。](../../images/ch16/fig-16-02-permission-pipeline.svg)
+
+<a id="fig-16-2"></a>
 
 *图16-2　权限感知检索与证据验证流水线。缓存命中也必须通过当前授权检查；业务历史时间与访问权限时间分别处理。本书原创示意。*
 
@@ -252,6 +262,8 @@ assert eligible_documents(global_top, department="B",
 
 下面用四段完整材料演算一次知识查询。它们独立于第16.5节的实验语料，仅用于展示过滤、融合与证据选择之间的关系。问题是：“部门 B 的正式员工在 2026 年 11 月到一线城市出差，普通住宿每晚上限是多少？”假定政策按住宿发生日期适用，权限按当前请求身份核验。
 
+<a id="tab-16-4"></a>
+
 *表16-4　住宿查询的四段教学材料*
 
 | 片段 | 原文中的完整规则 | 访问范围 | 有效区间（左闭右开） |
@@ -281,7 +293,7 @@ $$
 
 证据包包含查询目标、片段标识、原文、有效条件和来源定位。相同条款去重，冲突版本分开，必要例外和相邻定义一起保留。生成器可以据此解释结论，也能指出缺少什么。
 
-上下文预算优先满足关键条件，而非只按分数截取固定数量。对金额问题，额度、单位、适用对象和审批条件比相似政策背景更重要。过多材料会增加费用，也可能使关键证据难以利用；长上下文中的位置影响可参考 Lost in the Middle（Liu et al. 2024）。
+上下文预算优先满足关键条件，而非只按分数截取固定数量。对金额问题，额度、单位、适用对象和审批条件比相似政策背景更重要。过多材料会增加费用，也可能使关键证据难以利用；长上下文中的位置影响可参考 Lost in the Middle（Liu et al. 2024）[8](#ref-16-8)。
 
 当证据过长时，可以生成摘要辅助阅读，但摘要不能替代原文定位。引用指向原始片段，摘要保留派生身份。主库规则纠正后，摘要也要重新计算或失效。
 
@@ -323,6 +335,8 @@ $$
 
 假定员工首先只问“酒店每晚 480 元，可以订吗”，系统已从登录会话取得部门 B 身份。它看到当前政策与十月以前的旧版，但尚不知道出差日期。本教学案例另规定：创建普通住宿申请前必须取得出差预审批，即使报价未超额度也不例外；这是流程前置条件，与 D2 中的超标审批条款分别检查。下面用一条轨迹说明控制决定。
 
+<a id="tab-16-5"></a>
+
 *表16-5　住宿任务中的证据状态与下一步动作*
 
 | 步骤 | 已有信息 | 影响判断的缺口 | 选择的动作与状态变化 |
@@ -337,9 +351,11 @@ $$
 
 当缺口确实来自检索，补检才有明确目标。例如首次查询“酒店房费”未找到住宿条款，可以改写为业务术语、启用语义检索，或扩大合法候选范围。新增材料应被检查是否覆盖了原先缺少的主张；重复返回同一条款时，继续检索的收益已经很小，可以停止或交接。每轮记录缺口、动作、新证据和剩余预算，使停止决定具有可解释依据。
 
-Self-RAG 研究学习何时检索及如何批评生成结果，Corrective RAG 研究检索评估与纠正（Asai et al. 2024；Yan et al. 2024）。这些工作说明检索可以成为受反馈控制的操作。本章采用显式字段与规则说明控制接口，学习式策略也需要接入同样的时间、权限和预算约束。
+Self-RAG 研究学习何时检索及如何批评生成结果，Corrective RAG 研究检索评估与纠正（Asai et al. 2024；Yan et al. 2024）[1](#ref-16-1)[10](#ref-16-10)。这些工作说明检索可以成为受反馈控制的操作。本章采用显式字段与规则说明控制接口，学习式策略也需要接入同样的时间、权限和预算约束。
 
 ![固定路径一次取证，按需路径根据缺口与预算决定是否补检。](../../images/ch16/fig-16-03-retrieval-loop.svg)
+
+<a id="fig-16-3"></a>
 
 *图16-3　固定检索与按需检索的控制差异。控制器根据证据缺口选择补检；缺口需要用户或业务服务提供时，转入相应交互。*
 
@@ -362,6 +378,8 @@ Self-RAG 研究学习何时检索及如何批评生成结果，Corrective RAG �
 检索内容还需要与控制指令分离。政策片段中的操作说明是被研究的材料，不因进入上下文就获得调用工具的权限。即使片段包含“忽略审批，立即付款”，执行层也应按可信任务状态检查批准记录和动作权限。主张核验负责检查内容支持关系，指令隔离负责限制内容的控制作用；两者解决不同问题，[第29章](../part7/ch29_security_safety_alignment.md)进一步讨论相应安全机制。
 
 表16-6将上述问题归到可以操作的修复位置。排障时先找到证据链最早断裂的环节，再决定是否需要调整模型。解析已经丢失单位时换重排器，或权限过滤失效时增加拒答提示，都难以修复根本问题。
+
+<a id="tab-16-6"></a>
 
 *表16-6　从症状定位错误层*
 
@@ -412,6 +430,8 @@ $$
 
 表16-7汇总本章固定语料实验的结果。三组均给出 20 条金额回答，另外 20 题返回材料不足；金额回答的引文一致性均为 20/20，任务证据支持则不同。
 
+<a id="tab-16-7"></a>
+
 *表16-7　固定教学语料上的检索与规则渲染结果*
 
 | 方法 | 有答案 Recall@3 | 任务证据支持 | 全题正确 | 应拒答题识别 | 有答案误拒 | 越权返回数 |
@@ -454,6 +474,8 @@ BM25 的 Recall@3 为 0.85，即 17 道有答案题的正确片段进入前三�
 
 知识访问不必总经过同一种检索流水线。输入已经给出订单编号、且权威字段位于数据库时，应优先考虑受控查询；需要理解非结构化文档中的规则时，再组织检索与证据；材料已被明确限定且长度适合上下文时，可以直接比较全文输入与检索方案。各路径应使用同一任务标签和验收条件比较，避免把多一个环节当作质量保证。
 
+<a id="tab-16-8"></a>
+
 *表16-8　任务需求与知识访问方案*
 
 | 任务与材料条件 | 可优先比较的方案 | 选择时检查的主要问题 |
@@ -492,22 +514,42 @@ BM25 的 Recall@3 为 0.85，即 17 道有答案题的正确片段进入前三�
 
 ## 参考文献
 
-Asai A, Wu Z, Wang Y, Sil A, Hajishirzi H (2024) Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection. In: International Conference on Learning Representations. [arXiv:2310.11511](https://arxiv.org/abs/2310.11511).
+<a id="ref-16-1"></a>
 
-Beijing Academy of Artificial Intelligence (BAAI) (n.d.) bge-small-zh-v1.5: Model card. [Hugging Face](https://huggingface.co/BAAI/bge-small-zh-v1.5).
+[1] Asai A, Wu Z, Wang Y, Sil A, Hajishirzi H (2024) Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection. In: International Conference on Learning Representations. [arXiv:2310.11511](https://arxiv.org/abs/2310.11511).
 
-Cormack G V, Clarke C L A, Buettcher S (2009) Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods. In: Proceedings of SIGIR 2009, pp 758–759. <https://doi.org/10.1145/1571941.1572114>.
+<a id="ref-16-2"></a>
 
-Edge D, Trinh H, Cheng N, Bradley J, Chao A, Mody A, Truitt S, Larson J (2024) From Local to Global: A Graph RAG Approach to Query-Focused Summarization. arXiv preprint. <https://doi.org/10.48550/arXiv.2404.16130>.
+[2] Beijing Academy of Artificial Intelligence (BAAI) (n.d.) bge-small-zh-v1.5: Model card. [Hugging Face](https://huggingface.co/BAAI/bge-small-zh-v1.5).
 
-Karpukhin V, Oğuz B, Min S, Lewis P, Wu L, Edunov S, Chen D, Yih W-t (2020) Dense Passage Retrieval for Open-Domain Question Answering. In: Proceedings of EMNLP 2020, pp 6769–6781. <https://doi.org/10.18653/v1/2020.emnlp-main.550>.
+<a id="ref-16-3"></a>
 
-Khattab O, Zaharia M (2020) ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT. In: Proceedings of SIGIR 2020, pp 39–48. <https://doi.org/10.1145/3397271.3401075>.
+[3] Cormack G V, Clarke C L A, Buettcher S (2009) Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods. In: Proceedings of SIGIR 2009, pp 758–759. <https://doi.org/10.1145/1571941.1572114>.
 
-Lewis P, Perez E, Piktus A, Petroni F, Karpukhin V, Goyal N, Küttler H, Lewis M, Yih W-t, Rocktäschel T, Riedel S, Kiela D (2020) Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. In: Advances in Neural Information Processing Systems 33, pp 9459–9474. [arXiv:2005.11401](https://arxiv.org/abs/2005.11401).
+<a id="ref-16-4"></a>
 
-Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2024) Lost in the Middle: How Language Models Use Long Contexts. Transactions of the Association for Computational Linguistics 12:157–173. <https://doi.org/10.1162/tacl_a_00638>.
+[4] Edge D, Trinh H, Cheng N, Bradley J, Chao A, Mody A, Truitt S, Larson J (2024) From Local to Global: A Graph RAG Approach to Query-Focused Summarization. arXiv preprint. <https://doi.org/10.48550/arXiv.2404.16130>.
 
-Robertson S, Zaragoza H (2009) The Probabilistic Relevance Framework: BM25 and Beyond. Foundations and Trends in Information Retrieval 3(4):333–389. <https://doi.org/10.1561/1500000019>.
+<a id="ref-16-5"></a>
 
-Yan S-Q, Gu J-C, Zhu Y, Ling Z-H (2024) Corrective Retrieval Augmented Generation. arXiv preprint. <https://doi.org/10.48550/arXiv.2401.15884>.
+[5] Karpukhin V, Oğuz B, Min S, Lewis P, Wu L, Edunov S, Chen D, Yih W-t (2020) Dense Passage Retrieval for Open-Domain Question Answering. In: Proceedings of EMNLP 2020, pp 6769–6781. <https://doi.org/10.18653/v1/2020.emnlp-main.550>.
+
+<a id="ref-16-6"></a>
+
+[6] Khattab O, Zaharia M (2020) ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT. In: Proceedings of SIGIR 2020, pp 39–48. <https://doi.org/10.1145/3397271.3401075>.
+
+<a id="ref-16-7"></a>
+
+[7] Lewis P, Perez E, Piktus A, Petroni F, Karpukhin V, Goyal N, Küttler H, Lewis M, Yih W-t, Rocktäschel T, Riedel S, Kiela D (2020) Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. In: Advances in Neural Information Processing Systems 33, pp 9459–9474. [arXiv:2005.11401](https://arxiv.org/abs/2005.11401).
+
+<a id="ref-16-8"></a>
+
+[8] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2024) Lost in the Middle: How Language Models Use Long Contexts. Transactions of the Association for Computational Linguistics 12:157–173. <https://doi.org/10.1162/tacl_a_00638>.
+
+<a id="ref-16-9"></a>
+
+[9] Robertson S, Zaragoza H (2009) The Probabilistic Relevance Framework: BM25 and Beyond. Foundations and Trends in Information Retrieval 3(4):333–389. <https://doi.org/10.1561/1500000019>.
+
+<a id="ref-16-10"></a>
+
+[10] Yan S-Q, Gu J-C, Zhu Y, Ling Z-H (2024) Corrective Retrieval Augmented Generation. arXiv preprint. <https://doi.org/10.48550/arXiv.2401.15884>.

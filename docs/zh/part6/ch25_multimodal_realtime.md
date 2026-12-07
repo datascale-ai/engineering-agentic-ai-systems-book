@@ -1,12 +1,10 @@
-# Ch25 多模态交互与实时协调
+# 第25章 多模态交互与实时协调
 
 **Multimodal Interaction and Real-Time Coordination Mechanisms**
 
 **摘要**　当智能体同时接收文本、语音、视觉画面、上传文件与外部传感器读数时，网络抖动、媒体压缩延迟与增量转写修订会打破“先发生就一定先到达”的朴素假设，导致语音指代错误指向旧画面、短附和词误触发打断或字幕与语音严重错位。本章从一次“语音指向旧图片”的教学事故出发，建立覆盖五类模态的统一事件模式 `mm-event-v1`，严格区分物理事件时间与系统接收时间，比较级联语音链与全双工实时链的工程取舍，并借鉴 LiveKit 语义轮次检测与适应性打断、Pipecat 传输无关帧同步以及 RTP 抖动缓冲原理，设计多模态轮次状态机、版本化指代消解与优雅降级矩阵。在 20 项覆盖旧图新语音、增量转写修订、重叠说话、丢包抖动与文件及传感器融合的合成交互实验中，按轮次、引用与事件时间融合的方案将对象关联准确率从按到达顺序融合的 55% 提升至 100%，轮次误判从 11 次降至 0 次，降级成功率为 5/5，并明确声明模拟时间戳实验与真实语音硬件媒体的证据边界。
 
 **关键词**　多模态交互（multimodal interaction）；实时协调（real-time coordination）；双时钟对齐（dual-clock alignment）；轮次交替（turn-taking）；适应性打断（adaptive interruption）；指代消解（reference resolution）；媒体同步（media synchronization）；优雅降级（graceful degradation）。
-
-本章拟定主笔为 Xuhong Cao，内部执笔学生 F，独立审稿学生 A，当前版本为 `zh-draft-0.3`（2026-11-27），无商业利益冲突。先修知识包括 [Ch14 任务状态与工作记忆](../part4/ch14_state_working_memory_context.md)、[Ch21 环境感知与交互](../part5/ch21_perception_environment.md)、[Ch23 会话与状态机](ch23_sessions_events_state.md) 与 [Ch24 流式打断](ch24_streaming_interrupts.md)。代码与数据入口为 `examples/ch25/multimodal_event_schema.json`、`media_sync_cases.jsonl`、`degradation_matrix.md` 与 `multimodal_coordinator.py`，沿用 MIT 许可。正文包含 `Fig-25-01`、`Fig-25-02` 与 `Tab-25-01` 至 `Tab-25-03`，34 等效页为混排预算。
 
 ---
 
@@ -32,9 +30,11 @@
 
 ### 25.2.1 覆盖五类模态的统一事件模式
 
-现实世界的多模态智能体并不限于语音加图片。企业工单场景经常伴随用户上传的 PDF 政策或票据文件，仓储与工业巡检还会持续接入温湿度、位置或门禁传感器读数。表 **Tab-25-01** 将文本、语音、视觉、文件与传感器五类模态统一收口进 `examples/ch25/multimodal_event_schema.json`，并同步冻结至 [附录 C](../appendix_c_schemas.md)。
+现实世界的多模态智能体并不限于语音加图片。企业工单场景经常伴随用户上传的 PDF 政策或票据文件，仓储与工业巡检还会持续接入温湿度、位置或门禁传感器读数。**表25-1** 给出文本、语音、视觉、文件与传感器五类模态的统一事件字段，局部模式见[附录C](../appendix_c_schemas.md)。
 
-**Tab-25-01　多模态事件公共模式核心字段（`schema_version: mm-event-v1`）。**
+<a id="tab-25-1"></a>
+
+*表25-1　多模态事件公共模式核心字段（`schema_version: mm-event-v1`）。*
 
 | 字段组 | 字段定义 | 核心工程语义与校验不变量 |
 | --- | --- | --- |
@@ -46,13 +46,15 @@
 
 ### 25.2.2 时间对齐不等同于语义对齐
 
-工程上很容易把“时间对齐”当成多模态融合的全部，其实它只是前半步。**时间对齐**借助共享参考时钟与抖动缓冲，把晚到 70 ms 的 `frame-v2` 放回它在 1380 ms 的真实物理时间位置，借鉴了实时传输协议 RTP 对媒体采集时间戳的经典约定[^r25-rtp]，如图 **Fig-25-01** 所示。
+工程上很容易把“时间对齐”当成多模态融合的全部，其实它只是前半步。**时间对齐**借助共享参考时钟与抖动缓冲，把晚到 70 ms 的 `frame-v2` 放回它在 1380 ms 的真实物理时间位置，借鉴了实时传输协议 RTP 对媒体采集时间戳的经典约定[4](#ref-25-4)，如**图25-1** 所示。
 
 而**语义对齐**要回答更进一步的问题：用户这句话究竟指向对象的哪一个版本。设想用户在 3050 ms 说“解释这一条”，随后在 3500 ms 把共享屏幕滚到了下一节条款，语音转写直到 3550 ms 才抵达服务端。语义对齐绝不能绑给此刻最新到达的滚动后画面，而必须回溯到 3050 ms 且同属该轮次时的共享状态快照。同理，当用户刚上传新版 `policy.pdf@v2` 而旧版 `v1` 的解析任务滞后返回时，协调器必须依靠 `revision` 单调围栏死守新版，拒绝让旧文件覆写当前状态。
 
 ![语音、视觉、文件与传感器共享双时钟时间线](../../images/ch25/fig-25-01-multimodal-shared-timeline.svg)
 
-**Fig-25-01　语音、视觉、文件与传感器共享双时钟时间线。** 红色虚线展示按网络到达顺序融合如何错误绑定旧图 `frame-v1`；绿色实线展示依据轮次、事件时间与版本围栏精确对齐晚到的新图 `frame-v2` 与新版文件进入同一共享状态版本。图为本书原创可编辑 SVG。
+<a id="fig-25-1"></a>
+
+*图25-1　语音、视觉、文件与传感器共享双时钟时间线。 红色虚线展示按网络到达顺序融合如何错误绑定旧图 `frame-v1`；绿色实线展示依据轮次、事件时间与版本围栏精确对齐晚到的新图 `frame-v2` 与新版文件进入同一共享状态版本。图为本书原创可编辑 SVG。*
 
 ---
 
@@ -60,19 +62,21 @@
 
 ### 25.3.1 级联语音链与全双工实时链的工程取舍
 
-当前生产级语音与多模态智能体主要沿两条技术路线演进，在 LiveKit Agents 与 Pipecat 的公开架构文档中均有详尽对比[^r25-livekit][^r25-pipecat]。**级联实时链**依次串联语音端点检测、流式语音识别、智能体核心与流式语音合成，最大优势在于中间语义高度透明、工具调用确定性强、能够直接复用前文全部策略校验与文本审计机制；代价是三段首响串行累加，而且必须小心处理增量识别修订——例如语音先被暂译为“报销三百元”，130 ms 后才修正为“报销三千元”，绝不能趁着未定稿草稿抢先发起写工具动作。
+当前生产级语音与多模态智能体主要沿两条技术路线演进，在 LiveKit Agents 与 Pipecat 的公开架构文档中均有详尽对比[1](#ref-25-1)[3](#ref-25-3)。**级联实时链**依次串联语音端点检测、流式语音识别、智能体核心与流式语音合成，最大优势在于中间语义高度透明、工具调用确定性强、能够直接复用前文全部策略校验与文本审计机制；代价是三段首响串行累加，而且必须小心处理增量识别修订——例如语音先被暂译为“报销三百元”，130 ms 后才修正为“报销三千元”，绝不能趁着未定稿草稿抢先发起写工具动作。
 
 **全双工端到端链**则让多模态模型直接吞吐原始音频与视频流，把对话延迟压到接近人类自然交流的 300 至 500 ms，且保留了语调、迟疑等副语言线索；代价是中间推理更难审计、带宽与算力开销显著更高。无论选择哪条路线，**共享状态版本、工具权限守卫以及 [Ch24](ch24_streaming_interrupts.md) 的带外取消围栏都必须留在外置受控协调器里**，不能指望端到端语音模型自觉守住审批边界。
 
 ### 25.3.2 端点检测误差与适应性打断
 
-自然对话里最难拿捏的是两个瞬间：用户到底说完了没有，以及用户插的这句声响到底算不算打断。单纯靠“静音超过 500 ms 就切句”的传统语音活动检测，常常在用户思考停顿时鲁莽抢话——比如员工说“查一下……不是境内的海外差旅”，中间停顿 450 ms 一旦被提前截断，语义就会彻底反转。LiveKit Agents 开源方案[^r25-livekit-turn] 在声学检测之上叠加轻量级**语义轮次检测器**，结合上下文判断句子是否完整，动态调节等待窗口，大幅压低误切率。
+自然对话里最难拿捏的是两个瞬间：用户到底说完了没有，以及用户插的这句声响到底算不算打断。单纯靠“静音超过 500 ms 就切句”的传统语音活动检测，常常在用户思考停顿时鲁莽抢话——比如员工说“查一下……不是境内的海外差旅”，中间停顿 450 ms 一旦被提前截断，语义就会彻底反转。LiveKit Agents 开源方案[2](#ref-25-2) 在声学检测之上叠加轻量级**语义轮次检测器**，结合上下文判断句子是否完整，动态调节等待窗口，大幅压低误切率。
 
-同样地，当智能体播报长条款时，用户随口应一句“嗯嗯”或背景传来一声咳嗽，属于对话学里的**附和反馈**（backchannel）[^r25-skantze] 或瞬时噪声，用户并不想中断播报。借鉴 LiveKit 的**适应性打断处理**[^r25-livekit-turn]，协调器在播报期间听到外部声音后先进入 `overlapping` 观察态，如图 **Fig-25-02** 所示：只有声学特征或文本内容确认属于真实插话（barge-in），或者用户主动发出了文本控制指令，才向 [Ch24](ch24_streaming_interrupts.md) 总线广播打断帧清空播报并开启新轮次；若判定为附和词或短噪声，则平滑恢复当前播报。
+同样地，当智能体播报长条款时，用户随口应一句“嗯嗯”或背景传来一声咳嗽，属于对话学里的**附和反馈**（backchannel）[7](#ref-25-7) 或瞬时噪声，用户并不想中断播报。借鉴 LiveKit 的**适应性打断处理**[2](#ref-25-2)，协调器在播报期间听到外部声音后先进入 `overlapping` 观察态，如**图25-2** 所示：只有声学特征或文本内容确认属于真实插话（barge-in），或者用户主动发出了文本控制指令，才向 [Ch24](ch24_streaming_interrupts.md) 总线广播打断帧清空播报并开启新轮次；若判定为附和词或短噪声，则平滑恢复当前播报。
 
 ![多模态轮次状态机（含重叠判定与优雅降级）](../../images/ch25/fig-25-02-multimodal-turn-fsm.svg)
 
-**Fig-25-02　多模态轮次状态机（含重叠判定与优雅降级）。** 展示 `idle`、`listening`、`thinking/acting`、`speaking`、`overlapping` 与 `degraded` 六态转移；播报期间区分附和噪声恢复与真实打断抢占，模态异常时显式转入受控降级态并向用户提示。图为本书原创可编辑 SVG。
+<a id="fig-25-2"></a>
+
+*图25-2　多模态轮次状态机（含重叠判定与优雅降级）。 展示 `idle`、`listening`、`thinking/acting`、`speaking`、`overlapping` 与 `degraded` 六态转移；播报期间区分附和噪声恢复与真实打断抢占，模态异常时显式转入受控降级态并向用户提示。图为本书原创可编辑 SVG。*
 
 ---
 
@@ -84,9 +88,11 @@
 
 ### 25.4.2 失模态优雅降级矩阵与用户可见提示
 
-多模态系统既不能因为麦克风丢包或摄像头黑屏就整机崩溃，更不能静默降级、让用户浑然不知画面已经卡在十秒前。表 **Tab-25-02** 同步自 `examples/ch25/degradation_matrix.md`，逐一规定六类模态故障的触发阈值、替代通路、用户可见状态提示与恢复判据。
+多模态系统既不能因为麦克风丢包或摄像头黑屏就整机崩溃，更不能静默降级、让用户浑然不知画面已经卡在十秒前。**表25-2** 逐一规定六类模态故障的触发阈值、替代通路、用户可见状态提示与恢复判据。
 
-**Tab-25-02　多模态失模态优雅降级与恢复矩阵（同步自 `examples/ch25/degradation_matrix.md`）。**
+<a id="tab-25-2"></a>
+
+*表25-2　多模态失模态优雅降级与恢复矩阵。*
 
 | 失效模态与故障信号 | 触发阈值 | 降级模式 | 替代通路与安全动作 | 用户可见提示 | 恢复判据 |
 | --- | --- | --- | --- | --- | --- |
@@ -99,7 +105,7 @@
 
 ### 25.4.3 采集许可与多模态隐私最小化
 
-语音波形、摄像头画面和票据影像远比纯文本敏感。依据 WebRTC 采集权限规范[^r25-webrtc] 与本书安全治理要求，多模态会话契约坚持两条红线：调用麦克风、摄像头或传感器前必须取得明确采集授权并持续展示录制状态；除经授权的合规审计外，运行日志默认只保留脱敏后的结构化提取结果、对象引用哈希与双时钟元数据，不把原始音视频裸流写入普通调试日志。
+语音波形、摄像头画面和票据影像远比纯文本敏感。依据 WebRTC 采集权限规范[5](#ref-25-5) 与本书安全治理要求，多模态会话契约坚持两条红线：调用麦克风、摄像头或传感器前必须取得明确采集授权并持续展示录制状态；除经授权的合规审计外，运行日志默认只保留脱敏后的结构化提取结果、对象引用哈希与双时钟元数据，不把原始音视频裸流写入普通调试日志。
 
 ---
 
@@ -107,15 +113,17 @@
 
 ### 25.5.1 实验设置与 20 项原创合成交互片段
 
-我们在 `examples/ch25/multimodal_coordinator.py` 中构造了 20 项原创合成多模态交互片段，完整保存在 `examples/ch25/media_sync_cases.jsonl`。20 项用例覆盖五类真实高频难点：旧图与新图错位指代 5 例，含新图晚到 90 ms、两张发票乱序与滚屏错位；增量转写修订 4 例，含“三百改三千”跨审批线修正、旧草稿包晚于终稿包到达与停顿后补充否定词；重叠说话与跨模态抢占 4 例，含附和词“嗯嗯”、真实插话、咳嗽噪声与文本抢占；丢包抖动与优雅降级 4 例；文件版本冲突与陈旧传感器阻断 3 例。
+本节离散事件对照使用20项原创合成多模态交互片段。20 项用例覆盖五类真实高频难点：旧图与新图错位指代 5 例，含新图晚到 90 ms、两张发票乱序与滚屏错位；增量转写修订 4 例，含“三百改三千”跨审批线修正、旧草稿包晚于终稿包到达与停顿后补充否定词；重叠说话与跨模态抢占 4 例，含附和词“嗯嗯”、真实插话、咳嗽噪声与文本抢占；丢包抖动与优雅降级 4 例；文件版本冲突与陈旧传感器阻断 3 例。
 
-实验对比按到达顺序融合的朴素基线 `arrival_order_fusion` 与本章的 `turn_ref_time_fusion`。运行 `python examples/ch25/multimodal_coordinator.py` 即可复现，明细报告保存在 `examples/ch25/results/ch25_report.json`。
+实验对比按到达顺序融合的朴素基线 `arrival_order_fusion` 与本章的 `turn_ref_time_fusion`。两组使用同一组20项输入，逐项核对对象关联、轮次判定、降级与同步误差。
 
 ### 25.5.2 离散事件模拟结果与延迟权衡分析
 
-表 **Tab-25-03** 汇总了两组方案在全部 20 项用例上的模拟实验结果。
+**表25-3** 汇总了两组方案在全部 20 项用例上的模拟实验结果。
 
-**Tab-25-03　`Exp-25-01` 20 项多模态同步与错位交互离散事件模拟对照（数据源：`examples/ch25/results/ch25_report.json`，模拟时间戳实验）。**
+<a id="tab-25-3"></a>
+
+*表25-3　`Exp-25-01` 20 项多模态同步与错位交互离散事件模拟对照（本节模拟时间戳对照）。*
 
 | 评测指标 | `arrival_order_fusion`（按到达顺序） | `turn_ref_time_fusion`（轮次、引用与事件时间） | 机制归因 |
 | --- | ---: | ---: | --- |
@@ -134,15 +142,19 @@
 
 ### 25.6.1 媒体会话契约与第六篇收束
 
-本章冻结 `examples/ch25/multimodal_event_schema.json` 与 `degradation_matrix.md` 并汇入 [附录 C](../appendix_c_schemas.md)，自此第六篇完成了“异步调度（Ch22）→ 持久会话（Ch23）→ 流式打断（Ch24）→ 多模态实时协同（Ch25）”四层运行时基础设施闭环。性能与同步指标向下游接入 [Ch27 性能剖析与容量规划](../part7/ch27_benchmarking_capacity.md)，采集隐私与权限控制回链 [Ch29](../part7/ch29_security_safety_alignment.md)，更复杂的真实具身实时协同议题交由 [Ch35](../part8/ch35_open_problems.md) 探讨。
+多模态事件与降级条件的跨章对应见[附录C](../appendix_c_schemas.md)。第六篇由此连接“异步调度（Ch22）→ 持久会话（Ch23）→ 流式打断（Ch24）→ 多模态实时协同（Ch25）”四层运行时基础设施闭环。性能与同步指标向下游接入 [Ch27 性能剖析与容量规划](../part7/ch27_benchmarking_capacity.md)，采集隐私与权限控制回链 [Ch29](../part7/ch29_security_safety_alignment.md)，更复杂的真实具身实时协同议题交由 [Ch35](../part8/ch35_open_problems.md) 探讨。
 
 ### 25.6.2 工程证据索引
 
-| 主张 ID | 正文位置 | 输入与环境 | 接口与权限边界 | 实现入口 | 独立验收条件 | 成功与失败证据 | 证据状态与适用范围 |
+<a id="tab-25-4"></a>
+
+*表25-4　工程证据索引*
+
+| 主张 ID | 正文位置 | 输入与环境 | 接口与权限边界 | 方法与对照入口 | 独立验收条件 | 成功与失败证据 | 证据状态与适用范围 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `CLM-25-01` | 25.2 / 25.5 | 20 项合成多模态片段 | 双时钟与单调版本号围栏 | `examples/ch25/multimodal_coordinator.py` | 对象关联准确率显著高于按到达顺序基线 | 20/20 对照基线 11/20 | 确定性模拟时间戳验证，非真实语音视觉模型性能 |
-| `CLM-25-02` | 25.3.2 / 25.5 | 4 例重叠说话与 4 例转写修订 | 适应性打断与终稿等待 | `examples/ch25/multimodal_coordinator.py` | 附和与噪声不误打断；未定稿不抢跑 | 轮次误判 0/20，基线 11/20 | 确定性模拟验证 |
-| `CLM-25-03` | 25.4.2 / 25.5 | 5 例丢包、丢帧、漂移与陈旧传感器 | 降级阈值与替代通路矩阵 | `examples/ch25/multimodal_coordinator.py` | 5 例均触发对应降级且同步误差受控 | 降级成功 5/5，最大同步误差 48.0 ms 对照基线 300.0 ms | 确定性模拟验证，无真实 WebRTC 实测 |
+| `CLM-25-01` | 25.2 / 25.5 | 20 项合成多模态片段 | 双时钟与单调版本号围栏 | 第25.5节合成事件对照 | 对象关联准确率显著高于按到达顺序基线 | 20/20 对照基线 11/20 | 确定性模拟时间戳验证，非真实语音视觉模型性能 |
+| `CLM-25-02` | 25.3.2 / 25.5 | 4 例重叠说话与 4 例转写修订 | 适应性打断与终稿等待 | 第25.5节合成事件对照 | 附和与噪声不误打断；未定稿不抢跑 | 轮次误判 0/20，基线 11/20 | 确定性模拟验证 |
+| `CLM-25-03` | 25.4.2 / 25.5 | 5 例丢包、丢帧、漂移与陈旧传感器 | 降级阈值与替代通路矩阵 | 第25.5节合成事件对照 | 5 例均触发对应降级且同步误差受控 | 降级成功 5/5，最大同步误差 48.0 ms 对照基线 300.0 ms | 确定性模拟验证，无真实 WebRTC 实测 |
 
 ### 25.6.3 关键术语
 
@@ -158,7 +170,7 @@
 5. **跨章整合**：摄像头断连 4 秒触发 `audio_plus_file` 降级后，用户点击停止并上传一份新 PDF。请串联 [Ch23](ch23_sessions_events_state.md) 的状态版本、[Ch24](ch24_streaming_interrupts.md) 的代次号与本章降级矩阵，写出该过程的事件序列与检查点。
 
 **实践题：为多模态协调器增加时钟偏斜校准与自适应抖动窗口**
-- **输入**：`examples/ch25/multimodal_coordinator.py`、`multimodal_event_schema.json` 与 `media_sync_cases.jsonl`。
+- **输入**：第25.2节的事件字段、第25.4节的降级矩阵与第25.5节的20项合成交互片段。
 - **任务**：第一，新增 5 个“客户端本地时钟比服务端快 800 ms”的时钟偏斜错位用例；第二，实现基于握手往返时延估计的时钟偏移校正器，将客户端事件时间映射到统一会话时间基后再做指代消解；第三，对比开启校准前后的对象关联准确率并输出 JSON 报告。
 - **评分依据**：共 100 分，偏斜用例设计 20 分、偏移校正算法 30 分、原有 20 用例零退化 25 分、真实媒体边界分析 25 分。
 - **进阶选项**：接入两段明确原创或 CC0 授权的本地短音频文件测量真实语音端点触发耗时，并将真实媒体测量表与模拟时间戳表严格分栏报告。
@@ -170,15 +182,44 @@
 
 ---
 
-## 参考文献与版本记录
+## 参考文献
 
-[^r25-livekit]: LiveKit. *LiveKit Agents Architecture: Multimodal Pipelines and Real-Time Transport*. Documentation: [https://docs.livekit.io/agents/](https://docs.livekit.io/agents/)（核验：2026-11-27）。级联语音链与全双工模型架构取舍的开源工程参考。
-[^r25-livekit-turn]: LiveKit. *Turn Detection and Adaptive Interruption Handling (`TurnHandlingOptions`)*. LiveKit Blog & Docs: [https://docs.livekit.io/agents/build/turns/](https://docs.livekit.io/agents/build/turns/)（核验：2026-11-27）。语义端点检测、附和词过滤与误打断恢复的实践依据。
-[^r25-pipecat]: Daily / Pipecat. *Transport-Agnostic Real-Time Multimodal Frame Pipeline*. [https://docs.pipecat.ai/](https://docs.pipecat.ai/)（核验：2026-11-27）。多模态帧抽象与 WebRTC/WebSocket 传输解耦设计。
-[^r25-rtp]: Schulzrinne H, Casner S, Frederick R, Jacobson V. *RTP: A Transport Protocol for Real-Time Applications*, IETF RFC 3550, Jul 2003: [https://datatracker.ietf.org/doc/html/rfc3550](https://datatracker.ietf.org/doc/html/rfc3550)（核验：2026-11-27）。媒体采集时间戳、同步源与抖动缓冲估算的标准规范。
-[^r25-webrtc]: W3C / IETF. *WebRTC: Real-Time Communication in Browsers* (W3C Recommendation): [https://www.w3.org/TR/webrtc/](https://www.w3.org/TR/webrtc/)（核验：2026-11-27）。实时音视频传输、采集权限与轨道中断语义。
-[^r25-oviatt]: Oviatt S. *Ten Myths of Multimodal Interaction*. Communications of the ACM, 1999, 42(11): 74–81. 多模态人机交互中时间异步与互补指代的经典实证基础。
-[^r25-skantze]: Skantze G. *Turn-taking in Conversational Systems and Human-Robot Interaction: A Review*. Computer Speech & Language, 2021, 67: 101178. 对话轮次交替、重叠说话与背渠反馈机制的系统综述。
-[^r25-jsonschema]: JSON Schema Specification Draft 2020-12: [https://json-schema.org/draft/2020-12/schema](https://json-schema.org/draft/2020-12/schema)（核验：2026-11-27）。用于约束 `multimodal_event_schema.json`。
+<a id="fn:r25-livekit"></a>
+<a id="ref-25-1"></a>
 
-本版：`zh-draft-0.3`，2026-11-27。已完成两张原创可编辑 SVG、五模态事件模式、降级矩阵、20 项合成同步错位对照实验与全书文风统一润色。
+[1] LiveKit. *LiveKit Agents Architecture: Multimodal Pipelines and Real-Time Transport*. Documentation: [https://docs.livekit.io/agents/](https://docs.livekit.io/agents/)（核验：2026-11-27）。级联语音链与全双工模型架构取舍的开源工程参考。
+
+<a id="fn:r25-livekit-turn"></a>
+<a id="ref-25-2"></a>
+
+[2] LiveKit. *Turn Detection and Adaptive Interruption Handling (`TurnHandlingOptions`)*. LiveKit Blog & Docs: [https://docs.livekit.io/agents/build/turns/](https://docs.livekit.io/agents/build/turns/)（核验：2026-11-27）。语义端点检测、附和词过滤与误打断恢复的实践依据。
+
+<a id="fn:r25-pipecat"></a>
+<a id="ref-25-3"></a>
+
+[3] Daily / Pipecat. *Transport-Agnostic Real-Time Multimodal Frame Pipeline*. [https://docs.pipecat.ai/](https://docs.pipecat.ai/)（核验：2026-11-27）。多模态帧抽象与 WebRTC/WebSocket 传输解耦设计。
+
+<a id="fn:r25-rtp"></a>
+<a id="ref-25-4"></a>
+
+[4] Schulzrinne H, Casner S, Frederick R, Jacobson V. *RTP: A Transport Protocol for Real-Time Applications*, IETF RFC 3550, Jul 2003: [https://datatracker.ietf.org/doc/html/rfc3550](https://datatracker.ietf.org/doc/html/rfc3550)（核验：2026-11-27）。媒体采集时间戳、同步源与抖动缓冲估算的标准规范。
+
+<a id="fn:r25-webrtc"></a>
+<a id="ref-25-5"></a>
+
+[5] W3C / IETF. *WebRTC: Real-Time Communication in Browsers* (W3C Recommendation): [https://www.w3.org/TR/webrtc/](https://www.w3.org/TR/webrtc/)（核验：2026-11-27）。实时音视频传输、采集权限与轨道中断语义。
+
+<a id="fn:r25-oviatt"></a>
+<a id="ref-25-6"></a>
+
+[6] Oviatt S. *Ten Myths of Multimodal Interaction*. Communications of the ACM, 1999, 42(11): 74–81. 多模态人机交互中时间异步与互补指代的经典实证基础。
+
+<a id="fn:r25-skantze"></a>
+<a id="ref-25-7"></a>
+
+[7] Skantze G. *Turn-taking in Conversational Systems and Human-Robot Interaction: A Review*. Computer Speech & Language, 2021, 67: 101178. 对话轮次交替、重叠说话与背渠反馈机制的系统综述。
+
+<a id="fn:r25-jsonschema"></a>
+<a id="ref-25-8"></a>
+
+[8] JSON Schema Specification Draft 2020-12: [https://json-schema.org/draft/2020-12/schema](https://json-schema.org/draft/2020-12/schema)（核验：2026-11-27）。用于约束 `multimodal_event_schema.json`。

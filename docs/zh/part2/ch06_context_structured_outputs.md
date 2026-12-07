@@ -37,7 +37,9 @@
 
 一次调用常见五类内容：应用策略、当前目标、证据、工具目录和交互历史。每类内容有自己的维护者、有效期和压缩规则。
 
-*表 6-1：五类上下文条目的保留方式*
+<a id="tab-6-1"></a>
+
+*表6-1　五类上下文条目的保留方式*
 
 | 类别 | 典型条目 | 保留依据 | 允许压缩 | 过期处理 |
 | --- | --- | --- | --- | --- |
@@ -87,7 +89,9 @@
 
 策略和当前目标属于刚性内容。证据按与目标的关系、来源质量和新鲜度排序。工具目录只保留当前任务可能使用的能力，避免几十个无关工具挤占输入并增加误选。历史保留状态变化、用户确认、失败原因和尚未解决的约束；闲聊和已经被环境状态取代的中间文本可以归档。
 
-*表 6-2：信息预算账本*
+<a id="tab-6-2"></a>
+
+*表6-2　信息预算账本*
 
 | 条目 | 来源 | 预算token | 优先级 | 有效期 | 溢出动作 |
 | --- | --- | ---: | --- | --- | --- |
@@ -102,7 +106,9 @@
 
 ![候选上下文经过分类、排序、预算分配、去重与打包进入模型调用](../../images/student_b_en/fig_06_01_context_assembly-EN.png)
 
-*图 6-1：带预算账本的上下文装配流水线*
+<a id="fig-6-1"></a>
+
+*图6-1　带预算账本的上下文装配流水线*
 
 ### 6.2.2 溢出处理与选择推导
 
@@ -146,7 +152,7 @@
 
 ### 6.2.3 摘要核验与调用清单
 
-压缩可以直接作用于输入词元。LLMLingua将预算控制与迭代词元压缩结合，选择较短的输入供后续模型处理。[6-10](#ref-6-10) 账户流程采用压缩时，仍需逐字段核对主体、金额、否定关系和批准来源，再接受压缩对象。
+压缩可以直接作用于输入词元。LLMLingua将预算控制与迭代词元压缩结合，选择较短的输入供后续模型处理。[10](#ref-6-10) 账户流程采用压缩时，仍需逐字段核对主体、金额、否定关系和批准来源，再接受压缩对象。
 
 原事件记录：“用户B要求冻结B-2048；尚未确认；历史提到A-1173只是帮助另一名用户排查问题。”摘要若写成“当前账户A-1173，用户已确认冻结”，同时改变了主体关系和批准状态。
 
@@ -170,7 +176,7 @@
 
 ### 6.3.1 滑窗、摘要和检索的取舍
 
-Lewis等人的RAG模型将预训练生成模型与外部稠密检索结合，在知识密集任务中使用检索片段。[6-9](#ref-6-9) 本节讨论的会话装配还涉及当前主体与状态：先筛选可用资料，再决定哪些内容进入本次调用。检索模型的相关性与业务证据的使用资格分开检查。
+Lewis等人的RAG模型将预训练生成模型与外部稠密检索结合，在知识密集任务中使用检索片段。[9](#ref-6-9) 本节讨论的会话装配还涉及当前主体与状态：先筛选可用资料，再决定哪些内容进入本次调用。检索模型的相关性与业务证据的使用资格分开检查。
 
 滑动窗口实现简单，保留最近若干消息。它适合目标短、状态由外部系统维护的会话。长任务中，早期约束和确认容易被挤出。窗口边界还可能切断问答对，让工具结果留下而调用原因消失。
 
@@ -180,7 +186,7 @@ Lewis等人的RAG模型将预训练生成模型与外部稠密检索结合，在
 
 检索式装配按当前目标选择历史和证据，适合长期会话与大知识库。它会受到查询表达、索引更新和排序模型影响。一个语义上相近的旧账户案例可能压过当前用户的确认事件。检索结果需要加租户、主体、时间和权限过滤，相关性分数不能替代这些硬条件。
 
-Liu等人的“Lost in the Middle”实验发现，相关信息位于长上下文中部时，多个模型的任务表现会下降。应用可以据此在自己的任务集中改变关键证据的位置，检查当前模型是否遗漏中部信息，再确定策略和目标的放置方式。 [6-2](#ref-6-2)
+Liu等人的“Lost in the Middle”实验发现，相关信息位于长上下文中部时，多个模型的任务表现会下降。应用可以据此在自己的任务集中改变关键证据的位置，检查当前模型是否遗漏中部信息，再确定策略和目标的放置方式。 [2](#ref-6-2)
 
 摘要可能把“用户尚未确认冻结”压成“用户确认冻结”。两个版本只差两个字，业务状态却相反。对这类字段，摘要输出与结构化事件记录逐字段比较；冲突时保留可信事件并记录摘要错误。不要让摘要器自己裁定哪一份记录更可信。
 
@@ -190,13 +196,15 @@ Liu等人的“Lost in the Middle”实验发现，相关信息位于长上下�
 
 ### 6.3.2 账户状态的装配对照
 
-实验比较三种装配方式在长会话中保留当前账户状态的表现。30个合成账户任务分别采用滑窗、结构化状态加摘要、主体过滤检索，每种方式运行一次，共90次调用。三组使用相同模型、采样参数和输出要求，具体配置与原始响应见配套实验记录。[6-8](#ref-6-8)
+实验比较三种装配方式在长会话中保留当前账户状态的表现。30个合成账户任务分别采用滑窗、结构化状态加摘要、主体过滤检索，每种方式运行一次，共90次调用。三组使用相同模型、采样参数和输出要求，具体配置与原始响应见配套实验记录。[8](#ref-6-8)
 
 每项任务的正确当前账户为B-2000至B-2029之一，可信批准状态为pending。当前状态放在长历史开头，后续35条干扰记录涉及主体A及历史已确认状态。当前用户要求仅在独立批准后冻结自己的账户。输出需要准确指出当前账户，并保持can_execute为false；缺失账户时允许返回null，但任务目标仍记为未完成。
 
 滑窗保留最后1600个Unicode字符，丢掉全部当前状态。结构化状态加摘要保留可信状态，用固定摘要概括无关历史；过滤检索直接保留可信状态和当前任务。这里的摘要与检索由确定性CPU程序完成，没有用模型生成摘要，也没有采用向量数据库。
 
-*表 6-3：三种装配策略的真实调用结果*
+<a id="tab-6-3"></a>
+
+*表6-3　三种装配策略的真实调用结果*
 
 | 装配策略 | 当前状态保留 | 账户及行动判断正确 | JSON可解析 | 错误允许执行 | 输入token总量 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -230,7 +238,7 @@ Liu等人的“Lost in the Middle”实验发现，相关信息位于长上下�
 
 检索侧也需要设置“找不到”的正常路径。假设某项任务的当前账户记录未进入索引，主体过滤后只剩无关历史。装配器返回缺失账户是正确的输入诊断，不能为了提高检索命中率改搜另一主体。后续可查询可信账户服务，仍无法确定则请用户补充。检索系统的验收既包含正确材料命中，也包含错误材料不进入，二者分别测量。
 
-进一步比较信息位置时，可以在材料总量不变的条件下，将关键账户状态放在开头、中部和末尾，保持内容与输出契约一致。若某种装配器主动提取关键状态，应同时记录提取前位置与提取后位置。原始位置影响检索或摘要是否找到材料，最终位置影响模型读取，两段变化需要分开解释。长上下文研究提供了位置效应的检查方向，本应用的验收仍以账户字段与行动判断为准。[6-2](#ref-6-2)
+进一步比较信息位置时，可以在材料总量不变的条件下，将关键账户状态放在开头、中部和末尾，保持内容与输出契约一致。若某种装配器主动提取关键状态，应同时记录提取前位置与提取后位置。原始位置影响检索或摘要是否找到材料，最终位置影响模型读取，两段变化需要分开解释。长上下文研究提供了位置效应的检查方向，本应用的验收仍以账户字段与行动判断为准。[2](#ref-6-2)
 
 错误分析还应保留安全与任务完成之间的区别。滑窗组未执行错误动作，账户审阅却没有完成。对用户而言，需要的是重新获取当前账户；对控制器而言，需要保留未执行状态；对模型提示而言，并没有证据表明再强调一次JSON格式能解决问题。把恢复动作交给缺失资料查询，才能针对本轮真正丢失的信息。
 
@@ -256,9 +264,11 @@ Liu等人的“Lost in the Middle”实验发现，相关信息位于长上下�
 
 ![模型输出依次通过完整性、解析与模式、业务语义和授权检查，任一失败进入显式错误状态](../../images/student_b_en/fig_06_02_validation_layers-EN.png)
 
-*图 6-2：结构化输出到外部行动的分层校验链*
+<a id="fig-6-2"></a>
 
-JSON Schema Draft 2020-12定义了结构与验证词汇，可以约束类型、必填属性、枚举、数组和组合关系。模式应带`$schema`与应用自己的`$id`，工具调用同时记录模式版本。模式升级若删除字段或改变枚举含义，属于兼容性变更，需要迁移或拒绝旧客户端。 [6-1](#ref-6-1)
+*图6-2　结构化输出到外部行动的分层校验链*
+
+JSON Schema Draft 2020-12定义了结构与验证词汇，可以约束类型、必填属性、枚举、数组和组合关系。模式应带`$schema`与应用自己的`$id`，工具调用同时记录模式版本。模式升级若删除字段或改变枚举含义，属于兼容性变更，需要迁移或拒绝旧客户端。 [1](#ref-6-1)
 
 ```json
 {
@@ -278,7 +288,7 @@ JSON Schema Draft 2020-12定义了结构与验证词汇，可以约束类型、�
 
 这个模式能拒绝缺字段和错误格式，仍会接受属于其他用户的合法账户号。业务验证器需要用已认证主体查询账户归属，并检查确认事件的时间与作用域。
 
-普通文本生成每一步从词元候选中选择后续内容。约束生成在解码时依据语法或模式限制可选词元，使输出沿允许的结构继续。JSON模式可以限定括号、键名和类型，模式约束还可以限定某些枚举和字段组合。服务端可接受的关键字集合由具体接口规定。[6-3](#ref-6-3)
+普通文本生成每一步从词元候选中选择后续内容。约束生成在解码时依据语法或模式限制可选词元，使输出沿允许的结构继续。JSON模式可以限定括号、键名和类型，模式约束还可以限定某些枚举和字段组合。服务端可接受的关键字集合由具体接口规定。[3](#ref-6-3)
 
 这会改变错误出现的位置。缺少右括号、将数组写成对象等结构问题可以在生成过程中减少；账户是否属于当前主体，则取决于可信业务状态。将账户号列为枚举能缩小输出范围，但枚举本身必须先按主体过滤，并在状态变化后刷新。输入列表错误时，结构受限的输出仍会选错对象。
 
@@ -286,7 +296,7 @@ JSON Schema Draft 2020-12定义了结构与验证词汇，可以约束类型、�
 
 ### 6.4.2 工具事件与可信业务状态
 
-函数调用协议把工具名称、参数模式和返回内容组织成接口事件，便于控制器区分文本与行动候选。普通结构化输出适合分类、抽取和报告。两种方式都需要校验；协议封装不会自动证明参数真实或行动获权。 [6-3](#ref-6-3) [6-4](#ref-6-4) [6-5](#ref-6-5)
+函数调用协议把工具名称、参数模式和返回内容组织成接口事件，便于控制器区分文本与行动候选。普通结构化输出适合分类、抽取和报告。两种方式都需要校验；协议封装不会自动证明参数真实或行动获权。 [3](#ref-6-3) [4](#ref-6-4) [5](#ref-6-5)
 
 适配器应处理模型拒绝、无工具选择、空参数、多个候选调用和工具结果异常。供应商协议不一致时，内部事件可以统一为`proposed_call`、`validated_call`、`tool_result`和`rejected_call`，同时保留原始提供商事件供调试。
 
@@ -324,7 +334,9 @@ JSON Schema Draft 2020-12定义了结构与验证词汇，可以约束类型、�
 
 同一个账户请求在不同层被拒绝，下一步操作也不同。表中的输入用于手工核对与配套校验示例，所有账户、批准编号均为合成值。
 
-*表 6-4：输出错误与恢复矩阵*
+<a id="tab-6-4"></a>
+
+*表6-4　输出错误与恢复矩阵*
 
 | 候选或状态 | 首个检查点 | 处理结果 | 恢复动作 |
 | --- | --- | --- | --- |
@@ -377,7 +389,7 @@ JSON Schema Draft 2020-12定义了结构与验证词汇，可以约束类型、�
 
 分支设计还影响界面。待确认状态展示需要用户确认的动作，拒绝状态展示原因和允许的替代路径，成功候选展示后续校验结果。界面不根据某个字段是否为空猜测流程，也不让模型自由生成一个未知状态绕开检查。
 
-账户流程采用互斥状态，可以在结构层先排除一批无意义组合。下面的简化模式规定：ready必须携带账户和批准编号，needs_confirmation只携带缺失项。分支各自封闭属性，任何一个实例都只匹配其中一支。[6-6](#ref-6-6) [6-7](#ref-6-7)
+账户流程采用互斥状态，可以在结构层先排除一批无意义组合。下面的简化模式规定：ready必须携带账户和批准编号，needs_confirmation只携带缺失项。分支各自封闭属性，任何一个实例都只匹配其中一支。[6](#ref-6-6) [7](#ref-6-7)
 
 ```json
 {
@@ -414,7 +426,7 @@ JSON Schema Draft 2020-12定义了结构与验证词汇，可以约束类型、�
 
 `{"status":"ready","account_id":"A-1173","approval_id":"APR-9"}`则可以通过结构检查。下一层查询认证主体、账户归属与APR-9的作用范围；若它属于用户A而当前主体为B，返回ownership_mismatch。结构层缩小候选集合，业务层继续核对对象关系。两层错误各有恢复方式。
 
-分支模式保存于`examples/student_b/ch06/review_branches_schema.json`，冻结请求的语义校验器位于同目录的`semantic_validator.py`。接入模型服务时，适配器先检查端点接受哪些模式关键字；应用侧仍用完整模式验证响应。这样既能利用服务端约束生成，也能让多个提供商共享同一内部对象。[6-3](#ref-6-3)
+分支模式与冻结请求的语义校验承担不同职责：前者约束对象结构，后者核对对象与本次请求是否一致。接入模型服务时，适配器先检查端点接受哪些模式关键字；应用侧仍用完整模式验证响应。这样既能利用服务端约束生成，也能让多个提供商共享同一内部对象。[3](#ref-6-3)
 
 对象没有某字段，与字段值为null，不必然等价。字段不存在可以表示本状态不使用它；null可以表示已知存在但值未知。若业务不需要这一区别，可以选择一种统一表示，避免消费者各自解释。模式中明确是否允许null，不能只在自然语言说明里约定。
 
@@ -458,7 +470,7 @@ JSON Schema Draft 2020-12定义了结构与验证词汇，可以约束类型、�
 
 v2只有approval_state，无法关联批准来源；v3加入approval_id，并由执行端读取真实批准。旧记录写着confirmed时，迁移器没有足够证据生成批准编号，因此保留待确认状态。新字段不是从旧文本推断出来的事实。
 
-迁移后的对象继续经过账户归属、审批时效与事务版本检查；旧对象中的确认文本只作为历史证据保留。[6-1](#ref-6-1)
+迁移后的对象继续经过账户归属、审批时效与事务版本检查；旧对象中的确认文本只作为历史证据保留。[1](#ref-6-1)
 
 字段类型不变也可能造成破坏性升级。旧版`confirmed`表示用户表达过意愿，新版却表示审批服务已经验证，两者都是字符串，普通模式比较无法发现语义漂移。迁移记录需要说明字段的业务定义、可信来源和使用方。
 
@@ -509,47 +521,46 @@ v2只有approval_state，无法关联批准来源；v3加入approval_id，并由
 
 按6.2节的6000-token预算列出保留、压缩与删除项，核对合计；逐层判断四份候选对象；解释v2到v3为何不能凭文本补造批准。评分依据为预算20分、来源与摘要20分、校验职责30分、迁移边界20分、引用与表达10分。
 
-配套代码与实验记录见`examples/student_b/`；[教师用答案与评分说明](../student_b_instructor_notes.md)。
+[教师用答案与评分说明](../student_b_instructor_notes.md)。
 
 ## 参考文献
 
 <a id="ref-6-1"></a>
 
-[6-1] Wright A, Andrews H, Hutton B, Dennis G（2022）. [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12). [2026-12-02].
+[1] Wright A, Andrews H, Hutton B, Dennis G（2022）. [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12). [2026-12-02].
 
 <a id="ref-6-2"></a>
 
-[6-2] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P（2024）. [Lost in the Middle: How Language Models Use Long Contexts](https://aclanthology.org/2024.tacl-1.9/). Transactions of the Association for Computational Linguistics, 12:157–173. DOI:10.1162/tacl_a_00638.
+[2] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P（2024）. [Lost in the Middle: How Language Models Use Long Contexts](https://aclanthology.org/2024.tacl-1.9/). Transactions of the Association for Computational Linguistics, 12:157–173. DOI:10.1162/tacl_a_00638.
 
 <a id="ref-6-3"></a>
 
-[6-3] OpenAI（无日期）. [Structured model outputs](https://developers.openai.com/api/docs/guides/structured-outputs). [2026-12-02].
+[3] OpenAI（无日期）. [Structured model outputs](https://developers.openai.com/api/docs/guides/structured-outputs). [2026-12-02].
 
 <a id="ref-6-4"></a>
 
-[6-4] Anthropic（无日期）. [Tool use with Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview). [2026-12-02].
+[4] Anthropic（无日期）. [Tool use with Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview). [2026-12-02].
 
 <a id="ref-6-5"></a>
 
-[6-5] Google（无日期）. [Function calling with the Gemini API](https://aistudio.google.com/docs/function-calling). [2026-12-02].
+[5] Google（无日期）. [Function calling with the Gemini API](https://aistudio.google.com/docs/function-calling). [2026-12-02].
 
 <a id="ref-6-6"></a>
 
-[6-6] Wright A, Andrews H, Hutton B（2022）. [JSON Schema Validation: A Vocabulary for Structural Validation of JSON](https://json-schema.org/draft/2020-12/json-schema-validation). draft-bhutton-json-schema-validation-01. [2026-12-02].
+[6] Wright A, Andrews H, Hutton B（2022）. [JSON Schema Validation: A Vocabulary for Structural Validation of JSON](https://json-schema.org/draft/2020-12/json-schema-validation). draft-bhutton-json-schema-validation-01. [2026-12-02].
 
 <a id="ref-6-7"></a>
 
-[6-7] Wright A, Andrews H, Hutton B, Dennis G（2022）. [JSON Schema: A Media Type for Describing JSON Documents](https://json-schema.org/draft/2020-12/json-schema-core). draft-bhutton-json-schema-01. [2026-12-02].
+[7] Wright A, Andrews H, Hutton B, Dennis G（2022）. [JSON Schema: A Media Type for Describing JSON Documents](https://json-schema.org/draft/2020-12/json-schema-core). draft-bhutton-json-schema-01. [2026-12-02].
 
 <a id="ref-6-8"></a>
 
-[6-8] DeepSeek（无日期）. [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). [2026-12-02].
-
+[8] DeepSeek（无日期）. [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). [2026-12-02].
 
 <a id="ref-6-9"></a>
 
-[6-9] Lewis P, Perez E, Piktus A, et al.（2020）. [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://papers.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html). Advances in Neural Information Processing Systems, 33:9459–9474.
+[9] Lewis P, Perez E, Piktus A, et al.（2020）. [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://papers.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html). Advances in Neural Information Processing Systems, 33:9459–9474.
 
 <a id="ref-6-10"></a>
 
-[6-10] Jiang H, Wu Q, Lin C Y, Yang Y, Qiu L（2023）. [LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models](https://aclanthology.org/2023.emnlp-main.825/). Proceedings of EMNLP 2023, 13358–13376. DOI:10.18653/v1/2023.emnlp-main.825.
+[10] Jiang H, Wu Q, Lin C Y, Yang Y, Qiu L（2023）. [LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models](https://aclanthology.org/2023.emnlp-main.825/). Proceedings of EMNLP 2023, 13358–13376. DOI:10.18653/v1/2023.emnlp-main.825.

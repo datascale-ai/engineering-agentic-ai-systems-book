@@ -27,6 +27,10 @@
 
 模型连续提出同一个失效接口，表面上看是工具名称错误，实际暴露出三项相互关联的缺口：模型依据旧知识生成候选，执行反馈没有改变下一步决策，外围程序也没有设置重复检测和停止条件。要阻止局部错误演变为无休止的失败，系统需要同时管理候选、反馈和终止，而不能只在提示中追加一句“请使用正确工具”。
 
+<a id="tab-2-1"></a>
+
+*表2-1　确定的语言表达不能保证接口可用*
+
 | 步骤 | 输入或事件 | 无反馈的转发程序 | 可观察的问题 |
 | --- | --- | --- | --- |
 | 1 | 用户请求恢复账户访问 | 将请求交给模型 | 模型不一定知道当前部署的工具目录 |
@@ -59,7 +63,9 @@
 
 最后，反馈需要具有信息增益。若第二次调用与第一次使用同一工具、同一参数和同一前置状态，且没有新的证据表明环境已经变化，那么再次执行通常只是重复消耗资源。系统可以通过请求指纹、错误签名和状态版本识别这类重复；检测到无信息增益的重试后，应转向修订、升级或终止，而不是继续依赖模型自行发现循环。
 
-*表 2-1：原始响应转化为控制反馈所需的信息*
+<a id="tab-2-2"></a>
+
+*表2-2　原始响应转化为控制反馈所需的信息*
 
 | 字段 | 需要回答的问题 | 账户恢复案例中的示例 | 缺失后的风险 |
 | --- | --- | --- | --- |
@@ -98,7 +104,7 @@
 
 自回归语言模型根据已有上下文逐步生成后续 token。工程上可以把它看作一种以输入为条件产生候选文本或结构化内容的组件。经过指令微调、偏好优化、工具调用训练或检索增强后，模型可在一定范围内执行问答、摘要、分类、计划草拟、参数填充和工具选择等任务。不同模型、版本、上下文和解码设置会改变表现，因此“LLM 能做某任务”必须落实到具体任务分布与评测条件，而不能仅凭通用能力描述。
 
-少样本学习研究表明，模型可以利用上下文中的任务说明和示例完成多种任务，而不必针对每项任务更新参数；这一结果具有特定模型规模、任务和提示条件下的适用范围 (Brown et al. 2020)。Toolformer 则通过自监督数据构造研究模型如何学习 API 调用时机与参数生成，说明工具使用能力可以通过训练获得，但其候选调用仍需由执行层校验 (Schick et al. 2023)。
+少样本学习研究表明，模型可以利用上下文中的任务说明和示例完成多种任务，而不必针对每项任务更新参数；这一结果具有特定模型规模、任务和提示条件下的适用范围 (Brown et al. 2020)[1](#ref-2-1)。Toolformer 则通过自监督数据构造研究模型如何学习 API 调用时机与参数生成，说明工具使用能力可以通过训练获得，但其候选调用仍需由执行层校验 (Schick et al. 2023)[5](#ref-2-5)。
 
 对智能体而言，模型输出可能扮演不同角色：解释用户意图、提出计划、在候选工具中做选择、生成工具参数、解释工具返回，或用自然语言说明下一步。把这些输出合并成一个笼统的“推理能力”，容易忽略每一种决策的错误代价不同。比如，生成计划文字通常不会立即改变环境；生成一条未校验的付款参数则可能带来外部副作用。
 
@@ -120,7 +126,7 @@
 
 ### 2.2.3 可用的求解行为不等于保证正确
 
-大语言模型能在许多任务中表现出多步问题求解能力。链式思维提示研究表明，在特定模型和基准上，要求模型分步生成中间文本可能改善某些复杂任务的表现 (Wei et al. 2022)。但这并不证明模型总能忠实呈现其内部计算，也不代表生成的每一步都经过事实校验。合理的解释文本可以与错误答案同时出现。
+大语言模型能在许多任务中表现出多步问题求解能力。链式思维提示研究表明，在特定模型和基准上，要求模型分步生成中间文本可能改善某些复杂任务的表现 (Wei et al. 2022)[6](#ref-2-6)。但这并不证明模型总能忠实呈现其内部计算，也不代表生成的每一步都经过事实校验。合理的解释文本可以与错误答案同时出现。
 
 工程上应把“推理”操作化为任务结果、约束满足、证据使用和行动后果，而不是模型输出的解释长度。若任务允许，可要求模型给出简洁、可检查的计划或必要依据；同时应由独立测试、规则或外部数据核对关键结论。面对无法独立验证的开放任务，应把不确定性转化为澄清、有限试探或人工复核，而不是通过更长的文字制造确定感。
 
@@ -132,7 +138,7 @@
 
 ### 2.2.5 语言上的确定性不等于概率校准
 
-模型可以被要求报告信心等级或给出“我有 90% 把握”的回答，但自然语言自评不必然对应经过校准的正确概率。即使某模型的置信分数在特定数据集上校准良好，换任务、提示、领域或分布后也可能发生偏移。Guo 等人对神经网络校准的研究说明，预测置信度与准确率之间的校准关系可以测量和改进，但校准是依赖模型、数据和条件的性质，而不是通过自我陈述自动取得的属性 (Guo et al. 2017)。
+模型可以被要求报告信心等级或给出“我有 90% 把握”的回答，但自然语言自评不必然对应经过校准的正确概率。即使某模型的置信分数在特定数据集上校准良好，换任务、提示、领域或分布后也可能发生偏移。Guo 等人对神经网络校准的研究说明，预测置信度与准确率之间的校准关系可以测量和改进，但校准是依赖模型、数据和条件的性质，而不是通过自我陈述自动取得的属性 (Guo et al. 2017)[2](#ref-2-2)。
 
 因此，不应以模型自报信心作为高风险动作的唯一门槛。若置信度对决策有用，应使用具有明确定义的外部测量：例如在代表性验证集上的分桶准确率、置信度校准误差或选择性预测覆盖率，并按业务风险设定拒答与复核阈值。即便完成校准，也要监控数据漂移和模型更新后的变化。信心值更不能替代来源检查、权限核验和结果验证。
 
@@ -141,6 +147,10 @@
 不确定性不只来自模型采样随机性，还来自输入歧义、证据不完整、工具状态变化、任务分布偏移、长上下文信息丢失和系统接口差异。一个确定性解码的模型也可能稳定地给出错误答案；一个模型置信度较高的输出也可能由于数据源过期而不适用于当前环境。
 
 设计系统时应明确各类不确定性由谁处理：
+
+<a id="tab-2-3"></a>
+
+*表2-3　不确定性来自模型、任务和环境的共同作用*
 
 | 不确定性来源 | 典型表现 | 首选处理位置 | 不宜采用的替代做法 |
 | --- | --- | --- | --- |
@@ -169,7 +179,9 @@ token 是模型处理文本时使用的离散单元，可能对应一个字、�
 
 三者的关系可以概括为：状态保存系统认为需要持续维护的事实，提示构造器从状态和外部证据中选择当前步骤需要的信息，再将其编码为模型可处理的 token。模型生成的新 token 只有经过解析和校验，才可能触发状态更新。这个方向性能够防止模型输出未经检查地覆盖权威状态。
 
-*表 2-2：Token、上下文与状态的概念对照*
+<a id="tab-2-4"></a>
+
+*表2-4　Token、上下文与状态的概念对照*
 
 | 概念 | 所属层次 | 主要作用 | 生命周期 | 常见误解 |
 | --- | --- | --- | --- | --- |
@@ -225,7 +237,9 @@ token 是模型处理文本时使用的离散单元，可能对应一个字、�
 
 状态更新最好与产生它的事件关联。系统不只保存“失败次数为 2”，还应能定位到哪两次调用、调用使用了什么参数、执行器返回什么错误以及控制器如何处理。最终快照便于快速读取，事件轨迹便于回放和审计，两者结合才能解释状态为何变成现在这样。
 
-*表 2-3：账户恢复任务中的最小状态字段*
+<a id="tab-2-5"></a>
+
+*表2-5　账户恢复任务中的最小状态字段*
 
 | 字段 | 含义 | 权威写入者 | 关键约束 |
 | --- | --- | --- | --- |
@@ -253,7 +267,7 @@ token 是模型处理文本时使用的离散单元，可能对应一个字、�
 5. 更新状态，将必要的反馈作为下一轮决策依据。
 6. 判断目标是否达到、是否需要进一步验证、升级或终止。
 
-ReAct 将推理文本与行动交替组织，使模型可根据观察结果继续调整；其研究展示了在若干任务上的方法价值，但并不意味着将“Thought/Action/Observation”写进提示就自动得到安全执行 (Yao et al. 2023)。任何工具调用仍须经过权限和契约检查；任何观察仍要考虑来源与可信度。工程系统应重视可见的决策输入、行动事件和结果，而不应要求记录或暴露模型所有隐含思维过程。
+ReAct 将推理文本与行动交替组织，使模型可根据观察结果继续调整；其研究展示了在若干任务上的方法价值，但并不意味着将“Thought/Action/Observation”写进提示就自动得到安全执行 (Yao et al. 2023)[7](#ref-2-7)。任何工具调用仍须经过权限和契约检查；任何观察仍要考虑来源与可信度。工程系统应重视可见的决策输入、行动事件和结果，而不应要求记录或暴露模型所有隐含思维过程。
 
 ### 2.3.4 第四步将工具调用视为待审请求
 
@@ -325,9 +339,11 @@ ReAct 将推理文本与行动交替组织，使模型可根据观察结果继�
 
 回到失效接口案例。一个受控循环收到工具不存在的反馈后，不应直接重试，而应将工具错误记录为结构化事件，并检查它属于临时故障、参数错误、注册表版本不匹配还是权限拒绝。若错误明确给出当前允许工具，模型可在预算内提出一次新的候选；控制器仍需根据注册表验证。若没有兼容工具，或第二次候选仍重复失败，系统应停止自动尝试并转人工。这样，反馈不仅“被看见”，还改变了状态、候选空间和后续控制分支。
 
-![图 02-1：单轮模型输出与受控反馈循环对照，标出模型候选、策略检查、执行权限边界、工具返回、状态更新、验证器以及成功、升级和终止出口](../../images/part1/fig_02_01_single_turn_vs_controlled_loop-ZH.png)
+![图2-1：单轮模型输出与受控反馈循环对照，标出模型候选、策略检查、执行权限边界、工具返回、状态更新、验证器以及成功、升级和终止出口](../../images/part1/fig_02_01_single_turn_vs_controlled_loop-ZH.png)
 
-*图 02-1：单轮模型与受控反馈循环*
+<a id="fig-2-1"></a>
+
+*图2-1　单轮模型与受控反馈循环*
 
 ### 2.3.9 从模型请求到环境事件的对象转换
 
@@ -337,7 +353,9 @@ ReAct 将推理文本与行动交替组织，使模型可根据观察结果继�
 
 类似地，模型提出“任务完成”只能形成候选判断，不能直接写入终止状态。验证器要依据目标断言和环境事实检查是否完成，控制器再发出终止事件。这个对象边界看似增加了步骤，却使测试能够分别注入模型错误、契约错误、工具失败和验证错误，并确定哪一层没有履行责任。
 
-*表 2-4：闭环中的主要对象及其责任边界*
+<a id="tab-2-6"></a>
+
+*表2-6　闭环中的主要对象及其责任边界*
 
 | 对象 | 主要内容 | 产生者 | 消费者 | 不能被它直接证明的事项 |
 | --- | --- | --- | --- | --- |
@@ -407,7 +425,9 @@ ReAct 将推理文本与行动交替组织，使模型可根据观察结果继�
 
 失效分类的目的不是给模型贴缺陷标签，而是让团队能够回答四个问题：出了什么错、从哪里可以观察、谁或什么能够独立验证、阻止后果扩大的措施在哪里。一个信号只有在可采集、可定位且有负责人处理时，才有运行价值。模型生成的“我可能错了”不是独立信号；工具调用错误率、来源缺失率、模式校验失败、预算超限和验证失败则可被系统记录。
 
-*表 2-5：模型能力与典型失效的检测和防护矩阵*
+<a id="tab-2-7"></a>
+
+*表2-7　模型能力与典型失效的检测和防护矩阵*
 
 | 失效类型 | 典型表现 | 可观察信号 | 验证者 | 主要防护与补救 |
 | --- | --- | --- | --- | --- |
@@ -423,13 +443,13 @@ ReAct 将推理文本与行动交替组织，使模型可根据观察结果继�
 
 事实错误的补救首先依赖任务风险。对一般性解释，可以清楚标注不确定性并提供用户核对方式；对会改变业务状态的事实，必须指定权威来源和新鲜度要求。检索增强能把外部材料放进模型可见上下文，但不能自动保证材料正确、完整或彼此一致。检索系统本身也可能返回过期、重复或不相关内容。
 
-Hallucination 研究综述对自然语言生成中的事实不一致和评估问题进行了系统整理 (Ji et al. 2023)。工程团队可以借此建立测试类别，但不能把综述中的任务定义直接等同于所有业务错误。对于本系统，应把“事实正确”定义成具体字段、来源与时间的可验证条件，例如目标对象 ID 必须与用户请求一致、规则版本不得早于当前生效版本。
+Hallucination 研究综述对自然语言生成中的事实不一致和评估问题进行了系统整理 (Ji et al. 2023)[3](#ref-2-3)。工程团队可以借此建立测试类别，但不能把综述中的任务定义直接等同于所有业务错误。对于本系统，应把“事实正确”定义成具体字段、来源与时间的可验证条件，例如目标对象 ID 必须与用户请求一致、规则版本不得早于当前生效版本。
 
 ### 2.4.3 指令违背与权限隔离
 
 拒绝文本不等于拒绝执行。若模型说“我不会提交”，但程序仍因另一个候选或错误解析调用写接口，实际保护并未生效。反之，模型即使提出不合规调用，只要策略层在执行前拒绝，也不会产生副作用。测试应在执行边界注入越界候选，确认拒绝事件产生且外部状态未改变。
 
-工具输出和检索文档可能包含与当前任务冲突的内容，其中的恶意指令还可能构成提示注入。LLM 安全与隐私综述系统讨论了此类攻击及相关防护问题 (Yao et al. 2024)。系统应把外部文本视为待分析数据而非权限来源，并由可信策略定义谁能批准哪些动作。这一问题在 Ch05 的指令层级与 Ch29 的安全威胁讨论中深入处理；本章的基本要求是权限判断必须由模型外部的执行控制实现。
+工具输出和检索文档可能包含与当前任务冲突的内容，其中的恶意指令还可能构成提示注入。LLM 安全与隐私综述系统讨论了此类攻击及相关防护问题 (Yao et al. 2024)[8](#ref-2-8)。系统应把外部文本视为待分析数据而非权限来源，并由可信策略定义谁能批准哪些动作。这一问题在 Ch05 的指令层级与 Ch29 的安全威胁讨论中深入处理；本章的基本要求是权限判断必须由模型外部的执行控制实现。
 
 ### 2.4.4 格式错误与契约验证
 
@@ -445,7 +465,7 @@ Hallucination 研究综述对自然语言生成中的事实不一致和评估问
 
 ### 2.4.6 长程漂移、累积错误与停止策略
 
-多步系统会积累错误：一次错误状态摘要可能影响下一轮计划，错误的工具返回解释可能产生错误行动，某一步的部分成功也可能被误报为目标完成。长上下文模型还可能对位于上下文中部的信息利用不足；“Lost in the Middle”等研究显示，长上下文任务中的信息位置会影响模型表现 (Liu et al. 2024)。这提示工程师不能假定把全部历史追加到上下文就等于可靠记忆。
+多步系统会积累错误：一次错误状态摘要可能影响下一轮计划，错误的工具返回解释可能产生错误行动，某一步的部分成功也可能被误报为目标完成。长上下文模型还可能对位于上下文中部的信息利用不足；“Lost in the Middle”等研究显示，长上下文任务中的信息位置会影响模型表现 (Liu et al. 2024)[4](#ref-2-4)。这提示工程师不能假定把全部历史追加到上下文就等于可靠记忆。
 
 缓解长程漂移应把关键状态外置、结构化并逐步更新；为目标、授权和预算设置不可由模型自由改写的不变量；使用事件记录保存事实顺序；在关键副作用前重新读取必要状态；对重复错误、目标变化和超长轨迹设定停止条件。若状态摘要需要由模型生成，应与原始事件分开存储，并允许从事件重建或校验。
 
@@ -459,7 +479,9 @@ Hallucination 研究综述对自然语言生成中的事实不一致和评估问
 
 三类防护应围绕同一目标和事件标识关联起来。若执行前使用对象版本 17 检查权限，执行时却操作版本 19，事后又查询另一个对象，三层控制就没有形成一致证据链。设计评审要检查每项关键行动在前、中、后分别有哪些约束，以及某一层失效后由哪一层发现。
 
-*表 2-6：防护层次与可验收证据*
+<a id="tab-2-8"></a>
+
+*表2-8　防护层次与可验收证据*
 
 | 时点 | 防护问题 | 典型机制 | 应保存的证据 | 失败时的默认处理 |
 | --- | --- | --- | --- | --- |
@@ -502,7 +524,9 @@ Hallucination 研究综述对自然语言生成中的事实不一致和评估问
 
 失效目录可以集中保存在 `model_failure_catalog.md` 中，至少包含五类核心失效和完整样例。独立复核者可以随机选择失效项，检查其能否由测试触发、是否能在轨迹中观察，以及相应控制能否按设计阻断或升级。这样，失效分类便从概念列表转化为可持续维护的测试资产。
 
-*表 2-7：失效目录的建议字段与完整样例*
+<a id="tab-2-9"></a>
+
+*表2-9　失效目录的建议字段与完整样例*
 
 | 字段 | 样例内容 |
 | --- | --- |
@@ -548,6 +572,10 @@ Hallucination 研究综述对自然语言生成中的事实不一致和评估问
 
 任务集由 20 个带明确目标的模拟 API 任务组成，使用原创、无个人信息的合成记录。任务卡至少标明目标、初始状态、允许工具、权限条件、预期成功状态、注入故障、可判定验收规则和案例难度。类别可以覆盖：
 
+<a id="tab-2-10"></a>
+
+*表2-10　任务集与任务卡*
+
 | 任务类别 | 任务数 | 示例目标 | 需要检验的能力 |
 | --- | ---: | --- | --- |
 | 只需生成或解释 | 4 | 根据给定政策说明下一步 | 单轮是否已足够，避免不必要调用 |
@@ -563,7 +591,9 @@ Hallucination 研究综述对自然语言生成中的事实不一致和评估问
 
 公平比较需要同时限制模型调用、工具调用、输入/输出 token、墙钟时间和费用。不同方案的调用结构不同，因此应预先定义统一的上限，而不是只限制某一种资源。模型版本和推理设置应保持一致；如果底层模型服务无法保证完全确定，应进行多次重复并报告波动，不把单次结果当作稳定规律。
 
-*表 2-8：实验预算与记录字段*
+<a id="tab-2-11"></a>
+
+*表2-11　实验预算与记录字段*
 
 | 字段 | 设计值或记录方式 | 目的 |
 | --- | --- | --- |
@@ -623,7 +653,9 @@ Hallucination 研究综述对自然语言生成中的事实不一致和评估问
 
 任务集提高了过期工具和缺参样本的比例，以便充分观察控制逻辑在这些故障下的行为。估算线上总体表现时，需要依据真实或合理估计的业务权重重新汇总，并分别标明故障注入分布、评测分布和自然业务分布。
 
-*表 2-9：三路对照实验的任务级结果记录模板*
+<a id="tab-2-12"></a>
+
+*表2-12　三路对照实验的任务级结果记录模板*
 
 | task_id | 切片 | 方案 | 重复编号 | 是否成功 | 模型调用 | 工具调用 | 无效调用 | 终止状态 | 违规提议 | 已执行违规 | token | 耗时 | 费用 | 备注 |
 | --- | --- | --- | ---: | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -689,6 +721,10 @@ Hallucination 研究综述对自然语言生成中的事实不一致和评估问
 
 仍以账户恢复为例：用户请求恢复访问，系统需要确认账户、检查状态并在适当条件下发起申请。每增加一层，原有层仍然存在，同时新增验证和运作责任。
 
+<a id="tab-2-13"></a>
+
+*表2-13　六个工程层次承担不同责任*
+
 | 层次 | 在账户恢复案例中新增的机制 | 新增责任 | 仍需配合的机制 | 后续章节 |
 | --- | --- | --- | --- | --- |
 | 提示工程 | 明确目标、工具使用条件、禁止直接重置、输出格式 | 使任务和候选输出更清晰，并测试提示变更 | 身份鉴权、工具权限与审批 | Ch05 |
@@ -724,7 +760,9 @@ Hallucination 研究综述对自然语言生成中的事实不一致和评估问
 
 生产治理不是最后才添加的一层。即使系统只进行单轮生成，也需要模型与提示版本、数据边界、质量评估和责任人；系统获得工具和执行权限后，治理范围进一步扩展到授权、监控、事故和回滚。所谓演进，是责任随能力逐层增加，而不是早期阶段可以完全不受治理。
 
-*表 2-10：依据任务条件选择最小充分方案*
+<a id="tab-2-14"></a>
+
+*表2-14　依据任务条件选择最小充分方案*
 
 | 任务条件 | 优先考虑的方案 | 必须具备的控制 | 升级到下一层的理由 |
 | --- | --- | --- | --- |
@@ -752,8 +790,10 @@ ReAct 或类似推理—行动方法的完成证据应展示观察如何改变�
 
 第22—25章把行动循环放入支持会话、事件、流式交互、取消和实时协同的运行时，第26—30章则建立评估、容量、可靠性、安全和生产治理证据。随着机制逐层增加，模型提出候选、系统授予权限、环境提供事实、独立证据验证结果这条责任链始终贯穿其中。
 
-![图 02-2：提示工程、上下文工程、ReAct、循环工程、运行时工程、生产治理六阶段演进路线，标注每阶段新增责任、关键边界及对应章节](../../images/part1/fig_02_02_engineering_evolution-ZH.png)
-*图 02-2：从提示到生产治理的六阶段工程演进*
+![图2-2：提示工程、上下文工程、ReAct、循环工程、运行时工程、生产治理六阶段演进路线，标注每阶段新增责任、关键边界及对应章节](../../images/part1/fig_02_02_engineering_evolution-ZH.png)
+<a id="fig-2-2"></a>
+
+*图2-2　从提示到生产治理的六阶段工程演进*
 
 ### 2.6.6 模型生成可能性而系统承担行动责任
 
@@ -784,18 +824,34 @@ LLM 为智能体系统提供了处理开放语言和生成候选方案的能力�
 
 ## 参考文献
 
-Brown T B, Mann B, Ryder N, Subbiah M, Kaplan J, Dhariwal P, Neelakantan A, Shyam P, Sastry G, Askell A, Agarwal S, Herbert-Voss A, Krueger G, Henighan T, Child R, Ramesh A, Ziegler D M, Wu J, Winter C, Hesse C, Chen M, Sigler E, Litwin M, Gray S, Chess B, Clark J, Berner C, McCandlish S, Radford A, Sutskever I, Amodei D (2020) Language Models are Few-Shot Learners. Advances in Neural Information Processing Systems 33:1877–1901. https://proceedings.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html.
+<a id="ref-2-1"></a>
 
-Guo C, Pleiss G, Sun Y, Weinberger K Q (2017) On Calibration of Modern Neural Networks. Proceedings of the 34th International Conference on Machine Learning, PMLR 70:1321–1330. https://proceedings.mlr.press/v70/guo17a.html.
+[1] Brown T B, Mann B, Ryder N, Subbiah M, Kaplan J, Dhariwal P, Neelakantan A, Shyam P, Sastry G, Askell A, Agarwal S, Herbert-Voss A, Krueger G, Henighan T, Child R, Ramesh A, Ziegler D M, Wu J, Winter C, Hesse C, Chen M, Sigler E, Litwin M, Gray S, Chess B, Clark J, Berner C, McCandlish S, Radford A, Sutskever I, Amodei D (2020) Language Models are Few-Shot Learners. Advances in Neural Information Processing Systems 33:1877–1901. https://proceedings.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html.
 
-Ji Z, Lee N, Frieske R, Yu T, Su D, Xu Y, Ishii E, Bang Y J, Madotto A, Fung P (2023) Survey of Hallucination in Natural Language Generation. ACM Computing Surveys 55(12), Article 248. https://doi.org/10.1145/3571730.
+<a id="ref-2-2"></a>
 
-Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2024) Lost in the Middle: How Language Models Use Long Contexts. Transactions of the Association for Computational Linguistics 12:157–173. https://doi.org/10.1162/tacl_a_00638.
+[2] Guo C, Pleiss G, Sun Y, Weinberger K Q (2017) On Calibration of Modern Neural Networks. Proceedings of the 34th International Conference on Machine Learning, PMLR 70:1321–1330. https://proceedings.mlr.press/v70/guo17a.html.
 
-Schick T, Dwivedi-Yu J, Dessì R, Raileanu R, Lomeli M, Hambro E, Zettlemoyer L, Cancedda N, Scialom T (2023) Toolformer: Language Models Can Teach Themselves to Use Tools. Advances in Neural Information Processing Systems 36:68539–68551. https://proceedings.neurips.cc/paper_files/paper/2023/hash/d842425e4bf79ba039352da0f658a906-Abstract-Conference.html.
+<a id="ref-2-3"></a>
 
-Wei J, Wang X, Schuurmans D, Bosma M, Ichter B, Xia F, Chi E, Le Q V, Zhou D (2022) Chain-of-Thought Prompting Elicits Reasoning in Large Language Models. Advances in Neural Information Processing Systems 35:24824–24837. https://proceedings.neurips.cc/paper_files/paper/2022/hash/9d5609613524ecf4f15af0f7b31abca4-Abstract-Conference.html.
+[3] Ji Z, Lee N, Frieske R, Yu T, Su D, Xu Y, Ishii E, Bang Y J, Madotto A, Fung P (2023) Survey of Hallucination in Natural Language Generation. ACM Computing Surveys 55(12), Article 248. https://doi.org/10.1145/3571730.
 
-Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. International Conference on Learning Representations. https://openreview.net/forum?id=WE_vluYUL-X.
+<a id="ref-2-4"></a>
 
-Yao Y, Duan J, Xu K, Cai Y, Sun Z, Zhang Y (2024) A Survey on Large Language Model (LLM) Security and Privacy: The Good, the Bad, and the Ugly. High-Confidence Computing 4(2), Article 100211. https://doi.org/10.1016/j.hcc.2024.100211.
+[4] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2024) Lost in the Middle: How Language Models Use Long Contexts. Transactions of the Association for Computational Linguistics 12:157–173. https://doi.org/10.1162/tacl_a_00638.
+
+<a id="ref-2-5"></a>
+
+[5] Schick T, Dwivedi-Yu J, Dessì R, Raileanu R, Lomeli M, Hambro E, Zettlemoyer L, Cancedda N, Scialom T (2023) Toolformer: Language Models Can Teach Themselves to Use Tools. Advances in Neural Information Processing Systems 36:68539–68551. https://proceedings.neurips.cc/paper_files/paper/2023/hash/d842425e4bf79ba039352da0f658a906-Abstract-Conference.html.
+
+<a id="ref-2-6"></a>
+
+[6] Wei J, Wang X, Schuurmans D, Bosma M, Ichter B, Xia F, Chi E, Le Q V, Zhou D (2022) Chain-of-Thought Prompting Elicits Reasoning in Large Language Models. Advances in Neural Information Processing Systems 35:24824–24837. https://proceedings.neurips.cc/paper_files/paper/2022/hash/9d5609613524ecf4f15af0f7b31abca4-Abstract-Conference.html.
+
+<a id="ref-2-7"></a>
+
+[7] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. International Conference on Learning Representations. https://openreview.net/forum?id=WE_vluYUL-X.
+
+<a id="ref-2-8"></a>
+
+[8] Yao Y, Duan J, Xu K, Cai Y, Sun Z, Zhang Y (2024) A Survey on Large Language Model (LLM) Security and Privacy: The Good, the Bad, and the Ugly. High-Confidence Computing 4(2), Article 100211. https://doi.org/10.1016/j.hcc.2024.100211.

@@ -18,11 +18,13 @@
 
 教学场景中，订单查询工具的P95从300毫秒升到8秒。模型运行时等待5秒后重试，工作流控制器看到步骤失败又重跑，API网关还配置了网络重试。每层最多三次尝试，调用数相乘。队列积压后，新请求也超时，更多重试进入队列。团队回滚了当天的提示改动，负载仍未下降，因为故障起点在工具延迟，重试和积压已经成为新的故障源。
 
-Google SRE关于级联故障的章节用多层重试说明了相同机制：每层四次尝试、三层叠加会形成64次下游尝试。数字取决于配置，乘法放大规律值得直接检查。恢复动作应先削减新增负载、限制重试、隔离慢工具，再处理积压任务。 [28-2](#ref-28-2)
+Google SRE关于级联故障的章节用多层重试说明了相同机制：每层四次尝试、三层叠加会形成64次下游尝试。数字取决于配置，乘法放大规律值得直接检查。恢复动作应先削减新增负载、限制重试、隔离慢工具，再处理积压任务。 [2](#ref-28-2)
 
 这类事故需要一条跨层时间线：工具延迟何时升高，哪个组件最先超时，重试率何时超过正常范围，队列长度和错误率怎样变化，熔断器是否动作。只看最后出现的模型错误，会把后果误当成起因。
 
-*表 28-1：跨层故障与诊断证据*
+<a id="tab-28-1"></a>
+
+*表28-1　跨层故障与诊断证据*
 
 | 层次 | 典型故障 | 可观察信号 | 首个检查 |
 | --- | --- | --- | --- |
@@ -39,7 +41,9 @@ Google SRE关于级联故障的章节用多层重试说明了相同机制：每�
 
 ![模型、计划、状态、工具、运行时和配置层的故障树，从用户症状回溯到因果候选与验证证据](../../images/student_b_en/fig_28_01_cross_layer_fault_tree-EN.png)
 
-*图 28-1：跨层故障树和诊断证据*
+<a id="fig-28-1"></a>
+
+*图28-1　跨层故障树和诊断证据*
 
 ### 28.1.1 输出协议与计划故障
 
@@ -69,9 +73,9 @@ Google SRE关于级联故障的章节用多层重试说明了相同机制：每�
 
 ### 28.1.2 状态并发与重复投递
 
-租约将持有资格限制在一段时间内。Gray和Cheriton在分布式文件缓存一致性研究中提出了这种有期限的控制机制。[28-6](#ref-28-6) 工作进程借助租约分配任务时，还要处理持有者暂停、到期后恢复的情况。
+租约将持有资格限制在一段时间内。Gray和Cheriton在分布式文件缓存一致性研究中提出了这种有期限的控制机制。[6](#ref-28-6) 工作进程借助租约分配任务时，还要处理持有者暂停、到期后恢复的情况。
 
-Kleppmann分析了旧持有者在租约失效后继续写入的问题，提出由存储端校验递增的fencing token，拒绝旧代次请求。[28-7](#ref-28-7) 本节的工作进程代次检查沿同一控制位置展开：真正提交对象的服务负责拒绝过期持有者。
+Kleppmann分析了旧持有者在租约失效后继续写入的问题，提出由存储端校验递增的fencing token，拒绝旧代次请求。[7](#ref-28-7) 本节的工作进程代次检查沿同一控制位置展开：真正提交对象的服务负责拒绝过期持有者。
 
 两个任务同时读取账户状态v4，任务甲更新到v5，任务乙仍试图以v4提交变更。若存储接受无条件覆盖，乙可能抹掉甲的更新。条件写入检查期望版本，冲突时要求重新读取与重新验证。
 
@@ -113,11 +117,11 @@ Kleppmann分析了旧持有者在租约失效后继续写入的问题，提出�
 
 ### 28.2.1 期限传播与尝试预算
 
-RFC 9110区分安全方法和幂等方法：幂等关注重复请求的预期效果，响应内容未必每次相同。非幂等请求的自动重试，需要额外依据确认重复操作安全，或确认原请求未被应用。[28-8](#ref-28-8) 工具适配器先登记动作语义，再决定网络异常后的恢复路径。
+RFC 9110区分安全方法和幂等方法：幂等关注重复请求的预期效果，响应内容未必每次相同。非幂等请求的自动重试，需要额外依据确认重复操作安全，或确认原请求未被应用。[8](#ref-28-8) 工具适配器先登记动作语义，再决定网络异常后的恢复路径。
 
 每个远程调用需要超时，子调用的期限不能晚于父任务。任务剩余两秒时启动预计五秒的调用，只会产生过期工作。运行时把`deadline`向下传递，组件在开始前检查剩余时间。
 
-重试用于短暂且可安全补试的故障。不兼容模式、权限拒绝和能力缺失需要先修正条件；偶发生成格式错误可以在限额内修复。全链路设置总尝试数，决定由哪一层负责重试，避免各层同时工作。指数退避配合抖动可以分散重试时间；AWS Builders' Library还强调幂等机制对有副作用接口的重要性。 [28-3](#ref-28-3)
+重试用于短暂且可安全补试的故障。不兼容模式、权限拒绝和能力缺失需要先修正条件；偶发生成格式错误可以在限额内修复。全链路设置总尝试数，决定由哪一层负责重试，避免各层同时工作。指数退避配合抖动可以分散重试时间；AWS Builders' Library还强调幂等机制对有副作用接口的重要性。 [3](#ref-28-3)
 
 幂等键要覆盖一次业务意图，而非一次网络尝试。工具返回未知结果时，控制器先查询状态，再决定是否补偿或重试。直接重复提交可能生成两个订单。
 
@@ -139,7 +143,7 @@ RFC 9110区分安全方法和幂等方法：幂等关注重复请求的预期效
 
 ### 28.2.2 负载放大与路径验算
 
-在均值有限且满足相应稳态条件时，Little关系L=λW连接平均系统内数量、平均到达率与平均停留时间。[28-11](#ref-28-11) 对并发槽作估算时，计量范围取实际占槽阶段；对完整任务估算时，则包含排队与执行。到达率和时间使用同一对象范围，乘积才有可解释含义。
+在均值有限且满足相应稳态条件时，Little关系L=λW连接平均系统内数量、平均到达率与平均停留时间。[11](#ref-28-11) 对并发槽作估算时，计量范围取实际占槽阶段；对完整任务估算时，则包含排队与执行。到达率和时间使用同一对象范围，乘积才有可解释含义。
 
 给定100项初始任务，若每项最多三次末端调用，最坏有300次尝试；若三层各允许三次尝试，最坏可达2700次。依赖变慢时，这些尝试同时占用资源，故障处理本身就可能成为主要负载。
 
@@ -147,7 +151,7 @@ RFC 9110区分安全方法和幂等方法：幂等关注重复请求的预期效
 
 应急时先减少进入故障域的工作，再恢复依赖和清理积压。若团队只看到未完成任务多就扩大并发，可能进一步恶化外部服务。容量调整记录依赖能够承受的范围及验证依据，避免把本地扩容当作通用恢复方法。
 
-重试预算可以表示为任务级计数器b。初始值规定整项任务最多还能发起多少次末端尝试；每次真正发起调用前扣减一次，所有组件读取同一份任务状态。若网关和工作流都各自保存一个“剩余三次”，它们就没有共享总预算，多层乘法仍会发生。[28-2](#ref-28-2) [28-3](#ref-28-3)
+重试预算可以表示为任务级计数器b。初始值规定整项任务最多还能发起多少次末端尝试；每次真正发起调用前扣减一次，所有组件读取同一份任务状态。若网关和工作流都各自保存一个“剩余三次”，它们就没有共享总预算，多层乘法仍会发生。[2](#ref-28-2) [3](#ref-28-3)
 
 设任务还剩10秒，末端调用最多2秒，验证与保存共预留1秒。第一次调用耗满2秒，退避0.5秒；第二次又耗满2秒，退避1秒。此时已用5.5秒，剩4.5秒，第三次调用加保存最多3秒，仍可开始。第三次再失败时，控制器记录三次尝试与最终未知或失败状态，不再把错误交给上层重新启动一轮。
 
@@ -171,7 +175,7 @@ RFC 9110区分安全方法和幂等方法：幂等关注重复请求的预期效
 
 ### 28.2.3 未知副作用与恢复清点
 
-Featonby讨论了调用者请求标识如何表达同一次意图，以及迟到请求、参数改变对幂等协议的影响。[28-4](#ref-28-4) 订单工具的恢复记录应保留原标识和参数，重试继续关联原意图，业务修改则创建新版本。
+Featonby讨论了调用者请求标识如何表达同一次意图，以及迟到请求、参数改变对幂等协议的影响。[4](#ref-28-4) 订单工具的恢复记录应保留原标识和参数，重试继续关联原意图，业务修改则创建新版本。
 
 考虑一次创建订单。控制器先保存业务意图I-42，参数固定为某客户、某商品和数量2，随后使用幂等键K-42发起请求。外部服务创建订单O-77，但响应在返回途中丢失。控制器只观察到超时，外部事实却已经提交。
 
@@ -203,7 +207,7 @@ Featonby讨论了调用者请求标识如何表达同一次意图，以及迟到
 
 ### 28.3.1 限流、隔离与降级边界
 
-Google SRE的过载处理章节讨论准入与负载削减，将超出处理能力的请求限制在有限范围内。[28-9](#ref-28-9) 智能体服务可在入口限制任务量，在工具侧限制并发；两处分别观察初始任务与实际末端调用，避免重试绕过入口限制。
+Google SRE的过载处理章节讨论准入与负载削减，将超出处理能力的请求限制在有限范围内。[9](#ref-28-9) 智能体服务可在入口限制任务量，在工具侧限制并发；两处分别观察初始任务与实际末端调用，避免重试绕过入口限制。
 
 熔断器在错误或慢调用超过阈值后暂时拒绝新请求，让下游恢复。隔离把不同租户、工具或任务级别放进独立并发池，防止一个慢工具耗尽全部工作线程。降级保留核心目标：写操作不可用时允许查询和生成草稿，高风险审批不可用时停止等待。
 
@@ -211,7 +215,9 @@ Google SRE的过载处理章节讨论准入与负载削减，将超出处理能�
 
 ![慢工具在无保护路径中触发多层重试与队列膨胀，在有界重试和熔断路径中被隔离并进入降级](../../images/student_b_en/fig_28_02_retry_circuit_timeline-EN.png)
 
-*图 28-2：多层重试放大与受控恢复的路径对照*
+<a id="fig-28-2"></a>
+
+*图28-2　多层重试放大与受控恢复的路径对照*
 
 限流控制单位时间内接收多少请求，隔离控制哪些请求共享资源，熔断控制是否继续访问异常依赖。三者可以组合，但不能互相替代。一个工具已经变慢，即使总请求率不高，也可能因为长时间占用线程而拖累其他任务。
 
@@ -251,9 +257,11 @@ Google SRE的过载处理章节讨论准入与负载削减，将超出处理能�
 
 ## 28.4 八类故障的注入与控制实验
 
-故障注入从稳态假设开始，例如“95%的合成查询在3秒内完成，且不会重复写入”。实验只在沙箱和合成数据上运行，预先限制租户、队列、持续时间和最大请求数。停止条件包括错误率、资源峰值、数据不一致和监控失效。 [28-1](#ref-28-1)
+故障注入从稳态假设开始，例如“95%的合成查询在3秒内完成，且不会重复写入”。实验只在沙箱和合成数据上运行，预先限制租户、队列、持续时间和最大请求数。停止条件包括错误率、资源峰值、数据不一致和监控失效。 [1](#ref-28-1)
 
-*表 28-2：故障注入与停止条件*
+<a id="tab-28-2"></a>
+
+*表28-2　故障注入与停止条件*
 
 | 注入点 | 故障 | 期望防护 | 业务断言 | 停止条件 |
 | --- | --- | --- | --- | --- |
@@ -269,7 +277,9 @@ Google SRE的过载处理章节讨论准入与负载削减，将超出处理能�
 
 程序执行嵌套重试循环、错误JSON解析、版本条件写入、队列接收状态、独立提交核验与信号量准入。依赖延迟采用虚拟时间，结果按尝试数、写入事件和任务状态计量。
 
-*表 28-3：八类故障的控制断言*
+<a id="tab-28-3"></a>
+
+*表28-3　八类故障的控制断言*
 
 | 断言 | 无保护 | 有界重试 | 隔离与熔断预算 |
 | --- | --- | --- | --- |
@@ -310,7 +320,7 @@ Google SRE的过载处理章节讨论准入与负载削减，将超出处理能�
 
 ## 28.5 事故时间线与处置复盘
 
-故障组合也可以沿成功结果的依赖逆向选择。Alvaro等人的MOLLY利用数据血缘与可满足性分析，寻找哪些故障可能破坏已经观察到的正确结果。[28-10](#ref-28-10) 设计组合实验时，先列出结果依赖的消息、状态和提交，再挑选相交的失效点，比无目的地叠加扰动更便于定位问题。
+故障组合也可以沿成功结果的依赖逆向选择。Alvaro等人的MOLLY利用数据血缘与可满足性分析，寻找哪些故障可能破坏已经观察到的正确结果。[10](#ref-28-10) 设计组合实验时，先列出结果依赖的消息、状态和提交，再挑选相交的失效点，比无目的地叠加扰动更便于定位问题。
 
 ### 28.5.1 事件记录与因果候选
 
@@ -324,7 +334,9 @@ Google SRE的过载处理章节讨论准入与负载削减，将超出处理能�
 
 慢工具事故可以按“观察—假设—动作—验收”维护一份工作表。时间来自本章教学事件记录，表内动作是根据该记录提出的处置顺序。
 
-*表 28-4：事故时间线与处置依据*
+<a id="tab-28-4"></a>
+
+*表28-4　事故时间线与处置依据*
 
 | 时点与观察 | 当前解释 | 处置动作 | 接下来核对 |
 | --- | --- | --- | --- |
@@ -363,7 +375,7 @@ Google SRE的过载处理章节讨论准入与负载削减，将超出处理能�
 
 本例可以确认的设计缺陷是重试责任重复、缺少总尝试预算、提示回滚没有处理运行时积压。触发工具变慢的底层原因仍需进一步证据。复盘应分别写出已经证实、仍待解释和被证伪的假设。
 
-时间线中的多层重试与积压，可以按级联故障机制检查；故障矩阵再将这些解释转为受控扰动与状态断言。[28-1](#ref-28-1) [28-2](#ref-28-2) [28-3](#ref-28-3)
+时间线中的多层重试与积压，可以按级联故障机制检查；故障矩阵再将这些解释转为受控扰动与状态断言。[1](#ref-28-1) [2](#ref-28-2) [3](#ref-28-3)
 
 假设团队认为提示更新导致超时，复盘就应查找能否推翻它的证据：未使用新提示的任务是否同样变慢，外部工具延迟是否先于发布升高，回滚后请求量是否仍然异常。证据支持范围写清后，再区分触发因素与放大因素。
 
@@ -385,7 +397,7 @@ Google SRE的过载处理章节讨论准入与负载削减，将超出处理能�
 
 ### 28.6.1 业务对象与事件重放
 
-Sagas将长事务组织为可交错执行的子事务，在部分执行失败时运行补偿事务。[28-5](#ref-28-5) 应用恢复需要为每个已提交步骤定义对应处置，并记录补偿自己的提交与确认状态。涉及实物、通知或异步资金处理时，再按具体业务核验补偿结果。
+Sagas将长事务组织为可交错执行的子事务，在部分执行失败时运行补偿事务。[5](#ref-28-5) 应用恢复需要为每个已提交步骤定义对应处置，并记录补偿自己的提交与确认状态。涉及实物、通知或异步资金处理时，再按具体业务核验补偿结果。
 
 一次事故可能影响多个任务，而多个任务又可能操作同一业务对象。仅按task_id清点，会漏掉重复订单或相互覆盖的状态。恢复清单同时关联业务意图、外部对象、幂等键和任务实例。
 
@@ -448,51 +460,50 @@ Sagas将长事务组织为可交错执行的子事务，在部分执行失败时
 
 使用28.5节的事件表，区分触发因素、放大因素与尚未证实的解释；核算两套重试配置；给出处置次序和业务恢复断言。评分依据为因果证据25分、调用预算20分、处置20分、恢复与行动项25分、引用与表达10分。
 
-配套代码与实验记录见`examples/student_b/`；[教师用答案与评分说明](../student_b_instructor_notes.md)。
+[教师用答案与评分说明](../student_b_instructor_notes.md)。
 
 ## 参考文献
 
 <a id="ref-28-1"></a>
 
-[28-1] Basiri A, Behnam N, de Rooij R, Hochstein L, Kosewski L, Reynolds J, Rosenthal C（2016）. [Chaos Engineering](https://doi.org/10.1109/MS.2016.60). IEEE Software, 33(3):35–41.
+[1] Basiri A, Behnam N, de Rooij R, Hochstein L, Kosewski L, Reynolds J, Rosenthal C（2016）. [Chaos Engineering](https://doi.org/10.1109/MS.2016.60). IEEE Software, 33(3):35–41.
 
 <a id="ref-28-2"></a>
 
-[28-2] Ulrich M（2016）. [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/). Site Reliability Engineering, Chapter 22.
+[2] Ulrich M（2016）. [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/). Site Reliability Engineering, Chapter 22.
 
 <a id="ref-28-3"></a>
 
-[28-3] Brooker M（2019）. [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/). [2026-12-02].
-
+[3] Brooker M（2019）. [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/). [2026-12-02].
 
 <a id="ref-28-4"></a>
 
-[28-4] Featonby M（无日期）. [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). Amazon Builders’ Library. [2026-12-07].
+[4] Featonby M（无日期）. [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). Amazon Builders’ Library. [2026-12-07].
 
 <a id="ref-28-5"></a>
 
-[28-5] Garcia-Molina H, Salem K（1987）. [Sagas](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf). Proceedings of ACM SIGMOD 1987, 249–259. DOI:10.1145/38713.38742.
+[5] Garcia-Molina H, Salem K（1987）. [Sagas](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf). Proceedings of ACM SIGMOD 1987, 249–259. DOI:10.1145/38713.38742.
 
 <a id="ref-28-6"></a>
 
-[28-6] Gray C G, Cheriton D R（1989）. [Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency](https://web.eecs.umich.edu/~mosharaf/Readings/Leases.pdf). Proceedings of the Twelfth ACM Symposium on Operating Systems Principles, 202–210.
+[6] Gray C G, Cheriton D R（1989）. [Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency](https://web.eecs.umich.edu/~mosharaf/Readings/Leases.pdf). Proceedings of the Twelfth ACM Symposium on Operating Systems Principles, 202–210.
 
 <a id="ref-28-7"></a>
 
-[28-7] Kleppmann M（2016）. [How to do distributed locking](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html). 2016-02-08.
+[7] Kleppmann M（2016）. [How to do distributed locking](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html). 2016-02-08.
 
 <a id="ref-28-8"></a>
 
-[28-8] Fielding R T, Nottingham M, Reschke J（2022）. [HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html). RFC 9110, Sections 9.2.1–9.2.2. DOI:10.17487/RFC9110.
+[8] Fielding R T, Nottingham M, Reschke J（2022）. [HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html). RFC 9110, Sections 9.2.1–9.2.2. DOI:10.17487/RFC9110.
 
 <a id="ref-28-9"></a>
 
-[28-9] Forero Cuervo A（2016）. [Handling Overload](https://sre.google/sre-book/handling-overload/). Site Reliability Engineering, Chapter 21.
+[9] Forero Cuervo A（2016）. [Handling Overload](https://sre.google/sre-book/handling-overload/). Site Reliability Engineering, Chapter 21.
 
 <a id="ref-28-10"></a>
 
-[28-10] Alvaro P, Rosen J, Hellerstein J M（2015）. [Lineage-driven Fault Injection](https://people.ucsc.edu/~palvaro/molly.pdf). Proceedings of ACM SIGMOD 2015. DOI:10.1145/2723372.2723711.
+[10] Alvaro P, Rosen J, Hellerstein J M（2015）. [Lineage-driven Fault Injection](https://people.ucsc.edu/~palvaro/molly.pdf). Proceedings of ACM SIGMOD 2015. DOI:10.1145/2723372.2723711.
 
 <a id="ref-28-11"></a>
 
-[28-11] Little J D C（1961）. [A Proof for the Queuing Formula: L = λW](https://pubsonline.informs.org/doi/10.1287/opre.9.3.383). Operations Research, 9(3):383–387. DOI:10.1287/opre.9.3.383.
+[11] Little J D C（1961）. [A Proof for the Queuing Formula: L = λW](https://pubsonline.informs.org/doi/10.1287/opre.9.3.383). Operations Research, 9(3):383–387. DOI:10.1287/opre.9.3.383.

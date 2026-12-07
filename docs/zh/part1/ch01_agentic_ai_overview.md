@@ -27,6 +27,8 @@
 
 这类任务的难点在于，执行前通常无法列出完整的信息需求。读到一篇论文后，系统才发现实验对象与项目不一致；检查一段方法描述后，又需要查找对应的数据设置。环境反馈持续改变任务的已知条件。智能体控制结构的价值，在于让系统用这些变化指导后续行动。
 
+<a id="tab-1-1"></a>
+
 *表1-1　文献研究任务的一段教学轨迹*
 
 | 步骤 | 获得的观测 | 更新后的任务状态 | 下一步及其依据 |
@@ -53,13 +55,15 @@
 
 ### 1.2.1 经典定义与本书的工程范围
 
-智能体并不是大语言模型出现后才有的概念。经典人工智能将智能体视为能够感知环境并采取行动的实体（Russell and Norvig 2020）；软件智能体研究还讨论自主性、反应性、主动性和社会交互能力（Wooldridge and Jennings 1995），也对智能体与一般程序的边界提出分类讨论（Franklin and Graesser 1997）。按这种宽泛定义，某些确定性控制器也属于智能体。
+智能体并不是大语言模型出现后才有的概念。经典人工智能将智能体视为能够感知环境并采取行动的实体（Russell and Norvig 2020）[5](#ref-1-5)；软件智能体研究还讨论自主性、反应性、主动性和社会交互能力（Wooldridge and Jennings 1995）[6](#ref-1-6)，也对智能体与一般程序的边界提出分类讨论（Franklin and Graesser 1997）[2](#ref-1-2)。按这种宽泛定义，某些确定性控制器也属于智能体。
 
 本书关注的范围更具体：**智能体人工智能系统是在给定目标和约束下，维护任务状态、根据观测选择行动，并利用反馈决定继续、调整、交接或终止的人工智能系统。** 大语言模型可以承担理解、计划或候选动作生成，但权限、状态存储、执行与核验由完整系统共同承担。这是本书组织工程问题的工作定义，不是对所有研究领域的唯一分类。
 
 将一次交互写成下面的过程，有助于看清组件之间的关系：
 
 ![目标、状态、候选行动与执行检查组成的反馈闭环](../../images/part1/fig-01-sample-control-loop-zh.svg)
+
+<a id="fig-1-1"></a>
 
 *图1-1　本章使用的最小控制闭环。等待和结束同样是合法的控制结果；候选动作必须经过执行前检查。示意图不规定某个框架的类或函数。*
 
@@ -79,6 +83,8 @@ $$
 
 一个系统是否具有有用的智能体行为，不能只看它能调用多少工具。应先检查目标是否明确、行动能获得什么反馈，以及这些反馈如何进入后续决策。表1-2将七个分析要素放到两类任务中，说明相同抽象怎样对应不同实现。
 
+<a id="tab-1-2"></a>
+
 *表1-2　智能体系统的七个分析要素*
 
 | 要素 | 文献研究中的实现 | 业务办理中的实现 |
@@ -93,13 +99,15 @@ $$
 
 内部任务状态 $s_t$ 汇集的是系统已经观察并保存的信息，外部环境状态 $x_t$ 则可能包含尚未被观察的事实。检索暂时没有找到某项实验，不表示这项实验不存在；退款请求超时，也不表示服务端没有创建申请。状态管理必须保留来源、时间与未知项，才能避免把观测缺口误当成确定事实。
 
-这种信息不完整称为**部分可观测性**（partial observability）。完整的概率模型可用对环境状态的信念分布表示它（Russell and Norvig 2020）；工程系统也常用带证据的“已确认、已否定、未知”记录满足特定任务的需要。后者没有自动实现概率推断，但能支持一个重要决定：下一步是改变环境，还是先取得决定行动所必需的信息。
+这种信息不完整称为**部分可观测性**（partial observability）。完整的概率模型可用对环境状态的信念分布表示它（Russell and Norvig 2020）[5](#ref-1-5)；工程系统也常用带证据的“已确认、已否定、未知”记录满足特定任务的需要。后者没有自动实现概率推断，但能支持一个重要决定：下一步是改变环境，还是先取得决定行动所必需的信息。
 
 因此，信息获取本身可以推进任务。研究助手寻找共同评价集，减少方法比较的不确定性；业务助手按原操作编号查询，减少是否需要重试的不确定性。反馈闭环也不要求每步调用模型：预算累计、资格计算与状态转移可采用确定性逻辑，模型负责理解表达、解释观测和提出候选。第3章将进一步讨论这些职责如何形成架构。
 
 ### 1.2.3 助手、工作流、自动化与自主性
 
 “助手”“工作流”“自动化”“智能体”“自主系统”经常被用作产品标签，但它们回答的问题不同。助手描述人机关系，工作流描述过程结构，自动化描述执行方式，智能体描述控制机制，自主性描述行动裁量范围。一个系统可以同时具有多个标签。
+
+<a id="tab-1-3"></a>
 
 *表1-3　相邻概念的关注点与工程判断*
 
@@ -115,6 +123,8 @@ $$
 
 ![智能体、助手、固定工作流、自动化与自主系统的关系](../../images/part1/fig-01-sample-concept-dimensions-zh.svg)
 
+<a id="fig-1-2"></a>
+
 *图1-2　五类概念对应的人机关系、过程结构、执行方式、反馈控制与行动裁量。同一系统可以同时具有这些属性。*
 
 ### 1.2.4 模型能力、控制结构与行动自主权
@@ -127,7 +137,7 @@ $$
 
 动态决策可以与确定性流程组合。模型从多个来源中选择下一项检索，流程负责累计调用次数并在预算耗尽时停止；模型解释测试失败，执行器限定测试环境和可写目录。这样的组合让开放表达与固定约束各自承担适合的工作，也为后续章节的组件设计提供了接口。
 
-ReAct 将推理与行动交替组织，通过环境观测推进任务（Yao et al. 2023）。这类方法展示了语言模型进入反馈循环的一种方式。工程实现还要规定观测从哪里来、如何保存以及什么情况下结束，才能把模型交互方法变成完整的任务服务。
+ReAct 将推理与行动交替组织，通过环境观测推进任务（Yao et al. 2023）[7](#ref-1-7)。这类方法展示了语言模型进入反馈循环的一种方式。工程实现还要规定观测从哪里来、如何保存以及什么情况下结束，才能把模型交互方法变成完整的任务服务。
 
 ## 1.3 从任务目标推导系统边界
 
@@ -138,6 +148,8 @@ ReAct 将推理与行动交替组织，通过环境观测推进任务（Yao et a
 设计从明确要解决的问题开始：用户找不到政策，表单字段缺失，跨系统状态不一致，还是例外情况需要动态判断？这些困难分别对应知识查询、固定表单流程、状态核对和开放决策。只有先划清任务，才能比较不同控制方案。
 
 假设退款规则可以完整编码，订单字段也齐全。此时固定流程可以查询、计算资格、展示预览、等待确认、提交和核验。让模型重新规划这些步骤，可能增加调用成本和行为变化，却未必改善用户结果。如果用户描述存在歧义、系统必须在多个订单间澄清，或者一次查询结果决定后续查哪个系统，动态选择才有更明确的作用。
+
+<a id="tab-1-4"></a>
 
 *表1-4　退款场景的三种实现方案*
 
@@ -156,6 +168,8 @@ ReAct 将推理与行动交替组织，通过环境观测推进任务（Yao et a
 任务目标需要被表述为可检查的结果。“完成研究”可以指形成带来源的比较，也可以指完成实际实验；“完成退款”可以指创建申请、审批通过或资金到账。若不明确完成层级，系统可能以容易生成的输出替代真正需要的结果。
 
 目标之外，还要规定过程约束与生命周期。研究任务可能要求只读访问、不得捏造来源、最多六次检索；退款任务可能要求具体确认、固定收款渠道及稳定操作标识。目标描述希望发生什么，过程约束描述执行中必须保持什么，生命周期则说明任务目前能够继续、等待还是结束。
+
+<a id="tab-1-5"></a>
 
 *表1-5　不同任务中的结果与继续条件*
 
@@ -182,6 +196,8 @@ $$
 
 系统需求应同时覆盖使用者、受影响者和维护者。研究者关心结论是否有据，文档所有者关心资料如何使用，开发与运营人员关心失败如何被发现和接管。对业务系统，操作对象所属的用户、规则负责人和外部服务提供者也参与限定系统可以做什么。只记录提出请求者的目标，会遗漏这些约束。
 
+<a id="tab-1-6"></a>
+
 *表1-6　从使用需求形成任务约定*
 
 | 需要确定的内容 | 文献研究示例 | 业务办理示例 |
@@ -207,7 +223,7 @@ $$
 
 研究任务可以让系统搜集和归纳材料，由研究者判断是否开展新实验；代码任务可以让系统修改候选并运行测试，由维护者决定是否合入；退款任务可以自动计算资格，由用户确认具体申请。三个场景的人工节点处在不同位置，因为需要人提供的判断不同。
 
-人工决策需要可使用的信息。代码审查者应看到补丁、相关测试与未覆盖的行为；退款用户应看到对象、金额和副作用；研究者应看到来源及比较条件。若界面只显示“模型建议批准”，审批者实际上缺少独立判断依据。Amershi 等（2019）关于人机交互的指导也强调说明能力、提供反馈与支持纠正。
+人工决策需要可使用的信息。代码审查者应看到补丁、相关测试与未覆盖的行为；退款用户应看到对象、金额和副作用；研究者应看到来源及比较条件。若界面只显示“模型建议批准”，审批者实际上缺少独立判断依据。Amershi 等（2019）[1](#ref-1-1)关于人机交互的指导也强调说明能力、提供反馈与支持纠正。
 
 等待人工期间，任务应保存进度并释放可以释放的执行资源。人返回后，系统再检查必要事实是否改变。例如订单版本变化后，先前展示的退款内容可能需要重新确认；代码基线变化后，旧补丁需要重新测试。人工参与并没有消除状态更新问题，而是引入了可能较长的暂停。
 
@@ -216,6 +232,8 @@ $$
 接管者需要能够从已知事实继续任务。一次有用的退款交接可以记录：“O-17；用户确认299元原路退款；操作R-82已发送；响应超时；最近查询仍无终态；先核对申请再决定重试。”研究任务的交接则包含已查来源、已支持结论、未解决问题和剩余预算。聊天记录可以作为辅助材料，结构化状态负责标明哪些内容已经得到验证。
 
 系统交出控制权时，应暂停与接管者竞争的自动动作，并记录由谁负责继续、允许修改什么以及怎样交还控制。责任分配也跨越任务之外：规则负责人维护业务制度，开发者维护执行约束，运营者接收异常，使用者表达本次意图。同一人可以兼任多个角色，但上线批准与具体业务批准需要分别识别。
+
+<a id="tab-1-7"></a>
 
 *表1-7　从失败现象定位修复对象*
 
@@ -255,6 +273,8 @@ $$
 
 持续运行还会放大状态老化与目标漂移。短任务可以在一次会话结束时验收；跨天任务需要检查目标是否仍有效、资料是否更新、使用者是否撤回授权，以及中途失败后如何恢复。持续时间本身不代表更高能力，它增加了系统必须维护的生命周期条件。
 
+<a id="tab-1-8"></a>
+
 *表1-8　任务环境与主要系统要求*
 
 | 应用类型 | 主要不确定性 | 关键反馈 | 设计重点与验收对象 |
@@ -271,6 +291,8 @@ $$
 
 本章用目标、观测、状态、行动与约束建立了分析框架。全书九篇沿这些问题的实现依赖展开：先让模型产生可处理的候选，再让系统受控执行，随后处理知识与协作，最终验证其能否长期运行。
 
+<a id="tab-1-9"></a>
+
 *表1-9　九篇内容与工程能力之间的衔接*
 
 | 篇 | 章节 | 解决的问题 | 向后输出的能力 |
@@ -286,6 +308,8 @@ $$
 | 第九篇：工程实践、可运行代码与测试 | Ch36—Ch39 | 落实参考实现、测试、故障注入和持续交付 | 可复现的工程基线 |
 
 ![全书九篇能力地图](../../images/part1/fig_01_02_book_map-ZH.png)
+
+<a id="fig-1-3"></a>
 
 *图1-3　全书九篇能力地图。工程实践的测试与运行结果会反过来修正架构选择，而不是只在写作末尾做展示。*
 
@@ -307,16 +331,30 @@ $$
 
 ## 参考文献
 
-Amershi S, Weld D, Vorvoreanu M, Fourney A, Nushi B, Collisson P, Suh J, Iqbal S, Bennett P N, Inkpen K, Teevan J, Kikin-Gil R, Horvitz E (2019) Guidelines for Human-AI Interaction. In: Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems, pp 1–13. <https://doi.org/10.1145/3290605.3300233>.
+<a id="ref-1-1"></a>
 
-Franklin S, Graesser A (1997) Is It an Agent, or Just a Program?: A Taxonomy for Autonomous Agents. In: Müller J P, Wooldridge M J, Jennings N R (eds) Intelligent Agents III. Lecture Notes in Computer Science, vol 1193. Springer, Berlin, Heidelberg, pp 21–35. <https://doi.org/10.1007/BFb0013570>.
+[1] Amershi S, Weld D, Vorvoreanu M, Fourney A, Nushi B, Collisson P, Suh J, Iqbal S, Bennett P N, Inkpen K, Teevan J, Kikin-Gil R, Horvitz E (2019) Guidelines for Human-AI Interaction. In: Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems, pp 1–13. <https://doi.org/10.1145/3290605.3300233>.
 
-National Institute of Standards and Technology (NIST) (2023) Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1. <https://doi.org/10.6028/NIST.AI.100-1>.
+<a id="ref-1-2"></a>
 
-Parasuraman R, Sheridan T B, Wickens C D (2000) A Model for Types and Levels of Human Interaction with Automation. IEEE Transactions on Systems, Man, and Cybernetics—Part A: Systems and Humans 30(3):286–297. <https://doi.org/10.1109/3468.844354>.
+[2] Franklin S, Graesser A (1997) Is It an Agent, or Just a Program?: A Taxonomy for Autonomous Agents. In: Müller J P, Wooldridge M J, Jennings N R (eds) Intelligent Agents III. Lecture Notes in Computer Science, vol 1193. Springer, Berlin, Heidelberg, pp 21–35. <https://doi.org/10.1007/BFb0013570>.
 
-Russell S J, Norvig P (2020) Artificial Intelligence: A Modern Approach, 4th edn. Pearson. ISBN 9780134610993. <https://aima.cs.berkeley.edu/>.
+<a id="ref-1-3"></a>
 
-Wooldridge M, Jennings N R (1995) Intelligent Agents: Theory and Practice. The Knowledge Engineering Review 10(2):115–152. <https://doi.org/10.1017/S0269888900008122>.
+[3] National Institute of Standards and Technology (NIST) (2023) Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1. <https://doi.org/10.6028/NIST.AI.100-1>.
 
-Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. In: International Conference on Learning Representations. <https://arxiv.org/abs/2210.03629>.
+<a id="ref-1-4"></a>
+
+[4] Parasuraman R, Sheridan T B, Wickens C D (2000) A Model for Types and Levels of Human Interaction with Automation. IEEE Transactions on Systems, Man, and Cybernetics—Part A: Systems and Humans 30(3):286–297. <https://doi.org/10.1109/3468.844354>.
+
+<a id="ref-1-5"></a>
+
+[5] Russell S J, Norvig P (2020) Artificial Intelligence: A Modern Approach, 4th edn. Pearson. ISBN 9780134610993. <https://aima.cs.berkeley.edu/>.
+
+<a id="ref-1-6"></a>
+
+[6] Wooldridge M, Jennings N R (1995) Intelligent Agents: Theory and Practice. The Knowledge Engineering Review 10(2):115–152. <https://doi.org/10.1017/S0269888900008122>.
+
+<a id="ref-1-7"></a>
+
+[7] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. In: International Conference on Learning Representations. <https://arxiv.org/abs/2210.03629>.
