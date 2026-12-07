@@ -129,3 +129,16 @@ def test_citation_conversion_does_not_turn_code_arrays_into_links():
     assert 'inline code' in book.citation_errors('case', bad)[0]
     text = (ROOT / 'docs/zh/part8/ch31_software_knowledge_work.md').read_text()
     assert '`[31-4](#ref-31-4)`' not in text
+
+
+
+def test_machine_catalog_is_optional_for_public_page_checks(tmp_path):
+    book = catalog_module()
+    records = book.collect(ROOT)
+    outputs = book.generated(records)
+    assert 'manuscript_metadata/catalog.json' not in outputs
+    for filename, content in outputs.items():
+        path = tmp_path / filename
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+    assert book.check_generated(tmp_path, records) == []

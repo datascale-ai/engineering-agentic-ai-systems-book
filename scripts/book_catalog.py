@@ -1,6 +1,7 @@
 """Build deterministic whole-book lists from the Chinese manuscript.
 
 Run with --write after editing chapters; --check is used by tests and CI.
+The machine-readable catalog.json is an ignored local output, not a CI input.
 Bibliographic text is preserved. This checks local structure, not source truth
 or permissions, and deliberately does not infer licenses from the repo license.
 """
@@ -165,7 +166,6 @@ def generated(records: list[dict]) -> dict[str, str]:
     return {
         'docs/zh/figures_tables.md': '\n'.join(figure_lines).rstrip()+'\n',
         'docs/zh/reference_index.md': '\n'.join(ref_lines).rstrip()+'\n',
-        'manuscript_metadata/catalog.json': json.dumps({'chapters': records}, ensure_ascii=False, indent=2)+'\n',
         'docs/zh/name_index.md': names_index(records),
     }
 
@@ -232,6 +232,8 @@ def main():
     if errors:
         raise SystemExit('\n'.join(errors))
     if args.write:
+        (ROOT / 'manuscript_metadata/catalog.json').write_text(
+            json.dumps({'chapters': records}, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
         for path, source in generated(records).items():
             (ROOT / path).write_text(source, encoding='utf-8')
     elif args.check:

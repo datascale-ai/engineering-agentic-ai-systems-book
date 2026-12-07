@@ -1,14 +1,17 @@
-"""Generate reference registers and verify every chapter citation/anchor pair."""
+"""Audit registered sources for chapters 5–8 and 28–30; write local reports.
+
+This source register covers those seven chapters, not the whole book.
+"""
 import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'editorial/student_b'
+OUT = ROOT / 'editorial/chapter_references'
 
 
 def main():
-    metadata = json.loads((ROOT / 'manuscript_metadata/student_b_references.json').read_text(encoding='utf-8'))
+    metadata = json.loads((ROOT / 'manuscript_metadata/chapter_references.json').read_text(encoding='utf-8'))
     OUT.mkdir(parents=True, exist_ok=True)
     by_url = {v['url']: (k, v) for k, v in metadata.items()}
     registers, used, errors = [], {}, []
@@ -57,7 +60,7 @@ def main():
         bib.append('@misc{' + key + ',\n' + ',\n'.join('  ' + k + ' = {' + v + '}' for k, v in fields.items()) + '\n}')
     report += ['## 机器检查', '', '正文编号、引用锚点、参考条目与来源元数据逐项核对。' if not errors else '\n'.join(errors), '']
     (OUT / 'references_checked.md').write_text('\n'.join(report), encoding='utf-8')
-    (OUT / 'student_b_references.bib').write_text('\n\n'.join(bib) + '\n', encoding='utf-8')
+    (OUT / 'chapter_references.bib').write_text('\n\n'.join(bib) + '\n', encoding='utf-8')
     print(json.dumps({'chapter_entries': len(registers), 'unique_sources': len(used), 'errors': errors}, ensure_ascii=False))
     if errors:
         raise SystemExit(1)

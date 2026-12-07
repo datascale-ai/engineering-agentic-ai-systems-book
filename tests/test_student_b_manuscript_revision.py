@@ -10,15 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 CHAPTERS = (5, 6, 7, 8, 28, 29, 30)
 
 
-def test_student_b_metadata_lives_outside_manuscript():
-    metadata = json.loads((ROOT / 'manuscript_metadata/student_b.json').read_text(encoding='utf-8'))['chapters']
-    assert set(metadata) == {str(number) for number in CHAPTERS}
+def test_chapter_titles_match_the_public_book_catalog():
+    catalog = json.loads((ROOT / 'manuscript_metadata/book.json').read_text(encoding='utf-8'))
+    metadata = {item['number']: item for item in catalog['chapters']}
     for number in CHAPTERS:
-        detail = metadata[str(number)]
-        assert detail['owner'] == 'B'
-        assert detail['chapter'] == number
+        detail = metadata[number]
         assert detail['part'] == (2 if number < 10 else 7)
-        assert (ROOT / detail['file']).read_text(encoding='utf-8').startswith(f'# {detail["title"]}\n')
+        assert (ROOT / detail['file']).read_text(encoding='utf-8').startswith(
+            f'# 第{number}章 {detail["title"]}\n')
 
 
 def manuscript(number):
