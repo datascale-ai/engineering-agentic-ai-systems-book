@@ -1,11 +1,3 @@
----
-title: "第五篇：多智能体与环境交互系统"
-owner: "E"
-status: zh-draft
-version: zh-draft-0.1
-updated: 2026-11-20
----
-
 # 第五篇：多智能体与环境交互系统
 
 **Multi-Agent Systems and Environment Interaction**

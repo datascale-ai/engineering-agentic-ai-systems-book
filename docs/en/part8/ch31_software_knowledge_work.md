@@ -1,11 +1,3 @@
----
-title: "Chapter 31: Agentic AI for Software Engineering and Knowledge Work"
-chapter: 31
-part: 8
-owner: "C"
-status: scaffold
----
-
 # Chapter 31: Agentic AI for Software Engineering and Knowledge Work
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

@@ -1,11 +1,3 @@
----
-title: "Chapter 3: Foundations of Agent Architectures"
-chapter: 3
-part: 1
-owner: "A"
-status: scaffold
----
-
 # Chapter 3: Foundations of Agent Architectures
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

@@ -1,11 +1,3 @@
----
-title: "Chapter 7: Model Selection, Routing, and Capability Contracts"
-chapter: 7
-part: 2
-owner: "B"
-status: scaffold
----
-
 # Chapter 7: Model Selection, Routing, and Capability Contracts
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

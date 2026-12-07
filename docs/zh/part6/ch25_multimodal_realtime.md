@@ -1,13 +1,3 @@
----
-title: "Ch25 多模态交互与实时协调"
-chapter: 25
-part: 6
-owner: "F"
-status: zh-draft
-version: zh-draft-0.3
-updated: 2026-11-27
----
-
 # Ch25 多模态交互与实时协调
 
 **Multimodal Interaction and Real-Time Coordination Mechanisms**

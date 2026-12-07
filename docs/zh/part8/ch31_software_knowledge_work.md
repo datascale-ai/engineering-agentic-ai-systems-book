@@ -1,13 +1,3 @@
----
-title: "Ch31 软件工程与知识工作中的智能体人工智能"
-chapter: 31
-part: 8
-owner: "C"
-status: draft
-version: "zh-g1-draft-0.6"
-updated: "2026-11-16"
----
-
 # Ch31 软件工程与知识工作中的智能体人工智能
 
 **Agentic AI for Software Engineering and Knowledge Work**

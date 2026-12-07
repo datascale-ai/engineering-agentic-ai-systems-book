@@ -1,13 +1,3 @@
----
-title: "Ch24 流式流水线、流量控制与用户打断"
-chapter: 24
-part: 6
-owner: "F"
-status: zh-draft
-version: zh-draft-0.4
-updated: 2026-11-28
----
-
 # Ch24 流式流水线、流量控制与用户打断
 
 **Stream Processing, Flow Control, and User Interruption**

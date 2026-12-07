@@ -1,11 +1,3 @@
----
-title: "Chapter 26: Agent Evaluation Methods"
-chapter: 26
-part: 7
-owner: "A"
-status: scaffold
----
-
 # Chapter 26: Agent Evaluation Methods
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

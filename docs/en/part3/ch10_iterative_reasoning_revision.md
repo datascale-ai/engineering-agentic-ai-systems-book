@@ -1,11 +1,3 @@
----
-title: "Chapter 10: Iterative Reasoning and Plan Revision"
-chapter: 10
-part: 3
-owner: "C"
-status: scaffold
----
-
 # Chapter 10: Iterative Reasoning and Plan Revision
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

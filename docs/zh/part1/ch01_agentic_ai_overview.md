@@ -1,11 +1,3 @@
----
-title: "第1章 智能体人工智能概论"
-chapter: 1
-part: 1
-owner: "A"
-status: draft
----
-
 # 第1章 智能体人工智能概论
 
 

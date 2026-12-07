@@ -1,11 +1,3 @@
----
-title: "第六篇：运行时工程与交互基础设施"
-owner: "F"
-status: zh-draft
-version: zh-draft-0.3
-updated: 2026-11-27
----
-
 # 第六篇：运行时工程与交互基础设施
 
 **Runtime Engineering and Interaction Infrastructure**

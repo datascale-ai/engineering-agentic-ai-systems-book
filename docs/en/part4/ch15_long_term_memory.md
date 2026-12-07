@@ -1,11 +1,3 @@
----
-title: "Chapter 15: Long-Term Memory and Personalization"
-chapter: 15
-part: 4
-owner: "D"
-status: scaffold
----
-
 # Chapter 15: Long-Term Memory and Personalization
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

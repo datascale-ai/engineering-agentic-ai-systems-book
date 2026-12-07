@@ -1,11 +1,3 @@
----
-title: "Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents"
-chapter: 16
-part: 4
-owner: "D"
-status: scaffold
----
-
 # Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

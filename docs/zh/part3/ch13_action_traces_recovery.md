@@ -1,11 +1,3 @@
----
-title: "Ch13 行动轨迹、验证与恢复"
-chapter: 13
-part: 3
-owner: "C"
-status: zh-g1-draft
----
-
 # Ch13 行动轨迹、验证与恢复
 
 **English title:** Action Traces, Verification, and Recovery

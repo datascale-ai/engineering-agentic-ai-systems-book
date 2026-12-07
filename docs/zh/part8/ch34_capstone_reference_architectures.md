@@ -1,15 +1,3 @@
----
-title: "Ch34 智能体系统参考架构与综合实践"
-chapter: 34
-part: 8
-owner: "D"
-author: "王柯"
-affiliation: "待作者确认"
-status: zh-draft
-version: zh-draft-0.2
-updated: 2026-11-23
----
-
 # Ch34 智能体系统参考架构与综合实践
 
 **Agent System Reference Architectures and Integrated Practice**

@@ -1,11 +1,3 @@
----
-title: "第4章 智能体 AI 系统生命周期与设计原则"
-chapter: 4
-part: 1
-owner: "A"
-status: draft
----
-
 # 第4章 智能体 AI 系统生命周期与设计原则
 
 ## 摘要

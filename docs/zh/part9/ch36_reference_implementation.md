@@ -1,13 +1,3 @@
----
-title: "Ch36 参考实现架构、配置与可复现环境"
-chapter: 36
-part: 9
-owner: "E"
-status: zh-draft
-version: zh-draft-0.2
-updated: 2026-11-20
----
-
 # Ch36 参考实现架构、配置与可复现环境
 
 **Reference Implementation Architecture, Configuration, and Reproducible Environments**

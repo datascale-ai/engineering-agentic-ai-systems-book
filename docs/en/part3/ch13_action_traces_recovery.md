@@ -1,11 +1,3 @@
----
-title: "Chapter 13: Action Traces, Verification, and Recovery"
-chapter: 13
-part: 3
-owner: "C"
-status: scaffold
----
-
 # Chapter 13: Action Traces, Verification, and Recovery
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

@@ -1,11 +1,3 @@
----
-title: "Ch11 工具发现、选择与调用"
-chapter: 11
-part: 3
-owner: "C"
-status: "zh-g1-working-0.2"
----
-
 # Ch11 工具发现、选择与调用
 
 **Tool Discovery, Selection, and Calling**

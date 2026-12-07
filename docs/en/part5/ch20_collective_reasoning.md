@@ -1,11 +1,3 @@
----
-title: "Chapter 20: Collective Reasoning, Debate, and Negotiation"
-chapter: 20
-part: 5
-owner: "E"
-status: scaffold
----
-
 # Chapter 20: Collective Reasoning, Debate, and Negotiation
 
 > **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.

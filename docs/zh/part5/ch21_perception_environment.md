@@ -1,13 +1,3 @@
----
-title: "Ch21 智能体感知与环境交互"
-chapter: 21
-part: 5
-owner: "E"
-status: zh-draft
-version: zh-draft-0.2
-updated: 2026-11-20
----
-
 # Ch21 智能体感知与环境交互
 
 **Agent Perception and Environment Interaction**

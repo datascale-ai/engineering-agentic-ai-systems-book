@@ -1,13 +1,3 @@
----
-title: "Ch10 迭代推理与计划修订"
-chapter: 10
-part: 3
-owner: "C"
-status: draft
-version: "zh-g1-0.4"
-date: "2026-11-26"
----
-
 # Ch10 迭代推理与计划修订
 
 **Iterative Reasoning and Plan Revision**

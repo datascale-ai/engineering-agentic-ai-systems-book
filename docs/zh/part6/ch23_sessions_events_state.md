@@ -1,13 +1,3 @@
----
-title: "Ch23 会话、事件与状态机"
-chapter: 23
-part: 6
-owner: "F"
-status: zh-draft
-version: zh-draft-0.3
-updated: 2026-11-27
----
-
 # Ch23 会话、事件与状态机
 
 **Sessions, Events, and State Machines**
