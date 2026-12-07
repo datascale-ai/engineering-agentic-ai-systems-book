@@ -59,7 +59,7 @@
 
 ### 4.2.1 生命周期是可退回的证据循环
 
-本书使用定义、架构、构建、评估和部署五个阶段组织系统工程。阶段名称描述主要决策焦点，不表示严格瀑布过程。团队可以进行小规模迭代，但每次扩大权限、用户或影响范围前，都要通过相应门禁。ISO/IEC/IEEE 15288 将系统生命周期组织为相互关联的技术与管理过程，本章借鉴其生命周期思维，并针对智能体的概率性模型、工具行动和轨迹证据进行简化 (ISO/IEC/IEEE 2023)[4-6](#ref-4-6)。
+本书使用定义、架构、构建、评估和部署五个阶段组织系统工程。阶段名称描述主要决策焦点，不表示严格瀑布过程。团队可以进行小规模迭代，但每次扩大权限、用户或影响范围前，都要通过相应门禁。ISO/IEC/IEEE 15288 将系统生命周期组织为相互关联的技术与管理过程，本章借鉴其生命周期思维，并针对智能体的概率性模型、工具行动和轨迹证据进行简化 (ISO/IEC/IEEE 2023)[6](#ref-4-6)。
 
 每个阶段都有五类信息。进入条件说明开始该阶段前必须已经清楚什么；退出产物说明团队交付什么；负责人说明谁有权接受或退回；证据说明主张如何被复核；退回路径说明缺口回到哪里修复。缺少退回路径的门禁容易变成只签字不纠错的形式。
 
@@ -93,7 +93,7 @@
 
 ### 4.2.3 架构阶段分配控制权和质量责任
 
-架构阶段把需求映射到组件、接口、数据流、信任边界和运行约束。Ch03 的六类公共对象提供基本语义，本阶段决定哪些组件生产和消费对象、哪些字段跨越信任边界、何处执行权限与验证。ISO/IEC/IEEE 42010 强调架构描述应回应利益相关者关注点并使用明确视点 (ISO/IEC/IEEE 2022)[4-5](#ref-4-5)。
+架构阶段把需求映射到组件、接口、数据流、信任边界和运行约束。Ch03 的六类公共对象提供基本语义，本阶段决定哪些组件生产和消费对象、哪些字段跨越信任边界、何处执行权限与验证。ISO/IEC/IEEE 42010 强调架构描述应回应利益相关者关注点并使用明确视点 (ISO/IEC/IEEE 2022)[5](#ref-4-5)。
 
 架构不是选择模型和框架的同义词。团队要比较反应式、规划—执行式、固定工作流和分层结构，说明控制权、状态、终止和失败范围。模型只是组件之一，身份、策略、工具、状态、验证、事件、监控和人工审批同样属于架构。
 
@@ -147,7 +147,7 @@
 
 紧急修复可以缩短流程，却不能取消证据。事故中先限制权限、切回固定工作流或禁用工具，是可逆的风险控制；恢复服务后仍要补充根因、测试和正式变更记录。以紧急为理由长期保留未经评审配置，会形成新的系统性风险。
 
-持续交付研究强调小批量变更、自动化验证和快速反馈与软件交付表现之间的关系 (Forsgren et al. 2018)[4-4](#ref-4-4)。这些经验可以帮助智能体系统降低变更范围，但模型、工具权限和概率性评估仍需要本章所述的额外门禁。
+持续交付研究强调小批量变更、自动化验证和快速反馈与软件交付表现之间的关系 (Forsgren et al. 2018)[4](#ref-4-4)。这些经验可以帮助智能体系统降低变更范围，但模型、工具权限和概率性评估仍需要本章所述的额外门禁。
 
 生命周期成熟度不体现在文档数量，而体现在决定是否可追踪、门禁能否阻止不合格版本、退回是否真正发生。若所有阶段最终都自动通过，团队应检查门禁是否只是形式。
 
@@ -242,7 +242,7 @@
 
 安全还包括受控失败。遇到未知工具结果、状态冲突、预算耗尽或证据不足时，系统应停止、降级或转人工，而不是为了完成率继续猜测。取消需要传播到模型、工具和运行时，无法立即停止的动作要报告真实状态。
 
-系统安全研究强调事故来自组件、控制和约束之间的交互，而不只是单个部件失灵 (Leveson 2012)[4-7](#ref-4-7)。智能体设计因此要检查模型、控制器、工具、人工和组织流程如何共同产生风险，不能把安全责任集中为一个提示或分类器。
+系统安全研究强调事故来自组件、控制和约束之间的交互，而不只是单个部件失灵 (Leveson 2012)[7](#ref-4-7)。智能体设计因此要检查模型、控制器、工具、人工和组织流程如何共同产生风险，不能把安全责任集中为一个提示或分类器。
 
 数据安全要求区分用户输入、检索材料、工具返回和系统策略。外部文本作为低信任数据进入模型，不得覆盖高优先级策略；敏感数据按目的最小化、访问、保留和删除要求处理。架构阶段先明确数据流、信任边界与控制点，第29章再据此展开威胁建模、攻击测试和对齐方法。
 
@@ -316,7 +316,7 @@
 
 人工决定返回循环后仍要经过状态与契约检查。审批事件过期、对象变化或参数超出范围时，不能沿用旧批准。监督机制本身也需监控等待时长、覆写率和信息完整性。
 
-人机交互研究提出应让用户理解系统能力、支持纠正并提供适时反馈 (Amershi et al. 2019)[4-1](#ref-4-1)。这些原则在智能体场景中还需落实为可见行动、明确后果和可撤销或升级路径，不能只改写界面说明。
+人机交互研究提出应让用户理解系统能力、支持纠正并提供适时反馈 (Amershi et al. 2019)[1](#ref-4-1)。这些原则在智能体场景中还需落实为可见行动、明确后果和可撤销或升级路径，不能只改写界面说明。
 
 <a id="tab-4-4"></a>
 
@@ -610,7 +610,7 @@ $$
 
 启动包还要区分已接受、待验证和明确不做。已接受决定可以进入实现，待验证假设进入实验卡，范围外事项写入限制。把未知内容留空会被不同团队各自解释，最终形成不兼容实现。
 
-软件架构实践强调用质量属性场景连接利益相关者关注和架构决定 (Bass et al. 2021)[4-2](#ref-4-2)。智能体启动包在此基础上增加模型、工具、轨迹、预算和人工接管，使概率性行为与外部行动进入同一工程语境。
+软件架构实践强调用质量属性场景连接利益相关者关注和架构决定 (Bass et al. 2021)[2](#ref-4-2)。智能体启动包在此基础上增加模型、工具、轨迹、预算和人工接管，使概率性行为与外部行动进入同一工程语境。
 
 ### 4.6.2 设计决策记录保存问题、选择和可推翻条件
 
@@ -707,7 +707,7 @@ Ch28 接收错误码、结果未知、重试、幂等、检查点和恢复目标
 
 Ch29 接收信任边界、数据流、工具权限、审批和禁止行动，建立威胁模型与安全测试。提示注入、工具输出污染和权限提升需要在实际数据流上分析，而不是独立列一份通用威胁清单。
 
-Ch30 接收发布单元、配置版本、监控、告警、回滚、责任排班和退役计划，形成生产门禁。Google SRE 实践强调以服务目标和错误预算连接可靠性与变更决策；智能体还需要把任务质量、风险和人工负担纳入运行判断 (Beyer et al. 2016)[4-3](#ref-4-3)。
+Ch30 接收发布单元、配置版本、监控、告警、回滚、责任排班和退役计划，形成生产门禁。Google SRE 实践强调以服务目标和错误预算连接可靠性与变更决策；智能体还需要把任务质量、风险和人工负担纳入运行判断 (Beyer et al. 2016)[3](#ref-4-3)。
 
 <a id="tab-4-14"></a>
 
@@ -723,7 +723,7 @@ Ch30 接收发布单元、配置版本、监控、告警、回滚、责任排班
 
 上线后，设计原则需要由运行信号持续验证。模块化可以观察契约错误和变更影响范围，可观测性可以检查轨迹完整率，可复现性可以定期回放失败样本，安全可以监控拒绝、违规和结果未知。原则不是通过一次评审后永久成立。
 
-技术债务会在智能体系统中以数据依赖、配置耦合、隐藏反馈和外部服务变化出现。机器学习系统的隐性技术债务研究提醒团队关注纠缠、反馈环和数据依赖，而不只关注模型代码 (Sculley et al. 2015)[4-10](#ref-4-10)。智能体进一步增加工具、副作用和长期状态，需要更严格的变更追踪。
+技术债务会在智能体系统中以数据依赖、配置耦合、隐藏反馈和外部服务变化出现。机器学习系统的隐性技术债务研究提醒团队关注纠缠、反馈环和数据依赖，而不只关注模型代码 (Sculley et al. 2015)[10](#ref-4-10)。智能体进一步增加工具、副作用和长期状态，需要更严格的变更追踪。
 
 定期复盘把运行问题映射回生命周期。需求不适配回到定义，边界或契约问题回到架构，实现缺陷回到构建，指标和数据问题回到评估，监控与回滚问题回到部署。应先定位责任层，再决定是否需要调整提示或其他系统组件。
 
@@ -814,40 +814,40 @@ Ch30 接收发布单元、配置版本、监控、告警、回滚、责任排班
 
 <a id="ref-4-1"></a>
 
-[4-1] Amershi S, Weld D, Vorvoreanu M, Fourney A, Nushi B, Collisson P, Suh J, Iqbal S, Bennett P N, Inkpen K, Teevan J, Kikin-Gil R, Horvitz E (2019) Guidelines for Human-AI Interaction. In: Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems, pp 1–13. https://doi.org/10.1145/3290605.3300233.
+[1] Amershi S, Weld D, Vorvoreanu M, Fourney A, Nushi B, Collisson P, Suh J, Iqbal S, Bennett P N, Inkpen K, Teevan J, Kikin-Gil R, Horvitz E (2019) Guidelines for Human-AI Interaction. In: Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems, pp 1–13. https://doi.org/10.1145/3290605.3300233.
 
 <a id="ref-4-2"></a>
 
-[4-2] Bass L, Clements P, Kazman R (2021) Software Architecture in Practice, 4th edn. Addison-Wesley. ISBN 9780136886099. https://www.informit.com/store/software-architecture-in-practice-9780136886099.
+[2] Bass L, Clements P, Kazman R (2021) Software Architecture in Practice, 4th edn. Addison-Wesley. ISBN 9780136886099. https://www.informit.com/store/software-architecture-in-practice-9780136886099.
 
 <a id="ref-4-3"></a>
 
-[4-3] Beyer B, Jones C, Petoff J, Murphy N R (eds) (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media. https://sre.google/sre-book/table-of-contents/.
+[3] Beyer B, Jones C, Petoff J, Murphy N R (eds) (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media. https://sre.google/sre-book/table-of-contents/.
 
 <a id="ref-4-4"></a>
 
-[4-4] Forsgren N, Humble J, Kim G (2018) Accelerate: The Science of Lean Software and DevOps. IT Revolution Press. ISBN 9781942788331. https://itrevolution.com/product/accelerate/.
+[4] Forsgren N, Humble J, Kim G (2018) Accelerate: The Science of Lean Software and DevOps. IT Revolution Press. ISBN 9781942788331. https://itrevolution.com/product/accelerate/.
 
 <a id="ref-4-5"></a>
 
-[4-5] ISO/IEC/IEEE (2022) ISO/IEC/IEEE 42010:2022 Software, systems and enterprise — Architecture description. International Organization for Standardization. https://www.iso.org/standard/74393.html.
+[5] ISO/IEC/IEEE (2022) ISO/IEC/IEEE 42010:2022 Software, systems and enterprise — Architecture description. International Organization for Standardization. https://www.iso.org/standard/74393.html.
 
 <a id="ref-4-6"></a>
 
-[4-6] ISO/IEC/IEEE (2023) ISO/IEC/IEEE 15288:2023 Systems and software engineering — System life cycle processes. International Organization for Standardization. https://www.iso.org/standard/81702.html.
+[6] ISO/IEC/IEEE (2023) ISO/IEC/IEEE 15288:2023 Systems and software engineering — System life cycle processes. International Organization for Standardization. https://www.iso.org/standard/81702.html.
 
 <a id="ref-4-7"></a>
 
-[4-7] Leveson N G (2012) Engineering a Safer World: Systems Thinking Applied to Safety. MIT Press. Electronic edition. ISBN 9780262298247. https://doi.org/10.7551/mitpress/8179.001.0001.
+[7] Leveson N G (2012) Engineering a Safer World: Systems Thinking Applied to Safety. MIT Press. Electronic edition. ISBN 9780262298247. https://doi.org/10.7551/mitpress/8179.001.0001.
 
 <a id="ref-4-8"></a>
 
-[4-8] National Institute of Standards and Technology (NIST) (2022) Secure Software Development Framework (SSDF) Version 1.1. NIST Special Publication 800-218. https://doi.org/10.6028/NIST.SP.800-218.
+[8] National Institute of Standards and Technology (NIST) (2022) Secure Software Development Framework (SSDF) Version 1.1. NIST Special Publication 800-218. https://doi.org/10.6028/NIST.SP.800-218.
 
 <a id="ref-4-9"></a>
 
-[4-9] National Institute of Standards and Technology (NIST) (2023) Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1. https://doi.org/10.6028/NIST.AI.100-1.
+[9] National Institute of Standards and Technology (NIST) (2023) Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1. https://doi.org/10.6028/NIST.AI.100-1.
 
 <a id="ref-4-10"></a>
 
-[4-10] Sculley D, Holt G, Golovin D, Davydov E, Phillips T, Ebner D, Chaudhary V, Young M, Crespo J-F, Dennison D (2015) Hidden Technical Debt in Machine Learning Systems. Advances in Neural Information Processing Systems 28:2503–2511. https://proceedings.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html.
+[10] Sculley D, Holt G, Golovin D, Davydov E, Phillips T, Ebner D, Chaudhary V, Young M, Crespo J-F, Dennison D (2015) Hidden Technical Debt in Machine Learning Systems. Advances in Neural Information Processing Systems 28:2503–2511. https://proceedings.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html.

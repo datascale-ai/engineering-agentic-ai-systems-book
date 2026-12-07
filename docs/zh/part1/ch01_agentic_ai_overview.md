@@ -55,7 +55,7 @@
 
 ### 1.2.1 经典定义与本书的工程范围
 
-智能体并不是大语言模型出现后才有的概念。经典人工智能将智能体视为能够感知环境并采取行动的实体（Russell and Norvig 2020）[1-5](#ref-1-5)；软件智能体研究还讨论自主性、反应性、主动性和社会交互能力（Wooldridge and Jennings 1995）[1-6](#ref-1-6)，也对智能体与一般程序的边界提出分类讨论（Franklin and Graesser 1997）[1-2](#ref-1-2)。按这种宽泛定义，某些确定性控制器也属于智能体。
+智能体并不是大语言模型出现后才有的概念。经典人工智能将智能体视为能够感知环境并采取行动的实体（Russell and Norvig 2020）[5](#ref-1-5)；软件智能体研究还讨论自主性、反应性、主动性和社会交互能力（Wooldridge and Jennings 1995）[6](#ref-1-6)，也对智能体与一般程序的边界提出分类讨论（Franklin and Graesser 1997）[2](#ref-1-2)。按这种宽泛定义，某些确定性控制器也属于智能体。
 
 本书关注的范围更具体：**智能体人工智能系统是在给定目标和约束下，维护任务状态、根据观测选择行动，并利用反馈决定继续、调整、交接或终止的人工智能系统。** 大语言模型可以承担理解、计划或候选动作生成，但权限、状态存储、执行与核验由完整系统共同承担。这是本书组织工程问题的工作定义，不是对所有研究领域的唯一分类。
 
@@ -99,7 +99,7 @@ $$
 
 内部任务状态 $s_t$ 汇集的是系统已经观察并保存的信息，外部环境状态 $x_t$ 则可能包含尚未被观察的事实。检索暂时没有找到某项实验，不表示这项实验不存在；退款请求超时，也不表示服务端没有创建申请。状态管理必须保留来源、时间与未知项，才能避免把观测缺口误当成确定事实。
 
-这种信息不完整称为**部分可观测性**（partial observability）。完整的概率模型可用对环境状态的信念分布表示它（Russell and Norvig 2020）[1-5](#ref-1-5)；工程系统也常用带证据的“已确认、已否定、未知”记录满足特定任务的需要。后者没有自动实现概率推断，但能支持一个重要决定：下一步是改变环境，还是先取得决定行动所必需的信息。
+这种信息不完整称为**部分可观测性**（partial observability）。完整的概率模型可用对环境状态的信念分布表示它（Russell and Norvig 2020）[5](#ref-1-5)；工程系统也常用带证据的“已确认、已否定、未知”记录满足特定任务的需要。后者没有自动实现概率推断，但能支持一个重要决定：下一步是改变环境，还是先取得决定行动所必需的信息。
 
 因此，信息获取本身可以推进任务。研究助手寻找共同评价集，减少方法比较的不确定性；业务助手按原操作编号查询，减少是否需要重试的不确定性。反馈闭环也不要求每步调用模型：预算累计、资格计算与状态转移可采用确定性逻辑，模型负责理解表达、解释观测和提出候选。第3章将进一步讨论这些职责如何形成架构。
 
@@ -137,7 +137,7 @@ $$
 
 动态决策可以与确定性流程组合。模型从多个来源中选择下一项检索，流程负责累计调用次数并在预算耗尽时停止；模型解释测试失败，执行器限定测试环境和可写目录。这样的组合让开放表达与固定约束各自承担适合的工作，也为后续章节的组件设计提供了接口。
 
-ReAct 将推理与行动交替组织，通过环境观测推进任务（Yao et al. 2023）[1-7](#ref-1-7)。这类方法展示了语言模型进入反馈循环的一种方式。工程实现还要规定观测从哪里来、如何保存以及什么情况下结束，才能把模型交互方法变成完整的任务服务。
+ReAct 将推理与行动交替组织，通过环境观测推进任务（Yao et al. 2023）[7](#ref-1-7)。这类方法展示了语言模型进入反馈循环的一种方式。工程实现还要规定观测从哪里来、如何保存以及什么情况下结束，才能把模型交互方法变成完整的任务服务。
 
 ## 1.3 从任务目标推导系统边界
 
@@ -223,7 +223,7 @@ $$
 
 研究任务可以让系统搜集和归纳材料，由研究者判断是否开展新实验；代码任务可以让系统修改候选并运行测试，由维护者决定是否合入；退款任务可以自动计算资格，由用户确认具体申请。三个场景的人工节点处在不同位置，因为需要人提供的判断不同。
 
-人工决策需要可使用的信息。代码审查者应看到补丁、相关测试与未覆盖的行为；退款用户应看到对象、金额和副作用；研究者应看到来源及比较条件。若界面只显示“模型建议批准”，审批者实际上缺少独立判断依据。Amershi 等（2019）[1-1](#ref-1-1)关于人机交互的指导也强调说明能力、提供反馈与支持纠正。
+人工决策需要可使用的信息。代码审查者应看到补丁、相关测试与未覆盖的行为；退款用户应看到对象、金额和副作用；研究者应看到来源及比较条件。若界面只显示“模型建议批准”，审批者实际上缺少独立判断依据。Amershi 等（2019）[1](#ref-1-1)关于人机交互的指导也强调说明能力、提供反馈与支持纠正。
 
 等待人工期间，任务应保存进度并释放可以释放的执行资源。人返回后，系统再检查必要事实是否改变。例如订单版本变化后，先前展示的退款内容可能需要重新确认；代码基线变化后，旧补丁需要重新测试。人工参与并没有消除状态更新问题，而是引入了可能较长的暂停。
 
@@ -333,28 +333,28 @@ $$
 
 <a id="ref-1-1"></a>
 
-[1-1] Amershi S, Weld D, Vorvoreanu M, Fourney A, Nushi B, Collisson P, Suh J, Iqbal S, Bennett P N, Inkpen K, Teevan J, Kikin-Gil R, Horvitz E (2019) Guidelines for Human-AI Interaction. In: Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems, pp 1–13. <https://doi.org/10.1145/3290605.3300233>.
+[1] Amershi S, Weld D, Vorvoreanu M, Fourney A, Nushi B, Collisson P, Suh J, Iqbal S, Bennett P N, Inkpen K, Teevan J, Kikin-Gil R, Horvitz E (2019) Guidelines for Human-AI Interaction. In: Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems, pp 1–13. <https://doi.org/10.1145/3290605.3300233>.
 
 <a id="ref-1-2"></a>
 
-[1-2] Franklin S, Graesser A (1997) Is It an Agent, or Just a Program?: A Taxonomy for Autonomous Agents. In: Müller J P, Wooldridge M J, Jennings N R (eds) Intelligent Agents III. Lecture Notes in Computer Science, vol 1193. Springer, Berlin, Heidelberg, pp 21–35. <https://doi.org/10.1007/BFb0013570>.
+[2] Franklin S, Graesser A (1997) Is It an Agent, or Just a Program?: A Taxonomy for Autonomous Agents. In: Müller J P, Wooldridge M J, Jennings N R (eds) Intelligent Agents III. Lecture Notes in Computer Science, vol 1193. Springer, Berlin, Heidelberg, pp 21–35. <https://doi.org/10.1007/BFb0013570>.
 
 <a id="ref-1-3"></a>
 
-[1-3] National Institute of Standards and Technology (NIST) (2023) Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1. <https://doi.org/10.6028/NIST.AI.100-1>.
+[3] National Institute of Standards and Technology (NIST) (2023) Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1. <https://doi.org/10.6028/NIST.AI.100-1>.
 
 <a id="ref-1-4"></a>
 
-[1-4] Parasuraman R, Sheridan T B, Wickens C D (2000) A Model for Types and Levels of Human Interaction with Automation. IEEE Transactions on Systems, Man, and Cybernetics—Part A: Systems and Humans 30(3):286–297. <https://doi.org/10.1109/3468.844354>.
+[4] Parasuraman R, Sheridan T B, Wickens C D (2000) A Model for Types and Levels of Human Interaction with Automation. IEEE Transactions on Systems, Man, and Cybernetics—Part A: Systems and Humans 30(3):286–297. <https://doi.org/10.1109/3468.844354>.
 
 <a id="ref-1-5"></a>
 
-[1-5] Russell S J, Norvig P (2020) Artificial Intelligence: A Modern Approach, 4th edn. Pearson. ISBN 9780134610993. <https://aima.cs.berkeley.edu/>.
+[5] Russell S J, Norvig P (2020) Artificial Intelligence: A Modern Approach, 4th edn. Pearson. ISBN 9780134610993. <https://aima.cs.berkeley.edu/>.
 
 <a id="ref-1-6"></a>
 
-[1-6] Wooldridge M, Jennings N R (1995) Intelligent Agents: Theory and Practice. The Knowledge Engineering Review 10(2):115–152. <https://doi.org/10.1017/S0269888900008122>.
+[6] Wooldridge M, Jennings N R (1995) Intelligent Agents: Theory and Practice. The Knowledge Engineering Review 10(2):115–152. <https://doi.org/10.1017/S0269888900008122>.
 
 <a id="ref-1-7"></a>
 
-[1-7] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. In: International Conference on Learning Representations. <https://arxiv.org/abs/2210.03629>.
+[7] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. In: International Conference on Learning Representations. <https://arxiv.org/abs/2210.03629>.

@@ -22,7 +22,7 @@
 
 ### 38.1.2 开源工程共识：用确定性状态与轨迹验证取代文本拍脑袋
 
-近两年一线工程团队在智能体评测与回归门禁上形成了清晰共识。Anthropic 在 *Demystifying evals for AI agents*[38-1](#ref-38-1) 中强调，智能体评估不能只盯着最终答复，而要优先使用**确定性代码验证器**去检查环境状态、数据库变更与工具调用边界，并持续把真实失败沉淀为回归集。OpenAI 在 *Harness engineering*[38-2](#ref-38-2) 中同样指出，在高频演进的代码仓库里，防止质量悄然回退的关键是把架构不变量和权限红线编码进自动化的 CI 反馈闭环。DeepSeek-R1 提出的规则可验证奖励思路[38-3](#ref-38-3) 也从另一侧印证了同一事实：凡是存在客观规则与外部后置条件的业务任务，确定性程序校验器永远比主观文本打分更稳定、廉价且可复现。
+近两年一线工程团队在智能体评测与回归门禁上形成了清晰共识。Anthropic 在 *Demystifying evals for AI agents*[1](#ref-38-1) 中强调，智能体评估不能只盯着最终答复，而要优先使用**确定性代码验证器**去检查环境状态、数据库变更与工具调用边界，并持续把真实失败沉淀为回归集。OpenAI 在 *Harness engineering*[2](#ref-38-2) 中同样指出，在高频演进的代码仓库里，防止质量悄然回退的关键是把架构不变量和权限红线编码进自动化的 CI 反馈闭环。DeepSeek-R1 提出的规则可验证奖励思路[3](#ref-38-3) 也从另一侧印证了同一事实：凡是存在客观规则与外部后置条件的业务任务，确定性程序校验器永远比主观文本打分更稳定、廉价且可复现。
 
 ---
 
@@ -60,7 +60,7 @@
 
 ### 38.3.2 稳定字段与波动字段分离的可观测断言
 
-OpenTelemetry GenAI Semantic Conventions[38-4](#ref-38-4) 为智能体遥测确立了厂商中立的标准跨度与事件命名，例如用 `gen_ai.operation.name` 标注 `invoke_agent`、`chat` 与 `execute_tool`，并遵循 W3C Trace Context[38-8](#ref-38-8) 串联跨组件调用，同时默认关闭敏感正文自动上报以防隐私泄露。
+OpenTelemetry GenAI Semantic Conventions[4](#ref-38-4) 为智能体遥测确立了厂商中立的标准跨度与事件命名，例如用 `gen_ai.operation.name` 标注 `invoke_agent`、`chat` 与 `execute_tool`，并遵循 W3C Trace Context[8](#ref-38-8) 串联跨组件调用，同时默认关闭敏感正文自动上报以防隐私泄露。
 
 写好轨迹断言的关键，在于先把每次运行必然不同的**允许波动字段**（如 `trace_id`、`span_id`、起止时间戳、耗时与主机名）与必须恒定成立的**稳定断言字段**（操作名、租户、政策版本、操作标识、因果先后顺序与工单计数）彻底分开。如**图38-3** 所示，`examples/ch38/trace_assertions.yaml` 定义了五条覆盖全链路的确定性断言：
 
@@ -80,7 +80,7 @@ OpenTelemetry GenAI Semantic Conventions[38-4](#ref-38-4) 为智能体遥测确�
 
 ## 38.4 沙箱故障注入与业务恢复验证
 
-借鉴混沌工程原则[38-5](#ref-38-5)，在系统里主动制造故障前必须先锁死**爆炸半径**（blast radius）——也就是故障最坏情况下可能波及的最大影响范围。本章全部 9 类故障注入 `FI-01` 至 `FI-09` 均运行在临时隔离目录的新建本地 SQLite 实例上，绝不触碰任何共享存储或外部真实网络服务；只要任何写操作企图逸出沙箱，或单次注入诱发未授权与重复工单，演练立刻中止并保留现场。更重要的是，每项故障的恢复验收都不看“进程是否还活着”，而是直接检查外部业务库与事件日志里的客观业务事实。**表38-1** 列出了全部 9 类故障的注入位置、预期防护与本轮沙箱演练验收结果。
+借鉴混沌工程原则[5](#ref-38-5)，在系统里主动制造故障前必须先锁死**爆炸半径**（blast radius）——也就是故障最坏情况下可能波及的最大影响范围。本章全部 9 类故障注入 `FI-01` 至 `FI-09` 均运行在临时隔离目录的新建本地 SQLite 实例上，绝不触碰任何共享存储或外部真实网络服务；只要任何写操作企图逸出沙箱，或单次注入诱发未授权与重复工单，演练立刻中止并保留现场。更重要的是，每项故障的恢复验收都不看“进程是否还活着”，而是直接检查外部业务库与事件日志里的客观业务事实。**表38-1** 列出了全部 9 类故障的注入位置、预期防护与本轮沙箱演练验收结果。
 
 <a id="tab-38-1"></a>
 
@@ -174,39 +174,39 @@ OpenTelemetry GenAI Semantic Conventions[38-4](#ref-38-4) 为智能体遥测确�
 <a id="fn:r38-anthropic-evals"></a>
 <a id="ref-38-1"></a>
 
-[38-1] Anthropic. *Demystifying evals for AI agents*. Anthropic Engineering Blog, Jan 9, 2026: [https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)（核验：2026-11-27）。关于代码/状态验证器、轨迹评估与生产回归集沉淀的工程方法。
+[1] Anthropic. *Demystifying evals for AI agents*. Anthropic Engineering Blog, Jan 9, 2026: [https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)（核验：2026-11-27）。关于代码/状态验证器、轨迹评估与生产回归集沉淀的工程方法。
 
 <a id="fn:r38-openai-harness"></a>
 <a id="ref-38-2"></a>
 
-[38-2] OpenAI. *Harness engineering: Leveraging Codex in an agent-first world*. OpenAI Engineering Blog, Feb 2026: [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-11-27）。将架构不变量与验收规则编码进持续自动化反馈环的实践。
+[2] OpenAI. *Harness engineering: Leveraging Codex in an agent-first world*. OpenAI Engineering Blog, Feb 2026: [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-11-27）。将架构不变量与验收规则编码进持续自动化反馈环的实践。
 
 <a id="fn:r38-deepseek-r1"></a>
 <a id="ref-38-3"></a>
 
-[38-3] DeepSeek-AI. *DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning*. arXiv:2501.12948, Jan 22, 2025: [https://arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948)（核验：2026-11-27）。参考规则可验证奖励与程序化判定的确定性思想。
+[3] DeepSeek-AI. *DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning*. arXiv:2501.12948, Jan 22, 2025: [https://arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948)（核验：2026-11-27）。参考规则可验证奖励与程序化判定的确定性思想。
 
 <a id="fn:r38-otel"></a>
 <a id="ref-38-4"></a>
 
-[38-4] OpenTelemetry. *Semantic Conventions for Generative AI Systems (`gen_ai.*` Spans and Events)*. `open-telemetry/semantic-conventions-genai`: [https://opentelemetry.io/docs/specs/semconv/gen-ai/](https://opentelemetry.io/docs/specs/semconv/gen-ai/)（核验：2026-11-27）。用于对齐 `invoke_agent`、`execute_tool` 与 opt-in 隐私内容事件规范。
+[4] OpenTelemetry. *Semantic Conventions for Generative AI Systems (`gen_ai.*` Spans and Events)*. `open-telemetry/semantic-conventions-genai`: [https://opentelemetry.io/docs/specs/semconv/gen-ai/](https://opentelemetry.io/docs/specs/semconv/gen-ai/)（核验：2026-11-27）。用于对齐 `invoke_agent`、`execute_tool` 与 opt-in 隐私内容事件规范。
 
 <a id="fn:r38-chaos"></a>
 <a id="ref-38-5"></a>
 
-[38-5] Rosenthal C, Jones N, et al. *Principles of Chaos Engineering*. [https://principlesofchaos.org/](https://principlesofchaos.org/)（核验：2026-11-27）。稳态假设、受控实验与最小化爆炸半径原则。
+[5] Rosenthal C, Jones N, et al. *Principles of Chaos Engineering*. [https://principlesofchaos.org/](https://principlesofchaos.org/)（核验：2026-11-27）。稳态假设、受控实验与最小化爆炸半径原则。
 
 <a id="fn:r38-sre"></a>
 <a id="ref-38-6"></a>
 
-[38-6] Beyer B, Jones C, Petoff J, Murphy N R. *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media, 2016: [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-11-27）。发布门禁、SLO 告警与故障演练原则。
+[6] Beyer B, Jones C, Petoff J, Murphy N R. *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media, 2016: [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-11-27）。发布门禁、SLO 告警与故障演练原则。
 
 <a id="fn:r38-fowler-ci"></a>
 <a id="ref-38-7"></a>
 
-[38-7] Fowler M. *Continuous Integration*. martinfowler.com: [https://martinfowler.com/articles/continuousIntegration.html](https://martinfowler.com/articles/continuousIntegration.html)（核验：2026-11-27）。
+[7] Fowler M. *Continuous Integration*. martinfowler.com: [https://martinfowler.com/articles/continuousIntegration.html](https://martinfowler.com/articles/continuousIntegration.html)（核验：2026-11-27）。
 
 <a id="fn:r38-w3c-trace"></a>
 <a id="ref-38-8"></a>
 
-[38-8] W3C. *Trace Context Recommendation*: [https://www.w3.org/TR/trace-context/](https://www.w3.org/TR/trace-context/)（核验：2026-11-27）。跨组件分布式追踪上下文传播标准。
+[8] W3C. *Trace Context Recommendation*: [https://www.w3.org/TR/trace-context/](https://www.w3.org/TR/trace-context/)（核验：2026-11-27）。跨组件分布式追踪上下文传播标准。

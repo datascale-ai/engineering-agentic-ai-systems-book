@@ -30,7 +30,7 @@ def test_catalog_covers_every_chapter_and_matches_generated_pages():
 def test_broken_citation_is_reported_instead_of_silently_omitted():
     book = catalog_module()
     assert any('ref-8-99' in error for error in book.citation_errors(
-        '第8章', '[8-99](#ref-8-99)\n<a id="ref-8-1"></a>\n[8-1] Known source'))
+        '第8章', '[99](#ref-8-99)\n<a id="ref-8-1"></a>\n[8-1] Known source'))
 
 
 def test_nonbibliographic_footnote_and_code_are_not_treated_as_references():
@@ -142,3 +142,18 @@ def test_machine_catalog_is_optional_for_public_page_checks(tmp_path):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content)
     assert book.check_generated(tmp_path, records) == []
+
+
+def test_reader_citations_restart_at_one_in_each_chapter():
+    import re
+    for path in (ROOT / 'docs/zh').glob('part*/ch*.md'):
+        body, references = path.read_text().split('## 参考文献', 1)
+        labels = re.findall(r'^\[(\d+)\] ', references, re.M)
+        assert labels == [str(n) for n in range(1, len(labels) + 1)] and labels, path
+        assert not re.search(r'\[\d+-\d+\]\(#ref-', body), path
+
+
+def test_first_eight_parts_have_no_examples_repository_dependency():
+    for part in range(1, 9):
+        for path in (ROOT / f'docs/zh/part{part}').glob('*.md'):
+            assert 'examples/' not in path.read_text(), path

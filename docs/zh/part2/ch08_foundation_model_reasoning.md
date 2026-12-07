@@ -24,13 +24,13 @@
 
 直接求解用一次调用产生最终答案，延迟和成本较低。任务简单、输出短、验证容易时，它提供清楚的基线。没有基线，团队无法判断复杂策略带来的增益是否值得额外调用。
 
-Wei等人的Chain-of-Thought Prompting在示例中加入中间推理步骤，研究其对算术、常识和符号推理任务的影响。[8-7](#ref-8-7) 工程实现可以据此设计可检查的中间对象，最终答案仍按任务条件验收。
+Wei等人的Chain-of-Thought Prompting在示例中加入中间推理步骤，研究其对算术、常识和符号推理任务的影响。[7](#ref-8-7) 工程实现可以据此设计可检查的中间对象，最终答案仍按任务条件验收。
 
 分解把目标转换成可检查的中间对象。排班任务可以先提取硬约束，再生成候选表，最后运行检查。子问题之间需要显式依赖，后一步不能在前一步失败后继续假设其成功。
 
 分解会引入错误传播。约束提取漏掉“乙与丙不能同班”，后续搜索再充分也找不到正确边界。每个中间对象需要自己的验证和失败状态。第9章处理跨工具的任务计划，本章关注模型调用内外的求解结构。
 
-采样生成多个候选，再用投票或验证器选择。Self-Consistency方法通过多条推理路径的答案一致性改进若干推理基准。投票成立需要候选错误具有一定差异；模型若稳定地产生同一错误，十票一致仍然是错误答案。 [8-2](#ref-8-2)
+采样生成多个候选，再用投票或验证器选择。Self-Consistency方法通过多条推理路径的答案一致性改进若干推理基准。投票成立需要候选错误具有一定差异；模型若稳定地产生同一错误，十票一致仍然是错误答案。 [2](#ref-8-2)
 
 候选数量增加会线性推高生成成本，聚合也要消耗计算。预算应先写最大样本数和提前停止规则。例如前三个候选通过同一确定验证器时可以停止；只有措辞接近时不能提前宣布正确。
 
@@ -125,7 +125,7 @@ L02还可以用集合结构解释。A2、D2共同占据偶数位置0和2，B2、
 
 ### 8.3.1 结果检查与候选聚合
 
-逐步反馈与最终答案反馈有不同的检查位置。Lightman等人在数学任务中比较过程监督与结果监督，前者对中间步骤提供标签。[8-8](#ref-8-8) 这类学习型评分器需要评价数据；排班程序则直接依据已登记约束作确定判断，两种验证方式分别核算误差与成本。
+逐步反馈与最终答案反馈有不同的检查位置。Lightman等人在数学任务中比较过程监督与结果监督，前者对中间步骤提供标签。[8](#ref-8-8) 这类学习型评分器需要评价数据；排班程序则直接依据已登记约束作确定判断，两种验证方式分别核算误差与成本。
 
 直接求解若返回C1，最终检查通过；返回C2，检查失败。解释写一段还是十段都不改变A上夜班这一事实。长输出可以暴露更多假设，检查者也需要更多时间阅读，所以解释只保留能够连接约束、候选和证据的部分。
 
@@ -165,7 +165,7 @@ Self-Consistency讨论通过多路径采样聚合答案，Tree of Thoughts讨论
 
 ### 8.4.1 状态扩展与约束传播
 
-Tree of Thoughts把中间步骤组织成可扩展和回溯的搜索状态。宽度控制每层保留多少候选，深度控制最长步骤，剪枝器删除低价值分支。搜索适合存在组合选择、局部决定会影响全局结果的任务。 [8-4](#ref-8-4)
+Tree of Thoughts把中间步骤组织成可扩展和回溯的搜索状态。宽度控制每层保留多少候选，深度控制最长步骤，剪枝器删除低价值分支。搜索适合存在组合选择、局部决定会影响全局结果的任务。 [4](#ref-8-4)
 
 搜索质量受状态表示和验证器支配。一个偏差明显的评分器会把正确分支早早剪掉；扩大宽度只会更昂贵地探索错误区域。每次扩展、评分和回溯都写入预算账本，达到上限时返回“预算停止”及当前最好候选。
 
@@ -241,7 +241,7 @@ L06提供了一个短无解证明：A6和B6的允许位置都只有0，两人无
 
 校准实验把任务分箱，比较预测信心和经验正确率。数据量不足时分箱结果很不稳定，需要同时报告样本数与置信区间。任务分布变化后，原阈值可能失效；法律问答的校准不能直接迁移到代码修复。
 
-Kadavath等人（2022）研究了模型对答案正确性的自我评估，Jiang等人（2021）分析了问答场景的校准方法。两项研究提供了可检验的信号与方法，具体阈值仍需在本系统的数据、提示和模型版本上重新估计。 [8-1](#ref-8-1) [8-5](#ref-8-5)
+Kadavath等人（2022）研究了模型对答案正确性的自我评估，Jiang等人（2021）分析了问答场景的校准方法。两项研究提供了可检验的信号与方法，具体阈值仍需在本系统的数据、提示和模型版本上重新估计。 [1](#ref-8-1) [5](#ref-8-5)
 
 模型给一个答案标0.8，可能指事实正确、格式可用、用户会满意，甚至只是一般性语气。系统必须定义被预测事件。例如“所有硬约束均通过”与“报告整体足够好”有不同判定方法。没有事件定义，校准图也缺少可解释对象。
 
@@ -249,7 +249,7 @@ Kadavath等人（2022）研究了模型对答案正确性的自我评估，Jiang
 
 ### 8.5.2 经验校准与评分计算
 
-Guo等人将分类模型的预测概率与经验正确性比较，并研究了后处理校准方法。[8-10](#ref-8-10) 使用语言模型自报信心时，先定义预测事件并收集对应标签，再评价该信号；分类概率的校准方法需要与实际可取得的分数形式匹配。
+Guo等人将分类模型的预测概率与经验正确性比较，并研究了后处理校准方法。[10](#ref-8-10) 使用语言模型自报信心时，先定义预测事件并收集对应标签，再评价该信号；分类概率的校准方法需要与实际可取得的分数形式匹配。
 
 十项题都被标为0.8，其中八项正确，分组经验正确率就是0.8。校准评估还要扩大样本，并按题型和风险分组检查，观察各组预测与实际频率的偏差。
 
@@ -291,7 +291,7 @@ Guo等人将分类模型的预测概率与经验正确性比较，并研究了�
 
 实验使用30个四人分配问题。每人恰好占据0至3中的一个位置，并满足各自允许位置集合；五项通过让两人都只能占据同一位置构造无解冲突。CPU穷举24个排列建立金标准，模型只看到人员与允许位置，不看到答案列表。
 
-实验比较直接作答、公开约束摘要和三候选加验证。直接作答每题调用一次；公开约束摘要要求先梳理约束，再给出安排，每题也调用一次；三候选组每题生成三份安排，由CPU检查器选择符合条件的一份。三组使用相同模型与采样参数，每题按各策略运行一轮，分别调用30、30、90次。[8-6](#ref-8-6)
+实验比较直接作答、公开约束摘要和三候选加验证。直接作答每题调用一次；公开约束摘要要求先梳理约束，再给出安排，每题也调用一次；三候选组每题生成三份安排，由CPU检查器选择符合条件的一份。三组使用相同模型与采样参数，每题按各策略运行一轮，分别调用30、30、90次。[6](#ref-8-6)
 
 直接作答与公开约束摘要每次最多输出384个token；三候选每次128个token，每题输出上限之和也是384。三候选需要重复发送输入，总用量更高。公开约束摘要指响应中可见的约束梳理与安排。
 
@@ -355,11 +355,11 @@ L06也提醒开发者测试状态类型。整个assignment为null，表示任务
 
 *图8-2　推理证据汇入审计记录*
 
-ReAct研究将推理步骤与环境行动交错，用外部观察更新后续步骤。工程实现中，工具事件是可靠的可观察对象，模型生成的解释仍需结合实际调用与环境结果阅读。 [8-3](#ref-8-3)
+ReAct研究将推理步骤与环境行动交错，用外部观察更新后续步骤。工程实现中，工具事件是可靠的可观察对象，模型生成的解释仍需结合实际调用与环境结果阅读。 [3](#ref-8-3)
 
 ### 8.7.1 公开产物与证据范围
 
-解释还可能遗漏真正影响答案的输入因素。Turpin等人的实验在选择题提示中加入偏置特征，观察到答案受其影响，生成解释却未忠实披露这一影响。[8-9](#ref-8-9) 复盘保留原输入、候选和独立检查事件，才能核对解释与实际行为是否一致。
+解释还可能遗漏真正影响答案的输入因素。Turpin等人的实验在选择题提示中加入偏置特征，观察到答案受其影响，生成解释却未忠实披露这一影响。[9](#ref-8-9) 复盘保留原输入、候选和独立检查事件，才能核对解释与实际行为是否一致。
 
 一条可用的决策摘要可以写成：“选择候选C4；约束检查器v2确认覆盖全部班次；C1与C3违反互斥约束；C2缺少周日夜班；预算剩余两次调用，因此终止搜索。”其中每个判断都有候选或检查事件可追溯。
 
@@ -430,47 +430,46 @@ ReAct研究将推理步骤与环境行动交错，用外部观察更新后续步
 
 逐项检查C1至C4，比较给定五候选序列的多数投票与验证选择。画出两层搜索步骤，标出剪枝、未知和预算停止，写一条引用约束编号的决策摘要。评分依据为约束25分、候选25分、搜索20分、摘要与不确定性20分、表达10分。
 
-配套代码与实验记录见`examples/student_b/`；[教师用答案与评分说明](../student_b_instructor_notes.md)。
+[教师用答案与评分说明](../student_b_instructor_notes.md)。
 
 ## 参考文献
 
 <a id="ref-8-1"></a>
 
-[8-1] Kadavath S, Conerly T, Askell A, et al.（2022）. [Language Models (Mostly) Know What They Know](https://arxiv.org/abs/2207.05221).
+[1] Kadavath S, Conerly T, Askell A, et al.（2022）. [Language Models (Mostly) Know What They Know](https://arxiv.org/abs/2207.05221).
 
 <a id="ref-8-2"></a>
 
-[8-2] Wang X, Wei J, Schuurmans D, Le Q, Chi E, Narang S, Chowdhery A, Zhou D（2023）. [Self-Consistency Improves Chain of Thought Reasoning in Language Models](https://arxiv.org/abs/2203.11171). ICLR 2023.
+[2] Wang X, Wei J, Schuurmans D, Le Q, Chi E, Narang S, Chowdhery A, Zhou D（2023）. [Self-Consistency Improves Chain of Thought Reasoning in Language Models](https://arxiv.org/abs/2203.11171). ICLR 2023.
 
 <a id="ref-8-3"></a>
 
-[8-3] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y（2023）. [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629). ICLR 2023.
+[3] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y（2023）. [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629). ICLR 2023.
 
 <a id="ref-8-4"></a>
 
-[8-4] Yao S, Yu D, Zhao J, Shafran I, Griffiths T, Cao Y, Narasimhan K（2023）. [Tree of Thoughts: Deliberate Problem Solving with Large Language Models](https://proceedings.neurips.cc/paper_files/paper/2023/hash/271db9922b8d1f4dd7aaef84ed5ac703-Abstract-Conference.html). Advances in Neural Information Processing Systems, 36.
+[4] Yao S, Yu D, Zhao J, Shafran I, Griffiths T, Cao Y, Narasimhan K（2023）. [Tree of Thoughts: Deliberate Problem Solving with Large Language Models](https://proceedings.neurips.cc/paper_files/paper/2023/hash/271db9922b8d1f4dd7aaef84ed5ac703-Abstract-Conference.html). Advances in Neural Information Processing Systems, 36.
 
 <a id="ref-8-5"></a>
 
-[8-5] Jiang Z, Araki J, Ding H, Neubig G（2021）. [How Can We Know When Language Models Know? On the Calibration of Language Models for Question Answering](https://aclanthology.org/2021.tacl-1.57/). Transactions of the Association for Computational Linguistics, 9:962–977. DOI:10.1162/tacl_a_00407.
+[5] Jiang Z, Araki J, Ding H, Neubig G（2021）. [How Can We Know When Language Models Know? On the Calibration of Language Models for Question Answering](https://aclanthology.org/2021.tacl-1.57/). Transactions of the Association for Computational Linguistics, 9:962–977. DOI:10.1162/tacl_a_00407.
 
 <a id="ref-8-6"></a>
 
-[8-6] DeepSeek（无日期）. [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). [2026-12-02].
-
+[6] DeepSeek（无日期）. [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). [2026-12-02].
 
 <a id="ref-8-7"></a>
 
-[8-7] Wei J, Wang X, Schuurmans D, et al.（2022）. [Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903). Advances in Neural Information Processing Systems, 35:24824–24837.
+[7] Wei J, Wang X, Schuurmans D, et al.（2022）. [Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903). Advances in Neural Information Processing Systems, 35:24824–24837.
 
 <a id="ref-8-8"></a>
 
-[8-8] Lightman H, Kosaraju V, Burda Y, et al.（2023）. [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050). arXiv:2305.20050.
+[8] Lightman H, Kosaraju V, Burda Y, et al.（2023）. [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050). arXiv:2305.20050.
 
 <a id="ref-8-9"></a>
 
-[8-9] Turpin M, Michael J, Perez E, Bowman S R（2023）. [Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting](https://arxiv.org/abs/2305.04388). Advances in Neural Information Processing Systems, 36.
+[9] Turpin M, Michael J, Perez E, Bowman S R（2023）. [Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting](https://arxiv.org/abs/2305.04388). Advances in Neural Information Processing Systems, 36.
 
 <a id="ref-8-10"></a>
 
-[8-10] Guo C, Pleiss G, Sun Y, Weinberger K Q（2017）. [On Calibration of Modern Neural Networks](https://proceedings.mlr.press/v70/guo17a.html). Proceedings of ICML 2017, PMLR 70:1321–1330.
+[10] Guo C, Pleiss G, Sun Y, Weinberger K Q（2017）. [On Calibration of Modern Neural Networks](https://proceedings.mlr.press/v70/guo17a.html). Proceedings of ICML 2017, PMLR 70:1321–1330.

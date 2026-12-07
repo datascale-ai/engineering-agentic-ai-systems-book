@@ -20,10 +20,10 @@ def main():
         source = path.read_text(encoding='utf-8')
         body, refs = source.split('## 参考文献', 1)
         anchors = re.findall(r'<a id="ref-(\d+-\d+)"></a>', refs)
-        citations = re.findall(r'\[(\d+-\d+)\]\(#ref-(\d+-\d+)\)', body)
-        ref_lines = dict(re.findall(r'^\[(\d+-\d+)\] (.+)$', refs, re.M))
+        citations = re.findall(r'\[(\d+)\]\(#ref-(\d+-\d+)\)', body)
+        ref_lines = dict(re.findall(r'^\[(\d+)\] (.+)$', refs, re.M))
         for a, b in citations:
-            if a != b or b not in anchors:
+            if f'{n}-{a}' != b or b not in anchors:
                 errors.append(f'{path.name}: unresolved citation {a}/{b}')
         for ident, entry in ref_lines.items():
             if ident not in {a for a, _ in citations}:
@@ -34,10 +34,10 @@ def main():
                 continue
             key, detail = by_url[url]
             used[key] = detail
-            positions = [i for i, line in enumerate(body.splitlines(), 1) if f'[{ident}](#ref-{ident})' in line]
+            positions = [i for i, line in enumerate(body.splitlines(), 1) if f'[{ident}](#ref-{n}-{ident})' in line]
             registers.append({'chapter': n, 'id': ident, 'source_key': key, 'file': str(path.relative_to(ROOT)),
                               'citation_lines': positions, 'reference': entry, **detail})
-        if set(anchors) != set(ref_lines):
+        if set(anchors) != {f'{n}-{label}' for label in ref_lines}:
             errors.append(f'{path.name}: reference anchors and entries differ')
     (OUT / 'reference_register.json').write_text(json.dumps(registers, ensure_ascii=False, indent=2), encoding='utf-8')
     report = ['# 参考文献核查与使用范围', '', '核查日期逐项记录。文献与正文引用逐条关联；动态文档保留实际引用日期，不以访问年份代替出版年。', '',

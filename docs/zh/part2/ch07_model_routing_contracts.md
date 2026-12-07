@@ -123,13 +123,13 @@
 
 若提高门槛，验证器改为拒绝全部20项错误，却误拒绝20项正确，升级量变为40项。在同一教学假设下，最终可达到100项正确，L调用也从26次增至40次。采用哪组门槛取决于质量要求、成本和期限。维护者比较的对象应是“验证器门槛加模型组合”，单独比较S或L的平均正确率无法确定级联效果。
 
-阈值训练数据需要覆盖线上决定。若训练样本只包含S已经答错的任务，路由器学不到大量简单任务的边界；若只包含用户明确反馈的失败，未反馈错误会被遗漏。可以对固定任务集同时收集S、L输出，再按任务目标独立评分，记录二者都对、只有一方对和双方都错。偏好标签适合表达回答风格的选择，业务字段正确则采用对应检查。[7-1](#ref-7-1) [7-2](#ref-7-2)
+阈值训练数据需要覆盖线上决定。若训练样本只包含S已经答错的任务，路由器学不到大量简单任务的边界；若只包含用户明确反馈的失败，未反馈错误会被遗漏。可以对固定任务集同时收集S、L输出，再按任务目标独立评分，记录二者都对、只有一方对和双方都错。偏好标签适合表达回答风格的选择，业务字段正确则采用对应检查。[1](#ref-7-1) [2](#ref-7-2)
 
 升级还有路径依赖。S已经生成一个错误分类，L若同时看到它和原材料，可能受到候选影响；L只看到原材料，则重新承担全部判读。两种调用都可以设计，但应记录传递了哪些中间对象。比较时固定这一条件，才能判断收益来自模型能力、额外证据还是候选提示。错误候选也可以仅作为验证反馈保留，避免直接变成下一次调用的事实。
 
 ### 7.3.2 服务故障与兼容转移
 
-限流、超时和服务不可用属于运行故障。控制器先判断请求是否安全重试，再应用退避、抖动和总时限。备用端点必须通过协议与数据政策检查。没有兼容端点时，系统可以排队、返回可恢复错误或进入人工流程。 [7-3](#ref-7-3) [7-4](#ref-7-4)
+限流、超时和服务不可用属于运行故障。控制器先判断请求是否安全重试，再应用退避、抖动和总时限。备用端点必须通过协议与数据政策检查。没有兼容端点时，系统可以排队、返回可恢复错误或进入人工流程。 [3](#ref-7-3) [4](#ref-7-4)
 
 能力不足不应伪装成服务故障。一个不支持图像的端点保持健康，重试多少次也无法完成视觉任务。永久错误、瞬时错误和质量不足使用不同事件码，运维人员才能看清路由行为。
 
@@ -145,7 +145,7 @@
 
 ### 7.3.3 路由决定与调用结果
 
-HTTP接口可以采用RFC 9457的Problem Details对象承载机器可读错误，用`type`标识问题种类，`detail`解释当前实例，`instance`关联具体事件。[7-10](#ref-7-10) 路由器据此分派恢复路径，不解析面向用户的自然语言说明来决定是否补试。
+HTTP接口可以采用RFC 9457的Problem Details对象承载机器可读错误，用`type`标识问题种类，`detail`解释当前实例，`instance`关联具体事件。[10](#ref-7-10) 路由器据此分派恢复路径，不解析面向用户的自然语言说明来决定是否补试。
 
 路由决定可以包含选中端点、候选列表、规则版本、预计成本与备用路径。模型调用结束后另写实际用量、验证状态、是否升级与终止原因。把预计与实际放在同一个字段里覆盖更新，会丢失估计误差，也不便解释上线偏离。
 
@@ -207,7 +207,7 @@ HTTP接口可以采用RFC 9457的Problem Details对象承载机器可读错误�
 
 升级比例还受任务构成影响。设简单任务占80%，其中5%被误拒绝而升级；困难任务占20%，其中90%被识别并升级，则q=0.8×0.05+0.2×0.9=0.22。剩余2%的全部任务是未被识别的困难任务，可能直接交付错误。降低q既可能来自S更准确，也可能来自验证器放过更多错误，成本曲线需要与错误交付数量一起看。
 
-FrugalGPT把级联组合与成本配置作为优化对象，RouteLLM利用偏好数据学习强弱模型选择，二者都处理调用资源与回答质量的取舍。[7-1](#ref-7-1) [7-2](#ref-7-2) 工程落地时，可以先在固定任务集上为每个策略画一个点：成功比例、每成功任务成本与任务延迟。若策略A在三项上都不差于B，且至少一项更好，B便没有保留优势；其余策略再按服务门槛选择。
+FrugalGPT把级联组合与成本配置作为优化对象，RouteLLM利用偏好数据学习强弱模型选择，二者都处理调用资源与回答质量的取舍。[1](#ref-7-1) [2](#ref-7-2) 工程落地时，可以先在固定任务集上为每个策略画一个点：成功比例、每成功任务成本与任务延迟。若策略A在三项上都不差于B，且至少一项更好，B便没有保留优势；其余策略再按服务门槛选择。
 
 模型更新后，同一阈值对应的q与错误率可能变化。注册表保留质量标签的任务版本和测量日期，路由规则引用该记录。上线观测若发现困难任务变多，就先检查切片分布，再决定重新定阈值或调整模型组合。成本偏离由任务变化、验证变化和价格变化分别解释，修订才有明确方向。
 
@@ -221,7 +221,7 @@ FrugalGPT把级联组合与成本配置作为优化对象，RouteLLM利用偏好
 
 ### 7.4.2 任务期限与完整账本
 
-Dean和Barroso讨论了规模扩大、利用率上升时尾延迟对整体服务的影响。[7-9](#ref-7-9) 对级联调用，需要保存任务级时间线，观察少量慢请求如何经过排队、验证和升级成为较长的用户等待。
+Dean和Barroso讨论了规模扩大、利用率上升时尾延迟对整体服务的影响。[9](#ref-7-9) 对级联调用，需要保存任务级时间线，观察少量慢请求如何经过排队、验证和升级成为较长的用户等待。
 
 顺序级联的任务延迟包括队列、首次生成、验证、升级、再次验证和结果保存。只比较模型服务的生成时间，会漏掉验证与排队。最慢的一段可能随负载变化：离线时模型占主导，高并发时队列等待可能更长。
 
@@ -261,7 +261,7 @@ Dean和Barroso讨论了规模扩大、利用率上升时尾延迟对整体服务
 
 ### 7.5.1 能力筛选与停止推演
 
-教学注册表与配套`model_capabilities.json`使用以下参数，单次成本单位为模拟单位。接口上限、真实计费日期等字段在接入实际端点时另行登记。
+表7-3的教学注册表使用以下参数，单次成本单位为模拟单位。接口上限、真实计费日期等字段在接入实际端点时另行登记。
 
 <a id="tab-7-3"></a>
 
@@ -307,7 +307,7 @@ Dean和Barroso讨论了规模扩大、利用率上升时尾延迟对整体服务
 
 *图7-2　CPU模拟的质量—成本点位；成本为模拟单位，成功率仅覆盖30条可受理任务*
 
-图7-2使用同一组结果。逐次调用事件保存在`examples/student_b/studies/cpu_2026-12-02/raw_events.jsonl`，可据此复算重试、验证、升级与失败消耗。换用真实模型后，需重新填入任务通过率、计费用量与实测延迟。
+图7-2使用同一组结果。逐次调用事件用于分别统计重试、验证、升级与失败消耗；复算时应采用本节给出的计数口径。换用真实模型后，需重新填入任务通过率、计费用量与实测延迟。
 
 CPU实验的成本可以直接由事件数重建。固定L共有35次模型尝试，其中30次正常返回、5次限流，每次5单位，总计175。契约静态路由包含23次S尝试与12次L尝试，合计23×1+12×5=83。它完成20项，另有10项困难文本在S返回后失败。
 
@@ -339,7 +339,7 @@ R15可以说明尾部成本。它先调用S，遇到限流后补试，累计2单
 
 ## 7.6 模型注册表的发布与运行维护
 
-Sculley等人将数据依赖、配置问题和未声明消费者列为机器学习系统的技术债来源。[7-8](#ref-7-8) 注册表维护因此还要追踪谁使用了端点、质量标签和输出模式；仅保存模型名称，无法解释升级影响会传播到哪里。
+Sculley等人将数据依赖、配置问题和未声明消费者列为机器学习系统的技术债来源。[8](#ref-7-8) 注册表维护因此还要追踪谁使用了端点、质量标签和输出模式；仅保存模型名称，无法解释升级影响会传播到哪里。
 
 模型更新先作为新版本进入注册表，重跑能力、协议、隐私和回归测试，再逐步接收流量。别名漂移需要记录供应商返回的实际版本。备用端点也接受同样测试，不能等主端点故障后第一次验证。
 
@@ -375,11 +375,11 @@ Sculley等人将数据依赖、配置问题和未声明消费者列为机器学�
 
 ## 7.7 研究方法的比较与工程采用
 
-路由研究采用的信号与决定时点各有区别。Hybrid LLM根据预测的查询难度和所需质量，在大小模型间分流，并允许调整质量要求。[7-5](#ref-7-5) 这种调用前选择与“先生成再验证是否升级”使用的信息不同，评测时分别记录。
+路由研究采用的信号与决定时点各有区别。Hybrid LLM根据预测的查询难度和所需质量，在大小模型间分流，并允许调整质量要求。[5](#ref-7-5) 这种调用前选择与“先生成再验证是否升级”使用的信息不同，评测时分别记录。
 
-Shnitzer等人利用基准数据学习模型路由，将选择问题转化为一组二分类任务。[7-6](#ref-7-6) 基准题型提供了训练标签，业务中的新语言、工具和数据范围则需要重新覆盖，避免沿用与当前任务不匹配的标签。
+Shnitzer等人利用基准数据学习模型路由，将选择问题转化为一组二分类任务。[6](#ref-7-6) 基准题型提供了训练标签，业务中的新语言、工具和数据范围则需要重新覆盖，避免沿用与当前任务不匹配的标签。
 
-FORC使用元模型预测各候选模型对输入的表现，再按成本与预算安排模型选择。[7-7](#ref-7-7) 对一批请求，约束可以是固定预算内尽量提高整体表现，也可以是在完成全部输入时减少费用。应用采用前先明确约束属于批次还是单项任务，再与自己的账本核对。
+FORC使用元模型预测各候选模型对输入的表现，再按成本与预算安排模型选择。[7](#ref-7-7) 对一批请求，约束可以是固定预算内尽量提高整体表现，也可以是在完成全部输入时减少费用。应用采用前先明确约束属于批次还是单项任务，再与自己的账本核对。
 
 阅读路由论文时，先记录模型组合、任务集、提示和计费时间，再看路由器使用了什么信号、怎样选择阈值。替换端点后，重新测量质量与成本。
 
@@ -430,47 +430,46 @@ FrugalGPT从调用级联和成本配置入手，RouteLLM从偏好数据学习模
 
 根据S、L、B的能力表为六类任务选择端点或停止状态，并列出排除原因。令升级比例分别为25%、60%、80%，计算期望调用成本；说明哪些质量判断仍缺证据。评分依据为硬条件25分、路径20分、成本25分、证据边界20分、表达10分。
 
-配套代码与实验记录见`examples/student_b/`；[教师用答案与评分说明](../student_b_instructor_notes.md)。
+[教师用答案与评分说明](../student_b_instructor_notes.md)。
 
 ## 参考文献
 
 <a id="ref-7-1"></a>
 
-[7-1] Chen L, Zaharia M, Zou J（2024）. [FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance](https://openreview.net/forum?id=cSimKw5p6R). Transactions on Machine Learning Research.
+[1] Chen L, Zaharia M, Zou J（2024）. [FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance](https://openreview.net/forum?id=cSimKw5p6R). Transactions on Machine Learning Research.
 
 <a id="ref-7-2"></a>
 
-[7-2] Ong I, Almahairi A, Wu V, Chiang W L, Wu T, Gonzalez J E, Kadous M, Stoica I（2025）. [RouteLLM: Learning to Route LLMs from Preference Data](https://proceedings.iclr.cc/paper_files/paper/2025/hash/5503a7c69d48a2f86fc00b3dc09de686-Abstract-Conference.html). ICLR 2025.
+[2] Ong I, Almahairi A, Wu V, Chiang W L, Wu T, Gonzalez J E, Kadous M, Stoica I（2025）. [RouteLLM: Learning to Route LLMs from Preference Data](https://proceedings.iclr.cc/paper_files/paper/2025/hash/5503a7c69d48a2f86fc00b3dc09de686-Abstract-Conference.html). ICLR 2025.
 
 <a id="ref-7-3"></a>
 
-[7-3] Ulrich M（2016）. [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/). Site Reliability Engineering, Chapter 22.
+[3] Ulrich M（2016）. [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/). Site Reliability Engineering, Chapter 22.
 
 <a id="ref-7-4"></a>
 
-[7-4] Brooker M（2019）. [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/). [2026-12-02].
-
+[4] Brooker M（2019）. [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/). [2026-12-02].
 
 <a id="ref-7-5"></a>
 
-[7-5] Ding D, Mallick A, Wang C, Sim R, Mukherjee S, Ruhle V, Lakshmanan L V S, Awadallah A H（2024）. [Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing](https://arxiv.org/abs/2404.14618). ICLR 2024. arXiv:2404.14618.
+[5] Ding D, Mallick A, Wang C, Sim R, Mukherjee S, Ruhle V, Lakshmanan L V S, Awadallah A H（2024）. [Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing](https://arxiv.org/abs/2404.14618). ICLR 2024. arXiv:2404.14618.
 
 <a id="ref-7-6"></a>
 
-[7-6] Shnitzer T, Ou A, Silva M, Soule K, Sun Y, Solomon J, Thompson N, Yurochkin M（2023）. [Large Language Model Routing with Benchmark Datasets](https://arxiv.org/abs/2309.15789). arXiv:2309.15789.
+[6] Shnitzer T, Ou A, Silva M, Soule K, Sun Y, Solomon J, Thompson N, Yurochkin M（2023）. [Large Language Model Routing with Benchmark Datasets](https://arxiv.org/abs/2309.15789). arXiv:2309.15789.
 
 <a id="ref-7-7"></a>
 
-[7-7] Šakota M, Peyrard M, West R（2024）. [Fly-Swat or Cannon? Cost-Effective Language Model Choice via Meta-Modeling](https://arxiv.org/abs/2308.06077). Proceedings of WSDM 2024. DOI:10.1145/3616855.3635825.
+[7] Šakota M, Peyrard M, West R（2024）. [Fly-Swat or Cannon? Cost-Effective Language Model Choice via Meta-Modeling](https://arxiv.org/abs/2308.06077). Proceedings of WSDM 2024. DOI:10.1145/3616855.3635825.
 
 <a id="ref-7-8"></a>
 
-[7-8] Sculley D, Holt G, Golovin D, et al.（2015）. [Hidden Technical Debt in Machine Learning Systems](https://papers.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html). Advances in Neural Information Processing Systems, 28:2503–2511.
+[8] Sculley D, Holt G, Golovin D, et al.（2015）. [Hidden Technical Debt in Machine Learning Systems](https://papers.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html). Advances in Neural Information Processing Systems, 28:2503–2511.
 
 <a id="ref-7-9"></a>
 
-[7-9] Dean J, Barroso L A（2013）. [The Tail at Scale](https://research.google/pubs/the-tail-at-scale/). Communications of the ACM, 56(2):74–80. DOI:10.1145/2408776.2408794.
+[9] Dean J, Barroso L A（2013）. [The Tail at Scale](https://research.google/pubs/the-tail-at-scale/). Communications of the ACM, 56(2):74–80. DOI:10.1145/2408776.2408794.
 
 <a id="ref-7-10"></a>
 
-[7-10] Nottingham M, Wilde E, Dalal S（2023）. [Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html). RFC 9457. DOI:10.17487/RFC9457.
+[10] Nottingham M, Wilde E, Dalal S（2023）. [Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html). RFC 9457. DOI:10.17487/RFC9457.

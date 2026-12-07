@@ -38,7 +38,7 @@
 
 截图显示“处理中”，不能直接辨别后台尚未执行、已经完成但界面未刷新，还是响应丢失。这三个真实状态可以对应相同的可见画面，却要求不同处理：等待、查询，或避免重复写入。把画面文字直接映射成唯一后台状态，会消除本来需要处理的不确定性。
 
-部分可观测决策模型提供了描述这种问题的正式框架。Kaelbling、Littman 和 Cassandra 将当前不可直接观测的环境，与基于行动和观测更新的信念状态分开；在模型假设成立时，信念状态可以表示为状态上的概率分布。[21-1](#ref-21-1) 本章借此区分信息对象，不要求所有语言智能体显式求解 POMDP，也不把自然语言摘要自动视为充分统计量。
+部分可观测决策模型提供了描述这种问题的正式框架。Kaelbling、Littman 和 Cassandra 将当前不可直接观测的环境，与基于行动和观测更新的信念状态分开；在模型假设成立时，信念状态可以表示为状态上的概率分布。[1](#ref-21-1) 本章借此区分信息对象，不要求所有语言智能体显式求解 POMDP，也不把自然语言摘要自动视为充分统计量。
 
 历史有帮助，但也可能过时。一份“上一轮已批准”的记忆只有在对象、任务修订、批准范围和有效期仍一致时才支持当前动作。若金额发生变化，旧批准是否继续适用要由业务规则决定。将多条旧记录拼成详细描述，并不能恢复从未被观测到的完整真实状态。
 
@@ -54,7 +54,7 @@
 
 **反馈**说明请求或执行发生了什么，可以包含拒绝原因、动作标识、已知状态和后续查询入口。**奖励**是某些仿真中提供的学习或评价信号；它未必与业务验收相同。到达某个格子所得的奖励，也不能说明途中没有碰撞或越界。目标达成与约束遵守应分别检查。
 
-Gymnasium 的 `step` 将观测、奖励、`terminated`、`truncated` 和辅助信息分开，`reset` 返回新的初始观测及信息。[21-2](#ref-21-2) `terminated` 表示按环境定义结束，`truncated` 表示时间限制等外部截断；二者都不能单独翻译成“成功”。碰到失败终点同样可以终止，达到步数上限也可能留下未完成任务。环境卡必须另外规定成功后置条件。
+Gymnasium 的 `step` 将观测、奖励、`terminated`、`truncated` 和辅助信息分开，`reset` 返回新的初始观测及信息。[2](#ref-21-2) `terminated` 表示按环境定义结束，`truncated` 表示时间限制等外部截断；二者都不能单独翻译成“成功”。碰到失败终点同样可以终止，达到步数上限也可能留下未完成任务。环境卡必须另外规定成功后置条件。
 
 模型中的状态还应覆盖影响下一步的在途因素。如果两次移动已经排队，仅保存当前坐标不足以解释随后位置变化；队列、未完成动作和必要时钟变量也可能属于状态。若目标会随外部事件移动，转移规则还需包含这些事件。把它们全部省略，再责怪策略“预测不准”，会混淆模型缺失与策略错误。
 
@@ -64,7 +64,7 @@ Gymnasium 的 `step` 将观测、奖励、`terminated`、`truncated` 和辅助�
 
 结构化 API 能提供明确对象标识、错误码和版本校验，但接口响应仍可能有缓存、分页、授权限制或异步执行。没有返回字段不等于该事实为假；请求被受理也不等于结果已经发生。适配器应保留服务所提供的语义，不把所有非错误响应归并为任务成功。
 
-浏览器和桌面环境提供接近用户视角的操作面，也引入布局变化、焦点、遮挡、缩放与多窗口问题。WebArena 以功能性网站和任务完成的功能正确性评价来构建环境；OSWorld 强调初态配置、跨应用任务及基于执行结果的评估。[21-3](#ref-21-3)[21-4](#ref-21-4) 两者提示我们把界面动作与实际完成条件连接起来，本章不声称复现其完整基准。
+浏览器和桌面环境提供接近用户视角的操作面，也引入布局变化、焦点、遮挡、缩放与多窗口问题。WebArena 以功能性网站和任务完成的功能正确性评价来构建环境；OSWorld 强调初态配置、跨应用任务及基于执行结果的评估。[3](#ref-21-3)[4](#ref-21-4) 两者提示我们把界面动作与实际完成条件连接起来，本章不声称复现其完整基准。
 
 网格或游戏仿真便于控制初态、随机源和扰动，适合分析延迟、局部可见和动作失败的影响。但它通常省略连续动力学、摩擦、接触和真实传感器误差。物理环境的动作可能在计算结束后继续发生，停止也可能有距离与时间；重置物体位置需要人工操作或额外设备，不能当成一次免费函数调用。
 
@@ -159,7 +159,7 @@ Gymnasium 的 `step` 将观测、奖励、`terminated`、`truncated` 和辅助�
 
 请求中的 `preconditions` 和 `postcondition` 是待执行检查的声明，不能让发送者通过自己填写“安全”取得授权。接收端需要从受信状态、权限和策略得出是否允许，再核对目标及参数。若目标已经变化、版本失效或 episode 不一致，应拒绝请求并返回原因；拒绝旧动作后，应重新决策，不能只替换版本号继续发送相同参数。
 
-对本地夹具，可以把状态比较和写入放在同一次原子操作中，确保比较通过到写入之间没有夹具内部变化。对支持条件请求的 API，HTTP `If-Match` 可以要求源服务比较相应表示的实体标签，条件不满足时不执行请求；具体响应还须按服务语义处理。[21-5](#ref-21-5) 它约束的是该资源和表示，不能推导为整个工作流或物理环境的事务。
+对本地夹具，可以把状态比较和写入放在同一次原子操作中，确保比较通过到写入之间没有夹具内部变化。对支持条件请求的 API，HTTP `If-Match` 可以要求源服务比较相应表示的实体标签，条件不满足时不执行请求；具体响应还须按服务语义处理。[5](#ref-21-5) 它约束的是该资源和表示，不能推导为整个工作流或物理环境的事务。
 
 对仅提供鼠标或键盘输入的环境，适配器通常只能在执行前检查当前目标、窗口、焦点和可见条件，仍有检查后变化的竞态。此时应优先稳定定位、缩短高风险动作序列、限制可执行范围，并在不能确认目标时停止。若环境不提供原子条件检查，文档必须如实说明，不能因请求里出现 `expected_state_version` 就声称检查必然成立。
 
@@ -169,7 +169,7 @@ Gymnasium 的 `step` 将观测、奖励、`terminated`、`truncated` 和辅助�
 
 ### 21.3.4 受理、执行与验收分别记录
 
-反馈至少区分拒绝、已受理、已知已执行和结果未知。受理表示请求进入处理路径，执行表示发生了某个动作，验收则判断实际后置条件是否满足。HTTP `202 Accepted` 明确表示已接受处理但尚未完成，最终甚至可能没有执行；它不能直接作为业务成功回执。[21-5](#ref-21-5)
+反馈至少区分拒绝、已受理、已知已执行和结果未知。受理表示请求进入处理路径，执行表示发生了某个动作，验收则判断实际后置条件是否满足。HTTP `202 Accepted` 明确表示已接受处理但尚未完成，最终甚至可能没有执行；它不能直接作为业务成功回执。[5](#ref-21-5)
 
 保存动作的验收需要重新读取目标草稿，检查字段与请求一致，且没有错误副作用。提交动作还需查询唯一业务事件或服务回执，并核对对象、内容和批准范围。按钮变灰、页面出现提示或调用没有抛错，都可以作为线索，却不能在缺少必要后置状态时替代验收。
 
@@ -265,7 +265,7 @@ Gymnasium 的 `step` 将观测、奖励、`terminated`、`truncated` 和辅助�
 
 停止首先意味着系统不再发出未经确认的新业务动作；随后要检查已有动作是否仍在排队、能否取消、是否需要持续监测。物理系统还需按具体设备进入经过验证的安全状态，不能把模型不再输出文字当作机械停止。某些设备应制动，某些设备骤停反而危险，必须遵循领域控制器和现场规程。
 
-Amodei 等人将副作用、奖励投机、安全探索和分布变化等列为机器学习系统的实际安全研究问题。[21-6](#ref-21-6) 这为识别目标与约束错位提供了分类线索，不是某个机器人或业务系统已经安全的认证。本章的停止规则只定义接口与交接责任，实际风险控制需与 B、C、F 及具体领域人员验证。
+Amodei 等人将副作用、奖励投机、安全探索和分布变化等列为机器学习系统的实际安全研究问题。[6](#ref-21-6) 这为识别目标与约束错位提供了分类线索，不是某个机器人或业务系统已经安全的认证。本章的停止规则只定义接口与交接责任，实际风险控制需与 B、C、F 及具体领域人员验证。
 
 停止记录应包括环境与 episode、当前任务、最后有效观测、最后动作及已知反馈、潜在副作用、尚未完成的后置检查、停止原因、允许的后续操作和接管责任。若仍存在未知结果，应显式保持未知，不能为了收口把它改为失败或成功。
 
@@ -377,11 +377,11 @@ Amodei 等人将副作用、奖励投机、安全探索和分布变化等列为�
 
 ### 21.5.6 外部机器人研究说明了什么
 
-SayCan 将语言任务相关性与技能可执行性相结合，说明自然语言提出的计划需要环境与技能条件约束。[21-7](#ref-21-7) 它的公开项目页也说明原方案的反馈主要来自技能价值函数，技能失败或环境改变时所需反馈可能不可用；不能将其描述为已经覆盖所有失败情形的闭环。本章借鉴的是语言选择需要接地的原则，不复用其成功率作为本章结果。
+SayCan 将语言任务相关性与技能可执行性相结合，说明自然语言提出的计划需要环境与技能条件约束。[7](#ref-21-7) 它的公开项目页也说明原方案的反馈主要来自技能价值函数，技能失败或环境改变时所需反馈可能不可用；不能将其描述为已经覆盖所有失败情形的闭环。本章借鉴的是语言选择需要接地的原则，不复用其成功率作为本章结果。
 
-RT-2 研究将视觉语言模型与动作表示结合，并在特定机器人任务中评价网络知识向控制的迁移。[21-8](#ref-21-8) 这类结果对应具体设备、动作空间、数据和评估条件；模型能产生动作 token，并不表示它可以绕过机械约束、现场审批或安全控制器。动作表示、实际可执行性和后置验收仍是不同层次。
+RT-2 研究将视觉语言模型与动作表示结合，并在特定机器人任务中评价网络知识向控制的迁移。[8](#ref-21-8) 这类结果对应具体设备、动作空间、数据和评估条件；模型能产生动作 token，并不表示它可以绕过机械约束、现场审批或安全控制器。动作表示、实际可执行性和后置验收仍是不同层次。
 
-Tobin 等人的域随机化研究通过随机化仿真渲染，研究对象定位向真实图像的迁移，并以抓取任务展示能力。[21-9](#ref-21-9) 它支持对特定视觉差距进行建模和检验，不支持“随机化之后所有动力学和接触风险都已解决”。视觉纹理、传感器延迟、执行器误差、人机交互和通信故障属于不同缺口，需要分别设计证据。
+Tobin 等人的域随机化研究通过随机化仿真渲染，研究对象定位向真实图像的迁移，并以抓取任务展示能力。[9](#ref-21-9) 它支持对特定视觉差距进行建模和检验，不支持“随机化之后所有动力学和接触风险都已解决”。视觉纹理、传感器延迟、执行器误差、人机交互和通信故障属于不同缺口，需要分别设计证据。
 
 ![共同控制循环经过环境契约连接数字、仿真与物理适配器，并分别声明能力和限制](../../images/ch21/fig-21-02-environment-adapters.svg)
 
@@ -424,7 +424,7 @@ A07的批准失效、A10的旧episode未决、B09无通路和B10未决移动均�
 
 实现为唯一 `EnvironmentAdapter`，控制器只通过观测、动作和查询结果选择下一步，不读取故障名称或完整评分状态。独立评分检查实际字段、位置、回执与已提交动作的前置快照；拒绝请求和已发生的错误作用分别统计。恢复时间保留未恢复标记及null值，不仅平均成功恢复试次。
 
-`examples/ch36/reports/study_20261120/ch21/trials.jsonl` 保存200条试次及独立评分，`events.jsonl` 保存环境注入、可见观测、动作、反馈和查询；环境卡及故障输入位于 `fixtures/study/`。运行方法见 [第五篇导读](index.md)。本地结果只支持这些固定夹具下的闭环分析，真实桌面、机器人、异步设备控制及一般部分可观测规划仍需单独验证。
+本节对照共200条试次，各项分别记录环境注入、可见观测、动作、反馈、查询与独立评分。本地结果只支持这些固定夹具下的闭环分析，真实桌面、机器人、异步设备控制及一般部分可观测规划仍需单独验证。可运行工程的环境与测试方法见[第九篇](../part9/index.md)。
 
 ## 21.6 小结与环境卡
 
@@ -471,44 +471,44 @@ Ch25 继续处理媒体同步与实时协调，Ch12—Ch13 约束授权、幂等
 <a id="fn:r01"></a>
 <a id="ref-21-1"></a>
 
-[21-1] Kaelbling, L. P., Littman, M. L. & Cassandra, A. R. Planning and acting in partially observable stochastic domains. *Artificial Intelligence* **101**(1–2), 99–134 (1998). [doi:10.1016/S0004-3702(98)00023-X](https://doi.org/10.1016/S0004-3702(98)00023-X)；[作者提供的原文](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf)。
+[1] Kaelbling, L. P., Littman, M. L. & Cassandra, A. R. Planning and acting in partially observable stochastic domains. *Artificial Intelligence* **101**(1–2), 99–134 (1998). [doi:10.1016/S0004-3702(98)00023-X](https://doi.org/10.1016/S0004-3702(98)00023-X)；[作者提供的原文](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf)。
 
 <a id="fn:r02"></a>
 <a id="ref-21-2"></a>
 
-[21-2] Farama Foundation. *Gymnasium Documentation*: Env；Handling Time Limits. [环境 API](https://gymnasium.farama.org/api/env/)；[时间限制说明](https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/)。按访问时页面核对接口语义，未据此声称本章已安装或运行 Gymnasium。
+[2] Farama Foundation. *Gymnasium Documentation*: Env；Handling Time Limits. [环境 API](https://gymnasium.farama.org/api/env/)；[时间限制说明](https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/)。按访问时页面核对接口语义，未据此声称本章已安装或运行 Gymnasium。
 
 <a id="fn:r03"></a>
 <a id="ref-21-3"></a>
 
-[21-3] Zhou, S. et al. WebArena: A Realistic Web Environment for Building Autonomous Agents. arXiv:2307.13854v4 (2024-04-16). [版本化论文页面](https://arxiv.org/abs/2307.13854v4)。
+[3] Zhou, S. et al. WebArena: A Realistic Web Environment for Building Autonomous Agents. arXiv:2307.13854v4 (2024-04-16). [版本化论文页面](https://arxiv.org/abs/2307.13854v4)。
 
 <a id="fn:r04"></a>
 <a id="ref-21-4"></a>
 
-[21-4] Xie, T. et al. OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments. arXiv:2404.07972v2 (2024-05-30). [版本化论文页面](https://arxiv.org/abs/2404.07972v2)。
+[4] Xie, T. et al. OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments. arXiv:2404.07972v2 (2024-05-30). [版本化论文页面](https://arxiv.org/abs/2404.07972v2)。
 
 <a id="fn:r05"></a>
 <a id="ref-21-5"></a>
 
-[21-5] Fielding, R., Nottingham, M. & Reschke, J. (eds.). *HTTP Semantics*. RFC 9110 (2022). §§8.8.3、13.1.1、13.2、15.3.3. [规范原文](https://www.rfc-editor.org/rfc/rfc9110.html)。
+[5] Fielding, R., Nottingham, M. & Reschke, J. (eds.). *HTTP Semantics*. RFC 9110 (2022). §§8.8.3、13.1.1、13.2、15.3.3. [规范原文](https://www.rfc-editor.org/rfc/rfc9110.html)。
 
 <a id="fn:r06"></a>
 <a id="ref-21-6"></a>
 
-[21-6] Amodei, D. et al. Concrete Problems in AI Safety. arXiv:1606.06565v2 (2016-07-25). [版本化论文页面](https://arxiv.org/abs/1606.06565v2)。
+[6] Amodei, D. et al. Concrete Problems in AI Safety. arXiv:1606.06565v2 (2016-07-25). [版本化论文页面](https://arxiv.org/abs/1606.06565v2)。
 
 <a id="fn:r07"></a>
 <a id="ref-21-7"></a>
 
-[21-7] Ahn, M. et al. Do As I Can and Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691 (2022). [论文页面](https://arxiv.org/abs/2204.01691)；[官方项目说明](https://say-can.github.io/)。本章有关原方案反馈限制的描述依据项目页问答。
+[7] Ahn, M. et al. Do As I Can and Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691 (2022). [论文页面](https://arxiv.org/abs/2204.01691)；[官方项目说明](https://say-can.github.io/)。本章有关原方案反馈限制的描述依据项目页问答。
 
 <a id="fn:r08"></a>
 <a id="ref-21-8"></a>
 
-[21-8] Brohan, A. et al. RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control. arXiv:2307.15818 (2023). [论文页面](https://arxiv.org/abs/2307.15818)；[官方项目说明](https://robotics-transformer2.github.io/)。
+[8] Brohan, A. et al. RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control. arXiv:2307.15818 (2023). [论文页面](https://arxiv.org/abs/2307.15818)；[官方项目说明](https://robotics-transformer2.github.io/)。
 
 <a id="fn:r09"></a>
 <a id="ref-21-9"></a>
 
-[21-9] Tobin, J., Fong, R., Ray, A., Schneider, J., Zaremba, W. & Abbeel, P. Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World. arXiv:1703.06907v1 (2017-03-20). [版本化论文页面](https://arxiv.org/abs/1703.06907v1)。
+[9] Tobin, J., Fong, R., Ray, A., Schneider, J., Zaremba, W. & Abbeel, P. Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World. arXiv:1703.06907v1 (2017-03-20). [版本化论文页面](https://arxiv.org/abs/1703.06907v1)。

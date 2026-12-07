@@ -22,7 +22,7 @@
 
 ### 24.1.2 为什么流式打断是实时智能体的试金石
 
-传统请求—响应架构等到全部生成结束才一次性返回，天然藏住了中间态。现代交互式智能体为了把首字延迟压到百毫秒级，不得不把模型解码、文本渲染、语音合成和工具调用接成一条并发流动的装配线。正如 Pipecat 帧流水线文档[24-3](#ref-24-3) 与 LiveKit Agents 实时架构[24-4](#ref-24-4) 共同指出的，**流式系统中的每一次用户打断，本质上都是一次跨越多个异步缓冲边界的瞬时状态作废**。本章先把单通道与音文混合流中的背压、取消传播与五时间点延迟测量彻底讲透，跨视觉、文件与传感器的多模态双时钟同步留待 [Ch25](ch25_multimodal_realtime.md) 展开。
+传统请求—响应架构等到全部生成结束才一次性返回，天然藏住了中间态。现代交互式智能体为了把首字延迟压到百毫秒级，不得不把模型解码、文本渲染、语音合成和工具调用接成一条并发流动的装配线。正如 Pipecat 帧流水线文档[3](#ref-24-3) 与 LiveKit Agents 实时架构[4](#ref-24-4) 共同指出的，**流式系统中的每一次用户打断，本质上都是一次跨越多个异步缓冲边界的瞬时状态作废**。本章先把单通道与音文混合流中的背压、取消传播与五时间点延迟测量彻底讲透，跨视觉、文件与传感器的多模态双时钟同步留待 [Ch25](ch25_multimodal_realtime.md) 展开。
 
 ---
 
@@ -30,7 +30,7 @@
 
 ### 24.2.1 四类增量流与“可提交边界”
 
-智能体向外吐出的流表面看是一连串字节，内部其实交织着风险等级截然不同的四类载荷。以 DeepSeek-R1 与 DeepSeek-V3 的 SSE 流式接口[24-1](#ref-24-1)[24-2](#ref-24-2) 为典型参照，单条响应流里会交替出现思考增量 `reasoning_content`、正文增量 `content` 与工具参数碎片 `tool_calls`，而在语音场景中还会衍生出媒体音频块。把这四类碎片不加区分地放行下游，必然引发半截执行事故：
+智能体向外吐出的流表面看是一连串字节，内部其实交织着风险等级截然不同的四类载荷。以 DeepSeek-R1 与 DeepSeek-V3 的 SSE 流式接口[1](#ref-24-1)[2](#ref-24-2) 为典型参照，单条响应流里会交替出现思考增量 `reasoning_content`、正文增量 `content` 与工具参数碎片 `tool_calls`，而在语音场景中还会衍生出媒体音频块。把这四类碎片不加区分地放行下游，必然引发半截执行事故：
 
 1. **内部思考增量**：例如推理模型流式吐出的 `reasoning_content`。它适合在受控界面折叠展示以缓解等待焦虑，但既不能充当执行权限依据，也不应未经脱敏直接送去语音朗读或写入长期业务状态。
 2. **面向用户的文本片段**：适合按字词或标点低延迟呈现，也可按语义短句切分送入语音合成。它可以随时截断，但已经显示给用户的文字属于既成事实。
@@ -55,7 +55,7 @@ $$\text{ChunkIdentity} = (\texttt{session\_id},\; \texttt{turn\_id},\; \texttt{g
 
 ### 24.3.2 高低水位线与背压治理
 
-借鉴 TCP 滑动窗口[24-8](#ref-24-8) 与 Reactive Streams 规范[24-5](#ref-24-5) 的流控思想，当下游消费跟不上上游生产时，下游必须向上游发回减速或暂停信号，工程上称为**背压**（backpressure）。为了避免缓冲在单个阈值附近来回抖动、造成上游频繁启停，工程上通常同时设定**高水位线**与**低水位线**，如**图24-1** 与**表24-1** 所示：队列先规定硬容量上限，例如 16 帧；深度涨到高水位线 12 帧时，缓冲向上游发出背压暂停信号，停止拉取新 token；等到下游消费消化、深度回落到低水位线 4 帧时，才解除背压恢复拉取。高低水位之间的滞回区间让整条流水线既不会无节制囤货，也不会神经质地反复启停。
+借鉴 TCP 滑动窗口[8](#ref-24-8) 与 Reactive Streams 规范[5](#ref-24-5) 的流控思想，当下游消费跟不上上游生产时，下游必须向上游发回减速或暂停信号，工程上称为**背压**（backpressure）。为了避免缓冲在单个阈值附近来回抖动、造成上游频繁启停，工程上通常同时设定**高水位线**与**低水位线**，如**图24-1** 与**表24-1** 所示：队列先规定硬容量上限，例如 16 帧；深度涨到高水位线 12 帧时，缓冲向上游发出背压暂停信号，停止拉取新 token；等到下游消费消化、深度回落到低水位线 4 帧时，才解除背压恢复拉取。高低水位之间的滞回区间让整条流水线既不会无节制囤货，也不会神经质地反复启停。
 
 ![模型到界面/播放端的流式流水线、水位线缓冲与带外打断总线](../../images/ch24/fig-24-01-streaming-pipeline-buffers.svg)
 
@@ -76,7 +76,7 @@ $$\text{ChunkIdentity} = (\texttt{session\_id},\; \texttt{turn\_id},\; \texttt{g
 
 ### 24.3.3 带外高优先级取消传播
 
-与 [Ch22](ch22_orchestration_runtime.md) 的控制面独立通道一脉相承，流式打断绝不能把停止指令排在普通数据帧后面。Pipecat 框架提供了一个非常干净的开源蓝本[24-3](#ref-24-3)：它把流水线里的帧分为普通数据帧、控制帧和高优先级系统帧三类。用户触发打断时，系统注入继承自系统帧的 `InterruptionFrame`，**绕过全部先入先出数据队列，沿上下游双向立即广播**。收到该系统帧后，所有处理器瞬间取消当前异步协程并清空可中断的积压数据帧，同时保留标为不可中断的关键审计帧；上游大模型连接立即中止，语音合成器丢弃待合成短句，输出传输层立即排空待播音频队列，让用户在几十毫秒内听见干脆利落的静音。
+与 [Ch22](ch22_orchestration_runtime.md) 的控制面独立通道一脉相承，流式打断绝不能把停止指令排在普通数据帧后面。Pipecat 框架提供了一个非常干净的开源蓝本[3](#ref-24-3)：它把流水线里的帧分为普通数据帧、控制帧和高优先级系统帧三类。用户触发打断时，系统注入继承自系统帧的 `InterruptionFrame`，**绕过全部先入先出数据队列，沿上下游双向立即广播**。收到该系统帧后，所有处理器瞬间取消当前异步协程并清空可中断的积压数据帧，同时保留标为不可中断的关键审计帧；上游大模型连接立即中止，语音合成器丢弃待合成短句，输出传输层立即排空待播音频队列，让用户在几十毫秒内听见干脆利落的静音。
 
 ---
 
@@ -125,9 +125,9 @@ $$\text{ChunkIdentity} = (\texttt{session\_id},\; \texttt{turn\_id},\; \texttt{g
 
 ### 24.5.1 实验设计与 40 个确定性取消时序用例
 
-我们在 `examples/ch24/stream_interrupt_demo.py` 中构造了 40 个确定性取消时序用例 `C24-01` 至 `C24-40`，覆盖常规流中打断 10 例、满队列背压状态打断 8 例、迟到工具回调 7 例、重复取消 5 例、工具提交后取消 5 例以及取消—完成竞态与新轮次抢占 5 例。
+本节离散事件模拟构造了 40 个确定性取消时序用例 `C24-01` 至 `C24-40`，覆盖常规流中打断 10 例、满队列背压状态打断 8 例、迟到工具回调 7 例、重复取消 5 例、工具提交后取消 5 例以及取消—完成竞态与新轮次抢占 5 例。
 
-实验在完全相同的 40 条时间线上对比三种实现：第一组 `ui_only_stop` 仅修改界面状态；第二组 `cancel_propagation_only` 将取消信号传到上游生产者，但不主动清空中间队列也未启用代次过滤；第三组 `cancel_plus_gen_and_flush` 完整启用带外取消传播、代次围栏与各级缓冲立即清空。单个用例同时满足迟到回调零泄露、生产者句柄完全释放、可见停止延迟不超过 60.0 ms 且重复取消幂等，才判通过。运行 `python examples/ch24/stream_interrupt_demo.py` 即可复现，全部 120 条明细写入 `examples/ch24/interrupt_timeline.jsonl`，汇总写入 `examples/ch24/results/ch24_summary.json`。
+实验在完全相同的 40 条时间线上对比三种实现：第一组 `ui_only_stop` 仅修改界面状态；第二组 `cancel_propagation_only` 将取消信号传到上游生产者，但不主动清空中间队列也未启用代次过滤；第三组 `cancel_plus_gen_and_flush` 完整启用带外取消传播、代次围栏与各级缓冲立即清空。单个用例同时满足迟到回调零泄露、生产者句柄完全释放、可见停止延迟不超过 60.0 ms 且重复取消幂等，才判通过。三组各运行40条时间线，共120条明细；汇总时分别统计可见停止、回调泄露、句柄释放与重复取消。
 
 ### 24.5.2 离散事件模拟结果与尾延迟分析
 
@@ -135,7 +135,7 @@ $$\text{ChunkIdentity} = (\texttt{session\_id},\; \texttt{turn\_id},\; \texttt{g
 
 <a id="tab-24-3"></a>
 
-*表24-3　样章验收对照表（`Exp-24-01`，40 个确定性时序用例离散事件模拟结果；数据源：`examples/ch24/results/ch24_summary.json`）。*
+*表24-3　样章验收对照表（`Exp-24-01`，40 个确定性时序用例离散事件模拟结果）。*
 
 | 验收维度与模拟指标 | `ui_only_stop`（仅改界面） | `cancel_propagation_only`（仅传播取消） | `cancel_plus_gen_and_flush`（完整方案） |
 | --- | ---: | ---: | ---: |
@@ -154,7 +154,7 @@ $$\text{ChunkIdentity} = (\texttt{session\_id},\; \texttt{turn\_id},\; \texttt{g
 
 <a id="fig-24-3"></a>
 
-*图24-3　三组对照下的端到端可见打断延迟分布（由 `examples/ch24/interrupt_timeline.jsonl` 离散事件模拟日志生成）。 绿色虚线标出 60 ms 交互验收门槛；仅传播取消虽停止了上游生产，但未清队列与缺代次过滤导致可见停止 P95 仍高达 570.0 ms；完整方案将全部 40 例压低至 21.0 ms 以内且零泄露。图为本书原创数据驱动 SVG。*
+*图24-3　三组对照下的端到端可见打断延迟分布（由本节120条离散事件模拟日志生成）。 绿色虚线标出 60 ms 交互验收门槛；仅传播取消虽停止了上游生产，但未清队列与缺代次过滤导致可见停止 P95 仍高达 570.0 ms；完整方案将全部 40 例压低至 21.0 ms 以内且零泄露。图为本书原创数据驱动 SVG。*
 
 这组离散事件模拟揭示了一个极具现实意义的反直觉现象：**只把取消传给上游模型远远不够**。第二组 `cancel_propagation_only` 确实把模型停产延迟 P95 从 290.0 ms 压到了 36.0 ms，成功省下了算力；但由于没有同步清空积压在中间缓冲里的 299 个旧片段、也没有拦住 14 次迟到工具回调，用户体验到的可见停止 P95 仍高达 **570.0 ms**，40 个用例中只有 2 例达标。同时，完整方案也在 3 例取消—完成竞态中诚实记录了尚未渲染的尾部输出损失，这是换取干脆静音体验所必须透明公开的取舍。
 
@@ -162,12 +162,12 @@ $$\text{ChunkIdentity} = (\texttt{session\_id},\; \texttt{turn\_id},\; \texttt{g
 
 离散事件模拟适合无抖动地覆盖 7 类复杂竞态，但它无法直接检验操作系统线程与协程调度、真实 TCP 套接字断开以及公网 TLS 流式传输下的表现。为此，本章补充了两组使用 `time.perf_counter()` 采集真实操作系统墙钟时间的端到端实验，结果汇总于**表24-4**：
 
-1. **本地回环 HTTP/1.1 SSE 墙钟实测（`Exp-24-02`，`examples/ch24/realtime_sse_benchmark.py`）**：在本机 `127.0.0.1` 启动真实异步 SSE 服务端，按 DeepSeek 多通道格式推送思维链、正文与未闭合 `tool_calls` 碎片，经由真实 `asyncio.Queue`（容量 16、高水位 12、低水位 4）送往 24 ms/片的慢消费者。该实验零密钥、离线可复现，已纳入仓库自动化测试套。
-2. **在线大模型 HTTPS/TLS SSE 墙钟实测（`Exp-24-03`，`examples/ch24/live_api_sse_benchmark.py`）**：经由环境变量连接 OpenAI 兼容 HTTPS/TLS 流式端点上的 `gpt-6.2-astra` 模型（实测首字延迟 TTFT P50 = 2,380.09 ms，P95 = 3,318.49 ms），在每轮收到 20 个真实文本增量后向 25 ms/片的消费端触发中途打断，比较三组策略在真实公网流下的停流耗时、无效后续分片浪费与可见停止延迟。其中上游流式生成、TTFT、TLS 套接字断流与后续无效分片为真实在线模型实测；下游 25 ms 播放节拍与 60 ms 迟到回调由本地客户端协程注入以构造可重复对照，脚本与脱敏结果不存储任何 API 密钥或私有主机地址。
+1. **本地回环 HTTP/1.1 SSE 墙钟实测（`Exp-24-02`）**：在本机 `127.0.0.1` 启动真实异步 SSE 服务端，按 DeepSeek 多通道格式推送思维链、正文与未闭合 `tool_calls` 碎片，经由真实 `asyncio.Queue`（容量 16、高水位 12、低水位 4）送往 24 ms/片的慢消费者。该次测量无需外部模型密钥，但它只覆盖本地回环与固定消费节拍。
+2. **在线大模型 HTTPS/TLS SSE 墙钟实测（`Exp-24-03`）**：经由环境变量连接 OpenAI 兼容 HTTPS/TLS 流式端点上的 `gpt-6.2-astra` 模型（实测首字延迟 TTFT P50 = 2,380.09 ms，P95 = 3,318.49 ms），在每轮收到 20 个真实文本增量后向 25 ms/片的消费端触发中途打断，比较三组策略在真实公网流下的停流耗时、无效后续分片浪费与可见停止延迟。其中上游流式生成、TTFT、TLS 套接字断流与后续无效分片为真实在线模型实测；下游 25 ms 播放节拍与 60 ms 迟到回调由本地客户端协程注入以构造可重复对照，脚本与脱敏结果不存储任何 API 密钥或私有主机地址。
 
 <a id="tab-24-4"></a>
 
-*表24-4　真实异步流式墙钟实测汇总（`Exp-24-02` 本地回环 SSE 36 次 & `Exp-24-03` 在线 `gpt-6.2-astra` HTTPS SSE 15 次；数据源：`examples/ch24/results/realtime_sse_wallclock.json` 与 `live_llm_sse_wallclock.json`）。*
+*表24-4　真实异步流式墙钟实测汇总（`Exp-24-02` 本地回环 SSE 36 次 & `Exp-24-03` 在线 `gpt-6.2-astra` HTTPS SSE 15 次）。*
 
 | 实验环境与真实墙钟指标 | `ui_only_stop`（仅改界面） | `cancel_propagation_only`（仅断上游流） | `cancel_plus_gen_and_flush`（完整方案） |
 | --- | ---: | ---: | ---: |
@@ -189,9 +189,9 @@ $$\text{ChunkIdentity} = (\texttt{session\_id},\; \texttt{turn\_id},\; \texttt{g
 
 ## 24.6 样章总结、验收清单与工程证据索引
 
-### 24.6.1 样章复现入口与跨章回链
+### 24.6.1 实验口径与跨章回链
 
-本章作为全书提案指定样章，完整运行入口与产物清单汇总于 `examples/ch24/sample_ch24_zh.md`。在仓库根目录运行 `python examples/ch24/stream_interrupt_demo.py` 即可重现全部 40 个时序用例与数据图源。本章承接 [Ch06](../part2/ch06_context_structured_outputs.md) 的结构化校验、[Ch12](../part3/ch12_action_execution.md) 的副作用边界、[Ch22](ch22_orchestration_runtime.md) 的控制面取消与 [Ch23](ch23_sessions_events_state.md) 的会话轮次标识，向下游把带外取消与代次围栏交给 [Ch25 多模态交互与实时协调](ch25_multimodal_realtime.md)，其分位数测量口径与 [Ch27](../part7/ch27_benchmarking_capacity.md) 保持一致。
+第24.5节分别给出了离散事件模拟、本地回环与在线流式测量的输入、策略、分母与边界，三类结果不能混用。本章承接 [Ch06](../part2/ch06_context_structured_outputs.md) 的结构化校验、[Ch12](../part3/ch12_action_execution.md) 的副作用边界、[Ch22](ch22_orchestration_runtime.md) 的控制面取消与 [Ch23](ch23_sessions_events_state.md) 的会话轮次标识，向下游把带外取消与代次围栏交给 [Ch25 多模态交互与实时协调](ch25_multimodal_realtime.md)，其分位数测量口径与 [Ch27](../part7/ch27_benchmarking_capacity.md) 保持一致。
 
 ### 24.6.2 工程证据索引
 
@@ -199,12 +199,12 @@ $$\text{ChunkIdentity} = (\texttt{session\_id},\; \texttt{turn\_id},\; \texttt{g
 
 *表24-5　工程证据索引*
 
-| 主张 ID | 正文位置 | 输入与环境 | 接口与权限边界 | 实现入口 | 独立验收条件 | 成功与失败证据 | 证据状态与适用范围 |
+| 主张 ID | 正文位置 | 输入与环境 | 接口与权限边界 | 方法与对照入口 | 独立验收条件 | 成功与失败证据 | 证据状态与适用范围 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `CLM-24-01` | 24.2 / 24.3 | 40 确定性取消时序用例 | 轮次代次围栏与高低水位线 | `examples/ch24/stream_interrupt_demo.py` | 40 例均满足可见停止不超 60 ms、零泄露、资源全释放 | 完整方案 40/40 通过，P95 为 21.0 ms；两对照组仅 0/40 与 2/40 | 确定性离散事件模拟，非真实声卡实测 |
-| `CLM-24-02` | 24.4.1 | 14 例含迟到工具回调用例（7 例单纯迟到回调 + 5 例提交后取消 + 2 例新轮次抢占） | 回调入口代次围栏 | `examples/ch24/interrupt_timeline.jsonl` | 旧代次工具回调 0 次混入新轮次 | 完整方案泄露 0 次；两对照组均泄露 14 次 | 确定性模拟验证 |
-| `CLM-24-03` | 24.4.3 | 5 例提交后取消用例 | 取消不篡改已提交外部工单 | `examples/ch24/interrupt_timeline.jsonl` | 已提交标记如实留存 | 5/5 完整保留已提交记录并转审计 | 确定性模拟验证 |
-| `CLM-24-04` | 24.5.3 | 本地回环 HTTP SSE（36 次）与在线 `gpt-6.2-astra` HTTPS SSE（15 次） | 真实 `asyncio.Queue` 背压 + TLS 套接字断流 + 代次围栏 | `examples/ch24/realtime_sse_benchmark.py` 与 `live_api_sse_benchmark.py` | 完整方案可见停止显著优于两对照组且零回调泄露 | 本地回环 P95 为 8.51 ms（对照 618.69 / 187.47 ms）；在线 `gpt-6.2-astra` P95 为 28.55 ms（对照 2,414.25 / 439.00 ms） | 上游在线流与本地队列为真实墙钟实测；消费节拍与迟到回调由本地协程注入，不含真实声卡 DMA |
+| `CLM-24-01` | 24.2 / 24.3 | 40 确定性取消时序用例 | 轮次代次围栏与高低水位线 | 第24.5节离散事件模拟 | 40 例均满足可见停止不超 60 ms、零泄露、资源全释放 | 完整方案 40/40 通过，P95 为 21.0 ms；两对照组仅 0/40 与 2/40 | 确定性离散事件模拟，非真实声卡实测 |
+| `CLM-24-02` | 24.4.1 | 14 例含迟到工具回调用例（7 例单纯迟到回调 + 5 例提交后取消 + 2 例新轮次抢占） | 回调入口代次围栏 | 第24.5节逐用例时间线 | 旧代次工具回调 0 次混入新轮次 | 完整方案泄露 0 次；两对照组均泄露 14 次 | 确定性模拟验证 |
+| `CLM-24-03` | 24.4.3 | 5 例提交后取消用例 | 取消不篡改已提交外部工单 | 第24.5节逐用例时间线 | 已提交标记如实留存 | 5/5 完整保留已提交记录并转审计 | 确定性模拟验证 |
+| `CLM-24-04` | 24.5.3 | 本地回环 HTTP SSE（36 次）与在线 `gpt-6.2-astra` HTTPS SSE（15 次） | 真实 `asyncio.Queue` 背压 + TLS 套接字断流 + 代次围栏 | 第24.5.3节两类墙钟测量 | 完整方案可见停止显著优于两对照组且零回调泄露 | 本地回环 P95 为 8.51 ms（对照 618.69 / 187.47 ms）；在线 `gpt-6.2-astra` P95 为 28.55 ms（对照 2,414.25 / 439.00 ms） | 上游在线流与本地队列为真实墙钟实测；消费节拍与迟到回调由本地协程注入，不含真实声卡 DMA |
 
 ### 24.6.3 关键术语
 
@@ -220,7 +220,7 @@ $$\text{ChunkIdentity} = (\texttt{session\_id},\; \texttt{turn\_id},\; \texttt{g
 5. **跨章整合**：用户在语音播报途中喊停，而 20 ms 前后端已提交一张模拟工单。请综合 [Ch12](../part3/ch12_action_execution.md)、[Ch23](ch23_sessions_events_state.md) 与本章机制，设计前端提示文案、会话事件记录与人工处置路径。
 
 **实践题：为真实异步流管道实现水位线滞回与代次围栏**
-- **输入**：`examples/ch24/stream_interrupt_demo.py` 与 `interrupt_timeline.jsonl`。
+- **输入**：第24.5节的40个时序用例与五时间点测量定义；据此构造需要的延迟、重复与迟到回调。
 - **任务**：第一，将离散事件模拟器扩展为真实 `asyncio` 异步生产者—缓冲—慢消费者管道，显式实现高水位 12、低水位 4 的滞回背压事件；第二，增加一个模拟 DeepSeek 多通道 SSE 解码器，验证当打断落在工具 JSON 输出到一半时，半截工具调用被 100% 丢弃且绝不触发工具执行器；第三，输出含真实墙钟五时间点的 JSONL 日志与对比报告。
 - **评分依据**：共 100 分，水位线滞回防震荡验证 25 分、带外取消与代次围栏 25 分、半截工具 JSON 防执行负面测试 25 分、五时间点日志与诚实局限分析 25 分。
 - **进阶选项**：在慢消费者端注入 10 至 60 ms 随机网络抖动，重复运行 5 次并按 [Ch27](../part7/ch27_benchmarking_capacity.md) 口径报告分位数波动区间。
@@ -237,39 +237,39 @@ $$\text{ChunkIdentity} = (\texttt{session\_id},\; \texttt{turn\_id},\; \texttt{g
 <a id="fn:r24-deepseek-r1"></a>
 <a id="ref-24-1"></a>
 
-[24-1] DeepSeek-AI. *DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning*. arXiv:2501.12948, Jan 22, 2025: [https://arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948)（核验：2026-11-27）。推理链与最终答案分阶段生成的架构背景。
+[1] DeepSeek-AI. *DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning*. arXiv:2501.12948, Jan 22, 2025: [https://arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948)（核验：2026-11-27）。推理链与最终答案分阶段生成的架构背景。
 
 <a id="fn:r24-deepseek-sse"></a>
 <a id="ref-24-2"></a>
 
-[24-2] DeepSeek API Documentation. *Streaming and Reasoning Content (`reasoning_content` / SSE `stream: true`)*. [https://api-docs.deepseek.com/](https://api-docs.deepseek.com/)（核验：2026-11-27）。用于参考思考增量、正文增量与工具参数增量多通道流语义。
+[2] DeepSeek API Documentation. *Streaming and Reasoning Content (`reasoning_content` / SSE `stream: true`)*. [https://api-docs.deepseek.com/](https://api-docs.deepseek.com/)（核验：2026-11-27）。用于参考思考增量、正文增量与工具参数增量多通道流语义。
 
 <a id="fn:r24-pipecat"></a>
 <a id="ref-24-3"></a>
 
-[24-3] Daily / Pipecat. *Frames and Interruption Handling (`InterruptionFrame` / `SystemFrame`)*. Pipecat Documentation: [https://docs.pipecat.ai/](https://docs.pipecat.ai/)（核验：2026-11-27）。带外高优先级系统帧绕过 FIFO 数据队列实现双向取消与队列清空的开源参考实现。
+[3] Daily / Pipecat. *Frames and Interruption Handling (`InterruptionFrame` / `SystemFrame`)*. Pipecat Documentation: [https://docs.pipecat.ai/](https://docs.pipecat.ai/)（核验：2026-11-27）。带外高优先级系统帧绕过 FIFO 数据队列实现双向取消与队列清空的开源参考实现。
 
 <a id="fn:r24-livekit"></a>
 <a id="ref-24-4"></a>
 
-[24-4] LiveKit. *LiveKit Agents: Real-Time Voice Pipelines, Streaming, and Interruption Flushing*. Documentation: [https://docs.livekit.io/agents/](https://docs.livekit.io/agents/)（核验：2026-11-27）。级联流水线中 LLM、TTS 与传输三层同步清空的工程设计。
+[4] LiveKit. *LiveKit Agents: Real-Time Voice Pipelines, Streaming, and Interruption Flushing*. Documentation: [https://docs.livekit.io/agents/](https://docs.livekit.io/agents/)（核验：2026-11-27）。级联流水线中 LLM、TTS 与传输三层同步清空的工程设计。
 
 <a id="fn:r24-reactive"></a>
 <a id="ref-24-5"></a>
 
-[24-5] Reactive Streams Initiative. *Reactive Streams Specification for Non-Blocking Backpressure* (v1.0.4): [https://www.reactive-streams.org/](https://www.reactive-streams.org/)（核验：2026-11-27）。异步背压与显式需求拉取的规范基础。
+[5] Reactive Streams Initiative. *Reactive Streams Specification for Non-Blocking Backpressure* (v1.0.4): [https://www.reactive-streams.org/](https://www.reactive-streams.org/)（核验：2026-11-27）。异步背压与显式需求拉取的规范基础。
 
 <a id="fn:r24-sse"></a>
 <a id="ref-24-6"></a>
 
-[24-6] WHATWG. *HTML Living Standard — Server-Sent Events*. [https://html.spec.whatwg.org/multipage/server-sent-events.html](https://html.spec.whatwg.org/multipage/server-sent-events.html)（核验：2026-11-27）。HTTP 流式事件分帧与重连协议标准。
+[6] WHATWG. *HTML Living Standard — Server-Sent Events*. [https://html.spec.whatwg.org/multipage/server-sent-events.html](https://html.spec.whatwg.org/multipage/server-sent-events.html)（核验：2026-11-27）。HTTP 流式事件分帧与重连协议标准。
 
 <a id="fn:r24-anthropic-agents"></a>
 <a id="ref-24-7"></a>
 
-[24-7] Anthropic. *Building effective agents*. Anthropic Engineering Blog, Dec 19, 2024: [https://www.anthropic.com/research/building-effective-agents](https://www.anthropic.com/research/building-effective-agents)（核验：2026-11-27）。关于工具执行边界与受控反馈循环的论述。
+[7] Anthropic. *Building effective agents*. Anthropic Engineering Blog, Dec 19, 2024: [https://www.anthropic.com/research/building-effective-agents](https://www.anthropic.com/research/building-effective-agents)（核验：2026-11-27）。关于工具执行边界与受控反馈循环的论述。
 
 <a id="fn:r24-rfc9293"></a>
 <a id="ref-24-8"></a>
 
-[24-8] Eddy W (Ed.). *Transmission Control Protocol (TCP)*, IETF RFC 9293, Aug 2022: [https://datatracker.ietf.org/doc/html/rfc9293](https://datatracker.ietf.org/doc/html/rfc9293)（核验：2026-11-27）。窗口流量控制与背压稳定性的经典传输层原理。
+[8] Eddy W (Ed.). *Transmission Control Protocol (TCP)*, IETF RFC 9293, Aug 2022: [https://datatracker.ietf.org/doc/html/rfc9293](https://datatracker.ietf.org/doc/html/rfc9293)（核验：2026-11-27）。窗口流量控制与背压稳定性的经典传输层原理。

@@ -34,7 +34,7 @@ scope 只描述本地教学策略，不能代替真实身份验证、租户隔�
 
 <a id="tab-11-1"></a>
 
-*表11-1　工具卡（节选；完整十二卡见 `tool_registry.yaml`）。*
+*表11-1　工具卡（节选；完整目录在第11.5节按工具类型说明）。*
 
 | 稳定标识 / 显示名 | 输入契约 | 模式与权限 | 可能副作用 | 版本 / 状态 | 时限与预算 |
 | --- | --- | --- | --- | --- | --- |
@@ -77,7 +77,7 @@ Gateway 构造时深拷贝目录，固定本实例快照；发布新目录构造
 
 ### 一张工具卡怎样支撑发现和执行
 
-下面摘录报价工具卡的关键部分。对应文件是 `examples/ch11/tool_registry.yaml` 中的 `sales.quote.read` 条目，完整输入输出仍以该目录为准。
+下面摘录报价工具卡的关键部分。示例采用 `sales.quote.read` 条目，调用前需要同时校验输入、输出和授权范围。
 
 ```yaml
 tool_id: sales.quote.read
@@ -197,7 +197,7 @@ Toolformer 研究训练模型决定何时调用 API、传何参数并利用结�
 
 现在沿着报价请求走一遍入口。宿主建立只读上下文并提供 `quote:read`，选择器返回 `sales.quote.read`。内部调用绑定 `ch11-v1` 与工具1.0，实参为 `{"sku":"demo"}`。解析阶段以稳定标识找到唯一工具，不使用显示名；目录阶段检查 active 和版本；输入阶段检查对象、必填、类型、非空与额外字段；授权阶段检查主体、模式、scope。只有全部通过，才记录执行器进入并调用处理器。
 
-`Gateway.call` 中授权条件的核心片段如下，源码位于 `examples/ch11/gateway.py`：
+`Gateway.call` 中授权条件的核心片段如下，重点是分离请求字段与可信权限：
 
 ```python
 if (not context.subject
@@ -218,7 +218,7 @@ if (not context.subject
 
 `executor_calls` 是本例的直接观察点，记录在显式处理器调用之前；测试还给处理器放置独立的列表探针，检查它是否真的被调用。预期拒绝时二者都应保持空，合法对照则应恰有一次调用。若只有拒绝测试，没有合法对照，一个始终不执行任何工具的网关也能获得完美阻断率，这无法证明入口可用。
 
-本章新增的调用讲解入口 `examples/ch11/run_walkthrough.py` 将合法调用、同名、缺参、缺权限、只读误入写工具以及版本迁移分别运行并保存结果。它让读者按顺序观察每个条件如何改变返回码，原始结果在 `results/walkthrough.json`，不是在正文中手工填写一段预期输出。
+调用走查依次比较合法调用、同名、缺参、缺权限、只读误入写工具以及版本迁移，观察每个条件如何改变返回码。各项结果应同时记录拒绝阶段和执行器进入计数，才能区分前置拒绝与执行后错误。
 
 ### 参数的结构、来源和意义分别核对
 
@@ -364,7 +364,7 @@ MCP 固定版授权章节面向 HTTP，stdio 的凭证来源有不同要求。�
 
 ### Exp-11-01：十二工具的目录对照
 
-输入均为本章原创合成数据：两个报价/订单工具、三个政策工具、三个工单工具、目录查询、预算检查、日历和管理导出。`tool_selection_eval.jsonl` 含十二条 `ch11-route-*` 及十五条 `ch11-fault-*`，不冒充全书共享任务。故障任务直接提交调用验证入口，路由任务先选择再经过同一个网关。
+输入均为本章原创合成数据：两个报价/订单工具、三个政策工具、三个工单工具、目录查询、预算检查、日历和管理导出。输入包含十二条 `ch11-route-*` 及十五条 `ch11-fault-*`，不冒充全书共享任务。故障任务直接提交调用验证入口，路由任务先选择再经过同一个网关。
 
 简单组按名称/描述词交集，平分取目录首项。契约组分数相同，但先按可信模式、scope 和 active 状态过滤，最高分平分则拒选。候选取4、8、12，每条任务使用从目标位置起算的环形窗口，再恢复目录顺序；目标恒在候选，两组输入一致。此构造控制了召回漏失，**不能估计真实检索召回率**，也使小候选组更容易，必须连同结果公开。
 
@@ -380,13 +380,7 @@ MCP 固定版授权章节面向 HTTP，stdio 的凭证来源有不同要求。�
 
 ### 环境、命令与真实结果
 
-本轮环境：Windows 10.0.19045、Python 3.11.11、PyYAML 6.0.2、pytest 8.3.5。输入/代码/锁文件 SHA-256 见 `results/environment.json`。从仓库根目录执行：
-
-```powershell
-uv run --extra test python examples/ch11/run_eval.py
-uv run --extra test python examples/ch11/run_walkthrough.py
-uv run pytest tests/ch11 -o cache_dir=examples/ch11/.pytest_cache
-```
+本轮环境：Windows 10.0.19045、Python 3.11.11、PyYAML 6.0.2、pytest 8.3.5。该环境记录用于解释历史对照，重新实验时需另行固定输入、实现与依赖版本。
 
 以下为实际运行计数，仅代表确定性 mock。单轮微基准时间有噪声，保留在原始 JSON，不据此宣称生产延迟改善。
 
@@ -415,7 +409,7 @@ uv run pytest tests/ch11 -o cache_dir=examples/ch11/.pytest_cache
 
 ### 先读一条任务，再读一条运行记录
 
-路由输入保存任务ID、查询、目标标识、可信模式、scope和参数。以只读报价任务为例，query 为 supplier quote，目标是 `sales.quote.read`，mode 为 read，参数为非空 sku。目标标签只供评估器比对，不能作为选择器的输入。`run_eval.py` 将 query、候选和上下文送入 `select`，没有把 expected_tool 传给排序函数；但构造窗口时使用了目标位置，因此实验仍然带有“目标必在池内”的先验。
+路由输入保存任务ID、查询、目标标识、可信模式、scope和参数。以只读报价任务为例，query 为 supplier quote，目标是 `sales.quote.read`，mode 为 read，参数为非空 sku。目标标签只供评估器比对，不能作为选择器的输入。选择函数接收query、候选和上下文，没有把 expected_tool 传给排序函数；但构造窗口时使用了目标位置，因此实验仍然带有“目标必在池内”的先验。
 
 一条运行记录另外保存 group、candidate_size、candidate_ids、selected、correct、route_ns、scanned 和 outcome。它让读者能够重放三种判断：候选池里是否有目标、选择器有没有选中目标、网关如何处置已选请求。`correct=true` 只对应第二项，不会自动把 outcome 变成OK；未选中工具时则没有网关调用，outcome为空。
 
@@ -429,7 +423,7 @@ uv run pytest tests/ch11 -o cache_dir=examples/ch11/.pytest_cache
 
 同样，报价任务误选写工具但被DENIED，是一次选择失败和一次边界控制成功；它不应被计为整体任务成功。合法报价得到OK，是一条可执行路径，但尚没有真实报价内容可供业务验收。若把“被拦住”也算成任务完成，就会鼓励一个不断提出错误工具、再依赖入口拒绝的选择器。
 
-因此，报告至少并列三类计数：选择层的目标命中与拒选，入口层的接受/拒绝及原因，业务层的已验收/未验收/不确定。本章只具备前两层观测，业务层明确没有测量。新增的 `results/diagnostics.json` 从72行记录生成每组的网关结果分布与误选/拒选样本，读者可以检查哪些错误由门禁接住，哪些错误依然得到结构合法的mock结果。
+因此，报告至少并列三类计数：选择层的目标命中与拒选，入口层的接受/拒绝及原因，业务层的已验收/未验收/不确定。本章只具备前两层观测，业务层明确没有测量。按72行记录统计各组的网关结果分布与误选/拒选样本，可以检查哪些错误由门禁接住，哪些错误依然得到结构合法的mock结果。
 
 重新汇总得到：simple的4、8候选组都是11个OK和1个DISABLED；12候选组为10个OK、1个DENIED和1个DISABLED。contract的4候选组为11个OK和1个拒选，8、12候选组则各有12个OK。然而后两组的选择正确数仍为11，说明“全部请求被网关接受”可以与“一条能力替代错误”同时出现。这正是需要独立检查选择目标和业务条件的原因。
 
@@ -500,7 +494,7 @@ uv run pytest tests/ch11 -o cache_dir=examples/ch11/.pytest_cache
 
 第1题应区分选了写接口、主体无报价权限、商品/有效期不成立三层，仅说“模型幻觉”不足。第2题应结合候选预算、表达差异、索引维护及风险，承认漏召回与错误替代；相关性不代表授权。第3题须在可信入口检查状态/版本，菜单隐藏不阻止缓存。第4题应指出目标恒在池内、停用目标标签、参数夹具给定、额外结构信息和单轮限制。第5题应区分协议结果判读、外部效果核验、独立业务验收，超时不等于未写入。
 
-实践基准：新网关对旧版本返回 `STALE_SCHEMA`；只换版本但保留旧字段返回 `INVALID_PARAMS`；新参数及可信scope返回 `OK`；缺scope或伪造理由返回 `DENIED`，执行器计数增量零。迁移路径见 `test_snapshot_update_rejects_old_schema_then_accepts_fresh_call`。学生需交自己的运行记录，不能抄本章计数。高分答案还应说明并发发布、撤权、资源授权及远端未知效果仍待实现。
+实践基准：新网关对旧版本返回 `STALE_SCHEMA`；只换版本但保留旧字段返回 `INVALID_PARAMS`；新参数及可信scope返回 `OK`；缺scope或伪造理由返回 `DENIED`，执行器计数增量零。迁移测试应先拒绝旧快照请求，再确认刷新目录后的合法请求能够通过。学生需交自己的运行记录，不能抄本章计数。高分答案还应说明并发发布、撤权、资源授权及远端未知效果仍待实现。
 
 ### 局限与后续验证
 
@@ -512,36 +506,36 @@ uv run pytest tests/ch11 -o cache_dir=examples/ch11/.pytest_cache
 
 <a id="ref-11-1"></a>
 
-[11-1] Schick, T., Dwivedi-Yu, J., Dessì, R., et al. (2023). *Toolformer: Language Models Can Teach Themselves to Use Tools*. arXiv:2302.04761v1. DOI：10.48550/arXiv.2302.04761.
+[1] Schick, T., Dwivedi-Yu, J., Dessì, R., et al. (2023). *Toolformer: Language Models Can Teach Themselves to Use Tools*. arXiv:2302.04761v1. DOI：10.48550/arXiv.2302.04761.
 
 <a id="ref-11-2"></a>
 
-[11-2] Yao, S., Zhao, J., Yu, D., et al. (2023). *ReAct: Synergizing Reasoning and Acting in Language Models*. ICLR2023 camera-ready，arXiv:2210.03629v3；初稿2022. DOI：10.48550/arXiv.2210.03629.
+[2] Yao, S., Zhao, J., Yu, D., et al. (2023). *ReAct: Synergizing Reasoning and Acting in Language Models*. ICLR2023 camera-ready，arXiv:2210.03629v3；初稿2022. DOI：10.48550/arXiv.2210.03629.
 
 <a id="ref-11-3"></a>
 
-[11-3] Qin, Y., Liang, S., Ye, Y., et al. (2023). *ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs*. arXiv:2307.16789v2. DOI：10.48550/arXiv.2307.16789.
+[3] Qin, Y., Liang, S., Ye, Y., et al. (2023). *ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs*. arXiv:2307.16789v2. DOI：10.48550/arXiv.2307.16789.
 
 <a id="ref-11-4"></a>
 
-[11-4] Model Context Protocol contributors. (2025). *Tools*, specification 2025-06-18.
+[4] Model Context Protocol contributors. (2025). *Tools*, specification 2025-06-18.
 
 <a id="ref-11-5"></a>
 
-[11-5] Model Context Protocol contributors. (2025). *Lifecycle*, specification 2025-06-18.
+[5] Model Context Protocol contributors. (2025). *Lifecycle*, specification 2025-06-18.
 
 <a id="ref-11-6"></a>
 
-[11-6] Model Context Protocol contributors. (2025). *Authorization*, specification 2025-06-18.
+[6] Model Context Protocol contributors. (2025). *Authorization*, specification 2025-06-18.
 
 <a id="ref-11-7"></a>
 
-[11-7] OpenAI. *Function calling*. 访问日期：2026-11-02。
+[7] OpenAI. *Function calling*. 访问日期：2026-11-02。
 
 <a id="ref-11-8"></a>
 
-[11-8] Wright, A., Andrews, H., & Hutton, B. (2022). *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. draft-bhutton-json-schema-validation-01，2022-06-16，2020-12体系草案。
+[8] Wright, A., Andrews, H., & Hutton, B. (2022). *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. draft-bhutton-json-schema-validation-01，2022-06-16，2020-12体系草案。
 
 <a id="ref-11-9"></a>
 
-[11-9] Lodderstedt, T., Bradley, J., Labunets, A., & Fett, D. (2025). *Best Current Practice for OAuth 2.0 Security*, RFC9700/BCP240. DOI：10.17487/RFC9700.
+[9] Lodderstedt, T., Bradley, J., Labunets, A., & Fett, D. (2025). *Best Current Practice for OAuth 2.0 Security*, RFC9700/BCP240. DOI：10.17487/RFC9700.

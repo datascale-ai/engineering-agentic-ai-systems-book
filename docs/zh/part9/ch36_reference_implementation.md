@@ -25,7 +25,7 @@
 
 **参考实现**是把接口与关键行为具体化、供读者运行和比较的基线。它应明确输入格式、控制流程、拒绝条件和结果检查方式。参考实现可以很小，但不能把“还有很多文件待创建”作为默认成功路径，也不能把生产环境才有的能力写进本地示例的保证。
 
-可复现计算的一个基本要求，是让结果能够回溯到产生它的程序版本、输入、参数和步骤。Sandve 等人的规则同时强调保留过程信息和把文字主张连接到具体结果。[36-1](#ref-36-1) 对智能体系统，还要记录模型配置、知识版本、工具语义及外部状态，因为这些因素可能在源码未变时发生变化。本章先把能够控制的本地部分固定，再说明外部部分需要补什么证据。
+可复现计算的一个基本要求，是让结果能够回溯到产生它的程序版本、输入、参数和步骤。Sandve 等人的规则同时强调保留过程信息和把文字主张连接到具体结果。[1](#ref-36-1) 对智能体系统，还要记录模型配置、知识版本、工具语义及外部状态，因为这些因素可能在源码未变时发生变化。本章先把能够控制的本地部分固定，再说明外部部分需要补什么证据。
 
 固定随机种子只控制特定随机源。它不锁定远程模型版本，不重建外部数据库，也不保证两个硬件或数值库具有相同运算结果。本章直接采用确定性模型替身，使读者能把注意力放在配置、状态和恢复机制上。替身输出固定，不能据此报告语言模型准确率或推理能力；它降低了一部分变动来源，并没有替整个系统建立普遍的确定性证明。
 
@@ -132,7 +132,7 @@ PRJ-3 复用同一任务与工单服务，在服务提交之后、客户端完�
 
 ### 36.3.1 环境声明、锁和运行清单各回答一个问题
 
-`pyproject.toml` 说明项目元数据和依赖约束，`uv.lock` 记录工具解析后的依赖关系，`run_manifest.toml` 指定这次教学运行选择哪些输入、预算和环境约定。Python Packaging 规范为项目与工具配置提供结构，不能把其中任何一个文件自动视为“完整实验说明”。[36-2](#ref-36-2) 缺少任务和预期结果，即使环境能够安装，也无法判断运行是否正确。
+`pyproject.toml` 说明项目元数据和依赖约束，`uv.lock` 记录工具解析后的依赖关系，`run_manifest.toml` 指定这次教学运行选择哪些输入、预算和环境约定。Python Packaging 规范为项目与工具配置提供结构，不能把其中任何一个文件自动视为“完整实验说明”。[2](#ref-36-2) 缺少任务和预期结果，即使环境能够安装，也无法判断运行是否正确。
 
 本章基础核心没有第三方运行依赖，仍保留项目声明与锁，以便明确 Python 允许范围和后续变更入口。项目声明允许 Python 3.11 至 3.14，实际教学清单要求 3.12；二者的交集才是本次验收环境。自检具体使用 CPython 3.12.14，不能把文档网页当前展示的补丁版本误写成实际运行版本。
 
@@ -181,7 +181,7 @@ approval_expires_at_ms = 4000
 
 *图36-2　代码、配置、数据与结果的版本谱系。 内容清单连接实际资产，解析后清单连接本次环境，状态与事件支持独立验收。谱系表示可追踪关系，不等于已实现签名的供应链证明；图为本书原创。*
 
-SLSA 将 provenance 描述为能够追踪软件制品在何处、何时、如何产生的可验证信息。[36-3](#ref-36-3) 本章借此强调追踪对象和生产过程，而不声称本地 JSON 报告符合某个 SLSA 等级。Git 提交、内容摘要、运行时间和人工审查各有用途，不能相互替代；若需要可信分发，还须由受信发布流程提供签名及验证。
+SLSA 将 provenance 描述为能够追踪软件制品在何处、何时、如何产生的可验证信息。[3](#ref-36-3) 本章借此强调追踪对象和生产过程，而不声称本地 JSON 报告符合某个 SLSA 等级。Git 提交、内容摘要、运行时间和人工审查各有用途，不能相互替代；若需要可信分发，还须由受信发布流程提供签名及验证。
 
 ### 36.3.3 数据卡使教学输入的边界可见
 
@@ -201,9 +201,9 @@ SLSA 将 provenance 描述为能够追踪软件制品在何处、何时、如何
 
 ### 36.3.5 锁定依赖不等于复制虚拟环境
 
-虚拟环境用于隔离解释器所使用的包，不应作为可以随目录移动的部署制品。Python 文档明确说明，虚拟环境通常不可移植，位置变化时应根据声明重新创建。[36-4](#ref-36-4) 本例的干净复现不复制 `.venv`，而是在目标位置用锁重建环境，同时保存真实解释器与 SQLite 版本。
+虚拟环境用于隔离解释器所使用的包，不应作为可以随目录移动的部署制品。Python 文档明确说明，虚拟环境通常不可移植，位置变化时应根据声明重新创建。[4](#ref-36-4) 本例的干净复现不复制 `.venv`，而是在目标位置用锁重建环境，同时保存真实解释器与 SQLite 版本。
 
-`uv sync --locked` 会检查锁与项目元数据是否一致，并在需要更新锁时失败；`--frozen` 使用现有锁但省略过时检查。[36-5](#ref-36-5) 因此接受检查采用前者。维护时可以显式重新解析依赖，但普通复现命令不应默默把锁更新成“今天能装上的版本”，否则读者得到的是新的环境组合。
+`uv sync --locked` 会检查锁与项目元数据是否一致，并在需要更新锁时失败；`--frozen` 使用现有锁但省略过时检查。[5](#ref-36-5) 因此接受检查采用前者。维护时可以显式重新解析依赖，但普通复现命令不应默默把锁更新成“今天能装上的版本”，否则读者得到的是新的环境组合。
 
 锁文件也不能替代操作系统、系统库和硬件条件。标准库 SQLite 的实际版本随解释器构建而变化；路径语义、文件锁和时钟精度也受平台影响。当前报告记录这些信息，以便解释差异。基础核心不需要 GPU，真实模型或向量索引扩展若增加系统依赖，应补充相应环境条件，而不是继续沿用本章较小的保证。
 
@@ -211,7 +211,7 @@ SLSA 将 provenance 描述为能够追踪软件制品在何处、何时、如何
 
 基础路径不需要 API key，也不枚举或保存用户整份环境变量。未知配置字段会被拒绝，测试只用固定假值检查多余的 `api_key` 字段，不读取用户凭证。未来真实模型适配器可以从受信凭证系统取得密钥，但运行清单应保存凭证引用或权限范围等必要元数据，不保存秘密本身。
 
-OWASP 的秘密管理指南讨论集中管理、轮换、审计和生命周期控制。[36-6](#ref-36-6) 对本书工程记录，审计重点应是何种身份在什么条件下使用了哪个权限，而不是把密钥打印出来作为“配置完整”的证据。错误信息、异常堆栈和测试附件也可能泄露配置，接入时须检查这些输出通道。
+OWASP 的秘密管理指南讨论集中管理、轮换、审计和生命周期控制。[6](#ref-36-6) 对本书工程记录，审计重点应是何种身份在什么条件下使用了哪个权限，而不是把密钥打印出来作为“配置完整”的证据。错误信息、异常堆栈和测试附件也可能泄露配置，接入时须检查这些输出通道。
 
 秘密管理与可复现并不冲突。可以固定认证方式、权限范围和凭证来源约定，同时让每个操作者使用自己的授权。若任务只有在作者私有账号或未说明的手工操作下才可完成，应把这些前提列入缺失条件，不能将它包装成面向普通读者的无密钥基础路径。
 
@@ -229,7 +229,7 @@ OWASP 的秘密管理指南讨论集中管理、轮换、审计和生命周期�
 
 ### 36.4.1 在新环境中确认来源与前提
 
-正式发布后，读者应检出指定版本并记录提交号，核对附带资产清单。本章编写时仍存在尚未提交的新资产，因此本轮证据使用内容清单标识源码，不能仅以 Git HEAD 代表完整新实现。Git 的 `archive` 导出指定树的内容，未提交的新文件不会因工作目录中存在就自动进入归档。[36-7](#ref-36-7) 用它制作复现包之前，必须先核对目标树是否真的包含交付资产。
+正式发布后，读者应检出指定版本并记录提交号，核对附带资产清单。本章编写时仍存在尚未提交的新资产，因此本轮证据使用内容清单标识源码，不能仅以 Git HEAD 代表完整新实现。Git 的 `archive` 导出指定树的内容，未提交的新文件不会因工作目录中存在就自动进入归档。[7](#ref-36-7) 用它制作复现包之前，必须先核对目标树是否真的包含交付资产。
 
 本轮另在同一机器的新目录复制明确的交付文件，排除旧虚拟环境、缓存和输出，再重建环境运行。这属于“干净副本自检”，不能写成已发布提交的干净检出，更不能替代其他学生独立运行。发布前仍要由维护者确认版本、从实际发布包再次运行并保存差异记录。
 
@@ -319,7 +319,7 @@ uv run --project examples/ch36 --python 3.12 --locked python examples/ch36/run.p
 
 ### 36.5.2 版本号应描述兼容性
 
-SemVer 以公开 API 的兼容性区分主版本、次版本和修订版本。[36-8](#ref-36-8) 采用这种约定之前，团队要先说明哪些接口属于公开 API：任务字段、消息模式、清单格式、服务动作和结果语义都可能是消费者依赖的内容。没有边界定义，仅把版本从 0.1 改为 0.2 并不能告诉读者能否继续使用旧资产。
+SemVer 以公开 API 的兼容性区分主版本、次版本和修订版本。[8](#ref-36-8) 采用这种约定之前，团队要先说明哪些接口属于公开 API：任务字段、消息模式、清单格式、服务动作和结果语义都可能是消费者依赖的内容。没有边界定义，仅把版本从 0.1 改为 0.2 并不能告诉读者能否继续使用旧资产。
 
 本例分别使用 `demo-1` 任务模式、`reference-demo-1` 清单模式和 `ch36-local-0.1` 资产基线。它们不是同一个概念。任务可以保持兼容，而夹具或代码发生修订；反过来，源码只改少量字段名也可能破坏所有消费者。版本记录应明确模式变化与行为变化，不依赖单一总版本号承担所有含义。
 
@@ -410,39 +410,39 @@ uv run --project examples/ch36 --python 3.12 python examples/ch36/run.py seal --
 <a id="fn:r36-sandve"></a>
 <a id="ref-36-1"></a>
 
-[36-1] Sandve G K, Nekrutenko A, Taylor J, Hovig E. Ten Simple Rules for Reproducible Computational Research. *PLoS Computational Biology*, 2013, 9(10): e1003285. [DOI:10.1371/journal.pcbi.1003285](https://doi.org/10.1371/journal.pcbi.1003285)。本章使用规则 1、6、9 的过程追踪、随机性记录和主张连接原则，不把随机种子解释为外部系统确定性保证。
+[1] Sandve G K, Nekrutenko A, Taylor J, Hovig E. Ten Simple Rules for Reproducible Computational Research. *PLoS Computational Biology*, 2013, 9(10): e1003285. [DOI:10.1371/journal.pcbi.1003285](https://doi.org/10.1371/journal.pcbi.1003285)。本章使用规则 1、6、9 的过程追踪、随机性记录和主张连接原则，不把随机种子解释为外部系统确定性保证。
 
 <a id="fn:r36-pyproject"></a>
 <a id="ref-36-2"></a>
 
-[36-2] Python Packaging Authority. [pyproject.toml specification](https://packaging.python.org/en/latest/specifications/pyproject-toml/)。项目元数据、依赖与工具配置结构；访问并核对：2026-11-11。
+[2] Python Packaging Authority. [pyproject.toml specification](https://packaging.python.org/en/latest/specifications/pyproject-toml/)。项目元数据、依赖与工具配置结构；访问并核对：2026-11-11。
 
 <a id="fn:r36-slsa"></a>
 <a id="ref-36-3"></a>
 
-[36-3] SLSA. [Provenance, specification v1.2](https://slsa.dev/spec/v1.2/provenance)。使用 provenance 的总体定义，不声称本示例达到 SLSA 认证或等级；访问并核对：2026-11-11。
+[3] SLSA. [Provenance, specification v1.2](https://slsa.dev/spec/v1.2/provenance)。使用 provenance 的总体定义，不声称本示例达到 SLSA 认证或等级；访问并核对：2026-11-11。
 
 <a id="fn:r36-venv"></a>
 <a id="ref-36-4"></a>
 
-[36-4] Python Software Foundation. [venv — Creation of virtual environments, Python 3.12](https://docs.python.org/3.12/library/venv.html)。参见虚拟环境的非可移植性和重建说明；访问并核对：2026-11-11。
+[4] Python Software Foundation. [venv — Creation of virtual environments, Python 3.12](https://docs.python.org/3.12/library/venv.html)。参见虚拟环境的非可移植性和重建说明；访问并核对：2026-11-11。
 
 <a id="fn:r36-uv"></a>
 <a id="ref-36-5"></a>
 
-[36-5] Astral. [Locking and syncing](https://docs.astral.sh/uv/concepts/projects/sync/)。参见锁检查、`--locked` 与 `--frozen`；访问并核对：2026-11-11。
+[5] Astral. [Locking and syncing](https://docs.astral.sh/uv/concepts/projects/sync/)。参见锁检查、`--locked` 与 `--frozen`；访问并核对：2026-11-11。
 
 <a id="fn:r36-owasp"></a>
 <a id="ref-36-6"></a>
 
-[36-6] OWASP. [Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)。秘密管理、审计与生命周期；访问并核对：2026-11-11。
+[6] OWASP. [Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)。秘密管理、审计与生命周期；访问并核对：2026-11-11。
 
 <a id="fn:r36-git"></a>
 <a id="ref-36-7"></a>
 
-[36-7] Git. [git-archive documentation](https://git-scm.com/docs/git-archive)。归档对象为指定树；访问并核对：2026-11-11。
+[7] Git. [git-archive documentation](https://git-scm.com/docs/git-archive)。归档对象为指定树；访问并核对：2026-11-11。
 
 <a id="fn:r36-semver"></a>
 <a id="ref-36-8"></a>
 
-[36-8] Preston-Werner T. [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)。主、次、修订版本与公开 API 兼容性约定；访问并核对：2026-11-11。
+[8] Preston-Werner T. [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)。主、次、修订版本与公开 API 兼容性约定；访问并核对：2026-11-11。

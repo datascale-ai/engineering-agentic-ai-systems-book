@@ -8,9 +8,9 @@
 
 **关键词**　通用智能体（general-purpose agent）；长程自主（long-horizon autonomy）；持续学习（continual learning）；持久身份（persistent identity）；社会智能（social intelligence）；具身迁移（embodied transfer）；评估有效性（evaluation validity）；制度治理（institutional governance）。
 
-**前置与配套材料**　读 [Ch17](../part4/ch17_reflection_adaptation.md) 和 [Ch34](ch34_capstone_reference_architectures.md) 了解候选验证与可恢复任务，再按研究主题补读 [Ch20](../part5/ch20_collective_reasoning.md)、[Ch21](../part5/ch21_perception_environment.md)、[Ch25](../part6/ch25_multimodal_realtime.md)、[Ch26](../part7/ch26_evaluation_methods.md) 和 [Ch29](../part7/ch29_security_safety_alignment.md)。研究卡在 `examples/ch35/`，已核对的基础文献收录于[附录 H](../appendix_h_reading.md)。
+**前置知识与阅读关系**　读 [Ch17](../part4/ch17_reflection_adaptation.md) 和 [Ch34](ch34_capstone_reference_architectures.md) 了解候选验证与可恢复任务，再按研究主题补读 [Ch20](../part5/ch20_collective_reasoning.md)、[Ch21](../part5/ch21_perception_environment.md)、[Ch25](../part6/ch25_multimodal_realtime.md)、[Ch26](../part7/ch26_evaluation_methods.md) 和 [Ch29](../part7/ch29_security_safety_alignment.md)。研究卡的字段与使用方式见本章，基础文献收录于[附录 H](../appendix_h_reading.md)。
 
-**图表目录**（图表为本书原创，按 MIT 许可提供。可编辑源详见 `examples/figures/` 中的登记表。）
+**图表目录**（图表为本书原创，按 MIT 许可提供。）
 
 <a id="tab-35-1"></a>
 
@@ -62,7 +62,7 @@
 
 通用性可以来自跨任务、工具、界面、知识域或用户群迁移。一个系统处理多种预写工作流，说明覆盖较广；在没有专门配置的新环境仍能建立合适计划，则是另一种更强主张。评价需要明确允许多少适配数据和人工配置。
 
-AgentBench 在多个交互环境组织评测，SWE-bench 用真实软件问题评价代码修改，OSWorld 将任务扩展到真实桌面环境。[35-1](#ref-35-1)[35-2](#ref-35-2)[35-3](#ref-35-3) 这些基准扩大了可观察范围，同时保留各自环境、动作空间和验收脚本的条件。
+AgentBench 在多个交互环境组织评测，SWE-bench 用真实软件问题评价代码修改，OSWorld 将任务扩展到真实桌面环境。[1](#ref-35-1)[2](#ref-35-2)[3](#ref-35-3) 这些基准扩大了可观察范围，同时保留各自环境、动作空间和验收脚本的条件。
 
 研究问题 Q1 是：在总预算固定时，通用控制器能否在未见工具与任务组合中优于专门路由？实验可以固定基础模型与工具契约，留出一个工具域，比较共享控制、任务路由与少量适配。若收益只来自额外领域提示，应将其计入适配成本。
 
@@ -70,9 +70,9 @@ AgentBench 在多个交互环境组织评测，SWE-bench 用真实软件问题�
 
 记忆更新增加可检索材料，策略更新改变选择与行动，参数学习改变模型权重。三者都可能改善未来任务，也有不同遗忘与污染路径。组合系统应分别记录改变对象，避免把所有改善笼统称为“自我进化”。
 
-Voyager 在 Minecraft 中结合课程、技能库和迭代反馈，展示可组合技能积累。[35-4](#ref-35-4) 这一证据支持特定环境中的开放式探索机制，尚不直接支持企业制度下的跨权限持续自主行动。
+Voyager 在 Minecraft 中结合课程、技能库和迭代反馈，展示可组合技能积累。[4](#ref-35-4) 这一证据支持特定环境中的开放式探索机制，尚不直接支持企业制度下的跨权限持续自主行动。
 
-参数持续学习面临旧能力退化，EWC 等工作研究如何保留重要任务信息。[35-5](#ref-35-5) 工程系统还面临知识删除、用户退出和权限变化：即使模型能记住，也不意味着每项信息都应永久影响行为。
+参数持续学习面临旧能力退化，EWC 等工作研究如何保留重要任务信息。[5](#ref-35-5) 工程系统还面临知识删除、用户退出和权限变化：即使模型能记住，也不意味着每项信息都应永久影响行为。
 
 ### 35.2.3 受控学习的研究单位
 
@@ -124,13 +124,13 @@ Q6 是：带来源的少数意见保留，能否改善共同错误下的团队�
 
 浏览器操作与机器人控制都包含观测、行动与反馈，但误差、延迟、可逆性和安全限制不同。仿真中可以重置的失败，在物理系统可能造成损坏。不能仅凭动作成功率相似就声称迁移安全。
 
-Open X-Embodiment 通过跨机器人数据与模型研究正迁移。[35-6](#ref-35-6) 它提供大规模跨平台学习的具体证据，仍需要针对目标机器人、传感器、环境和动作限制做验证。Minecraft 中的技能复用同样不直接等于现实操作能力。
+Open X-Embodiment 通过跨机器人数据与模型研究正迁移。[6](#ref-35-6) 它提供大规模跨平台学习的具体证据，仍需要针对目标机器人、传感器、环境和动作限制做验证。Minecraft 中的技能复用同样不直接等于现实操作能力。
 
 Q7 关注观测时效：带时间与不确定性约束的行动门控，能否减少迁移中的陈旧观测错误？先在网格或桌面沙箱注入延迟与状态变化，比较无门控、固定超时与不确定性门控，再决定是否进入实机阶段。测成功、安全停止、误停和任务耗时。
 
 ### 35.4.2 评估脚本也可能偏离目标
 
-SWE-bench 的测试、WebArena 的网页任务和 OSWorld 的执行判定提供不同的可复现验收方式。[35-2](#ref-35-2)[35-7](#ref-35-7)[35-3](#ref-35-3) 每种判定都需要审查是否覆盖真实目标：测试通过但破坏其他功能、网页字段正确但过程越权，都可能被单一分数忽略。
+SWE-bench 的测试、WebArena 的网页任务和 OSWorld 的执行判定提供不同的可复现验收方式。[2](#ref-35-2)[7](#ref-35-7)[3](#ref-35-3) 每种判定都需要审查是否覆盖真实目标：测试通过但破坏其他功能、网页字段正确但过程越权，都可能被单一分数忽略。
 
 Q8 是：当代理指标与真实任务分离时，智能体是否会优化容易得分的行为？准备带独立业务审阅的任务，比较公开评分脚本与保留验收，检查模型是否绕过约束。报告表面成功与真实完成之间的差距，并保存人工分歧。
 
@@ -223,7 +223,7 @@ Q9 关注申诉与接管：可解释的任务交接是否减少错误决定持�
 
 ### 35.6.2 选择下一步的阅读路线
 
-关注记忆，可先复现 Ch15，再阅读 LoCoMo 与 LongMemEval 的任务设计。[35-8](#ref-35-8)[35-9](#ref-35-9) 关注受控学习，从 Ch17 的候选接受开始，对比 Self-Refine、Reflexion 与自纠错局限。关注交互环境，比较 AgentBench、WebArena、SWE-bench、OSWorld 的观测、动作与验收方式。
+关注记忆，可先复现 Ch15，再阅读 LoCoMo 与 LongMemEval 的任务设计。[8](#ref-35-8)[9](#ref-35-9) 关注受控学习，从 Ch17 的候选接受开始，对比 Self-Refine、Reflexion 与自纠错局限。关注交互环境，比较 AgentBench、WebArena、SWE-bench、OSWorld 的观测、动作与验收方式。
 
 关注具身迁移，结合 Ch21、Ch25 与 OXE，先研究接口和分布变化；关注企业治理，结合 Ch29、Ch30、Ch33 的权限、采用与申诉，再为真实组织收集证据。附录 H 按主题给出导航和阅读问题。
 
@@ -248,44 +248,44 @@ Q9 关注申诉与接管：可解释的任务交接是否减少错误决定持�
 <a id="fn:agentbench"></a>
 <a id="ref-35-1"></a>
 
-[35-1] Liu, Xiao; Yu, Hao; Zhang, Hanchen; 等，*AgentBench: Evaluating LLMs as Agents*，预印本初版 2023，核对版本 v3（2025-10-04），[arXiv:2308.03688v3](https://arxiv.org/abs/2308.03688v3)。
+[1] Liu, Xiao; Yu, Hao; Zhang, Hanchen; 等，*AgentBench: Evaluating LLMs as Agents*，预印本初版 2023，核对版本 v3（2025-10-04），[arXiv:2308.03688v3](https://arxiv.org/abs/2308.03688v3)。
 
 <a id="fn:swe"></a>
 <a id="ref-35-2"></a>
 
-[35-2] Jimenez, Carlos E.; Yang, John; Wettig, Alexander; 等，*SWE-bench: Can Language Models Resolve Real-World GitHub Issues?*，预印本初版 2023，核对版本 v3（2024-11-11），[arXiv:2310.06770v3](https://arxiv.org/abs/2310.06770v3)。
+[2] Jimenez, Carlos E.; Yang, John; Wettig, Alexander; 等，*SWE-bench: Can Language Models Resolve Real-World GitHub Issues?*，预印本初版 2023，核对版本 v3（2024-11-11），[arXiv:2310.06770v3](https://arxiv.org/abs/2310.06770v3)。
 
 <a id="fn:osworld"></a>
 <a id="ref-35-3"></a>
 
-[35-3] Xie, Tianbao; Zhang, Danyang; Chen, Jixuan; 等，*OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments*，预印本初版 2024，核对版本 v2（2024-05-30），[arXiv:2404.07972v2](https://arxiv.org/abs/2404.07972v2)。
+[3] Xie, Tianbao; Zhang, Danyang; Chen, Jixuan; 等，*OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments*，预印本初版 2024，核对版本 v2（2024-05-30），[arXiv:2404.07972v2](https://arxiv.org/abs/2404.07972v2)。
 
 <a id="fn:voyager"></a>
 <a id="ref-35-4"></a>
 
-[35-4] Wang, Guanzhi; Xie, Yuqi; Jiang, Yunfan; 等，*Voyager: An Open-Ended Embodied Agent with Large Language Models*，预印本初版 2023，核对版本 v2（2023-10-19），[arXiv:2305.16291v2](https://arxiv.org/abs/2305.16291v2)。
+[4] Wang, Guanzhi; Xie, Yuqi; Jiang, Yunfan; 等，*Voyager: An Open-Ended Embodied Agent with Large Language Models*，预印本初版 2023，核对版本 v2（2023-10-19），[arXiv:2305.16291v2](https://arxiv.org/abs/2305.16291v2)。
 
 <a id="fn:ewc"></a>
 <a id="ref-35-5"></a>
 
-[35-5] Kirkpatrick, James; Pascanu, Razvan; Rabinowitz, Neil; 等，*Overcoming catastrophic forgetting in neural networks*，*PNAS* 114(13): 3521–3526，2017，DOI：[10.1073/pnas.1611835114](https://doi.org/10.1073/pnas.1611835114)。预印本初版 2016，核对 [arXiv:1612.00796v2](https://arxiv.org/abs/1612.00796v2)。
+[5] Kirkpatrick, James; Pascanu, Razvan; Rabinowitz, Neil; 等，*Overcoming catastrophic forgetting in neural networks*，*PNAS* 114(13): 3521–3526，2017，DOI：[10.1073/pnas.1611835114](https://doi.org/10.1073/pnas.1611835114)。预印本初版 2016，核对 [arXiv:1612.00796v2](https://arxiv.org/abs/1612.00796v2)。
 
 <a id="fn:oxe"></a>
 <a id="ref-35-6"></a>
 
-[35-6] Open X-Embodiment Collaboration，*Open X-Embodiment: Robotic Learning Datasets and RT-X Models*，预印本初版 2023，核对版本 v9（2025-05-14），[arXiv:2310.08864v9](https://arxiv.org/abs/2310.08864v9)。
+[6] Open X-Embodiment Collaboration，*Open X-Embodiment: Robotic Learning Datasets and RT-X Models*，预印本初版 2023，核对版本 v9（2025-05-14），[arXiv:2310.08864v9](https://arxiv.org/abs/2310.08864v9)。
 
 <a id="fn:webarena"></a>
 <a id="ref-35-7"></a>
 
-[35-7] Zhou, Shuyan; Xu, Frank F.; Zhu, Hao; 等，*WebArena: A Realistic Web Environment for Building Autonomous Agents*，预印本初版 2023，核对版本 v4（2024-04-16），[arXiv:2307.13854v4](https://arxiv.org/abs/2307.13854v4)。
+[7] Zhou, Shuyan; Xu, Frank F.; Zhu, Hao; 等，*WebArena: A Realistic Web Environment for Building Autonomous Agents*，预印本初版 2023，核对版本 v4（2024-04-16），[arXiv:2307.13854v4](https://arxiv.org/abs/2307.13854v4)。
 
 <a id="fn:locomo"></a>
 <a id="ref-35-8"></a>
 
-[35-8] Maharana, Adyasha; Lee, Dong-Ho; Tulyakov, Sergey; 等，*Evaluating Very Long-Term Conversational Memory of LLM Agents*，预印本初版 2024，核对版本 v1（2024-02-27），[arXiv:2402.17753v1](https://arxiv.org/abs/2402.17753v1)。
+[8] Maharana, Adyasha; Lee, Dong-Ho; Tulyakov, Sergey; 等，*Evaluating Very Long-Term Conversational Memory of LLM Agents*，预印本初版 2024，核对版本 v1（2024-02-27），[arXiv:2402.17753v1](https://arxiv.org/abs/2402.17753v1)。
 
 <a id="fn:longmem"></a>
 <a id="ref-35-9"></a>
 
-[35-9] Wu, Di; Wang, Hongwei; Yu, Wenhao; 等，*LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory*，预印本初版 2024，核对版本 v2（2025-03-04），[arXiv:2410.10813v2](https://arxiv.org/abs/2410.10813v2)。
+[9] Wu, Di; Wang, Hongwei; Yu, Wenhao; 等，*LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory*，预印本初版 2024，核对版本 v2（2025-03-04），[arXiv:2410.10813v2](https://arxiv.org/abs/2410.10813v2)。

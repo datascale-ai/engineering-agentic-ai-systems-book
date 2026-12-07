@@ -103,7 +103,7 @@ $$
 
 反过来，$\rho<1$ 也不保证满足服务时限。突发、服务时间长尾、资源争用及重试相关性都可能使尾部等待远高于平均水平。不同模型、读接口与写接口的服务时间和配额应分别测量；一个统一并发数很难同时表达这些约束。
 
-Little 定律进一步把稳定系统中的平均数量、有效到达率与停留时间联系起来（Little 1961）[22-3](#ref-22-3)：
+Little 定律进一步把稳定系统中的平均数量、有效到达率与停留时间联系起来（Little 1961）[3](#ref-22-3)：
 
 $$
 L=\lambda_{\mathrm{eff}}W.
@@ -245,7 +245,7 @@ if __name__ == "__main__":
 
 静态上限并不等于按权重公平调度。alpha 空闲时，其预留份额能否借给 beta？高成本任务与短查询是否按相同数量计算？应比较的是完成需求、资源消耗和等待时间，并结合业务优先级决定采用轮转、加权队列或独立池。
 
-Jain 指数用于总结非负资源分配量的均衡程度（Jain et al. 1984）[22-1](#ref-22-1)。对 $n$ 个租户，令 $x_i$ 表示同一时间窗口内、按相同口径计量的服务量；只要分母非零，就有：
+Jain 指数用于总结非负资源分配量的均衡程度（Jain et al. 1984）[1](#ref-22-1)。对 $n$ 个租户，令 $x_i$ 表示同一时间窗口内、按相同口径计量的服务量；只要分母非零，就有：
 
 $$
 J(x_1,\ldots,x_n)=\frac{\left(\sum_{i=1}^{n}x_i\right)^2}
@@ -308,7 +308,7 @@ T3  资源端确立代次 8；W2 按业务操作编号查结果，再决定复�
 T4  W1 恢复并携带代次 7 写入；资源端因已记录代次 8 而拒绝
 ```
 
-如果外部 API 不支持 fencing 或稳定幂等，系统不能仅凭本地租约保证不重复。可以通过受控代理、操作账本或人工核对降低风险，但必须把边界写清楚。单进程内“抛异常—等待—再次执行”的示例，只验证异常处理路径，不能模拟真实双主竞争（Kleppmann 2017）[22-2](#ref-22-2)。
+如果外部 API 不支持 fencing 或稳定幂等，系统不能仅凭本地租约保证不重复。可以通过受控代理、操作账本或人工核对降低风险，但必须把边界写清楚。单进程内“抛异常—等待—再次执行”的示例，只验证异常处理路径，不能模拟真实双主竞争（Kleppmann 2017）[2](#ref-22-2)。
 
 ![DAG 调度、接管与取消的目标时序](../../images/ch22/fig-22-02-dag-queue-worker-timeline-sample-zh.svg)
 
@@ -459,20 +459,20 @@ T4  W1 恢复并携带代次 7 写入；资源端因已记录代次 8 而拒绝
 
 <a id="ref-22-1"></a>
 
-[22-1] Jain R, Chiu D-M, Hawe W R (1984) A Quantitative Measure of Fairness and Discrimination for Resource Allocation in Shared Computer Systems. DEC Research Report TR-301. Digital Equipment Corporation.
+[1] Jain R, Chiu D-M, Hawe W R (1984) A Quantitative Measure of Fairness and Discrimination for Resource Allocation in Shared Computer Systems. DEC Research Report TR-301. Digital Equipment Corporation.
 
 <a id="ref-22-2"></a>
 
-[22-2] Kleppmann M (2017) Designing Data-Intensive Applications. O’Reilly Media, Sebastopol. ISBN 9781449373320.
+[2] Kleppmann M (2017) Designing Data-Intensive Applications. O’Reilly Media, Sebastopol. ISBN 9781449373320.
 
 <a id="ref-22-3"></a>
 
-[22-3] Little J D C (1961) A Proof for the Queuing Formula: L = λW. Operations Research 9(3):383–387. <https://doi.org/10.1287/opre.9.3.383>.
+[3] Little J D C (1961) A Proof for the Queuing Formula: L = λW. Operations Research 9(3):383–387. <https://doi.org/10.1287/opre.9.3.383>.
 
 <a id="ref-22-4"></a>
 
-[22-4] Python Software Foundation (n.d.) Coroutines and Tasks. Python 3.11 documentation. [官方文档](https://docs.python.org/3.11/library/asyncio-task.html).
+[4] Python Software Foundation (n.d.) Coroutines and Tasks. Python 3.11 documentation. [官方文档](https://docs.python.org/3.11/library/asyncio-task.html).
 
 <a id="ref-22-5"></a>
 
-[22-5] Smith N J (2018) Notes on Structured Concurrency, or: Go Statement Considered Harmful. [作者技术文章](https://vorpus.org/blog/notes-on-structured-concurrency-or-go-statement-considered-harmful/).
+[5] Smith N J (2018) Notes on Structured Concurrency, or: Go Statement Considered Harmful. [作者技术文章](https://vorpus.org/blog/notes-on-structured-concurrency-or-go-statement-considered-harmful/).

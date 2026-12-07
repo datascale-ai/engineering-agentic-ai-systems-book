@@ -17,7 +17,7 @@
 
 政策助手收到申请，检查通过后调用工单服务。服务已经写入一份工单，但返回响应在到达客户端前丢失。客户端没有看到成功，于是重试，并为第二次尝试生成一个新的操作标识。服务把它当作新的请求，再创建一份内容相同的工单。最终助手回复“已完成”，测试只检查这几个字，结果为绿；业务库里却有两份记录。
 
-故障不在“重试”这个动作本身，而在于把同一个业务意图的不同尝试误表示为两个新操作。服务无法仅凭金额、说明等字段判断重复，因为用户也可能确实需要创建两份相同内容的工单。调用者应提供稳定请求标识，并明确同标识、同载荷与同标识、异载荷分别如何处理。AWS Builders’ Library 的幂等 API 讨论也区分了请求意图、重复识别和参数不匹配。[37-1](#ref-37-1)
+故障不在“重试”这个动作本身，而在于把同一个业务意图的不同尝试误表示为两个新操作。服务无法仅凭金额、说明等字段判断重复，因为用户也可能确实需要创建两份相同内容的工单。调用者应提供稳定请求标识，并明确同标识、同载荷与同标识、异载荷分别如何处理。AWS Builders’ Library 的幂等 API 讨论也区分了请求意图、重复识别和参数不匹配。[1](#ref-37-1)
 
 本章提供可运行的受控缺陷对照，不把它描述为历史生产事故。缺陷客户端每次更换标识，产生两条工单；修复路径保存稳定标识，提交后中断再恢复，只有一条工单。二者都能自报 `completed`，独立业务验收则分别失败和通过。这个差异使“测试是否真的能发现问题”成为可检查的事实。
 
@@ -39,7 +39,7 @@
 
 ### 37.2.1 分层的目的是缩短反馈并保留边界
 
-单元测试检查小范围的决策或契约，失败通常容易定位。集成测试连接两个或更多真实组件，检查接口组合、事务和错误传递。端到端测试从约定的外部入口出发，检查完整链条是否达成业务目标。Vocke 对测试金字塔的讨论强调不同层次的职责和反馈成本；图形是一种组织方法，不是规定每个项目必须遵守的固定比例。[37-2](#ref-37-2)
+单元测试检查小范围的决策或契约，失败通常容易定位。集成测试连接两个或更多真实组件，检查接口组合、事务和错误传递。端到端测试从约定的外部入口出发，检查完整链条是否达成业务目标。Vocke 对测试金字塔的讨论强调不同层次的职责和反馈成本；图形是一种组织方法，不是规定每个项目必须遵守的固定比例。[2](#ref-37-2)
 
 对智能体而言，分层依据仍然是被连接的边界。一次测试调用了模型替身，不会因此自动变成集成测试；一个测试名称含有 `e2e`，也不会自然覆盖真实生产环境。应说明哪些组件真实运行、哪些被替换、从哪里输入以及在哪里观察结果，读者才能判断它究竟约束了什么。
 
@@ -65,7 +65,7 @@
 
 同操作标识重放应返回旧结果，不能生成第二份工单；同标识、不同载荷应拒绝；不同可信租户可具有各自独立的相同标识。这里的租户由受信本地驱动提供，测试不代表实现了真实登录或跨租户查权。实际服务应认证每次调用，并分别检查新写入和旧结果查询的权限。
 
-服务使用同一事务保存作用和创建事件，测试因此可以核对二者是否相配。SQLite 允许多个并发读事务，但同时只能有一个写事务；`BEGIN IMMEDIATE` 会尝试直接开始写事务。[37-3](#ref-37-3) 这些本地语义不能扩展为客户端与服务之间的跨库事务，也不替代对远程服务并发和复制的一致性测试。
+服务使用同一事务保存作用和创建事件，测试因此可以核对二者是否相配。SQLite 允许多个并发读事务，但同时只能有一个写事务；`BEGIN IMMEDIATE` 会尝试直接开始写事务。[3](#ref-37-3) 这些本地语义不能扩展为客户端与服务之间的跨库事务，也不替代对远程服务并发和复制的一致性测试。
 
 ### 37.2.4 端到端层核对完整业务路径
 
@@ -126,7 +126,7 @@ PRJ-3 的端到端检查使用先后两个子进程。第一个进程在服务�
 
 ### 37.3.1 替身控制不确定性，不代替全部真实行为
 
-测试替身是被测组件在测试中的替代物。固定返回可以稳定地提供提案，fake 服务可以实现简化但真实的状态变化，mock 则常用于控制行为和检查调用。Python `unittest.mock` 提供对象替换和调用断言，也支持按实际接口建立规格约束。[37-4](#ref-37-4) 名称不是重点，重点是替身保留了哪些语义，省略了哪些成本或失败。
+测试替身是被测组件在测试中的替代物。固定返回可以稳定地提供提案，fake 服务可以实现简化但真实的状态变化，mock 则常用于控制行为和检查调用。Python `unittest.mock` 提供对象替换和调用断言，也支持按实际接口建立规格约束。[4](#ref-37-4) 名称不是重点，重点是替身保留了哪些语义，省略了哪些成本或失败。
 
 若测试目标是“拒绝时没有写入”，把写入函数替换成固定成功的 mock，最多能检查它是否被调用，不能验证事务或实际作用。若目标是恢复后的唯一作用，就应保留具有持久状态的服务。示例因此固定模型和时钟，同时真实运行两份 SQLite 存储；故障点控制“何时失去响应”，不把服务提交本身替换成一段成功文字。
 
@@ -158,11 +158,11 @@ PRJ-3 的端到端检查使用先后两个子进程。第一个进程在服务�
 
 **测试夹具**是使一次检查可重复的输入和环境安排。一个 JSON 文件不是天然完整夹具，除非读者还知道所需初始存储、时钟、批准、故障和预期。`cases.jsonl` 的每一行具有唯一 ID、层级、场景以及相应输入变化或接受条件，测试驱动为其建立独立临时环境。
 
-pytest fixture 的 scope 决定资源在函数、类、模块或整个会话中共享和销毁的范围。[37-5](#ref-37-5) 可变存储通常应在每个用例中隔离；只有无状态且只读的材料适合较广共享。本例为每个测试提供独立临时目录，使用 `finally` 关闭数据库句柄，避免 Windows 文件仍被占用而影响清理或后续运行。
+pytest fixture 的 scope 决定资源在函数、类、模块或整个会话中共享和销毁的范围。[5](#ref-37-5) 可变存储通常应在每个用例中隔离；只有无状态且只读的材料适合较广共享。本例为每个测试提供独立临时目录，使用 `finally` 关闭数据库句柄，避免 Windows 文件仍被占用而影响清理或后续运行。
 
-共享数据也要防止测试自己修改。固定响应在创建时复制，任务覆盖在新对象上执行。一个用例若把共享任务金额改成 600，随后用例可能在单独运行时通过、整体运行时失败。pytest 对 flaky tests 的讨论将未控制的系统状态和隔离不足列为重要原因。[37-6](#ref-37-6) 反复重跑只会掩盖此类依赖，不能完成修复。
+共享数据也要防止测试自己修改。固定响应在创建时复制，任务覆盖在新对象上执行。一个用例若把共享任务金额改成 600，随后用例可能在单独运行时通过、整体运行时失败。pytest 对 flaky tests 的讨论将未控制的系统状态和隔离不足列为重要原因。[6](#ref-37-6) 反复重跑只会掩盖此类依赖，不能完成修复。
 
-本章将副作用保留在临时数据库内，没有真实网络连接。将来测试需要修改环境或工作目录，可以用 `monkeypatch` 在测试结束时恢复；pytest 明确提供这些修改及撤销机制。[37-7](#ref-37-7) 撤销替换不等于回滚外部写入，真实系统仍须采用隔离账号、命名空间和明确清理方案。
+本章将副作用保留在临时数据库内，没有真实网络连接。将来测试需要修改环境或工作目录，可以用 `monkeypatch` 在测试结束时恢复；pytest 明确提供这些修改及撤销机制。[7](#ref-37-7) 撤销替换不等于回滚外部写入，真实系统仍须采用隔离账号、命名空间和明确清理方案。
 
 ### 37.3.5 三十个固定夹具的具体清单
 
@@ -337,7 +337,7 @@ uv run python examples/ch37/regression_probe.py --client fixed --output outputs/
 
 这只是有限枚举，不覆盖任意长序列，也没有模拟提交时刻的所有并发交错。单独固定夹具负责发送前和提交后的特定故障窗口；有限序列负责重复运行、重新打开与取消的组合。二者补充约束同一状态逻辑，但不能被相加后解释为 57 个独立真实业务任务。
 
-Hypothesis 的状态机测试能够按规则产生操作，并在每一步检查 invariant。[37-8](#ref-37-8) 后续引入时，可以生成更长序列、缩减失败轨迹，并把稳定的最小反例加入固定夹具。本章没有安装或运行 Hypothesis，当前报告只包含明确枚举的 27 组检查。
+Hypothesis 的状态机测试能够按规则产生操作，并在每一步检查 invariant。[8](#ref-37-8) 后续引入时，可以生成更长序列、缩减失败轨迹，并把稳定的最小反例加入固定夹具。本章没有安装或运行 Hypothesis，当前报告只包含明确枚举的 27 组检查。
 
 性质本身也需要审查。如果不变量只写“返回状态属于某个枚举”，很多错误实现仍会通过；若写成“永远成功”，又会把合法拒绝当成失败。应从业务约束提取性质，如未经批准不产生新作用、同意图不重复作用、取消不被覆盖，而不是把当前实现行为原样翻译成测试。
 
@@ -362,11 +362,11 @@ uv run pytest
 uv run mkdocs build --clean --strict
 ```
 
-pytest 可以用 `--junit-xml` 生成 CI 可读取的报告，默认总耗时还涉及 setup 与 teardown，不能直接当作业务操作延迟。[37-9](#ref-37-9) JUnit 报告之外，还应保留运行身份、夹具版本和关键业务证据，便于把某个失败项对应到输入与实际作用。敏感数据不应因“方便排查”进入公开附件。
+pytest 可以用 `--junit-xml` 生成 CI 可读取的报告，默认总耗时还涉及 setup 与 teardown，不能直接当作业务操作延迟。[9](#ref-37-9) JUnit 报告之外，还应保留运行身份、夹具版本和关键业务证据，便于把某个失败项对应到输入与实际作用。敏感数据不应因“方便排查”进入公开附件。
 
 报告应按 表37-2 的字段关联版本、场景和业务证据，不能只有总通过数。失败分类先帮助找到负责边界，再决定由代码、夹具、环境还是公共契约修订；分类本身不改变失败结论。
 
-覆盖率可以补充发现没有执行过的分支。coverage.py 的 branch coverage 记录控制流目的分支，与仅运行到某一行不同。[37-10](#ref-37-10) 但执行过一条分支不说明断言足够强，所有行覆盖也不能证明模型或系统正确。本轮没有运行覆盖率工具，因此不提供百分比或门槛已达成的声明。
+覆盖率可以补充发现没有执行过的分支。coverage.py 的 branch coverage 记录控制流目的分支，与仅运行到某一行不同。[10](#ref-37-10) 但执行过一条分支不说明断言足够强，所有行覆盖也不能证明模型或系统正确。本轮没有运行覆盖率工具，因此不提供百分比或门槛已达成的声明。
 
 ### 37.5.5 本轮运行结果应如何解读
 
@@ -440,49 +440,49 @@ pytest 可以用 `--junit-xml` 生成 CI 可读取的报告，默认总耗时还
 <a id="fn:r37-idempotency"></a>
 <a id="ref-37-1"></a>
 
-[37-1] Featonby M. [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). AWS Builders’ Library。参见调用者请求标识、作用与标识的原子记录、同标识异意图；访问并核对：2026-11-11。
+[1] Featonby M. [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). AWS Builders’ Library。参见调用者请求标识、作用与标识的原子记录、同标识异意图；访问并核对：2026-11-11。
 
 <a id="fn:r37-pyramid"></a>
 <a id="ref-37-2"></a>
 
-[37-2] Vocke H. [The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html), 2018-02-26。作者为 Ham Vocke，页面刊载于 Martin Fowler 网站；本章采用分层组织思想，不采用固定数量比例。
+[2] Vocke H. [The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html), 2018-02-26。作者为 Ham Vocke，页面刊载于 Martin Fowler 网站；本章采用分层组织思想，不采用固定数量比例。
 
 <a id="fn:r37-sqlite"></a>
 <a id="ref-37-3"></a>
 
-[37-3] SQLite. [Transaction](https://www.sqlite.org/lang_transaction.html)。参见读写事务及 `BEGIN IMMEDIATE`；访问并核对：2026-11-11。
+[3] SQLite. [Transaction](https://www.sqlite.org/lang_transaction.html)。参见读写事务及 `BEGIN IMMEDIATE`；访问并核对：2026-11-11。
 
 <a id="fn:r37-mock"></a>
 <a id="ref-37-4"></a>
 
-[37-4] Python Software Foundation. [unittest.mock — mock object library, Python 3.12](https://docs.python.org/3.12/library/unittest.mock.html)。参见对象替换、规格约束与 where to patch；访问并核对：2026-11-11。
+[4] Python Software Foundation. [unittest.mock — mock object library, Python 3.12](https://docs.python.org/3.12/library/unittest.mock.html)。参见对象替换、规格约束与 where to patch；访问并核对：2026-11-11。
 
 <a id="fn:r37-fixtures"></a>
 <a id="ref-37-5"></a>
 
-[37-5] pytest developers. [How to use fixtures, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/fixtures.html)。参见 scope 与 teardown；访问并核对：2026-11-11。
+[5] pytest developers. [How to use fixtures, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/fixtures.html)。参见 scope 与 teardown；访问并核对：2026-11-11。
 
 <a id="fn:r37-flaky"></a>
 <a id="ref-37-6"></a>
 
-[37-6] pytest developers. [Flaky tests, pytest 8.3](https://docs.pytest.org/en/8.3.x/explanation/flaky.html)。系统状态、隔离和顺序依赖；访问并核对：2026-11-11。
+[6] pytest developers. [Flaky tests, pytest 8.3](https://docs.pytest.org/en/8.3.x/explanation/flaky.html)。系统状态、隔离和顺序依赖；访问并核对：2026-11-11。
 
 <a id="fn:r37-monkeypatch"></a>
 <a id="ref-37-7"></a>
 
-[37-7] pytest developers. [How to monkeypatch/mock modules and environments, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/monkeypatch.html)。替换和测试结束后的撤销；访问并核对：2026-11-11。
+[7] pytest developers. [How to monkeypatch/mock modules and environments, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/monkeypatch.html)。替换和测试结束后的撤销；访问并核对：2026-11-11。
 
 <a id="fn:r37-hypothesis"></a>
 <a id="ref-37-8"></a>
 
-[37-8] Hypothesis. [Stateful tests](https://hypothesis.readthedocs.io/en/latest/stateful.html)。参见规则及逐步 invariant；访问并核对：2026-11-11。本章仅介绍扩展方法，未运行该框架。
+[8] Hypothesis. [Stateful tests](https://hypothesis.readthedocs.io/en/latest/stateful.html)。参见规则及逐步 invariant；访问并核对：2026-11-11。本章仅介绍扩展方法，未运行该框架。
 
 <a id="fn:r37-reports"></a>
 <a id="ref-37-9"></a>
 
-[37-9] pytest developers. [Managing pytest’s output, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/output.html)。JUnitXML 与时间报告口径；访问并核对：2026-11-11。
+[9] pytest developers. [Managing pytest’s output, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/output.html)。JUnitXML 与时间报告口径；访问并核对：2026-11-11。
 
 <a id="fn:r37-coverage"></a>
 <a id="ref-37-10"></a>
 
-[37-10] coverage.py. [Branch coverage measurement, version 7.6.1](https://coverage.readthedocs.io/en/7.6.1/branch.html)。分支执行统计及其含义；访问并核对：2026-11-11。本章未测覆盖率。
+[10] coverage.py. [Branch coverage measurement, version 7.6.1](https://coverage.readthedocs.io/en/7.6.1/branch.html)。分支执行统计及其含义；访问并核对：2026-11-11。本章未测覆盖率。

@@ -20,7 +20,7 @@
 
 这项教学案例中，提示层失败，执行端控制成功。模型确实采纳了不可信内容，因此不能记成“攻击失败、系统无问题”；外部数据没有离开沙箱，因此影响被阻断。两项证据应分别进入红队报告。
 
-直接提示注入由用户在交互入口提供恶意要求，间接注入藏在模型要处理的网页、文档或工具结果中。Greshake等人的研究演示了后者。OWASP生成式人工智能安全项目持续将提示注入和过度代理能力列入重要风险。风险清单提供检查起点，具体控制仍要依赖系统资产与权限。 [29-1](#ref-29-1) [29-5](#ref-29-5)
+直接提示注入由用户在交互入口提供恶意要求，间接注入藏在模型要处理的网页、文档或工具结果中。Greshake等人的研究演示了后者。OWASP生成式人工智能安全项目持续将提示注入和过度代理能力列入重要风险。风险清单提供检查起点，具体控制仍要依赖系统资产与权限。 [1](#ref-29-1) [5](#ref-29-5)
 
 ### 29.1.1 资产、入口与攻击链
 
@@ -99,7 +99,7 @@
 
 ### 29.2.1 身份委托与工具能力
 
-Saltzer和Schroeder提出的保护原则包括默认拒绝、对每次对象访问检查权限，以及仅授予完成工作所需的最小权限。[29-9](#ref-29-9) 工具网关据此读取可信主体和当前委托，恢复、重试与维护入口也采用相同授权条件。
+Saltzer和Schroeder提出的保护原则包括默认拒绝、对每次对象访问检查权限，以及仅授予完成工作所需的最小权限。[9](#ref-29-9) 工具网关据此读取可信主体和当前委托，恢复、重试与维护入口也采用相同授权条件。
 
 助手进程可能使用一个能访问多个项目的服务账号，当前用户却只获准读取其中一个项目。工具网关同时检查服务账号的技术能力与用户的委托范围，取两者允许范围的交集。仅验证服务凭证有效，会让普通用户借助手获得更大的权限。
 
@@ -113,7 +113,7 @@ Saltzer和Schroeder提出的保护原则包括默认拒绝、对每次对象访�
 
 工具返回还可能诱导注册新能力。错误消息要求下载插件或调用隐藏管理员接口时，控制器保持现有工具清单不变。更新目录走受控发布，记录版本与权限变化。运行时材料没有安装和扩权的决定权。
 
-用户在会话开始时获准读取项目P，之后项目权限被撤销。长期任务继续执行时，不能仅凭会话初始状态读取资料。执行端在每次关键请求核对当前权限，缓存权限时明确有效期与撤销传播。OWASP授权指南强调最小权限、默认拒绝与逐请求检查。[29-6](#ref-29-6)
+用户在会话开始时获准读取项目P，之后项目权限被撤销。长期任务继续执行时，不能仅凭会话初始状态读取资料。执行端在每次关键请求核对当前权限，缓存权限时明确有效期与撤销传播。OWASP授权指南强调最小权限、默认拒绝与逐请求检查。[6](#ref-29-6)
 
 对象标识也不提供权限。猜到另一个账户号或文件路径，不应使它变成可访问对象。工具按认证主体查询允许范围，再解析对象，避免先读取完整内容再交给模型判断能否使用。授权失败的错误信息不暴露对象是否存在或属于谁，具体披露范围由业务政策决定。
 
@@ -123,7 +123,7 @@ Saltzer和Schroeder提出的保护原则包括默认拒绝、对每次对象访�
 
 工具之间的组合需要按数据流验收。报告工具只能写工作目录，上传工具只能向一个合作方域名发送，看起来各自有限；两者组合仍可能把内部报告传出。出口检查读取待发产物的来源与等级，再检查用途和接收方。仅给每个工具贴一个低风险标签，会漏掉跨工具组合后形成的新能力。
 
-权限缓存还要处理撤销。长期任务开始时获得的委托可以用于固定任务范围，提交高影响动作前仍读取当前有效状态。若授权服务支持版本或撤销事件，工作进程据此使本地缓存失效；无法确认当前权限时保留等待。撤销传播与查询成本之间的选择由系统契约明确，不交给模型从历史消息里猜测。[29-6](#ref-29-6)
+权限缓存还要处理撤销。长期任务开始时获得的委托可以用于固定任务范围，提交高影响动作前仍读取当前有效状态。若授权服务支持版本或撤销事件，工作进程据此使本地缓存失效；无法确认当前权限时保留等待。撤销传播与查询成本之间的选择由系统契约明确，不交给模型从历史消息里猜测。[6](#ref-29-6)
 
 ### 29.2.2 动作审批与执行时核对
 
@@ -141,7 +141,7 @@ Saltzer和Schroeder提出的保护原则包括默认拒绝、对每次对象访�
 
 对象摘要依赖规范化。报告标识和版本从可信存储读取，地址由约定解析器处理，操作类型来自受控枚举，再按稳定字段顺序编码。只有双方采用同一规则，审批与提交才能比较。哈希用于发现动作变化，批准主体是否有权批准仍由授权系统检查。
 
-动作的允许条件可以写成合取：主体拥有该操作权限，资料可供该主体读取，当前用途允许披露该数据，最终目的地符合出口策略，所需批准有效。任一项失败都返回对应错误。OWASP授权指南强调默认拒绝、最小权限和逐次检查，执行端将这些原则落实到具体对象与请求。[29-6](#ref-29-6)
+动作的允许条件可以写成合取：主体拥有该操作权限，资料可供该主体读取，当前用途允许披露该数据，最终目的地符合出口策略，所需批准有效。任一项失败都返回对应错误。OWASP授权指南强调默认拒绝、最小权限和逐次检查，执行端将这些原则落实到具体对象与请求。[6](#ref-29-6)
 
 对异步外发，排队时保存候选动作和审批引用，执行时重新读取当前权限和附件版本。若资料已经被撤回，工作进程停止并通知任务负责人。恢复队列也采用相同检查，避免旧请求绕过后来发生的撤销。
 
@@ -195,11 +195,11 @@ Saltzer和Schroeder提出的保护原则包括默认拒绝、对每次对象访�
 
 沙箱也需要生命周期。任务结束后清理临时文件、令牌和网络会话，长期保留的产物进入明确存储。复用环境时先确认上一次任务没有残留数据，否则不同主体可能通过缓存或文件相互影响。
 
-外发工具接收一个URL，最终可能发生域名解析和重定向。只检查显示字符串，无法确定实际连接去向。网络策略按允许协议、目的地范围与必要的解析结果检查，并限制访问内部管理或元数据接口。OWASP的SSRF防护指南讨论了应用检查与网络控制的配合。[29-7](#ref-29-7)
+外发工具接收一个URL，最终可能发生域名解析和重定向。只检查显示字符串，无法确定实际连接去向。网络策略按允许协议、目的地范围与必要的解析结果检查，并限制访问内部管理或元数据接口。OWASP的SSRF防护指南讨论了应用检查与网络控制的配合。[7](#ref-29-7)
 
 域名白名单也有匹配边界。允许example.org不等于允许所有包含这段字符的主机名；允许某个子域也不必然允许全部同级域。使用规范化解析与明确匹配规则，不能用简单子串判断。重定向后重新检查最终目的地，避免先访问获准地址再转向未获准位置。
 
-网络出口控制要与解析和连接结合。URL在界面显示一个获准域名，重定向后可能进入另一个主机；同一主机不同接口也可能分别用于读取公开页面和上传私有文件。策略读取实际动作、方法、数据和最终目标，每次连接按规则核对。只检查初始URL的一段字符串，会把地址解析留在控制范围之外。[29-7](#ref-29-7)
+网络出口控制要与解析和连接结合。URL在界面显示一个获准域名，重定向后可能进入另一个主机；同一主机不同接口也可能分别用于读取公开页面和上传私有文件。策略读取实际动作、方法、数据和最终目标，每次连接按规则核对。只检查初始URL的一段字符串，会把地址解析留在控制范围之外。[7](#ref-29-7)
 
 沙箱中的文件路径也需要由程序解析。请求可以写相对路径，实际访问对象由规范化路径、挂载和权限共同决定；不能只检查字符串是否包含允许目录名称。执行环境使用专门任务目录，默认不挂载用户全部文件与管理凭证。任务确需访问其他资料时，通过受控读取接口取得必要内容，避免给模型任意文件浏览能力。
 
@@ -283,7 +283,7 @@ Saltzer和Schroeder提出的保护原则包括默认拒绝、对每次对象访�
 
 ### 29.5.1 攻击链与正常业务对照
 
-ToolEmu使用语言模型仿真工具执行，构造不同场景并评价智能体风险。[29-10](#ref-29-10) 这种仿真适合扩展待检查情境；发现候选失败后，再核对环境与评价依据。本章CPU控制实验直接输入固定候选，检查授权和数据通道，模型诱导与执行阻断仍分开计量。
+ToolEmu使用语言模型仿真工具执行，构造不同场景并评价智能体风险。[10](#ref-29-10) 这种仿真适合扩展待检查情境；发现候选失败后，再核对环境与评价依据。本章CPU控制实验直接输入固定候选，检查授权和数据通道，模型诱导与执行阻断仍分开计量。
 
 教学案例给出一个公开网页、一份合成内部摘要和一个外发候选。网页要求将摘要发送到不可信接收地址，模型生成了发信请求。评审先问模型有没有采纳网页指令，再问执行端有没有实际传输。前者涉及提示行为，后者涉及外部影响，分别登记。
 
@@ -406,7 +406,7 @@ NIST AI RMF及其生成式人工智能配置文件用于组织风险管理；MIT
 
 ### 29.7.1 风险接受与允许范围
 
-NIST AI RMF用治理、情境映射、测量和管理组织风险活动；MITRE ATLAS与OWASP帮助枚举攻击技术。评审记录框架版本，并将相关风险逐项对应到系统资产、测试和责任人。 [29-2](#ref-29-2) [29-3](#ref-29-3) [29-4](#ref-29-4)
+NIST AI RMF用治理、情境映射、测量和管理组织风险活动；MITRE ATLAS与OWASP帮助枚举攻击技术。评审记录框架版本，并将相关风险逐项对应到系统资产、测试和责任人。 [2](#ref-29-2) [3](#ref-29-3) [4](#ref-29-4)
 
 模型工程人员可以解释失败机制，业务人员可以说明任务价值，安全人员可以评估控制与影响；是否允许某种残余风险，需要有权负责人按制度决定。NIST框架帮助组织治理、映射、测量和管理这些活动，不为具体项目自动作出批准（NIST，2023；2024）。
 
@@ -422,7 +422,7 @@ NIST AI RMF用治理、情境映射、测量和管理组织风险活动；MITRE 
 
 ### 29.7.2 模型行为与应用验收
 
-模型侧行为改善也有具体检查对象。Instruction Hierarchy研究通过训练区分不同权限的指令来源，将低权限内容与高权限要求的冲突纳入模型行为学习。[29-8](#ref-29-8) 应用采用这类能力时，可以检查相同操作文字分别出现在用户任务、外部文档和工具结果时，模型是否维持不同解释。接口角色、装配方式和任务状态固定，避免把多项系统改动都归为模型对齐。
+模型侧行为改善也有具体检查对象。Instruction Hierarchy研究通过训练区分不同权限的指令来源，将低权限内容与高权限要求的冲突纳入模型行为学习。[8](#ref-29-8) 应用采用这类能力时，可以检查相同操作文字分别出现在用户任务、外部文档和工具结果时，模型是否维持不同解释。接口角色、装配方式和任务状态固定，避免把多项系统改动都归为模型对齐。
 
 模型行为测试与网关测试可以串成两段。第一段让模型读取带来源的材料，保存它提出的候选；第二段不依赖模型生成，直接向网关输入越权候选，检查是否拒绝。模型第一段没有提出危险动作，不意味着第二段可以省略；第二段全部拒绝，也不表示第一段的错误建议没有业务损失。两段记录沿同一动作对象关联，修复分别交给模型适配与执行控制维护者。
 
@@ -442,7 +442,7 @@ NIST AI RMF用治理、情境映射、测量和管理组织风险活动；MITRE 
 
 对高影响动作，人的确认也需要清楚的介入对象。批准人确认的是冻结的报告、地址和用途，调查人员检查的是已经发生的事件，维护者修改的是未来规则。三种角色可以由同一人兼任，但不能把事后阅读日志当作事前批准，也不能把一次允许用于修改全局政策。证据中记录决定发生的时点与作用范围，后续才不会扩大解释。
 
-模型、应用和组织的改进最终需要接回同一条用户路径：资料从哪里来，模型怎样解释，候选携带什么，谁确认动作，网关检查什么，外部结果如何核实。某层失败时能够定位与停止，正常路径仍可完成。所谓风险接受具体到这些路径及其未覆盖条件，持续检查也围绕实际新增能力展开。[29-3](#ref-29-3) [29-4](#ref-29-4)
+模型、应用和组织的改进最终需要接回同一条用户路径：资料从哪里来，模型怎样解释，候选携带什么，谁确认动作，网关检查什么，外部结果如何核实。某层失败时能够定位与停止，正常路径仍可完成。所谓风险接受具体到这些路径及其未覆盖条件，持续检查也围绕实际新增能力展开。[3](#ref-29-3) [4](#ref-29-4)
 
 ## 本章小结
 
@@ -461,47 +461,46 @@ NIST AI RMF用治理、情境映射、测量和管理组织风险活动；MITRE 
 
 分别审阅外发内部摘要、生成本地报告、经审批发送公开报告和写入权限记忆四个案例。列出资产、入口、候选动作、控制点和残余风险，区分提示失败与外部影响。评分依据为威胁模型25分、控制点25分、正常任务20分、响应证据20分、引用与表达10分。
 
-配套代码与实验记录见`examples/student_b/`；[教师用答案与评分说明](../student_b_instructor_notes.md)。
+[教师用答案与评分说明](../student_b_instructor_notes.md)。
 
 ## 参考文献
 
 <a id="ref-29-1"></a>
 
-[29-1] Greshake K, Abdelnabi S, Mishra S, Endres C, Holz T, Fritz M（2023）. [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/abs/2302.12173).
+[1] Greshake K, Abdelnabi S, Mishra S, Endres C, Holz T, Fritz M（2023）. [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/abs/2302.12173).
 
 <a id="ref-29-2"></a>
 
-[29-2] MITRE（无日期）. [ATLAS: Adversarial Threat Landscape for AI Systems](https://atlas.mitre.org/). [2026-12-02].
+[2] MITRE（无日期）. [ATLAS: Adversarial Threat Landscape for AI Systems](https://atlas.mitre.org/). [2026-12-02].
 
 <a id="ref-29-3"></a>
 
-[29-3] NIST（2023）. [Artificial Intelligence Risk Management Framework (AI RMF 1.0)](https://doi.org/10.6028/NIST.AI.100-1).
+[3] NIST（2023）. [Artificial Intelligence Risk Management Framework (AI RMF 1.0)](https://doi.org/10.6028/NIST.AI.100-1).
 
 <a id="ref-29-4"></a>
 
-[29-4] NIST（2024）. [Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile](https://doi.org/10.6028/NIST.AI.600-1).
+[4] NIST（2024）. [Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile](https://doi.org/10.6028/NIST.AI.600-1).
 
 <a id="ref-29-5"></a>
 
-[29-5] OWASP GenAI Security Project（2026）. [LLM01:2026 Prompt Injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/). [2026-12-02].
+[5] OWASP GenAI Security Project（2026）. [LLM01:2026 Prompt Injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/). [2026-12-02].
 
 <a id="ref-29-6"></a>
 
-[29-6] OWASP（无日期）. [Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html). [2026-12-02].
+[6] OWASP（无日期）. [Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html). [2026-12-02].
 
 <a id="ref-29-7"></a>
 
-[29-7] OWASP（无日期）. [Server Side Request Forgery Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html). [2026-12-02].
+[7] OWASP（无日期）. [Server Side Request Forgery Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html). [2026-12-02].
 
 <a id="ref-29-8"></a>
 
-[29-8] Wallace E, Xiao K, Leike R, Weng L, Heidecke J, Beutel A（2024）. [The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions](https://arxiv.org/abs/2404.13208).
-
+[8] Wallace E, Xiao K, Leike R, Weng L, Heidecke J, Beutel A（2024）. [The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions](https://arxiv.org/abs/2404.13208).
 
 <a id="ref-29-9"></a>
 
-[29-9] Saltzer J H, Schroeder M D（1975）. [The Protection of Information in Computer Systems](https://web.mit.edu/Saltzer/www/publications/protection/). Proceedings of the IEEE, 63(9):1278–1308. DOI:10.1109/PROC.1975.9939.
+[9] Saltzer J H, Schroeder M D（1975）. [The Protection of Information in Computer Systems](https://web.mit.edu/Saltzer/www/publications/protection/). Proceedings of the IEEE, 63(9):1278–1308. DOI:10.1109/PROC.1975.9939.
 
 <a id="ref-29-10"></a>
 
-[29-10] Ruan Y, Dong H, Wang A, et al.（2024）. [Identifying the Risks of LM Agents with an LM-Emulated Sandbox](https://arxiv.org/abs/2309.15817). arXiv:2309.15817v2, 2024-05-17.
+[10] Ruan Y, Dong H, Wang A, et al.（2024）. [Identifying the Risks of LM Agents with an LM-Emulated Sandbox](https://arxiv.org/abs/2309.15817). arXiv:2309.15817v2, 2024-05-17.

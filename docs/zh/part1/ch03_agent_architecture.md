@@ -61,7 +61,7 @@
 
 一个可复用对象至少要说明用途、生产者、消费者、必填字段、不变量、敏感性、版本和失败方式。只列字段名和类型，无法判断值从哪里来、何时有效，也无法阻止组件写入不属于它的事实。公共对象应先定义语义，再选择 JSON、数据库表或语言类型等具体表示。
 
-必填不等于任意值都有效。`goal_id` 即使是字符串，也不能接受空白；时间字段需要统一时区和格式；枚举遇到未知值时应拒绝或进入兼容分支，而不能自动映射成最接近的状态。JSON Schema Draft 2020-12 提供结构验证与词汇表机制，但业务不变量仍需在应用层表达 (JSON Schema 2022)[3-6](#ref-3-6)。
+必填不等于任意值都有效。`goal_id` 即使是字符串，也不能接受空白；时间字段需要统一时区和格式；枚举遇到未知值时应拒绝或进入兼容分支，而不能自动映射成最接近的状态。JSON Schema Draft 2020-12 提供结构验证与词汇表机制，但业务不变量仍需在应用层表达 (JSON Schema 2022)[6](#ref-3-6)。
 
 对象还要区分核心字段和扩展字段。核心字段跨章节共享，改变语义需要提升主版本；扩展字段允许特定应用添加信息，但不得覆盖核心字段，也不得改变默认安全行为。消费者必须忽略明确允许的未知扩展，同时拒绝未知的核心枚举或版本，以避免静默误解。
 
@@ -218,7 +218,6 @@
 
 ![智能体参考架构图，展示目标与状态、控制器、模型适配器、工具适配器、验证器、事件轨迹、人类审批及外部环境之间的数据流和信任边界](../../images/part1/fig_03_01_reference_architecture-ZH.png)
 
-
 <a id="fig-3-1"></a>
 
 *图3-1　模型、控制器、工具、状态、验证器及信任边界参考架构*
@@ -241,13 +240,13 @@
 
 ### 3.3.2 反应式结构直接根据当前状态选择下一步
 
-反应式架构根据当前观测和状态选择下一行动，不预先生成完整计划。控制器将目标、状态和允许工具构造成 `ModelRequest`，模型提出一个候选；执行与反馈更新状态后，再进行下一轮选择。经典分层反应式思想强调通过感知与行动的紧密连接处理变化环境，Brooks 的层级控制研究是相关早期代表 (Brooks 1986)[3-1](#ref-3-1)。
+反应式架构根据当前观测和状态选择下一行动，不预先生成完整计划。控制器将目标、状态和允许工具构造成 `ModelRequest`，模型提出一个候选；执行与反馈更新状态后，再进行下一轮选择。经典分层反应式思想强调通过感知与行动的紧密连接处理变化环境，Brooks 的层级控制研究是相关早期代表 (Brooks 1986)[1](#ref-3-1)。
 
 在工单任务中，系统先观察到缺少政策证据，于是调用政策查询；得到政策后发现缺少工单类别，于是请求用户确认；信息齐全后创建草稿并验证。每一步只需要依据当前状态决定下一步，路径能够随工具返回变化。
 
 这种结构的优势是适应性强，状态变化后不必维护一份已经过期的长计划。实现可以较小，适合步骤不多、反馈频繁、动作可逐步验证的任务。它也适合作为最小教学循环，因为模型、工具、状态与验证器之间的责任比较直观。
 
-ReAct 将推理与行动观察交替组织，是大语言模型场景下相关控制思路的代表 (Yao et al. 2023)[3-11](#ref-3-11)。但方法提示本身不提供工具权限、状态所有权或停止保证，本章的控制器仍需在模型候选之外落实这些责任。
+ReAct 将推理与行动观察交替组织，是大语言模型场景下相关控制思路的代表 (Yao et al. 2023)[11](#ref-3-11)。但方法提示本身不提供工具权限、状态所有权或停止保证，本章的控制器仍需在模型候选之外落实这些责任。
 
 局限在于局部选择可能缺少全局协调。模型可能在两个工具之间往返，重复收集已有信息，或只追求下一步合理而忘记总预算。控制器因此必须提供目标检查、重复检测、步数和预算上限；复杂任务还可能需要显式计划或分层结构。
 
@@ -259,7 +258,7 @@ ReAct 将推理与行动观察交替组织，是大语言模型场景下相关�
 
 规划带来全局可见性。系统可以在执行前估算工具数量、识别依赖、安排并行的只读步骤，并让人工审查高风险计划。对于步骤较多、依赖清晰且计划质量可以评估的任务，它比纯反应式选择更容易解释整体路径。
 
-信念—愿望—意图（BDI）研究用显式认知状态讨论智能体如何形成和维持意图，是理解计划与执行关系的重要理论背景 (Rao and Georgeff 1995)[3-8](#ref-3-8)。本章的 Goal、状态和计划并不直接等同于 BDI 的形式语义，只借鉴其区分环境认知、期望目标与行动承诺的思路，避免将语义不同的信息合并为同一状态字段。
+信念—愿望—意图（BDI）研究用显式认知状态讨论智能体如何形成和维持意图，是理解计划与执行关系的重要理论背景 (Rao and Georgeff 1995)[8](#ref-3-8)。本章的 Goal、状态和计划并不直接等同于 BDI 的形式语义，只借鉴其区分环境认知、期望目标与行动承诺的思路，避免将语义不同的信息合并为同一状态字段。
 
 规划也引入计划陈旧、修订成本和错误传播。模型生成的计划可能引用不存在的工具，执行环境变化会使后续步骤失效，过度详细的计划还可能限制必要适应。控制器需要定义何时局部修订、何时整体重规划、何时停止，并确保每个执行步骤仍接受独立权限与契约检查。
 
@@ -279,7 +278,7 @@ ReAct 将推理与行动观察交替组织，是大语言模型场景下相关�
 
 在工单任务中，高层确定目标只是生成草稿；协调层选择政策查询和字段准备子任务；执行层调用具体工具并规范化结果。验证层虽然可以作为横切组件，却不能自行发起未经控制器批准的工具。若将来扩展为多个专业智能体，分层还可以限定每个角色的工具与状态视图。
 
-分层适合目标包含多个子域、工具数量较多或需要复用低层能力的系统。它能够隔离策略与基础设施，使高层计划不依赖某个具体 API，低层适配器也不理解全部业务目标。端口与适配器架构同样强调把应用核心与外部技术隔离 (Cockburn 2005)[3-3](#ref-3-3)。
+分层适合目标包含多个子域、工具数量较多或需要复用低层能力的系统。它能够隔离策略与基础设施，使高层计划不依赖某个具体 API，低层适配器也不理解全部业务目标。端口与适配器架构同样强调把应用核心与外部技术隔离 (Cockburn 2005)[3](#ref-3-3)。
 
 分层会增加接口数量和协调开销。层次过多时，一次简单查询可能经过多个转发，错误责任难以定位；上下层模型也可能给出冲突决定。团队应只在确有不同责任、变化速度或信任边界时引入层次，并为跨层命令、结果和错误定义共同契约。
 
@@ -416,7 +415,7 @@ def run(goal, state, model, tools, verifier, limits):
 
 可重试性必须结合操作语义。`retryable=true` 不是立即重试命令，还需要重试条件、退避、最大次数和副作用判断。写操作结果未知时，即使底层网络错误通常可重试，也应先查询幂等键或操作状态。
 
-RFC 9457 使用稳定类型和结构化字段表达 HTTP API 问题，本章的公共错误对象采用相似的机器可处理思想，但面向智能体内部组件，额外加入可重试性、副作用和诊断引用 (Nottingham et al. 2023)[3-7](#ref-3-7)。具体传输可映射到 HTTP、消息队列或进程内异常，语义保持一致。
+RFC 9457 使用稳定类型和结构化字段表达 HTTP API 问题，本章的公共错误对象采用相似的机器可处理思想，但面向智能体内部组件，额外加入可重试性、副作用和诊断引用 (Nottingham et al. 2023)[7](#ref-3-7)。具体传输可映射到 HTTP、消息队列或进程内异常，语义保持一致。
 
 <a id="tab-3-5"></a>
 
@@ -643,11 +642,11 @@ RFC 9457 使用稳定类型和结构化字段表达 HTTP API 问题，本章的�
 
 ### 3.5.8 实验执行与结果登记
 
-实验应提供稳定入口运行确定性回放，例如 `uv run pytest examples/ch03/tests/test_contract_replays.py`。离线回放使用冻结候选验证控制行为；真实模型路径则通过显式环境开关启用，并记录端点配置、模型版本和预算。两条路径分别生成结果，便于区分契约验证与模型能力观察。
+检验契约时，应对同一组冻结输入执行确定性回放，并核对状态、事件顺序与外部作用。离线回放使用冻结候选验证控制行为；真实模型路径则通过显式环境开关启用，并记录端点配置、模型版本和预算。两条路径分别生成结果，便于区分契约验证与模型能力观察。
 
 原始事件建议保存为 JSONL，每行一个带 schema 版本的事件；汇总报告记录环境、命令、退出码、运行数量、未完成项和失败轨迹。敏感模型响应使用受控引用，不在公开仓库提交凭据、个人信息或供应商返回的受限内容。
 
-实验结果与 `agent_contracts.json`、`minimal_loop.py` 和回放夹具一同保存。报告至少包含契约通过率、运行耗时、token 使用量、适配器修改范围和失败轨迹，使读者能够从数据追溯到具体配置与事件。确定性回放说明控制器在冻结输入下的行为，真实模型实验则反映特定模型、提示和预算下的候选表现；将两类结果分开登记，才能准确判断问题来自控制契约还是模型输出。
+实施实验时，应将实验结果与契约定义、最小循环实现和回放夹具一同保存。报告至少包含契约通过率、运行耗时、token 使用量、适配器修改范围和失败轨迹，使读者能够从数据追溯到具体配置与事件。确定性回放说明控制器在冻结输入下的行为，真实模型实验则反映特定模型、提示和预算下的候选表现；将两类结果分开登记，才能准确判断问题来自控制契约还是模型输出。
 
 适配器实验从局部替换角度检验契约，参考架构则把这些契约放回完整系统，说明模型、控制器、工具、状态、验证器和人工审批如何围绕同一条证据链协作。
 
@@ -726,7 +725,7 @@ Ch26 的评估可以从轨迹中计算目标成功、非法调用、终止合规
 
 `minimal_loop.py` 应展示依赖注入、模型端口、工具端口、状态更新、事件记录、预算检查和验证。实现应聚焦控制责任，使读者能够沿代码顺序观察候选如何转化为受控行动，以及工具结果如何转化为状态与终止结论。并发、持久化和遥测可通过端口继续扩展，无须改变循环中的公共对象。
 
-`examples/ch03/` 应保存表 3-6 所列的 10 条确定性回放。样例需固定标识、时间、模型候选和工具结果，并断言最终状态、关键事件顺序以及不应出现的副作用。确定性模型适配器支持离线回归，真实模型适配器用于观察不同端点的能力映射和输出差异。表3-12 汇总这些组成部分及其作用。
+表3-6所列的10条确定性回放可作为实现检验的输入设计。样例需固定标识、时间、模型候选和工具结果，并断言最终状态、关键事件顺序以及不应出现的副作用。确定性模型适配器支持离线回归，真实模型适配器用于观察不同端点的能力映射和输出差异。表3-12 汇总这些组成部分及其作用。
 
 <a id="tab-3-12"></a>
 
@@ -736,7 +735,7 @@ Ch26 的评估可以从轨迹中计算目标成功、非法调用、终止合规
 | --- | --- | --- | --- |
 | `agent_contracts.json` | 六类对象、错误、终止、版本和样例 | schema 正反样例测试 | 统一跨语言对象结构与语义 |
 | `minimal_loop.py` | 步数、预算、权限、工具、验证和终止 | 单元测试与 10 条回放 | 展示控制责任及其执行顺序 |
-| `examples/ch03/` | 10 条冻结输入和预期事件 | 离线确定性测试 | 覆盖成功、失败与边界分支 |
+| 确定性回放集 | 10 条冻结输入和预期事件 | 离线确定性测试 | 覆盖成功、失败与边界分支 |
 | 确定性模型适配器 | 按样例返回冻结候选 | 完整事件断言 | 隔离控制逻辑与模型随机性 |
 | 真实模型适配器 | 端点映射、能力声明和用量归一化 | 受控扩展实验 | 检查供应商差异的隔离范围 |
 
@@ -802,44 +801,44 @@ Ch26 的评估可以从轨迹中计算目标成功、非法调用、终止合规
 
 <a id="ref-3-1"></a>
 
-[3-1] Brooks R A (1986) A Robust Layered Control System for a Mobile Robot. IEEE Journal on Robotics and Automation 2(1):14–23. https://doi.org/10.1109/JRA.1986.1087032.
+[1] Brooks R A (1986) A Robust Layered Control System for a Mobile Robot. IEEE Journal on Robotics and Automation 2(1):14–23. https://doi.org/10.1109/JRA.1986.1087032.
 
 <a id="ref-3-2"></a>
 
-[3-2] Cloud Native Computing Foundation (CNCF) (2022) CloudEvents Specification, Version 1.0.2. https://github.com/cloudevents/spec/tree/v1.0.2.
+[2] Cloud Native Computing Foundation (CNCF) (2022) CloudEvents Specification, Version 1.0.2. https://github.com/cloudevents/spec/tree/v1.0.2.
 
 <a id="ref-3-3"></a>
 
-[3-3] Cockburn A (2005) Hexagonal Architecture. https://alistair.cockburn.us/hexagonal-architecture/.
+[3] Cockburn A (2005) Hexagonal Architecture. https://alistair.cockburn.us/hexagonal-architecture/.
 
 <a id="ref-3-4"></a>
 
-[3-4] Fowler M (2002) Patterns of Enterprise Application Architecture. Addison-Wesley. ISBN 9780321127426. https://martinfowler.com/books/eaa.html.
+[4] Fowler M (2002) Patterns of Enterprise Application Architecture. Addison-Wesley. ISBN 9780321127426. https://martinfowler.com/books/eaa.html.
 
 <a id="ref-3-5"></a>
 
-[3-5] Hohpe G, Woolf B (2003) Enterprise Integration Patterns: Designing, Building, and Deploying Messaging Solutions. Addison-Wesley. ISBN 9780321200686. https://www.informit.com/store/enterprise-integration-patterns-designing-building-and-9780321200686.
+[5] Hohpe G, Woolf B (2003) Enterprise Integration Patterns: Designing, Building, and Deploying Messaging Solutions. Addison-Wesley. ISBN 9780321200686. https://www.informit.com/store/enterprise-integration-patterns-designing-building-and-9780321200686.
 
 <a id="ref-3-6"></a>
 
-[3-6] JSON Schema (2022) JSON Schema Core, Draft 2020-12. https://json-schema.org/draft/2020-12/json-schema-core.
+[6] JSON Schema (2022) JSON Schema Core, Draft 2020-12. https://json-schema.org/draft/2020-12/json-schema-core.
 
 <a id="ref-3-7"></a>
 
-[3-7] Nottingham M, Wilde E, Dalal S (2023) Problem Details for HTTP APIs. RFC 9457. Internet Engineering Task Force. https://www.rfc-editor.org/rfc/rfc9457.
+[7] Nottingham M, Wilde E, Dalal S (2023) Problem Details for HTTP APIs. RFC 9457. Internet Engineering Task Force. https://www.rfc-editor.org/rfc/rfc9457.
 
 <a id="ref-3-8"></a>
 
-[3-8] Rao A S, Georgeff M P (1995) BDI Agents: From Theory to Practice. In: Proceedings of the First International Conference on Multiagent Systems, pp 312–319. https://cdn.aaai.org/ICMAS/1995/ICMAS95-042.pdf.
+[8] Rao A S, Georgeff M P (1995) BDI Agents: From Theory to Practice. In: Proceedings of the First International Conference on Multiagent Systems, pp 312–319. https://cdn.aaai.org/ICMAS/1995/ICMAS95-042.pdf.
 
 <a id="ref-3-9"></a>
 
-[3-9] Russell S J, Norvig P (2020) Artificial Intelligence: A Modern Approach, 4th edn. Pearson. ISBN 9780134610993. https://aima.cs.berkeley.edu/.
+[9] Russell S J, Norvig P (2020) Artificial Intelligence: A Modern Approach, 4th edn. Pearson. ISBN 9780134610993. https://aima.cs.berkeley.edu/.
 
 <a id="ref-3-10"></a>
 
-[3-10] Wooldridge M, Jennings N R (1995) Intelligent Agents: Theory and Practice. The Knowledge Engineering Review 10(2):115–152. https://doi.org/10.1017/S0269888900008122.
+[10] Wooldridge M, Jennings N R (1995) Intelligent Agents: Theory and Practice. The Knowledge Engineering Review 10(2):115–152. https://doi.org/10.1017/S0269888900008122.
 
 <a id="ref-3-11"></a>
 
-[3-11] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. International Conference on Learning Representations. https://openreview.net/forum?id=WE_vluYUL-X.
+[11] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. International Conference on Learning Representations. https://openreview.net/forum?id=WE_vluYUL-X.

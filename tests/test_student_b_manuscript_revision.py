@@ -57,12 +57,11 @@ def test_chapters_have_sustained_sections_and_two_existing_figures(number):
                          r'值得注意的是|不难发现|显而易见|综上所述|赋能|'
                          r'请生成|配图提示词|作为\s*AI|本书于\d{4}|TODO|TBD', body)
     refs = source.split('## 参考文献', 1)[1]
-    entries = re.findall(r'^\[(\d+)-(\d+)\] ', refs, re.M)
+    entries = re.findall(r'^\[(\d+)\] ', refs, re.M)
     assert len(entries) >= 9
-    assert [int(item) for chapter, item in entries] == list(range(1, len(entries) + 1))
-    for chapter, item in entries:
-        assert int(chapter) == number
-        assert f'[{chapter}-{item}](#ref-{chapter}-{item})' in body
+    assert [int(item) for item in entries] == list(range(1, len(entries) + 1))
+    for item in entries:
+        assert f'[{item}](#ref-{number}-{item})' in body
     assert not re.search(r'查询日期：|请求字段、模型标识与用量|核查API版本|开放获取备选', refs)
 
 

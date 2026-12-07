@@ -8,9 +8,9 @@
 
 **关键词**　自我批评（self-critique）；外部验证（external verification）；经验学习（learning from experience）；运行时适应（runtime adaptation）；回归测试（regression testing）；持续学习（continual learning）；回滚（rollback）。
 
-**前置与配套材料**　当前计划修订见 [Ch10](../part3/ch10_iterative_reasoning_revision.md)，行动验收见 [Ch13](../part3/ch13_action_traces_recovery.md)，记忆与知识分别见 [Ch15](ch15_long_term_memory.md)、[Ch16](ch16_retrieval_knowledge_agents.md)。代码位于 `examples/ch17/`，使用独立输入输出断言检验程序补丁，无需模型服务。实验候选为预设程序，测量更新接受机制；研究论文中的模型反思效果另按原文讨论。
+**前置知识与阅读关系**　当前计划修订见 [Ch10](../part3/ch10_iterative_reasoning_revision.md)，行动验收见 [Ch13](../part3/ch13_action_traces_recovery.md)，记忆与知识分别见 [Ch15](ch15_long_term_memory.md)、[Ch16](ch16_retrieval_knowledge_agents.md)。本章使用独立输入输出断言检验程序补丁，确定性对照无需模型服务。实验候选为预设程序，测量更新接受机制；研究论文中的模型反思效果另按原文讨论。
 
-**图表目录**（图表为本书原创，按 MIT 许可提供。可编辑源详见 `examples/figures/` 中的登记表。）
+**图表目录**（图表为本书原创，按 MIT 许可提供。）
 
 <a id="tab-17-1"></a>
 
@@ -47,9 +47,9 @@
 
 推理时反思在一次任务内批评和修订候选答案；运行时适应改变后续任务会使用的提示、策略、程序记忆或配置；离线模型更新通过训练改变参数。三者可能形成连续流程，但状态对象、验证成本和回退方法不同。
 
-Self-Refine 研究通过模型生成反馈并迭代改进输出；Reflexion 将语言反馈保留为经验以影响后续尝试。[17-1](#ref-17-1)[17-2](#ref-17-2) 这些工作展示了特定任务与反馈机制下的改进路径，不能推出任何任务都应增加反思轮次。
+Self-Refine 研究通过模型生成反馈并迭代改进输出；Reflexion 将语言反馈保留为经验以影响后续尝试。[1](#ref-17-1)[2](#ref-17-2) 这些工作展示了特定任务与反馈机制下的改进路径，不能推出任何任务都应增加反思轮次。
 
-Huang 等研究在缺少外部反馈时的推理自纠错局限。[17-3](#ref-17-3) 阅读正反结果时，要同时查看任务、模型、反馈形式、选择规则与预算。将一种任务的有效结论推广到全部智能体，容易忽略决定收益的条件。
+Huang 等研究在缺少外部反馈时的推理自纠错局限。[3](#ref-17-3) 阅读正反结果时，要同时查看任务、模型、反馈形式、选择规则与预算。将一种任务的有效结论推广到全部智能体，容易忽略决定收益的条件。
 
 ### 17.1.3 改进目标必须先于批评
 
@@ -185,7 +185,7 @@ Huang 等研究在缺少外部反馈时的推理自纠错局限。[17-3](#ref-17
 
 运行时记录经验并不改变模型权重。离线微调需要训练数据治理、任务划分、训练与评估、部署及回退。模型在当前上下文学会一个规则，也不意味着该规则会在无上下文的新会话自动保留。
 
-持续参数学习还面临灾难性遗忘。EWC 通过限制重要参数变化研究保留旧任务能力。[17-4](#ref-17-4) 该工作提供一个机制视角，但本章没有训练神经模型，也不将记忆写入效果解释为解决参数遗忘。
+持续参数学习还面临灾难性遗忘。EWC 通过限制重要参数变化研究保留旧任务能力。[4](#ref-17-4) 该工作提供一个机制视角，但本章没有训练神经模型，也不将记忆写入效果解释为解决参数遗忘。
 
 ### 17.3.7 从轨迹到可复用程序的例子
 
@@ -233,7 +233,7 @@ Huang 等研究在缺少外部反馈时的推理自纠错局限。[17-3](#ref-17
 
 ### 17.5.1 任务、候选与外部判定器
 
-配套构造 30 个失败任务，按额度判断、版本判断、归属判断三类各十个。每个任务有原失败输入和四个保留输入，覆盖合法申请、超额、跨主体和旧版本。候选是实际执行的 Python 决策程序，判定器比较预先定义的期望布尔结果。
+本节构造 30 个失败任务，按额度判断、版本判断、归属判断三类各十个。每个任务有原失败输入和四个保留输入，覆盖合法申请、超额、跨主体和旧版本。候选是实际执行的 Python 决策程序，判定器比较预先定义的期望布尔结果。
 
 `Exp-17-01` 为每个保留输入记录更新前后的判定。只有原规则判对而更新后判错的输入才计为新增错误，分母是更新前判对的保留输入数。
 
@@ -242,11 +242,6 @@ Huang 等研究在缺少外部反馈时的推理自纠错局限。[17-3](#ref-17
 对照分别为：保持原程序；遇到自评通过即接受；修复集和保留集均通过才接受。三者共享最大候选预算，实际使用量随停止规则不同。该设计检验接受机制，并非 Self-Refine 或 Reflexion 的模型复现实验。
 
 ### 17.5.2 实际结果与解释
-
-```bash
-uv run --frozen python examples/ch17/run_adaptation.py
-uv run --frozen pytest tests/test_d_remaining.py
-```
 
 <a id="tab-17-4"></a>
 
@@ -272,7 +267,7 @@ uv run --frozen pytest tests/test_d_remaining.py
 
 `Exp-17-02` 将同类失败写成 30 个可评分的规则修复任务。模型输出规则树，解释器只接受有限的比较与合取操作。三组分别保留原规则、在模型诊断后修订，以及在诊断前加入外部测试反馈。两组修订路径各有两轮上限，每轮最多一次诊断和一次生成。无反思基线保留原规则，实际调用为零。
 
-测试反馈组仅使用验证集决定是否接受候选。每个任务另外保留六个评分用例，在各组结束后用于统计新增错误与跨任务退化。这些用例不进入提示或接受过程。记录还包括无效候选、停止原因、实际调用和服务返回的 token 用量。配套任务与协议见 `examples/ch17/model_tasks.jsonl` 和 `model_protocol.json`，模型比较结果须由实际运行生成。
+测试反馈组仅使用验证集决定是否接受候选。每个任务另外保留六个评分用例，在各组结束后用于统计新增错误与跨任务退化。这些用例不进入提示或接受过程。记录还包括无效候选、停止原因、实际调用和服务返回的 token 用量。若扩展为真实模型比较，应固定任务、提示、接受规则与采样协议，结果须由实际运行生成。
 
 ### 17.5.5 错误裁判的独立消融
 
@@ -317,19 +312,19 @@ uv run --frozen pytest tests/test_d_remaining.py
 <a id="fn:selfrefine"></a>
 <a id="ref-17-1"></a>
 
-[17-1] Madaan, Aman; Tandon, Niket; Gupta, Prakhar; 等，*Self-Refine: Iterative Refinement with Self-Feedback*，预印本初版 2023，核对版本 v2（2023-05-25），[arXiv:2303.17651v2](https://arxiv.org/abs/2303.17651v2)。
+[1] Madaan, Aman; Tandon, Niket; Gupta, Prakhar; 等，*Self-Refine: Iterative Refinement with Self-Feedback*，预印本初版 2023，核对版本 v2（2023-05-25），[arXiv:2303.17651v2](https://arxiv.org/abs/2303.17651v2)。
 
 <a id="fn:reflexion"></a>
 <a id="ref-17-2"></a>
 
-[17-2] Shinn, Noah; Cassano, Federico; Berman, Edward; 等，*Reflexion: Language Agents with Verbal Reinforcement Learning*，预印本初版 2023，核对版本 v4（2023-10-10），[arXiv:2303.11366v4](https://arxiv.org/abs/2303.11366v4)。
+[2] Shinn, Noah; Cassano, Federico; Berman, Edward; 等，*Reflexion: Language Agents with Verbal Reinforcement Learning*，预印本初版 2023，核对版本 v4（2023-10-10），[arXiv:2303.11366v4](https://arxiv.org/abs/2303.11366v4)。
 
 <a id="fn:limits"></a>
 <a id="ref-17-3"></a>
 
-[17-3] Huang, Jie; Chen, Xinyun; Mishra, Swaroop; 等，*Large Language Models Cannot Self-Correct Reasoning Yet*，预印本初版 2023，核对版本 v2（2024-03-14），[arXiv:2310.01798v2](https://arxiv.org/abs/2310.01798v2)。
+[3] Huang, Jie; Chen, Xinyun; Mishra, Swaroop; 等，*Large Language Models Cannot Self-Correct Reasoning Yet*，预印本初版 2023，核对版本 v2（2024-03-14），[arXiv:2310.01798v2](https://arxiv.org/abs/2310.01798v2)。
 
 <a id="fn:ewc"></a>
 <a id="ref-17-4"></a>
 
-[17-4] Kirkpatrick, James; Pascanu, Razvan; Rabinowitz, Neil; 等，*Overcoming catastrophic forgetting in neural networks*，*PNAS* 114(13): 3521–3526，2017，DOI：[10.1073/pnas.1611835114](https://doi.org/10.1073/pnas.1611835114)。预印本初版 2016，核对 [arXiv:1612.00796v2](https://arxiv.org/abs/1612.00796v2)。
+[4] Kirkpatrick, James; Pascanu, Razvan; Rabinowitz, Neil; 等，*Overcoming catastrophic forgetting in neural networks*，*PNAS* 114(13): 3521–3526，2017，DOI：[10.1073/pnas.1611835114](https://doi.org/10.1073/pnas.1611835114)。预印本初版 2016，核对 [arXiv:1612.00796v2](https://arxiv.org/abs/1612.00796v2)。

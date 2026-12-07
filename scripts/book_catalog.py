@@ -37,9 +37,11 @@ def citation_errors(name: str, source: str) -> list[str]:
     errors = [f'{name}: citation markup inside inline code'
               for span in re.findall(r'`[^`\n]+`', clean) if re.search(r'\]\(#ref-', span)]
     errors += [f'{name}: duplicate anchor {a}' for a in set(anchors) if anchors.count(a) > 1]
-    for label, target in re.findall(r'\[(\d+-\d+)\]\(#(ref-[^)]+)\)', clean):
-        if target not in anchors or target != 'ref-' + label:
+    for label, target in re.findall(r'\[(\d+)\]\(#(ref-[^)]+)\)', clean):
+        if target not in anchors or target.rsplit('-', 1)[-1] != label:
             errors.append(f'{name}: unresolved citation {label} -> {target}')
+    if re.search(r'\[\d+-\d+\]\(#ref-', clean):
+        errors.append(f'{name}: legacy chapter-prefixed citation label')
     return errors
 
 
@@ -72,8 +74,8 @@ def collect(root: Path) -> list[dict]:
         reference_tail = text.split('## 参考文献', 1)[1]
         entry['reference_note'] = reference_tail.split('<a id=', 1)[0].strip()
         entry['references'] = [
-            {'id': 'ref-'+ident, 'label': ident, 'text': text}
-            for ident, text in re.findall(r'^\[(\d+-\d+)\] (.+)$', text, re.M)
+            {'id': f'ref-{entry["number"]}-{ident}', 'label': ident, 'text': text}
+            for ident, text in re.findall(r'^\[(\d+)\] (.+)$', text, re.M)
         ]
         records.append(entry)
     return records
@@ -206,7 +208,7 @@ def names_index(records: list[dict]) -> str:
                     lead = lead.split('. ', 1)[0]
                 if len(lead) > 65:
                     raise ValueError(f'cannot identify leading author: {item["label"]}: {lead}')
-            names.setdefault(lead, []).append((item['label'], target+'#'+item['id']))
+            names.setdefault(lead, []).append((f'第{chapter["number"]}章，{item["label"]}', target+'#'+item['id']))
     lines = ['# 人名与机构索引', '',
              '本索引汇总九篇39章书目中的主要作者和机构，提供返回章末来源的入口。按原条目列首位作者或发布机构，不重复展开全部合作者；完整署名保留在[全书参考文献索引](reference_index.md)和原始来源中。收录不表示相关个人或机构参与、审核或认可本书。', '',
              '| 作者或机构（按书目列首位） | 章节引用入口 |', '| --- | --- |']

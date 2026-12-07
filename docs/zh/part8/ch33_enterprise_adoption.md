@@ -8,9 +8,9 @@
 
 **关键词**　企业集成（enterprise integration）；委托授权（delegated authorization）；人机协作（human-agent collaboration）；变更管理（change management）；责任矩阵（RACI）；总拥有成本（total cost of ownership）；试点验收（pilot acceptance）。
 
-**前置与配套材料**　安全边界见 [Ch29](../part7/ch29_security_safety_alignment.md)，生产运作见 [Ch30](../part7/ch30_production_governance.md)，场景见 [Ch31](ch31_software_knowledge_work.md)、[Ch32](ch32_education_healthcare_finance.md)。本章关注组织采用与业务集成，实例代码、采用计划和责任表位于 `examples/ch33/`。案例企业及成本参数均为教学构造；计算结果与真实采用效果分开解释。
+**前置知识与阅读关系**　安全边界见 [Ch29](../part7/ch29_security_safety_alignment.md)，生产运作见 [Ch30](../part7/ch30_production_governance.md)，场景见 [Ch31](ch31_software_knowledge_work.md)、[Ch32](ch32_education_healthcare_finance.md)。本章关注组织采用与业务集成，按责任表、采用条件和情景计算组织说明。案例企业及成本参数均为教学构造；计算结果与真实采用效果分开解释。
 
-**图表目录**（图表为本书原创，按 MIT 许可提供。可编辑源详见 `examples/figures/` 中的登记表。）
+**图表目录**（图表为本书原创，按 MIT 许可提供。）
 
 <a id="tab-33-1"></a>
 
@@ -49,7 +49,7 @@ B 的员工看不到 A 的例外附件，审批人也不是同一角色；A 管�
 
 用户满意能说明交互有吸引力，不能独自证明总成本下降。审批通过率也可能因为员工避开困难申请而上升。应记录任务分布、被拒绝与退出的任务，以及人工补救时间，才能解释试点与原流程的差异。
 
-真实企业中的生成式 AI 采用研究显示，不同工作者和任务的收益可能不同。[33-1](#ref-33-1) 将平均效果直接用于另一部门的预算，容易忽略经验水平、知识质量和工作流程差别。本章使用显式假设而非套用外部研究的收益百分比。
+真实企业中的生成式 AI 采用研究显示，不同工作者和任务的收益可能不同。[1](#ref-33-1) 将平均效果直接用于另一部门的预算，容易忽略经验水平、知识质量和工作流程差别。本章使用显式假设而非套用外部研究的收益百分比。
 
 ### 33.1.3 采用对象是完整服务流程
 
@@ -111,7 +111,7 @@ B 的员工看不到 A 的例外附件，审批人也不是同一角色；A 管�
 
 服务账户可能拥有读取索引或调用工单接口的技术权限，但一次具体请求还需限定为当前用户可做的动作。保留真实发起者、代理服务与目标资源，才能解释是谁授权了什么。
 
-令牌的目标服务、范围与有效期应与用途相符。OAuth 安全最佳实践讨论授权流程与令牌保护，[33-2](#ref-33-2) 但协议配置不能代替业务审批。例如令牌允许创建工单，仍不意味着可以替主管批准费用。
+令牌的目标服务、范围与有效期应与用途相符。OAuth 安全最佳实践讨论授权流程与令牌保护，[2](#ref-33-2) 但协议配置不能代替业务审批。例如令牌允许创建工单，仍不意味着可以替主管批准费用。
 
 工具适配器应验证业务字段，禁止模型任意指定租户或更换批准记录。所有动作请求绑定任务 ID 与幂等键，使重试不产生重复申请。Ch12、Ch13 分别讨论外部动作及恢复。
 
@@ -137,15 +137,15 @@ B 的员工看不到 A 的例外附件，审批人也不是同一角色；A 管�
 
 离职、调岗、角色撤销和批准作废都可能发生在检索后、提交前。执行器应在提交时重新检查授权或有效授权版本，避免长任务持有旧权限持续行动。缓存命中也不能绕过撤销。
 
-令牌撤销与令牌状态查询有相应协议，但实施方式和生效时延依服务架构而异。[33-3](#ref-33-3)[33-4](#ref-33-4) 采用计划应给出本系统可测的撤销时限，并验证在该时限后无法继续读取或提交。
+令牌撤销与令牌状态查询有相应协议，但实施方式和生效时延依服务架构而异。[3](#ref-33-3)[4](#ref-33-4) 采用计划应给出本系统可测的撤销时限，并验证在该时限后无法继续读取或提交。
 
-配套 `Directory` 使用授权世代使缓存失效：Alice 初始可读 A，Bob 只能读 B；Alice 被撤销后，即使先前缓存命中，下一次读取仍被拒绝。这是本地逻辑验证，不涉及真实身份供应商的传播延迟。
+示例 `Directory` 使用授权世代使缓存失效：Alice 初始可读 A，Bob 只能读 B；Alice 被撤销后，即使先前缓存命中，下一次读取仍被拒绝。这是本地逻辑验证，不涉及真实身份供应商的传播延迟。
 
 ### 33.3.6 审计与可解释交接
 
 审计串联请求主体、任务、证据版本、批准、工具调用、业务结果和人工接管。不同系统的事件 ID 应能关联，避免每套日志都声称成功却无法还原同一次申请。
 
-来源模型可参考 W3C PROV 对实体、活动和参与者的区分。[33-5](#ref-33-5) 日志记录“哪个服务生成了哪个工单”有助于追踪，但日志本身不证明批准合法。审计与实时权限判断承担不同职责。
+来源模型可参考 W3C PROV 对实体、活动和参与者的区分。[5](#ref-33-5) 日志记录“哪个服务生成了哪个工单”有助于追踪，但日志本身不证明批准合法。审计与实时权限判断承担不同职责。
 
 ## 33.4 组织变更与人机责任
 
@@ -250,10 +250,6 @@ A 与 B 的制度例外、批准角色和数据范围应作为受控配置，不
 
 ### 33.5.3 审核工时改变结论
 
-```bash
-uv run --frozen python examples/ch33/run_adoption.py
-```
-
 实际执行情景计算：月 1000 项时，审核从 2 分钟增加到 6 分钟，建议辅助净收益由 6800 变为 −1200，审批后行动由 9400 变为 1400；增加到 10 分钟，两条路径都为负。月 200 项、审核 2 分钟时，两者也分别为 −1840、−2760。
 
 固定成本使低业务量难以回收投入，审核时间使高业务量方案也可能失去收益。试点因此不仅要测模型调用费用，还要测每个岗位的真实新增工作量。对最敏感的输入优先收集证据，比给出单一漂亮 ROI 更有决策价值。
@@ -262,7 +258,7 @@ uv run --frozen python examples/ch33/run_adoption.py
 
 ### 33.5.4 人工审核积压的队列演练
 
-配套用60项任务、每5分钟到达一项、单审核员模拟排队。原流程假设准备8分钟、审核4分钟；建议辅助准备4分钟、审核2分钟；审批后行动准备2分钟、审核2分钟。所有分钟值是教学假设，程序实际计算等待与完成时间。
+本节用60项任务、每5分钟到达一项、单审核员模拟排队。原流程假设准备8分钟、审核4分钟；建议辅助准备4分钟、审核2分钟；审批后行动准备2分钟、审核2分钟。所有分钟值是教学假设，程序实际计算等待与完成时间。
 
 正常审核下，三条路径平均完成时间分别为12、6、4分钟，审核工时分别为240、120、120分钟，没有等待积压。将两条辅助路径的审核改为6分钟后，每5分钟到达一项却需6分钟处理，平均等待均达29.5分钟，峰值等待10项，平均完成分别39.5、37.5分钟。
 
@@ -335,24 +331,24 @@ Ch34 把本章的费用申请任务实现为三个本地参考项目，验证证
 <a id="fn:work"></a>
 <a id="ref-33-1"></a>
 
-[33-1] Brynjolfsson、Li 与 Raymond，*Generative AI at Work*，NBER Working Paper 31161，2023 起发布修订，[工作论文页](https://www.nber.org/papers/w31161)，访问 2026-11-09。本章引用其工作场景与效果异质性，不移用其数值作为本例预测。
+[1] Brynjolfsson、Li 与 Raymond，*Generative AI at Work*，NBER Working Paper 31161，2023 起发布修订，[工作论文页](https://www.nber.org/papers/w31161)，访问 2026-11-09。本章引用其工作场景与效果异质性，不移用其数值作为本例预测。
 
 <a id="fn:oauth"></a>
 <a id="ref-33-2"></a>
 
-[33-2] Lodderstedt, T.; Bradley, J.; Labunets, A.; Fett, D.，*Best Current Practice for OAuth 2.0 Security*，RFC 9700，2025，[规范](https://www.rfc-editor.org/rfc/rfc9700.html)。
+[2] Lodderstedt, T.; Bradley, J.; Labunets, A.; Fett, D.，*Best Current Practice for OAuth 2.0 Security*，RFC 9700，2025，[规范](https://www.rfc-editor.org/rfc/rfc9700.html)。
 
 <a id="fn:revocation"></a>
 <a id="ref-33-3"></a>
 
-[33-3] Lodderstedt, T.（编）; Dronia, S.; Scurtescu, M.，*OAuth 2.0 Token Revocation*，RFC 7009，2013，[规范](https://www.rfc-editor.org/rfc/rfc7009.html)。
+[3] Lodderstedt, T.（编）; Dronia, S.; Scurtescu, M.，*OAuth 2.0 Token Revocation*，RFC 7009，2013，[规范](https://www.rfc-editor.org/rfc/rfc7009.html)。
 
 <a id="fn:introspection"></a>
 <a id="ref-33-4"></a>
 
-[33-4] Richer, J.（编），*OAuth 2.0 Token Introspection*，RFC 7662，2015，[规范](https://www.rfc-editor.org/rfc/rfc7662.html)。
+[4] Richer, J.（编），*OAuth 2.0 Token Introspection*，RFC 7662，2015，[规范](https://www.rfc-editor.org/rfc/rfc7662.html)。
 
 <a id="fn:prov"></a>
 <a id="ref-33-5"></a>
 
-[33-5] Moreau, L.; Missier, P.（编），W3C，*PROV-DM: The PROV Data Model*，2013，[推荐标准](https://www.w3.org/TR/prov-dm/)。
+[5] Moreau, L.; Missier, P.（编），W3C，*PROV-DM: The PROV Data Model*，2013，[推荐标准](https://www.w3.org/TR/prov-dm/)。

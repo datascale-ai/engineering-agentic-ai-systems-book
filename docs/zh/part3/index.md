@@ -49,7 +49,7 @@
 
 本篇各章的确定性实验检验不同机制，不能直接把成功率拼成一条总排名。Ch09 的候选合法率、Ch11 的选择准确率、Ch12 的重复副作用数和 Ch13 的验收结论分别有自己的分母。拒绝未授权调用是边界按预期生效，却不等于替用户完成了一项业务任务。计算资源和调用次数应与实际时间、模型 token 及货币费用分别登记。
 
-本地综合入口是 PRJ-1：在仓库根目录依次运行 `python -m examples.prj1.cli setup --output output/prj1-local`、`python -m examples.prj1.cli demo --output output/prj1-local` 和 `python -m examples.prj1.cli regression --output output/prj1-local`。命令使用本地模拟服务，并生成新的输出子目录。安装条件、固定输入和结果含义见仓库 `examples/prj1/README.md`；`open` 只表示工单登记，不表示申请已经获批。PRJ-1 是对局部实现的适配，完整项目叙事由 [Ch34](../part8/ch34_capstone_reference_architectures.md)组织。
+第三篇的概念可沿PRJ-1的任务路径检查：先固定目标和政策，再选择工具、提交受控操作，最后独立核对结果。`open`只表示工单登记，不表示申请已经获批。项目叙事见[Ch34](../part8/ch34_capstone_reference_architectures.md)，可运行工程的环境与测试方法见[第九篇](../part9/index.md)。
 
 ## 篇末综合练习：超时后还能否宣布完成
 

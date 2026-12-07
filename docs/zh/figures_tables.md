@@ -131,7 +131,7 @@
 | --- | --- |
 | [图9-1](part3/ch09_task_decomposition_planning.md#fig-9-1) | 带审批依赖的任务图 |
 | [图9-2](part3/ch09_task_decomposition_planning.md#fig-9-2) | 规划、静态检查与执行器的接口 |
-| [表9-1](part3/ch09_task_decomposition_planning.md#tab-9-1) | 子任务Schema（本章proposal）。可编辑源：[CSV](../images/ch09/Tab-09-01.csv)。权威实验模式位于`examples/ch09/proposals/plan_schema.json`；下表只解释字段，不构成第二份公共定义。 |
+| [表9-1](part3/ch09_task_decomposition_planning.md#tab-9-1) | 子任务Schema（本章proposal）。可编辑源：[CSV](../images/ch09/Tab-09-01.csv)。下表解释本章局部计划模式的字段，版本及跨章边界见[附录C](appendix_c_schemas.md)。 |
 | [表9-2](part3/ch09_task_decomposition_planning.md#tab-9-2) | 计划缺陷矩阵。可编辑源：[CSV](../images/ch09/Tab-09-02.csv)。错误码用于区分本章校验器的诊断结果。 |
 | [表9-3](part3/ch09_task_decomposition_planning.md#tab-9-3) | 三组计划处理配置的确定性实验结果。 下表为本地确定性mock计数，不是模型能力测量。未知判定均为0/20，超限UNKNOWN路径另由测试覆盖。 |
 | [表9-4](part3/ch09_task_decomposition_planning.md#tab-9-4) | 关键术语与易混淆项。 |
@@ -152,7 +152,7 @@
 | --- | --- |
 | [图11-1](part3/ch11_tool_discovery_calling.md#fig-11-1) | 发现、选择、校验、授权的调用入口。 图稿顺序为“目录快照→候选排序→唯一标识→版本绑定→输入校验→授权→执行器→输出校验”。前置拒绝与输出失败分属执行器边界两侧。图中流程见下方 SVG 配图。图要表达不同判断的责任位置，不能用一个“安全检查”方框掩盖这些判断。 |
 | [图11-2](part3/ch11_tool_discovery_calling.md#fig-11-2) | 本地与协议工具适配边界。 图稿把“不可信模型和描述”“可信本地策略”“远端资源服务”分区。本地与协议执行两条路径各自有明确边界，远端必须保留访问控制；结果回到输出检查和证据记录。下方展示 SVG 配图。 |
-| [表11-1](part3/ch11_tool_discovery_calling.md#tab-11-1) | 工具卡（节选；完整十二卡见 `tool_registry.yaml`）。 |
+| [表11-1](part3/ch11_tool_discovery_calling.md#tab-11-1) | 工具卡（节选；完整目录在第11.5节按工具类型说明）。 |
 | [表11-2](part3/ch11_tool_discovery_calling.md#tab-11-2) | 错误语义与处置边界。 |
 | [表11-3](part3/ch11_tool_discovery_calling.md#tab-11-3) | 环境、命令与真实结果 |
 | [表11-4](part3/ch11_tool_discovery_calling.md#tab-11-4) | 关键术语及概念边界 |
@@ -186,7 +186,7 @@
 | [图14-2](part4/ch14_state_working_memory_context.md#fig-14-2) | 任务状态、工作记忆与模型上下文的关系。 蓝色路径表示执行前直接读取当前业务状态；摘要是工作记忆中的派生内容，不能通过生成文本自行改变审批与预算。图中省略了具体模型与存储适配器，强调信息读取和行动控制的不同路径。来源：本书原创，SVG 源文件位于 `docs/images/ch14/`。 |
 | [图14-3](part4/ch14_state_working_memory_context.md#fig-14-3) | 状态更新与摘要生成时序。 状态版本八对应事实修订四；摘要计算尚未完成，新事实已经推进到状态版本九与事实修订五。旧摘要不能仅因生成完成而覆盖当前工作视图，调用者应重新读取。实线表示请求或数据交付，虚线表示回执。来源：本书原创，可编辑 SVG。 |
 | [表14-1](part4/ch14_state_working_memory_context.md#tab-14-1) | 本章图表导览 |
-| [表14-2](part4/ch14_state_working_memory_context.md#tab-14-2) | 任务状态字段及更新责任。下列字段对应本章 `agent_state_schema.json`；有效期是事实可用于当前检查的期限，不等于日志的存储期限。 |
+| [表14-2](part4/ch14_state_working_memory_context.md#tab-14-2) | 任务状态字段及更新责任。下列字段属于本章局部状态模式；有效期是事实可用于当前检查的期限，不等于日志的存储期限。 |
 | [表14-3](part4/ch14_state_working_memory_context.md#tab-14-3) | 摘要丢失与状态冲突处理表。判据指接收方可以执行的检查，不以模型解释是否流畅作为接受依据。 |
 | [表14-4](part4/ch14_state_working_memory_context.md#tab-14-4) | 确定性表示保留实验的本地运行结果。每种表示均评估50个快照、200项当前事实；均值以完整序列化对象计算。未调用语言模型。 |
 | [表14-5](part4/ch14_state_working_memory_context.md#tab-14-5) | 最近语句摘要的容量对照。容量指语句正文上限；其余数据、选择顺序与评估器均保持不变。 |
@@ -307,7 +307,7 @@
 | [图23-2](part6/ch23_sessions_events_state.md#fig-23-2) | 快照加增量事件回放的重连协调时序。 客户端断连重发同一 `command_id` 命中服务端幂等账本，避免重复创建外部工单；重连载入旧快照后按 `last_sequence` 请求缺口补传并经确定性归约器收敛至一致终态。图为本书原创可编辑 SVG。 |
 | [表23-1](part6/ch23_sessions_events_state.md#tab-23-1) | Ch23 公共事件字段规范（`schema_version: event-v2`，同步至附录 C）。 |
 | [表23-2](part6/ch23_sessions_events_state.md#tab-23-2) | 重连与投递异常协调判定矩阵（对应 `ClientReconciler` 实现）。 |
-| [表23-3](part6/ch23_sessions_events_state.md#tab-23-3) | `Exp-23-01` 20 种中断、重连与投递变体沙箱重放结果汇总（来源：`examples/ch23/results/replay_report.json`）。 |
+| [表23-3](part6/ch23_sessions_events_state.md#tab-23-3) | `Exp-23-01` 20 种中断、重连与投递变体沙箱重放结果汇总（本节确定性沙箱对照）。 |
 | [表23-4](part6/ch23_sessions_events_state.md#tab-23-4) | 工程证据索引 |
 
 ## 第24章 流式流水线、流量控制与用户打断
@@ -316,11 +316,11 @@
 | --- | --- |
 | [图24-1](part6/ch24_streaming_interrupts.md#fig-24-1) | 模型到界面/播放端的流式流水线、水位线缓冲与带外打断总线。 上游多通道流经有界水位线缓冲 Q1 与媒体分片队列 Q2 送达呈现端；当深度触及高水位线时向上游施加背压暂停；用户打断通过底部红色带外总线绕过先入先出队列直达全部组件。图为本书原创可编辑 SVG。 |
 | [图24-2](part6/ch24_streaming_interrupts.md#fig-24-2) | 用户打断传播五时间点分解与迟到结果隔离。 明确以用户动作 $t_0$ 为测量起点，分别定义控制传播、生产者退出与可见停止延迟；晚于 $t_4$ 抵达的旧工具回调被 `generation_id` 围栏阻断在下一轮上下文之外。图为本书原创可编辑 SVG。 |
-| [图24-3](part6/ch24_streaming_interrupts.md#fig-24-3) | 三组对照下的端到端可见打断延迟分布（由 `examples/ch24/interrupt_timeline.jsonl` 离散事件模拟日志生成）。 绿色虚线标出 60 ms 交互验收门槛；仅传播取消虽停止了上游生产，但未清队列与缺代次过滤导致可见停止 P95 仍高达 570.0 ms；完整方案将全部 40 例压低至 21.0 ms 以内且零泄露。图为本书原创数据驱动 SVG。 |
+| [图24-3](part6/ch24_streaming_interrupts.md#fig-24-3) | 三组对照下的端到端可见打断延迟分布（由本节120条离散事件模拟日志生成）。 绿色虚线标出 60 ms 交互验收门槛；仅传播取消虽停止了上游生产，但未清队列与缺代次过滤导致可见停止 P95 仍高达 570.0 ms；完整方案将全部 40 例压低至 21.0 ms 以内且零泄露。图为本书原创数据驱动 SVG。 |
 | [表24-1](part6/ch24_streaming_interrupts.md#tab-24-1) | 流式流水线各层缓冲治理契约（容量、水位、背压、清理与责任人）。 |
 | [表24-2](part6/ch24_streaming_interrupts.md#tab-24-2) | 流式打断高频竞态矩阵与确定性处置规则。 |
-| [表24-3](part6/ch24_streaming_interrupts.md#tab-24-3) | 样章验收对照表（`Exp-24-01`，40 个确定性时序用例离散事件模拟结果；数据源：`examples/ch24/results/ch24_summary.json`）。 |
-| [表24-4](part6/ch24_streaming_interrupts.md#tab-24-4) | 真实异步流式墙钟实测汇总（`Exp-24-02` 本地回环 SSE 36 次 & `Exp-24-03` 在线 `gpt-6.2-astra` HTTPS SSE 15 次；数据源：`examples/ch24/results/realtime_sse_wallclock.json` 与 `live_llm_sse_wallclock.json`）。 |
+| [表24-3](part6/ch24_streaming_interrupts.md#tab-24-3) | 样章验收对照表（`Exp-24-01`，40 个确定性时序用例离散事件模拟结果）。 |
+| [表24-4](part6/ch24_streaming_interrupts.md#tab-24-4) | 真实异步流式墙钟实测汇总（`Exp-24-02` 本地回环 SSE 36 次 & `Exp-24-03` 在线 `gpt-6.2-astra` HTTPS SSE 15 次）。 |
 | [表24-5](part6/ch24_streaming_interrupts.md#tab-24-5) | 工程证据索引 |
 
 ## 第25章 多模态交互与实时协调
@@ -330,8 +330,8 @@
 | [图25-1](part6/ch25_multimodal_realtime.md#fig-25-1) | 语音、视觉、文件与传感器共享双时钟时间线。 红色虚线展示按网络到达顺序融合如何错误绑定旧图 `frame-v1`；绿色实线展示依据轮次、事件时间与版本围栏精确对齐晚到的新图 `frame-v2` 与新版文件进入同一共享状态版本。图为本书原创可编辑 SVG。 |
 | [图25-2](part6/ch25_multimodal_realtime.md#fig-25-2) | 多模态轮次状态机（含重叠判定与优雅降级）。 展示 `idle`、`listening`、`thinking/acting`、`speaking`、`overlapping` 与 `degraded` 六态转移；播报期间区分附和噪声恢复与真实打断抢占，模态异常时显式转入受控降级态并向用户提示。图为本书原创可编辑 SVG。 |
 | [表25-1](part6/ch25_multimodal_realtime.md#tab-25-1) | 多模态事件公共模式核心字段（`schema_version: mm-event-v1`）。 |
-| [表25-2](part6/ch25_multimodal_realtime.md#tab-25-2) | 多模态失模态优雅降级与恢复矩阵（同步自 `examples/ch25/degradation_matrix.md`）。 |
-| [表25-3](part6/ch25_multimodal_realtime.md#tab-25-3) | `Exp-25-01` 20 项多模态同步与错位交互离散事件模拟对照（数据源：`examples/ch25/results/ch25_report.json`，模拟时间戳实验）。 |
+| [表25-2](part6/ch25_multimodal_realtime.md#tab-25-2) | 多模态失模态优雅降级与恢复矩阵。 |
+| [表25-3](part6/ch25_multimodal_realtime.md#tab-25-3) | `Exp-25-01` 20 项多模态同步与错位交互离散事件模拟对照（本节模拟时间戳对照）。 |
 | [表25-4](part6/ch25_multimodal_realtime.md#tab-25-4) | 工程证据索引 |
 
 ## 第26章 智能体评估方法

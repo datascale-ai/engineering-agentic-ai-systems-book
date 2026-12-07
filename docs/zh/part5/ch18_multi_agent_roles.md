@@ -26,7 +26,7 @@
 
 修复后的合理结果可以是：“金额及凭据条件满足；主管批准尚缺；当前状态为待审批；已准备草稿，但未提交。”研究任务可以合格结束，而费用申请继续等待批准。这里关闭的是“解释政策并准备后续材料”这一研究任务，并不意味着业务申请已经获批。若系统把所有层次都压成一个 `done` 字段，成员就容易对“完成”作出不同解释。
 
-本章据此提出三个贯穿问题：拆分能解决什么具体限制，最终责任落在哪里，收益是否覆盖协调成本。多智能体组织研究已经提出多种组织范式，但这些范式是分析与设计工具，不能直接代替特定任务的验证。[18-2](#ref-18-2) 本章后半部分将用固定任务检验这三个问题，保留单体更经济的反例。
+本章据此提出三个贯穿问题：拆分能解决什么具体限制，最终责任落在哪里，收益是否覆盖协调成本。多智能体组织研究已经提出多种组织范式，但这些范式是分析与设计工具，不能直接代替特定任务的验证。[2](#ref-18-2) 本章后半部分将用固定任务检验这三个问题，保留单体更经济的反例。
 
 ### 18.1.3 本章要交付什么
 
@@ -42,7 +42,7 @@
 
 这一区分有直接的工程含义。将提示词中的身份从“助手”改成“高级审核专家”，不会自动产生独立证据、独立权限或独立失败域。若生成者与核验者共享相同的错误摘要，第二次调用可能只是重复第一轮结论。若多个实例共享写入凭据，一个角色声明“只读”也不足以限制实际操作。角色需要通过输入、工具授权和验收条件体现，运行时再负责实施这些约束。
 
-经典多智能体理论讨论自主实体之间的信息、决策和交互关系，为分析分布式控制及利益差异提供了基础。[18-1](#ref-18-1) 在基于大语言模型的应用中，多个角色往往由同一应用维护，不一定具有不同经济利益。因此，本章主要讨论协作式组织；市场机制部分会另外说明报价与激励的限制，不把所有团队都建模成自利参与者。
+经典多智能体理论讨论自主实体之间的信息、决策和交互关系，为分析分布式控制及利益差异提供了基础。[1](#ref-18-1) 在基于大语言模型的应用中，多个角色往往由同一应用维护，不一定具有不同经济利益。因此，本章主要讨论协作式组织；市场机制部分会另外说明报价与激励的限制，不把所有团队都建模成自利参与者。
 
 组织设计至少包含三个相互关联的维度。**拓扑维度**回答控制和联系经过谁；**职责维度**回答每个角色应该交付什么；**分配维度**回答候选成员中由谁承接具体任务。主管式与点对点主要描述拓扑，研究—准备—核验描述职责，市场式方法主要描述分配机制。图18-1 将它们放在四个面板中，是为了对照观察，不代表四个互斥选项。
 
@@ -66,7 +66,7 @@
 
 主管式组织由一个协调者分解任务、分配子任务、接收证据，并决定是否继续、修订或交付。成员之间可以完全通过主管通信，也可以获得有限的直接联系；关键特征是任务控制与最终整合集中在主管。对于政策助手，主管可以分别派发额度和审批研究，再将证据合并成一个对申请人的答复。
 
-它的优势是责任路径容易表达。成员知道结果交给谁；主管可以统一解释目标、控制剩余预算，并阻止多个成员同时提交同一外部操作。层级还可以隔离成员的上下文：研究成员只看到被分配的材料与问题，而主管保留根任务和最终验收条件。Anthropic 对研究系统的工程报告提供了这种组织方式的应用实例，同时强调了清晰委派和协调成本的实际影响；这是特定系统的经验材料，不能作为所有任务性能提升的保证。[18-8](#ref-18-8)
+它的优势是责任路径容易表达。成员知道结果交给谁；主管可以统一解释目标、控制剩余预算，并阻止多个成员同时提交同一外部操作。层级还可以隔离成员的上下文：研究成员只看到被分配的材料与问题，而主管保留根任务和最终验收条件。Anthropic 对研究系统的工程报告提供了这种组织方式的应用实例，同时强调了清晰委派和协调成本的实际影响；这是特定系统的经验材料，不能作为所有任务性能提升的保证。[8](#ref-18-8)
 
 集中也会形成瓶颈。主管若逐条重写所有成员的完整内容，节省的研究时间可能被汇总工作抵消。主管若只看成员结论而不保留证据引用，则会成为失真的汇聚点。若主管不可用，成员完成的子任务也可能无法交付。因此，应限制主管必须处理的对象：任务状态、带出处的结论、冲突与需要决策的异常，而不是要求它重新完成每一项研究。
 
@@ -88,13 +88,13 @@
 
 例如，研究角色的产物是“条款引用、适用条件及未解决事项”，准备角色的产物是“依据已接受结论形成的工单草稿”，核验角色的产物是“对证据和草稿的检查记录”。把研究角色的输出写成“充分分析”，会让接收者无法判断交付是否完整；把核验角色的输出写成“你是最严格的专家”，则没有提供可执行的验收条件。
 
-MetaGPT 将软件工作中的标准作业流程与角色分工纳入多智能体协作，是角色职责和中间交付物结合的研究实例。[18-6](#ref-18-6) AutoGen 则展示了通过可配置代理及可编程交互组织应用的方法。[18-5](#ref-18-5) 这些工作说明多种实现路径是可行的；是否适用于政策助手，还需要检查其证据边界、外部操作限制与失败行为。本章不依赖某个框架完成基本实验。
+MetaGPT 将软件工作中的标准作业流程与角色分工纳入多智能体协作，是角色职责和中间交付物结合的研究实例。[6](#ref-18-6) AutoGen 则展示了通过可配置代理及可编程交互组织应用的方法。[5](#ref-18-5) 这些工作说明多种实现路径是可行的；是否适用于政策助手，还需要检查其证据边界、外部操作限制与失败行为。本章不依赖某个框架完成基本实验。
 
 职责划分还应考虑检查的独立程度。不同成员可以分别生成与核验，从组织上减少“生成者直接宣布自己成功”的情况；但如果它们使用同一段错误输入，组织分离并不能消除共同错误。真正有意义的核验还需要原始来源、明确检查项和与生成过程相分离的验收条件。
 
 ### 18.2.6 市场式分配：将承接选择写成规则
 
-市场式方法让候选成员根据公告的任务提交报价，再按规则选择承接者。报价可以表达预估成本、交付时间、可用能力或资源占用，并不一定涉及真实货币。合同网协议是这类任务公告、候选响应和承接关系研究的经典起点。[18-3](#ref-18-3) 引入这一视角的目的，是让“为什么由这个成员来做”成为可说明的决定。
+市场式方法让候选成员根据公告的任务提交报价，再按规则选择承接者。报价可以表达预估成本、交付时间、可用能力或资源占用，并不一定涉及真实货币。合同网协议是这类任务公告、候选响应和承接关系研究的经典起点。[3](#ref-18-3) 引入这一视角的目的，是让“为什么由这个成员来做”成为可说明的决定。
 
 一个教学例子是：主管公告“读取审批政策并返回条款和适用判断”，候选成员报告自己是否有该版本资料、预计需要的工作量，以及能否在时限内完成。分配规则先排除权限不足或时间不可行的候选者，再在其余成员中依据事先确定的指标选择承接者。这样的顺序避免只按最低成本分配一个事实上无法完成的任务。
 
@@ -169,7 +169,7 @@ MetaGPT 将软件工作中的标准作业流程与角色分工纳入多智能体
 
 独立性有程度。本章的答案文件与求值器分开编写，离线验收代码不调用求值器，能发现最终判断、理由、引用或关闭事件被改动的情况。但代码和夹具仍由同一写作过程维护，尚未经过团队成员独立复核。因此，它提供的是可检查的外部答案条件，不是已完成第三方认证。实际研究还需要让独立人员检查题目、来源和预期答案。
 
-框架可以提供消息路由、代理生命周期或交互模式，但应用开发者仍要实现具体行为契约。AutoGen 的应用栈文档对此有明确区分：运行时承担基础消息设施，应用需要定义并实现消息所形成的行为约定。[18-9](#ref-18-9) 采用一个支持多智能体的库，并不会自动回答谁能关闭业务任务。
+框架可以提供消息路由、代理生命周期或交互模式，但应用开发者仍要实现具体行为契约。AutoGen 的应用栈文档对此有明确区分：运行时承担基础消息设施，应用需要定义并实现消息所形成的行为约定。[9](#ref-18-9) 采用一个支持多智能体的库，并不会自动回答谁能关闭业务任务。
 
 ### 18.3.5 预算从根任务统一记账
 
@@ -238,7 +238,7 @@ roles:
 
 多智能体失败经常以对话形式出现：成员重复说明、互相等待、过早宣布完成，或不断要求别人继续工作。排查时应把这些语言现象映射到任务和职责。重复说明可能源于分配范围重叠；互相等待可能源于两个角色都认为对方应先验收；过早完成可能源于角色只检查了局部产物；继续委派可能源于没有定义停止规则。
 
-MAST 研究从系统设计、智能体间不一致和任务核验等类别分析多智能体失败，为观察这些问题提供了研究参照。[18-7](#ref-18-7) 本章的故障分类服务于政策助手的教学控制逻辑，并不声称覆盖该研究中的全部失败类型。实际定位还应检查任务轨迹，不能仅因一句回复看起来重复，就推断某个内部故障必然发生。
+MAST 研究从系统设计、智能体间不一致和任务核验等类别分析多智能体失败，为观察这些问题提供了研究参照。[7](#ref-18-7) 本章的故障分类服务于政策助手的教学控制逻辑，并不声称覆盖该研究中的全部失败类型。实际定位还应检查任务轨迹，不能仅因一句回复看起来重复，就推断某个内部故障必然发生。
 
 <a id="tab-18-3"></a>
 
@@ -268,7 +268,7 @@ MAST 研究从系统设计、智能体间不一致和任务核验等类别分析
 
 关键路径由依赖与资源共同约束。三个政策可以并行读取，但最终判断必须等待必要证据；同一成员不能在本章模型中同时执行两个阶段；负责者的分配消息也可能依次占用它的时间。因此，不能只用最长一项政策的读取时长作为团队总延迟。还应加上前置组织、证据汇合、草稿、核验与关闭路径。
 
-协调研究将活动之间的依赖作为分析对象，有助于理解为什么共享资源、先后关系和任务分解都会产生协调工作。[18-4](#ref-18-4) 对政策助手而言，最值得优化的可能是重复传递完整文本，也可能是主管逐条重写摘要，或是在来源尚未完整时过早准备草稿。只有看到具体依赖和支出，才能选择相应措施。
+协调研究将活动之间的依赖作为分析对象，有助于理解为什么共享资源、先后关系和任务分解都会产生协调工作。[4](#ref-18-4) 对政策助手而言，最值得优化的可能是重复传递完整文本，也可能是主管逐条重写摘要，或是在来源尚未完整时过早准备草稿。只有看到具体依赖和支出，才能选择相应措施。
 
 ### 18.4.3 成员失联之后谁继续负责
 
@@ -460,44 +460,44 @@ T12 展示了另一种取舍。三个读取阶段分别为 12、14、16，总读
 <a id="fn:r01"></a>
 <a id="ref-18-1"></a>
 
-[18-1] Shoham, Y. & Leyton-Brown, K. *Multiagent Systems: Algorithmic, Game-Theoretic, and Logical Foundations*. Cambridge University Press (2009). [作者维护的书籍页面](https://www.masfoundations.org/)，含授权电子版入口。
+[1] Shoham, Y. & Leyton-Brown, K. *Multiagent Systems: Algorithmic, Game-Theoretic, and Logical Foundations*. Cambridge University Press (2009). [作者维护的书籍页面](https://www.masfoundations.org/)，含授权电子版入口。
 
 <a id="fn:r02"></a>
 <a id="ref-18-2"></a>
 
-[18-2] Horling, B. & Lesser, V. A survey of multi-agent organizational paradigms. *The Knowledge Engineering Review* **19**(4), 281–316 (2004 卷期；2005 年在线发表). [doi:10.1017/S0269888905000317](https://doi.org/10.1017/S0269888905000317)。
+[2] Horling, B. & Lesser, V. A survey of multi-agent organizational paradigms. *The Knowledge Engineering Review* **19**(4), 281–316 (2004 卷期；2005 年在线发表). [doi:10.1017/S0269888905000317](https://doi.org/10.1017/S0269888905000317)。
 
 <a id="fn:r03"></a>
 <a id="ref-18-3"></a>
 
-[18-3] Smith, R. G. The Contract Net Protocol: High-Level Communication and Control in a Distributed Problem Solver. *IEEE Transactions on Computers* **C-29**(12), 1104–1113 (1980). [doi:10.1109/TC.1980.1675516](https://doi.org/10.1109/TC.1980.1675516)。
+[3] Smith, R. G. The Contract Net Protocol: High-Level Communication and Control in a Distributed Problem Solver. *IEEE Transactions on Computers* **C-29**(12), 1104–1113 (1980). [doi:10.1109/TC.1980.1675516](https://doi.org/10.1109/TC.1980.1675516)。
 
 <a id="fn:r04"></a>
 <a id="ref-18-4"></a>
 
-[18-4] Malone, T. W. & Crowston, K. The interdisciplinary study of coordination. *ACM Computing Surveys* **26**(1), 87–119 (1994). [doi:10.1145/174666.174668](https://doi.org/10.1145/174666.174668)。
+[4] Malone, T. W. & Crowston, K. The interdisciplinary study of coordination. *ACM Computing Surveys* **26**(1), 87–119 (1994). [doi:10.1145/174666.174668](https://doi.org/10.1145/174666.174668)。
 
 <a id="fn:r05"></a>
 <a id="ref-18-5"></a>
 
-[18-5] Wu, Q., Bansal, G., Zhang, J. et al. AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation. *arXiv* 2308.08155v2 (2023). [原始预印本](https://arxiv.org/abs/2308.08155v2)。本章引用该版本，不以其后框架版本代替原论文内容。
+[5] Wu, Q., Bansal, G., Zhang, J. et al. AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation. *arXiv* 2308.08155v2 (2023). [原始预印本](https://arxiv.org/abs/2308.08155v2)。本章引用该版本，不以其后框架版本代替原论文内容。
 
 <a id="fn:r06"></a>
 <a id="ref-18-6"></a>
 
-[18-6] Hong, S., Zhuge, M., Chen, J. et al. MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework. *International Conference on Learning Representations* (2024). [ICLR 正式论文页面](https://proceedings.iclr.cc/paper_files/paper/2024/hash/6507b115562bb0a305f1958ccc87355a-Abstract-Conference.html)。
+[6] Hong, S., Zhuge, M., Chen, J. et al. MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework. *International Conference on Learning Representations* (2024). [ICLR 正式论文页面](https://proceedings.iclr.cc/paper_files/paper/2024/hash/6507b115562bb0a305f1958ccc87355a-Abstract-Conference.html)。
 
 <a id="fn:r07"></a>
 <a id="ref-18-7"></a>
 
-[18-7] Cemri, M., Pan, M. Z., Yang, S. et al. Why Do Multi-Agent LLM Systems Fail? *Advances in Neural Information Processing Systems* **38**, Datasets and Benchmarks Track (2025). [正式论文页面](https://proceedings.neurips.cc/paper_files/paper/2025/hash/b1041e52d3be19f0a9bc491657488e4a-Abstract-Datasets_and_Benchmarks_Track.html)。
+[7] Cemri, M., Pan, M. Z., Yang, S. et al. Why Do Multi-Agent LLM Systems Fail? *Advances in Neural Information Processing Systems* **38**, Datasets and Benchmarks Track (2025). [正式论文页面](https://proceedings.neurips.cc/paper_files/paper/2025/hash/b1041e52d3be19f0a9bc491657488e4a-Abstract-Datasets_and_Benchmarks_Track.html)。
 
 <a id="fn:r08"></a>
 <a id="ref-18-8"></a>
 
-[18-8] Anthropic. How we built our multi-agent research system. 工程报告，2025-06-13. [官方页面](https://www.anthropic.com/research/multi-agent-research-system)。属于特定系统的工程经验，非通用性能定理。
+[8] Anthropic. How we built our multi-agent research system. 工程报告，2025-06-13. [官方页面](https://www.anthropic.com/research/multi-agent-research-system)。属于特定系统的工程经验，非通用性能定理。
 
 <a id="fn:r09"></a>
 <a id="ref-18-9"></a>
 
-[18-9] Microsoft. Application Stack. *AutoGen Core* 开发版文档. [官方文档](https://microsoft.github.io/autogen/dev/user-guide/core-user-guide/core-concepts/application-stack.html)。访问于 2026-11-04；该开发版页面可能继续变化，本章没有依赖此文档安装 AutoGen。
+[9] Microsoft. Application Stack. *AutoGen Core* 开发版文档. [官方文档](https://microsoft.github.io/autogen/dev/user-guide/core-user-guide/core-concepts/application-stack.html)。访问于 2026-11-04；该开发版页面可能继续变化，本章没有依赖此文档安装 AutoGen。

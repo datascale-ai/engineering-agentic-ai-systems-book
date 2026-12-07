@@ -75,7 +75,6 @@
 *图27-1　智能体任务端到端时间分解*
 ![智能体任务端到端调用瀑布图，展示调度等待、模型调用、检索、并行工具、验证、状态写入、传输和呈现，并区分服务时间与等待时间](../../images/part7/fig_27_01_end_to_end_waterfall-ZH.png)
 
-
 ### 27.2.3 模型、检索、工具与平台时间
 
 模型时间至少记录排队、首个令牌、生成和完整响应。若系统多次调用模型，应记录调用级分布、每任务调用次数与累计时间。累计模型时间可能大于端到端时间，因为并行调用会重叠。
@@ -242,7 +241,6 @@
 
 *图27-2　负载、成功吞吐、P95延迟与错误率的联合容量曲线*
 ![不同负载水平下的成功吞吐、P95延迟和错误率曲线，标出线性区、排队区、饱和点和保护区](../../images/part7/fig_27_02_load_capacity_curves-ZH.png)
-
 
 建议运行上限通常低于实验饱和点，以吸收流量波动、故障和外部服务抖动。余量大小由业务期限、扩容速度和风险决定，不能简单固定为某个百分比。
 
@@ -441,48 +439,48 @@ profiling_report.md 汇总环境、时间分解、负载曲线、瓶颈证据、
 
 <a id="ref-27-1"></a>
 
-[27-1] Barroso L A, Clidaras J, Hölzle U (2013) The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines, 2nd edn. Morgan & Claypool. https://doi.org/10.2200/S00516ED2V01Y201306CAC024.
+[1] Barroso L A, Clidaras J, Hölzle U (2013) The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines, 2nd edn. Morgan & Claypool. https://doi.org/10.2200/S00516ED2V01Y201306CAC024.
 
 <a id="ref-27-2"></a>
 
-[27-2] Dean J, Barroso L A (2013) The Tail at Scale. Communications of the ACM 56(2):74–80. https://doi.org/10.1145/2408776.2408794.
+[2] Dean J, Barroso L A (2013) The Tail at Scale. Communications of the ACM 56(2):74–80. https://doi.org/10.1145/2408776.2408794.
 
 <a id="ref-27-3"></a>
 
-[27-3] Gregg B (2020) Systems Performance: Enterprise and the Cloud, 2nd edn. Addison-Wesley.
+[3] Gregg B (2020) Systems Performance: Enterprise and the Cloud, 2nd edn. Addison-Wesley.
 
 <a id="ref-27-4"></a>
 
-[27-4] Gunther N J (2007) Guerrilla Capacity Planning: A Tactical Approach to Planning for Highly Scalable Applications and Services. Springer. https://doi.org/10.1007/978-3-540-31010-5.
+[4] Gunther N J (2007) Guerrilla Capacity Planning: A Tactical Approach to Planning for Highly Scalable Applications and Services. Springer. https://doi.org/10.1007/978-3-540-31010-5.
 
 <a id="ref-27-5"></a>
 
-[27-5] Jain R (1991) The Art of Computer Systems Performance Analysis. Wiley.
+[5] Jain R (1991) The Art of Computer Systems Performance Analysis. Wiley.
 
 <a id="ref-27-6"></a>
 
-[27-6] Kleppmann M (2017) Designing Data-Intensive Applications. O'Reilly Media.
+[6] Kleppmann M (2017) Designing Data-Intensive Applications. O'Reilly Media.
 
 <a id="ref-27-7"></a>
 
-[27-7] Kreps J (2014) Questioning the Lambda Architecture. O'Reilly Radar. https://www.oreilly.com/radar/questioning-the-lambda-architecture/.
+[7] Kreps J (2014) Questioning the Lambda Architecture. O'Reilly Radar. https://www.oreilly.com/radar/questioning-the-lambda-architecture/.
 
 <a id="ref-27-8"></a>
 
-[27-8] Little J D C (1961) A Proof for the Queuing Formula L = λW. Operations Research 9(3):383–387. https://doi.org/10.1287/opre.9.3.383.
+[8] Little J D C (1961) A Proof for the Queuing Formula L = λW. Operations Research 9(3):383–387. https://doi.org/10.1287/opre.9.3.383.
 
 <a id="ref-27-9"></a>
 
-[27-9] Menasce D A, Almeida V A F, Dowdy L W (2004) Performance by Design: Computer Capacity Planning by Example. Prentice Hall.
+[9] Menasce D A, Almeida V A F, Dowdy L W (2004) Performance by Design: Computer Capacity Planning by Example. Prentice Hall.
 
 <a id="ref-27-10"></a>
 
-[27-10] NIST (2011) The NIST Definition of Cloud Computing. Special Publication 800-145. https://doi.org/10.6028/NIST.SP.800-145.
+[10] NIST (2011) The NIST Definition of Cloud Computing. Special Publication 800-145. https://doi.org/10.6028/NIST.SP.800-145.
 
 <a id="ref-27-11"></a>
 
-[27-11] Schroeder B, Wierman A, Harchol-Balter M (2006) Open Versus Closed: A Cautionary Tale. In: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and Implementation, pp 239–252. https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale.
+[11] Schroeder B, Wierman A, Harchol-Balter M (2006) Open Versus Closed: A Cautionary Tale. In: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and Implementation, pp 239–252. https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale.
 
 <a id="ref-27-12"></a>
 
-[27-12] Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley.
+[12] Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley.

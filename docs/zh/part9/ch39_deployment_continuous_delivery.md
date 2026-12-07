@@ -22,7 +22,7 @@
 
 ### 39.1.2 从微内核可逆卸载到发布五要素回滚
 
-[Ch22](../part6/ch22_orchestration_runtime.md) 曾借鉴 DeepSeek Harness 的可逆插件生命周期[39-2](#ref-39-2)：组件挂载时留下的任何注册项与副作用，卸载时必须对称清理。把这一原则推演到预发布与生产运维层面，就能看清智能体持续交付的本质——**智能体的真实发布单元不是单一代码包，而是代码、配置与提示、数据与模式、权限授权、运行时缓存组成的五元组**。只回滚其中一项，其余四项残留就会以配置错配或缓存越权的形式制造比直接宕机更危险的静默事故。
+[Ch22](../part6/ch22_orchestration_runtime.md) 曾借鉴 DeepSeek Harness 的可逆插件生命周期[2](#ref-39-2)：组件挂载时留下的任何注册项与副作用，卸载时必须对称清理。把这一原则推演到预发布与生产运维层面，就能看清智能体持续交付的本质——**智能体的真实发布单元不是单一代码包，而是代码、配置与提示、数据与模式、权限授权、运行时缓存组成的五元组**。只回滚其中一项，其余四项残留就会以配置错配或缓存越权的形式制造比直接宕机更危险的静默事故。
 
 ---
 
@@ -38,13 +38,13 @@
 
 *图39-1　`local`、`test` 与 `staging` 三种环境阶段拓扑及身份、数据与网络边界。 逐级收紧制品不可变性、身份认证边界、秘密管理方式、数据隔离策略、网络出站白名单与可观测深度；明确声明本地与预发布演练不等同生产多活集群。图为本书原创可编辑 SVG。*
 
-环境阶段之间晋升遵循三条刚性纪律。第一，借鉴 SLSA 制品来源与不可变构建理念[39-6](#ref-39-6)，从测试晋升到预发布的必须是同一份带 SHA-256 清单摘要的不可变发布包，绑定代码、依赖锁、提示包、政策版本与模式版本，严禁在预发布主机上手工改配置。第二，遵循 OWASP 秘密管理准则[39-7](#ref-39-7)，本地档位坚持零密钥确定性路径，预发布档位通过受控密钥服务运行时注入凭证，并在日志与遥测出口强制脱敏。第三，所有文档和报告清楚区分本地演练边界与真实企业生产集群的 IAM、TLS 和多活容灾要求。
+环境阶段之间晋升遵循三条刚性纪律。第一，借鉴 SLSA 制品来源与不可变构建理念[6](#ref-39-6)，从测试晋升到预发布的必须是同一份带 SHA-256 清单摘要的不可变发布包，绑定代码、依赖锁、提示包、政策版本与模式版本，严禁在预发布主机上手工改配置。第二，遵循 OWASP 秘密管理准则[7](#ref-39-7)，本地档位坚持零密钥确定性路径，预发布档位通过受控密钥服务运行时注入凭证，并在日志与遥测出口强制脱敏。第三，所有文档和报告清楚区分本地演练边界与真实企业生产集群的 IAM、TLS 和多活容灾要求。
 
 ---
 
 ## 39.3 持续交付流水线与发布门禁
 
-结合 OpenAI *Harness engineering* 将约束前移进持续自动化反馈环的实践[39-1](#ref-39-1) 与经典持续交付方法论[39-4](#ref-39-4)，`examples/ch39/ci/cd_pipeline.yaml` 把前序各章的工程资产串成七阶段发布流水线，如**图39-2** 所示：
+结合 OpenAI *Harness engineering* 将约束前移进持续自动化反馈环的实践[1](#ref-39-1) 与经典持续交付方法论[4](#ref-39-4)，`examples/ch39/ci/cd_pipeline.yaml` 把前序各章的工程资产串成七阶段发布流水线，如**图39-2** 所示：
 
 - **S1 构建与锁定**：检出源码、验证依赖锁与资产清单 SHA-256 摘要，衔接 [Ch36](ch36_reference_implementation.md)。
 - **S2 分层行为测试**：运行 [Ch37](ch37_agent_testing.md) 的单元、集成与端到端行为断言。
@@ -80,7 +80,7 @@
 
 ### 39.4.1 五要素回滚序列契约
 
-参考 Google SRE 运行手册实践[39-5](#ref-39-5) 与 `examples/ch39/rollback_runbook.md`，预发布或生产触发回滚条件时必须严格按**表39-2** 的五步顺序执行，不得遗漏缓存清空，更不允许靠清空业务表掩盖错误写入。
+参考 Google SRE 运行手册实践[5](#ref-39-5) 与 `examples/ch39/rollback_runbook.md`，预发布或生产触发回滚条件时必须严格按**表39-2** 的五步顺序执行，不得遗漏缓存清空，更不允许靠清空业务表掩盖错误写入。
 
 <a id="tab-39-2"></a>
 
@@ -204,39 +204,39 @@ python examples/ch39/drill_runner.py && python -m pytest tests/ch38_39/test_part
 <a id="fn:r39-openai-harness"></a>
 <a id="ref-39-1"></a>
 
-[39-1] OpenAI. *Harness engineering: Leveraging Codex in an agent-first world*. OpenAI Engineering Blog, Feb 2026: [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-11-27）。持续反馈闭环与仓库约束治理的工程参考。
+[1] OpenAI. *Harness engineering: Leveraging Codex in an agent-first world*. OpenAI Engineering Blog, Feb 2026: [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-11-27）。持续反馈闭环与仓库约束治理的工程参考。
 
 <a id="fn:r39-dsh"></a>
 <a id="ref-39-2"></a>
 
-[39-2] DeepSeek-AI. *DeepSeek Harness (`dsh`)*. GitHub Repository: [https://github.com/deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)（核验：2026-11-27）。参考其插件化可逆注册/卸载生命周期对配置与状态洁净回滚的启示。
+[2] DeepSeek-AI. *DeepSeek Harness (`dsh`)*. GitHub Repository: [https://github.com/deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)（核验：2026-11-27）。参考其插件化可逆注册/卸载生命周期对配置与状态洁净回滚的启示。
 
 <a id="fn:r39-anthropic-harness"></a>
 <a id="ref-39-3"></a>
 
-[39-3] Anthropic. *Effective harnesses for long-running agents*. Anthropic Engineering Blog, Nov 2025: [https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)（核验：2026-11-27）。长程智能体端到端独立验收与状态工件移交原则。
+[3] Anthropic. *Effective harnesses for long-running agents*. Anthropic Engineering Blog, Nov 2025: [https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)（核验：2026-11-27）。长程智能体端到端独立验收与状态工件移交原则。
 
 <a id="fn:r39-cd"></a>
 <a id="ref-39-4"></a>
 
-[39-4] Humble J, Farley D. *Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation*. Addison-Wesley, 2010. 部署流水线、不可变制品与发布门禁的基础理论。
+[4] Humble J, Farley D. *Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation*. Addison-Wesley, 2010. 部署流水线、不可变制品与发布门禁的基础理论。
 
 <a id="fn:r39-sre"></a>
 <a id="ref-39-5"></a>
 
-[39-5] Beyer B, Jones C, Petoff J, Murphy N R. *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media, 2016: [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-11-27）。发布就绪评审、事故响应运行手册与回滚恢复验证原则。
+[5] Beyer B, Jones C, Petoff J, Murphy N R. *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media, 2016: [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-11-27）。发布就绪评审、事故响应运行手册与回滚恢复验证原则。
 
 <a id="fn:r39-slsa"></a>
 <a id="ref-39-6"></a>
 
-[39-6] SLSA. *Supply-chain Levels for Software Artifacts (SLSA) Specification v1.2 — Provenance*: [https://slsa.dev/spec/v1.2/provenance](https://slsa.dev/spec/v1.2/provenance)（核验：2026-11-27）。用于参考不可变制品来源与摘要绑定概念（不宣称本教学示例已获 SLSA 认证等级）。
+[6] SLSA. *Supply-chain Levels for Software Artifacts (SLSA) Specification v1.2 — Provenance*: [https://slsa.dev/spec/v1.2/provenance](https://slsa.dev/spec/v1.2/provenance)（核验：2026-11-27）。用于参考不可变制品来源与摘要绑定概念（不宣称本教学示例已获 SLSA 认证等级）。
 
 <a id="fn:r39-owasp-secrets"></a>
 <a id="ref-39-7"></a>
 
-[39-7] OWASP. *Secrets Management Cheat Sheet*: [https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)（核验：2026-11-27）。凭证管理、最小暴露与日志防泄准则。
+[7] OWASP. *Secrets Management Cheat Sheet*: [https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)（核验：2026-11-27）。凭证管理、最小暴露与日志防泄准则。
 
 <a id="fn:r39-otel"></a>
 <a id="ref-39-8"></a>
 
-[39-8] OpenTelemetry. *Semantic Conventions for Generative AI Systems*: [https://opentelemetry.io/docs/specs/semconv/gen-ai/](https://opentelemetry.io/docs/specs/semconv/gen-ai/)（核验：2026-11-27）。预发布观测与轨迹对账标准依据。
+[8] OpenTelemetry. *Semantic Conventions for Generative AI Systems*: [https://opentelemetry.io/docs/specs/semconv/gen-ai/](https://opentelemetry.io/docs/specs/semconv/gen-ai/)（核验：2026-11-27）。预发布观测与轨迹对账标准依据。
