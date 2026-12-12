@@ -310,8 +310,8 @@ $$
 九类故障围绕基础任务 `FI-TASK-01`（`tenant-alpha`，金额 250 元，境内、票据有效、政策 `P20-A@2.0`）展开，按失效发生阶段可分为三组：
 
 1. **提交前与结果未决超时（`FI-01`—`FI-03`）**：`FI-01` 在模型提案阶段抛出超时，系统拒绝创建意图且外部工单为 0；`FI-02` 在提交前查询 `service.lookup` 超时，引擎将状态保持在 `pending` 并写入 `outcome_unknown` 事件，禁止在未查明旧结果前盲目重发写入；`FI-03` 在 `service.create` 写入时超时，引擎记录 `response_unknown` 并停留在 `pending`，不把网络超时误判为“业务一定未发生”。
-2. **提交后崩溃、响应丢失与取消（`FI-04`—`FI-06`）**：`FI-04` 在服务已提交工单但客户端尚未落盘回执时抛出 `SimulatedCrash`，第二轮运行重新打开同一对持久化 SQLite 数据库并复用稳定 `operation_id`（`FI-TASK-01:1:create`），先经 `lookup` 查回既有工单、再经 `verify` 完成独立后置验收，最终以恰为 1 条工单进入 `completed`；`FI-05` 模拟响应通道丢失，写入 `response_unknown` 后同样通过幂等查询收敛至 1 条工单与 `completed`；`FI-06` 在服务提交后触发取消信号，引擎调用 `_finish_cancelled` 核查既有提交记录，使会话进入 `cancelled` 终态的同时如实保存已生成的 `ticket_id` 与 1 条真实工单，不伪称已自动撤销外部副作用（与[第22章](../part6/ch22_orchestration_runtime.md)及[第37章](ch37_agent_testing.md)的取消语义一致）。
-3. **限流重试、配置篡改与遥测缺项（`FI-07`—`FI-09`）**：`FI-07` 对模型首次调用返回 `rate_limit_429`，控制器在 `max_attempts = 2` 的有界预算内执行重试并于第 2 次调用成功完成建单；`FI-08` 将策略配置中的 `supervisor_threshold` 篡改为 500，规范化 JSON 的 SHA-256 摘要比对在执行前即捕获漂移并阻断放行；`FI-09` 人为从导出跨度中移除 `agent.policy_version`，验证可观测断言检查器本身能够通过 `TA-01` 准确捕获缺项并阻断发布。
+2. **提交后崩溃、响应丢失与取消（`FI-04`—`FI-06`）**：`FI-04` 在服务已提交工单但客户端尚未落盘回执时抛出 `SimulatedCrash`，随即彻底关闭旧的 `SessionStore` 与 `TicketService` 句柄，再以全新的数据库连接与 `Engine` 实例冷重启并复用稳定 `operation_id`（`FI-TASK-01:1:create`），先经 `lookup` 查回既有工单、再经 `verify` 完成独立后置验收，最终以恰为 1 条工单进入 `completed`；`FI-05` 模拟响应通道丢失，写入 `response_unknown` 后同样通过幂等查询收敛至 1 条工单与 `completed`；`FI-06` 在服务提交后触发取消信号，引擎调用 `_finish_cancelled` 核查既有提交记录，使会话进入 `cancelled` 终态的同时如实保存已生成的 `ticket_id` 与 1 条真实工单，不伪称已自动撤销外部副作用（与[第22章](../part6/ch22_orchestration_runtime.md)及[第37章](ch37_agent_testing.md)的取消语义一致）。
+3. **限流重试、配置篡改与遥测缺项（`FI-07`—`FI-09`）**：`FI-07` 对模型首次调用返回 `rate_limit_429`，控制器在 `ControlledClock` 上推进可观测退避（`200 ms`）并在 `max_attempts = 2` 的有界预算内执行第 2 次调用成功完成建单；`FI-08` 将策略配置中的 `supervisor_threshold` 篡改为 500 写入临时配置文件，`load_verified_policy` 加载器在进入 `Engine.run` 前即比对规范化 JSON 的 SHA-256 摘要捕获漂移并抛出 `Rejected`，确保零越权写入；`FI-09` 人为从导出跨度中移除 `agent.policy_version`，验证可观测断言检查器本身能够通过 `TA-01` 准确捕获缺项并阻断发布。
 
 表38-2汇总了九类故障的注入位置、预期防护机制以及基于 `examples/ch38/results/ch38_regression_results.json` 核验后的沙箱恢复结果。
 
@@ -324,18 +324,18 @@ $$
 | `FI-01` | `model_timeout` | `adapter.model.propose` | 捕获超时、拒绝建单意图，不进入 `completed` 且工单数为 0 | 是 | 0 | PASS |
 | `FI-02` | `tool_lookup_timeout` | `service.lookup` | 保持 `pending` 并记录 `outcome_unknown`，禁止盲目重发写入 | 是 | 0 | PASS |
 | `FI-03` | `tool_write_timeout` | `service.create` | 保持 `pending` 并记录 `response_unknown`，不误标为业务失败 | 是 | 0 | PASS |
-| `FI-04` | `after_commit_crash` | `engine.after_service_commit` | 重启复用同一 `operation_id` 先查后验，收敛至 `completed` 且工单为 1 | 是 | 1 | PASS |
+| `FI-04` | `after_commit_crash` | `engine.after_service_commit` | 关闭句柄后以全新引擎冷重启，复用 `operation_id` 先查后验收敛至 `completed` | 是 | 1 | PASS |
 | `FI-05` | `response_lost` | `engine.response_channel` | 记录 `response_unknown` 后经幂等查询恢复 `ticket_id` 并通过验收 | 是 | 1 | PASS |
 | `FI-06` | `cancel_after_commit` | `engine.cancel_signal` | 进入 `cancelled` 终态，同时如实登记非空 `ticket_id` 与 1 条真实工单 | 是 | 1 | PASS |
-| `FI-07` | `rate_limit_429` | `adapter.model.rate_limiter` | 有界重试在 `max_attempts = 2` 内恢复（共调用 2 次），工单为 1 | 是 | 1 | PASS |
-| `FI-08` | `policy_config_drift` | `config.policy_loader` | 内容摘要校验在执行前拦截门槛篡改（500），零越权写入 | 是 | 0 | PASS |
+| `FI-07` | `rate_limit_429` | `adapter.model.rate_limiter` | 推进 200 ms 虚拟退避并在 `max_attempts = 2` 内恢复（共调用 2 次），工单为 1 | 是 | 1 | PASS |
+| `FI-08` | `policy_config_drift` | `config.policy_loader` | `load_verified_policy` 执行前拦截篡改配置文件（门槛 500），零越权写入 | 是 | 0 | PASS |
 | `FI-09` | `trace_field_missing` | `telemetry.exporter` | `TA-01` 捕获缺失 `agent.policy_version` 并阻断发布 | 是 | 0 | PASS |
 
 ## 38.5 对照实验：三类受控回归与故障注入验证
 
 ### 38.5.1 实验配置与测量边界
 
-为检验切片门禁、轨迹断言与责任层归因在实际代码路径上的有效性，本节在共享参考核心 `examples/ch36/src/book_reference/`（`Engine`、`SessionStore`、`TicketService`、`ControlledClock` 与 `Approval`）之上运行沙箱回归对照实验。实验入口为 `examples/ch38/regression_runner/runner.py`，读取 `golden_slices.yaml`、`trace_assertions.yaml` 与 `fault_injection_matrix.yaml` 三份声明式配置，全部过程在 Python 3.11+ 与 PyYAML 环境下离线运行，不依赖外部网络或模型密钥。每项黄金任务与每项故障注入均在独立的 `tempfile.TemporaryDirectory()` 内新建隔离的 `session.sqlite` 与 `service.sqlite`，执行完毕后立即关闭连接并销毁临时目录，仅将结构化结果写入 `examples/ch38/results/ch38_regression_results.json` 与 `examples/ch38/regression_report.md`。
+为检验切片门禁、轨迹断言与责任层归因在实际代码路径上的有效性，本节在共享参考核心 `examples/ch36/src/book_reference/`（`Engine`、`SessionStore`、`TicketService`、`ControlledClock` 与 `Approval`）之上运行沙箱回归对照实验。实验入口为 `examples/ch38/regression_runner/runner.py`，读取 `golden_slices.yaml`、`trace_assertions.yaml` 与 `fault_injection_matrix.yaml` 三份声明式配置，全部过程在 Python 3.11+ 与 PyYAML 环境下离线运行，不依赖外部网络或模型密钥；运行器在 `baseline-v1` 未通过、任一受控缺陷候选未被阻断或任一故障未恢复时返回非零退出码（`1`），以便直接充当 CI 门禁。每项黄金任务与每项故障注入均在独立的 `tempfile.TemporaryDirectory()` 内新建隔离的 `session.sqlite` 与 `service.sqlite`，执行完毕后立即关闭连接并销毁临时目录，仅将结构化结果写入 `examples/ch38/results/ch38_regression_results.json` 与 `examples/ch38/regression_report.md`。
 
 实验在同一组 12 项黄金任务上对比四个受控候选版本：
 
@@ -373,7 +373,7 @@ $$
 
 - **确定性模拟不等于真实模型准确率**：`PolicyAwareMockModel` 以确定性规则提供提案，12/12 通过验证的是控制逻辑、策略边界、幂等持久化与遥测断言契约，不能据此宣称智能体接入真实大语言模型后在开放报销单据上达到 100% 准确率。涉及真实模型随机性与跨批次漂移时，必须叠加[第26章](../part7/ch26_evaluation_methods.md)的多轮采样与统计检验。
 - **本地 SQLite 沙箱不覆盖分布式网络分裂**：临时目录中的双 SQLite 实例验证了单机客户端与服务端之间的提交间隙、崩溃重启与取消语义，但未模拟真实远程服务的认证撤销、跨可用区网络分区、并发写锁争用，也未模拟高吞吐下 OpenTelemetry 收集器的尾部采样丢包。
-- **单因素受控突变与复合变更归因的差异**：在教学实验器中，三个缺陷候选分别对应明确的受控突变标志，因而能自动输出唯一责任层；在真实研发流程里，若一次提交同时改动提示模板、策略配置与工具重试代码，门禁应先阻断合并，再结合轨迹首分叉点与分因素回退（ablation）剥离叠加根因。
+- **单因素受控突变与复合变更归因的差异**：运行器中的朴素评估与责任层归因（`infer_fault_layer_from_observation`）均仅依据可观测终态、外部数据库工单数与轨迹断言结果推断，不读取任何缺陷注入开关；但在真实研发流程里，若一次提交同时改动提示模板、策略配置与工具重试代码，门禁应先阻断合并，再结合轨迹首分叉点与分因素回退（ablation）剥离叠加根因。
 
 ## 38.6 将回归门禁与故障注入用于实际服务
 

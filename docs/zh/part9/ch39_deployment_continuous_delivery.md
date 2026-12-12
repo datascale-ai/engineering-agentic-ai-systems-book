@@ -88,7 +88,7 @@ $$
 
 持续交付的核心是将架构不变量、安全红线与业务后置条件前移至自动化流水线中，使不合规变更在触及真实用户前自动阻断。这一思路既继承了经典持续交付的部署流水线方法论[4](#ref-39-4)，也呼应了近期智能体工程的实践共识：OpenAI 在 *Harness engineering* 中强调把仓库约束与不变式编入持续自动化反馈环[1](#ref-39-1)，Anthropic 在长程智能体工程实践中同样指出，阶段交接必须依赖独立端到端验证工件而非模型自述[3](#ref-39-3)。基于上述原则，`examples/ch39/ci/cd_pipeline.yaml` 将前序各章的工程资产串联为七阶段发布流水线，见图39-2：
 
-- **S1 构建与锁定（`S1_build_and_lock`）**：检出源码并执行 `python examples/ch36/run.py verify`，核验依赖锁与资产清单 SHA-256 摘要，产出不可变发布包标识，衔接[第36章](ch36_reference_implementation.md)。
+- **S1 构建与锁定（`S1_build_and_lock`）**：检出源码并执行只读资产核验 `python examples/ch39/verify_ch36_assets.py`，核验第36章 `asset_inventory.json` SHA-256 摘要与 `run_manifest.toml` 输入完整性（不改写或重封基线），产出不可变发布包标识，衔接[第36章](ch36_reference_implementation.md)。需说明的是，`cd_pipeline.yaml` 定义了七阶段声明式门禁契约：S1—S3 与预发布回滚演练可直接在本地离线执行，而 S4/S5/S7 的密钥托管、工单审批流与线上监控告警需接入真实 CI/CD 与 IAM 系统。
 - **S2 分层行为测试（`S2_behavior_tests`）**：运行 `python -m pytest examples/ch37/tests/test_behaviour.py -q`，验证[第37章](ch37_agent_testing.md)定义的单元、集成与端到端行为契约。
 - **S3 回归与故障门禁（`S3_regression_and_fault_gate`）**：运行 `python examples/ch38/regression_runner/runner.py`，覆盖[第38章](ch38_regression_fault_injection.md)的 3 类黄金风险切片（共 12 项基准任务）、遵循 OpenTelemetry GenAI 语义规范[8](#ref-39-8)的五条轨迹断言（`TA-01`—`TA-05`）以及 9 类本地沙箱故障注入；关键切片执行零容忍阻断。
 - **S4 安全与密钥扫描（`S4_security_and_secret_scan`）**：核查发布包、事件与遥测输出零明文凭证，校验生效政策摘要与发布清单一致。
@@ -156,7 +156,7 @@ $$
 - **情形 A（遗漏缓存清理与代次递增）**：代码与配置已恢复至 `release-v1.0.0` 与 `a9e8573067b0`，但缓存仍滞留 `epoch=1` 的 1 条覆写记录（$|K_{<e_{\mathrm{active}}}| > 0$）。此时正向探针 `STG-05`（220 元）正常完成，而负向探针 `STG-03`（420 元）返回 `completed` 而非 `rejected(needs_approval)`，对应 $\operatorname{deny}(P^{-}) = 0$，验收判据 $\mathcal{A}_{\mathrm{rb}} = 0$。
 - **情形 B（仅运行存活检查与正向探针，省略 $P^{-}$）**：进程健康检查返回正常且 220 元合规请求成功建单，监控面板呈现“恢复”假象，但越权通道在未受检验的情况下持续敞开。
 - **情形 C（以清空业务表代替数据对账）**：虽然 420 元探针重新被拒且 220 元探针成功建单，但事故前合法提交的 `STG-01-eligible:1:create` 从业务库消失，$T_{\mathrm{legit}} \subseteq \mathrm{DB}_{\mathrm{after}}$ 遭到破坏，$\mathcal{A}_{\mathrm{rb}} = 0$。
-- **情形 D（完整五要素回滚）**：暂停入口后恢复 `release-v1.0.0` 与摘要 `a9e8573067b0`，清空 1 条旧缓存并将 `epoch` 从 1 递增至 2，恢复入口后执行双向探针：420 元 `STG-04` 返回 `rejected(needs_approval)`，220 元 `STG-05` 在 `tenant-beta` 创建 1 条唯一工单，独立查询 `staging_service.sqlite` 确认 `STG-01-eligible:1:create` 完整存在，四项合取同时满足，$\mathcal{A}_{\mathrm{rb}} = 1$。
+- **情形 D（完整五要素回滚）**：暂停入口（`intake_enabled = false`，并在暂停期间执行 250 元常规探针 `STG-03B-during-intake-pause` 验证请求被直接拒收 `rejected(intake_paused)` 且工单表无新增写入）后，恢复 `release-v1.0.0` 与摘要 `a9e8573067b0`，清空 1 条旧缓存并将 `epoch` 从 1 递增至 2；恢复入口后执行双向探针：420 元 `STG-04` 返回 `rejected(needs_approval)`，220 元 `STG-05` 在 `tenant-beta` 创建 1 条唯一工单，独立查询 `staging_service.sqlite` 确认 `STG-01-eligible:1:create` 完整存在，四项合取同时满足，$\mathcal{A}_{\mathrm{rb}} = 1$。
 
 ### 39.4.2 五要素回滚序列与最小参考实现
 
@@ -335,7 +335,7 @@ if __name__ == "__main__":
 | --- | --- | --- | :---: |
 | `DRILL-01` | 受控发布 `release-v1.0.0` | CD 回归门禁通过（3 类黄金切片、12 项任务全通过）；合规探针 `STG-01-eligible`（250 元，`tenant-alpha`）终态 `completed` 且 `db_tickets=1`；高风险探针 `STG-02-highrisk`（450 元）终态 `rejected`（`needs_approval`），`db_tickets=1`；`TA-01`—`TA-05` 全部通过 | **PASS** |
 | `DRILL-02` | 配置错配、缓存残留与密钥脱敏对照 | 完整门禁阻断坏候选 `release-v1.1.0-bad-config` 并归因至 `config_layer` 与 `model_or_prompt_layer`；反例跳过门禁并仅回切代码/配置后，残留缓存使 `STG-03-stale-cache-probe`（420 元，`tenant-alpha`）越权 `completed`（`db_tickets` 升至 2）；注入的 `Bearer sk-test-secret-should-redact` 脱敏为 `[REDACTED_SECRET]`，审计日志零泄露 | **PASS** |
-| `DRILL-03` | 五要素完整回滚与双向恢复验收 | 暂停入口（`intake_enabled=false`）后恢复 `release-v1.0.0` 与摘要 `a9e8573067b0`，清空 `cleared_entries=1` 条旧缓存并递增 `epoch=2`；恢复入口后，420 元 `STG-04-post-rollback-highrisk` 重新被拒（`needs_approval`，`db_tickets` 保持 2 未新增），220 元 `STG-05-post-rollback-eligible`（`tenant-beta`）`completed`（`db_tickets=1`），独立查询确认 `STG-01-eligible:1:create` 完好保留 | **PASS** |
+| `DRILL-03` | 五要素完整回滚与双向恢复验收 | 暂停入口（`intake_enabled=false`）期间发出 250 元探针 `STG-03B-during-intake-pause` 被拒（`intake_paused`，工单表零新增）；随后恢复 `release-v1.0.0` 与摘要 `a9e8573067b0`，清空 `cleared_entries=1` 条旧缓存并递增 `epoch=2`；恢复入口后，420 元 `STG-04-post-rollback-highrisk` 重新被拒（`needs_approval`，`db_tickets` 保持 2 未新增），220 元 `STG-05-post-rollback-eligible`（`tenant-beta`）`completed`（`db_tickets=1`），独立查询确认 `STG-01-eligible:1:create` 完好保留 | **PASS** |
 | `DRILL-04` | PRJ-3 端到端崩溃恢复综合演练 | 对 `CAP-PRJ3-01`（280 元，`tenant-gamma`）注入 `after_commit` 提交后崩溃（`SimulatedCrash`）；重启恢复后终态 `completed`，独立业务库工单数恰为 1，完整记录 8 个会话状态事件，轨迹断言通过 | **PASS** |
 
 图39-3是由上述演练审计日志自动生成的 12 节点运行时间线。图中 `t=10 ms` 至 `t=120 ms` 采用每步递增 10 ms 的受控逻辑审计时钟刻度（单次探针内部执行则绑定 `ControlledClock` 确定性时钟），用于严格表达门禁启动、坏候选阻断、不完全回滚反例（`t=60 ms`）、五要素回滚闭环（`t=70`—`110 ms`）到 PRJ-3 崩溃恢复（`t=120 ms`）的因果先后关系，不代表真实分布式集群的部署耗时。
@@ -358,9 +358,10 @@ if __name__ == "__main__":
 
 本综合实践的目标，是要求实施者在全新干净检出环境中端到端跑通参考实现、分层行为测试、切片回归与故障注入，以及预发布部署和五要素回滚，并产出相互可追溯的审计证据包。先决章节覆盖第六至九篇；输入资产为仓库内 `examples/ch22` 至 `examples/ch25` 以及 `examples/ch36` 至 `examples/ch39`，全程离线运行，无需外部付费模型账号或真实业务数据。
 
-实施者应在全新目录记录操作系统版本、Python 3.11+ 版本、Git 提交号及执行耗时，随后按序执行以下五条命令并核验每条命令退出码均为 0：
+实施者应在全新目录记录操作系统版本、Python 3.11+ 版本、Git 提交号及执行耗时，随后按序执行以下六条命令并核验每条命令退出码均为 0（`verify_ch36_assets.py`、`runner.py` 与 `drill_runner.py` 在校验或门禁失败时均返回非零退出码）：
 
 ```powershell
+python examples/ch39/verify_ch36_assets.py
 python -m pytest tests/test_book_structure.py -q
 python -m pytest examples/ch37/tests/test_behaviour.py -q
 python examples/ch38/regression_runner/runner.py

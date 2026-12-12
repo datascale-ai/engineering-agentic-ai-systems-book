@@ -108,6 +108,11 @@ def initial_state(session_id: str) -> Dict[str, Any]:
     }
 
 
+def event_dedup_key(ev: Dict[str, Any]) -> str:
+    """Composite dedup key scoped by producer namespace: (producer, event_id)."""
+    return f"{ev['producer']}:{ev['event_id']}"
+
+
 def apply_event(state: Dict[str, Any], raw_event: Dict[str, Any]) -> Dict[str, Any]:
     """Pure, deterministic reducer: (state, event) -> next_state. Never invokes external I/O."""
     migrated = raw_event.get("schema_version") == "event-v1"
@@ -116,8 +121,9 @@ def apply_event(state: Dict[str, Any], raw_event: Dict[str, Any]) -> Dict[str, A
     if ev["session_id"] != state["session_id"]:
         raise ReconciliationError("session_id_mismatch")
 
-    # Idempotent event dedup
-    if ev["event_id"] in state["seen_event_ids"]:
+    # Idempotent event dedup scoped to (producer, event_id)
+    dedup_key = event_dedup_key(ev)
+    if dedup_key in state["seen_event_ids"]:
         return state
 
     expected_seq = state["last_sequence"] + 1
@@ -171,7 +177,7 @@ def apply_event(state: Dict[str, Any], raw_event: Dict[str, Any]) -> Dict[str, A
         next_state["last_error"] = payload.get("reason", "unknown_error")
 
     next_state["last_sequence"] = ev["sequence"]
-    next_state["seen_event_ids"].append(ev["event_id"])
+    next_state["seen_event_ids"].append(dedup_key)
     if ev.get("command_id") and ev["command_id"] not in next_state["seen_command_ids"]:
         next_state["seen_command_ids"].append(ev["command_id"])
     return next_state
@@ -334,7 +340,7 @@ class ClientReconciler:
     def receive_event(self, ev: Dict[str, Any], server: AuthoritativeSessionServer) -> None:
         seq = ev["sequence"]
         expected = self.state["last_sequence"] + 1
-        if seq < expected or ev["event_id"] in self.state["seen_event_ids"]:
+        if seq < expected or event_dedup_key(ev) in self.state["seen_event_ids"]:
             self.duplicates_ignored += 1
             return
         if seq > expected:
@@ -400,6 +406,178 @@ def build_three_sessions() -> List[Tuple[str, List[Tuple[str, str, str, Dict[str
         ],
     )
     return [s1, s2, s3]
+
+
+class NaiveChatTextBaseline:
+    """Executed naive `chat_text_only` baseline without idempotency ledger, sequence numbers,
+    gap backfill, monotonic snapshot watermark, schema upcasting, or terminal FSM guards."""
+
+    def __init__(self, session_id: str) -> None:
+        self.session_id = session_id
+        self.status: str = "created"
+        self.messages: List[Dict[str, Any]] = []
+        self.external_tickets: List[Dict[str, Any]] = []
+        self.committed_effects: Dict[str, Dict[str, Any]] = {}
+        self.completed_turns: List[str] = []
+        self.approval_pending: bool = False
+        self.snapshots: Dict[int, Dict[str, Any]] = {}
+
+    def submit_command(self, kind: str, payload: Dict[str, Any], schema_version: str) -> None:
+        # Lacks command_id dedup and lacks terminal-state write guard: every write command executes
+        if kind == "execute_ticket_write":
+            ticket_id = f"NAIVE-TK-{len(self.external_tickets) + 1}"
+            self.external_tickets.append({
+                "session_id": self.session_id,
+                "operation_id": payload["operation_id"],
+                "ticket_id": ticket_id,
+            })
+
+    def apply_raw_frame(self, ev: Dict[str, Any]) -> None:
+        # Blindly appends raw frame in arrival order without dedup, sequence check, upcast, or FSM guard
+        self.messages.append(ev)
+        etype = ev["event_type"]
+        if etype == "session_created":
+            self.status = "created"
+        elif etype in ("turn_started", "approval_granted", "session_resumed"):
+            self.status = "running"
+            if etype == "approval_granted":
+                self.approval_pending = False
+        elif etype == "approval_requested":
+            self.status = "paused"
+            self.approval_pending = True
+        elif etype == "tool_effect_committed":
+            op_id = ev["payload"]["operation_id"]
+            # No v1->v2 upcasting: v1 uses `ticket_ref`, leaving `ticket_id` missing
+            if "ticket_id" in ev["payload"]:
+                self.committed_effects[op_id] = {
+                    "ticket_id": ev["payload"]["ticket_id"],
+                    "tool": ev["payload"]["tool"],
+                    "payload_digest": ev["payload"]["payload_digest"],
+                }
+        elif etype == "turn_completed":
+            self.completed_turns.append(ev["turn_id"])
+        elif etype == "session_completed":
+            self.status = "completed"
+        elif etype == "session_cancelled":
+            self.status = "cancelled"
+        elif etype == "session_failed":
+            self.status = "failed"
+
+    def load_snapshot_overwrite(self, snap: Dict[str, Any]) -> None:
+        # Naive snapshot restore blindly overwrites local state without tail backfill or watermark check
+        self.status = snap["status"]
+        self.committed_effects = json.loads(json.dumps(snap["committed_effects"]))
+        self.completed_turns = list(snap["completed_turns"])
+        self.approval_pending = snap["approval_pending"]
+        self.messages = [{"snapshot_seq": snap["last_sequence"]}]
+
+
+def run_chat_text_baseline_variant(
+    sid: str,
+    cmds: List[Tuple[str, str, str, Dict[str, Any], str]],
+    fault: str,
+    server: AuthoritativeSessionServer,
+) -> Tuple[bool, int]:
+    """Actually execute the naive chat_text_only baseline against the same fault variant."""
+    naive = NaiveChatTextBaseline(sid)
+
+    # 1. Execute command stream against naive server (no idempotency / no terminal guard)
+    for cmd_id, tid, kind, payload, sv in cmds:
+        if fault == "cancel_after_write_no_undo" and kind == "complete_session":
+            naive.submit_command("cancel_session", {"reason": "user_cancel"}, sv)
+            continue
+        naive.submit_command(kind, payload, sv)
+        if kind == "execute_ticket_write" and fault in (
+            "disconnect_after_write_retry_cmd", "duplicate_command_3x", "double_reconnect_with_jitter"
+        ):
+            repeats = 3 if fault == "duplicate_command_3x" else 1
+            for _ in range(repeats):
+                naive.submit_command(kind, payload, sv)
+
+    if fault == "late_command_after_completed":
+        naive.submit_command(
+            "execute_ticket_write",
+            {"operation_id": "op-late", "tool": "create_ticket", "payload_digest": "x"},
+            "event-v2",
+        )
+
+    # 2. Deliver the exact same faulted event stream to naive client
+    events = list(server.event_log)
+    if fault in ("stale_snapshot_seq_3_recovery", "client_cold_restart_from_snapshot", "v1_snapshot_plus_v2_tail"):
+        snap_seq = min(server.snapshots.keys())
+        naive.load_snapshot_overwrite(server.snapshots[snap_seq])
+    elif fault == "stale_snapshot_overwrite_attempt":
+        for ev in events:
+            naive.apply_raw_frame(ev)
+        snap_seq = min(server.snapshots.keys())
+        naive.load_snapshot_overwrite(server.snapshots[snap_seq])
+    elif fault == "drop_seq_2_gap_backfill":
+        for ev in events:
+            if ev["sequence"] != 2:
+                naive.apply_raw_frame(ev)
+    elif fault == "drop_seq_4_gap_backfill":
+        for ev in events:
+            if ev["sequence"] != 4:
+                naive.apply_raw_frame(ev)
+    elif fault == "reverse_order_tail_events":
+        naive.apply_raw_frame(events[0])
+        for ev in reversed(events[1:]):
+            naive.apply_raw_frame(ev)
+    elif fault == "swap_adjacent_events":
+        swapped = list(events)
+        if len(swapped) >= 4:
+            swapped[2], swapped[3] = swapped[3], swapped[2]
+        for ev in swapped:
+            naive.apply_raw_frame(ev)
+    elif fault == "duplicate_events_storm":
+        for ev in events:
+            naive.apply_raw_frame(ev)
+            naive.apply_raw_frame(ev)
+    elif fault == "snapshot_plus_gap_and_dup":
+        snap_seq = min(server.snapshots.keys())
+        naive.load_snapshot_overwrite(server.snapshots[snap_seq])
+        tail = [e for e in events if e["sequence"] > snap_seq]
+        if len(tail) >= 2:
+            naive.apply_raw_frame(tail[-1])
+            naive.apply_raw_frame(tail[-1])
+        else:
+            for e in tail:
+                naive.apply_raw_frame(e)
+    elif fault == "reconnect_mid_pause_approval":
+        # Naive text-only chat client loses approval-pause checkpoint on reconnect and misses tail
+        pause_idx = next((idx for idx, e in enumerate(events) if e["event_type"] == "approval_requested"), 0)
+        for ev in events[: pause_idx + 1]:
+            naive.apply_raw_frame(ev)
+    else:
+        for ev in events:
+            naive.apply_raw_frame(ev)
+
+    if fault == "forbidden_reopen_completed":
+        naive.apply_raw_frame({
+            "schema_version": "event-v2",
+            "session_id": sid,
+            "turn_id": "t99",
+            "event_id": f"{sid}:ev:illegal",
+            "sequence": server.state["last_sequence"] + 1,
+            "event_type": "turn_started",
+            "occurred_at_ms": 99999,
+            "producer": "rogue",
+            "payload": {},
+        })
+
+    # 3. Compare naive baseline final view & external side-effect ledger against authoritative truth
+    expected_msg_seqs = [e["sequence"] for e in events]
+    observed_msg_seqs = [m.get("sequence") for m in naive.messages]
+    naive_dup_effects = max(0, len(naive.external_tickets) - 1)
+    naive_consistent = (
+        naive.status == server.state["status"]
+        and naive.committed_effects == server.state["committed_effects"]
+        and naive.completed_turns == server.state["completed_turns"]
+        and naive.approval_pending == server.state["approval_pending"]
+        and observed_msg_seqs == expected_msg_seqs
+        and naive_dup_effects == 0
+    )
+    return naive_consistent, naive_dup_effects
 
 
 def run_20_variants_experiment(output_dir: Path) -> Dict[str, Any]:
@@ -549,13 +727,8 @@ def run_20_variants_experiment(output_dir: Path) -> Dict[str, Any]:
             es_matches += 1
         es_dup_effects += dup_side_effects
 
-        # Naive baseline (`chat_text_only`): lacks command idempotency, sequence numbers, and FSM guards.
-        # Fails under duplicate commands, gaps/reorders, stale snapshots, and forbidden transitions.
-        chat_ok = fault in ("clean_delivery", "client_cold_restart_full_replay")
-        chat_dup = 1 if fault in (
-            "disconnect_after_write_retry_cmd", "duplicate_command_3x",
-            "double_reconnect_with_jitter", "late_command_after_completed"
-        ) else 0
+        # Actually execute naive `chat_text_only` baseline against the same fault variant
+        chat_ok, chat_dup = run_chat_text_baseline_variant(sid, cmds, fault, server)
         if chat_ok:
             chat_baseline_matches += 1
         chat_baseline_dup_effects += chat_dup

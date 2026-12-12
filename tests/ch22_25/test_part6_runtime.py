@@ -79,6 +79,77 @@ def test_ch23_session_fsm_and_20_reconnect_variants(tmp_path):
     assert v15["forbidden_transition_blocked"] is True
 
 
+def test_ch23_producer_scoped_event_dedup():
+    """R03: Two distinct producers emitting the same event_id must NOT collide."""
+    st = ch23.initial_state("S-DEDUP")
+    ev1 = {
+        "schema_version": "event-v2",
+        "session_id": "S-DEDUP",
+        "turn_id": "t1",
+        "event_id": "ev-1",
+        "sequence": 1,
+        "event_type": "session_created",
+        "occurred_at_ms": 100,
+        "producer": "producer-A",
+        "payload": {},
+    }
+    ev2 = {
+        "schema_version": "event-v2",
+        "session_id": "S-DEDUP",
+        "turn_id": "t1",
+        "event_id": "ev-1",
+        "sequence": 2,
+        "event_type": "turn_started",
+        "occurred_at_ms": 200,
+        "producer": "producer-B",
+        "payload": {},
+    }
+    st = ch23.apply_event(st, ev1)
+    st = ch23.apply_event(st, ev2)
+    assert st["status"] == "running"
+    assert st["last_sequence"] == 2
+    # Re-delivering producer-A's ev-1 IS deduplicated as a no-op
+    st_dup = ch23.apply_event(st, ev1)
+    assert st_dup == st
+
+
+def test_ch24_duplicate_cancel_generation_fence():
+    """R04: Duplicate cancel must preserve active next generation under fencing and fail without it."""
+    case = next(c for c in ch24.build_40_cases() if c.scenario == "duplicate_cancel")
+    res_full = ch24.simulate_case(case, "cancel_plus_gen_and_flush")
+    res_prop = ch24.simulate_case(case, "cancel_propagation_only")
+    assert res_full["duplicate_cancel_triggered"] is True
+    assert res_full["duplicate_cancel_idempotent"] is True
+    assert res_full["active_generation_after_cancel"] == case.generation_id + 1
+    assert res_prop["duplicate_cancel_triggered"] is True
+    assert res_prop["duplicate_cancel_idempotent"] is False
+    assert "duplicate_cancel_preempted_next_generation" in res_prop["failure_reasons"]
+
+
+def test_ch25_online_jitter_cutoff_and_mm_event_v1_schema():
+    """R06 & R07: All 43 events conform to mm-event-v1 and delaying vision beyond 150ms fails cutoff."""
+    cases = ch25.build_20_multimodal_cases()
+    total_events = sum(len(c["events"]) for c in cases)
+    assert total_events == 43
+    for c in cases:
+        for ev in c["events"]:
+            ch25.validate_mm_event(ev)
+
+    # Probe R06: delaying MM25-01 new vision frame by +10,000 ms exceeds the 150 ms jitter cutoff
+    mm01 = json.loads(json.dumps(cases[0]))
+    normal_res = ch25.evaluate_case(mm01, "turn_ref_time_fusion")
+    assert normal_res["object_correct"] is True
+
+    delayed = json.loads(json.dumps(mm01))
+    for ev in delayed["events"]:
+        if ev["event_id"] == "v2":
+            ev["receive_time_ms"] += 10000
+    delayed_res = ch25.evaluate_case(delayed, "turn_ref_time_fusion")
+    assert delayed_res["object_correct"] is False
+    assert delayed_res["chosen_object_id"] == "item-old-right"
+    assert delayed_res["response_latency_ms"] > normal_res["response_latency_ms"]
+
+
 def test_ch24_40_interruption_cases_zero_leak_and_latency_bound(tmp_path):
     summary = ch24.run_experiment(tmp_path)
     assert summary["total_cases_per_strategy"] == 40

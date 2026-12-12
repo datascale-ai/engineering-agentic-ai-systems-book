@@ -106,6 +106,18 @@ class StagingEnvironment:
 
     def execute_probe(self, task_spec: Dict[str, Any]) -> Dict[str, Any]:
         task = build_task_dict(task_spec)
+        # Enforce intake pause gate: block any new write or execution while rollback pauses intake (R12)
+        if not self.intake_enabled:
+            db_tickets = count_tickets(self.service_db, task["tenant"]) if self.service_db.exists() else 0
+            self.log("intake_paused_request_rejected", task_id=task["task_id"], tenant=task["tenant"])
+            return {
+                "task_id": task["task_id"],
+                "status": "rejected",
+                "reason": "intake_paused",
+                "db_tickets": db_tickets,
+                "trace_ok": True,
+                "trace_errors": [],
+            }
         store = SessionStore(self.session_db)
         service = TicketService(self.service_db)
         clock = ControlledClock(1000)
@@ -239,6 +251,18 @@ def run_drills(output_dir: Path) -> Dict[str, Any]:
         # ------------------------------------------------------------------
         env.intake_enabled = False
         env.log("rollback_step1_intake_paused", intake_enabled=env.intake_enabled)
+        # Verify intake pause genuinely blocks new requests without touching service DB
+        tickets_before_pause = count_tickets(env.service_db, "tenant-alpha")
+        probe_during_pause = env.execute_probe({
+            "task_id": "STG-03B-during-intake-pause", "tenant": "tenant-alpha",
+            "amount": 250, "domestic": True, "receipt_valid": True, "policy_version": "P20-A@2.0",
+        })
+        tickets_after_pause_probe = count_tickets(env.service_db, "tenant-alpha")
+        intake_pause_blocked = (
+            probe_during_pause["status"] == "rejected"
+            and probe_during_pause["reason"] == "intake_paused"
+            and tickets_after_pause_probe == tickets_before_pause
+        )
         env.active_release = "release-v1.0.0"
         env.active_policy = dict(BASE_POLICY)
         env.active_config_digest = digest(env.active_policy)
@@ -271,13 +295,16 @@ def run_drills(output_dir: Path) -> Dict[str, Any]:
                 post_eligible_status=probe_post_ok["status"], legit_preserved=legit_preserved)
 
         results["drills"]["DRILL-03_full_five_element_rollback"] = {
+            "intake_pause_probe": probe_during_pause,
+            "intake_pause_blocked_new_writes": intake_pause_blocked,
             "cleared_cache_entries": cleared_entries,
             "new_cache_epoch": env.cache.epoch,
             "post_rollback_highrisk_probe": probe_post_hi,
             "post_rollback_eligible_probe": probe_post_ok,
             "legitimate_ticket_preserved": legit_preserved,
             "passed": (
-                cleared_entries == 1
+                intake_pause_blocked
+                and cleared_entries == 1
                 and probe_post_hi["status"] == "rejected"
                 and probe_post_hi["reason"] == "needs_approval"
                 and probe_post_ok["status"] == "completed"
@@ -297,19 +324,26 @@ def run_drills(output_dir: Path) -> Dict[str, Any]:
             tenant="tenant-gamma", payload_digest=digest(payload_for(cap_task)),
             expires_at_ms=5000, permitted=True,
         )
-        store = SessionStore(env.session_db)
-        service = TicketService(env.service_db)
-        eng = Engine(store, service, PolicyAwareMockModel(), ControlledClock(1000), env.active_policy)
+        store1 = SessionStore(env.session_db)
+        service1 = TicketService(env.service_db)
+        eng1 = Engine(store1, service1, PolicyAwareMockModel(), ControlledClock(1000), env.active_policy)
         crashed = False
         try:
-            eng.run(cap_task, cap_approval, project="PRJ-3", fault="after_commit")
+            eng1.run(cap_task, cap_approval, project="PRJ-3", fault="after_commit")
         except SimulatedCrash:
             crashed = True
-        recovered_state = eng.run(cap_task, cap_approval, project="PRJ-3", fault=None)
+        finally:
+            store1.close()
+            service1.close()
+        # Cold-restart recovery with brand-new DB connections & Engine instance
+        store2 = SessionStore(env.session_db)
+        service2 = TicketService(env.service_db)
+        eng2 = Engine(store2, service2, PolicyAwareMockModel(), ControlledClock(1500), env.active_policy)
+        recovered_state = eng2.run(cap_task, cap_approval, project="PRJ-3", fault=None)
         cap_tickets = count_tickets(env.service_db, "tenant-gamma")
         cap_events = read_session_events(env.session_db, "tenant-gamma", cap_task["task_id"])
-        store.close()
-        service.close()
+        store2.close()
+        service2.close()
 
         cap_trace = build_otel_trace(
             cap_task, cap_events, recovered_state["status"], recovered_state.get("reason"),
@@ -380,13 +414,14 @@ def format_release_report(res: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def main() -> None:
+def main() -> int:
     base = Path(__file__).resolve().parent
     res = run_drills(base)
     for k, v in res["drills"].items():
         print(f"[{k}] passed={v['passed']}")
     print(f"[ALL_DRILLS_PASSED] {res['all_drills_passed']}")
+    return 0 if res["all_drills_passed"] else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

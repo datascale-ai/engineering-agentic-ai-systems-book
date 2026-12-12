@@ -57,9 +57,43 @@ def test_ch39_four_staging_drills_and_five_element_rollback(tmp_path):
     assert d2["incomplete_rollback_exposed_stale_cache_bug"] is True
     assert d2["secret_leaked_in_audit_log"] is False
     d3 = res["drills"]["DRILL-03_full_five_element_rollback"]
+    assert d3["intake_pause_blocked_new_writes"] is True
+    assert d3["intake_pause_probe"]["status"] == "rejected"
+    assert d3["intake_pause_probe"]["reason"] == "intake_paused"
     assert d3["cleared_cache_entries"] == 1
     assert d3["post_rollback_highrisk_probe"]["status"] == "rejected"
     assert d3["legitimate_ticket_preserved"] is True
+
+
+def test_ch38_ch39_gate_exit_verdict_and_s1_readonly_verify(tmp_path):
+    """R08, R11, R12: Verify non-zero fail verdicts, S1 read-only verifier, and intake pause gate."""
+    import verify_ch36_assets as s1_verify  # noqa: E402
+
+    # R11: S1 read-only asset verifier succeeds on sealed Ch36 baseline
+    vrep = s1_verify.verify_ch36_readonly()
+    assert vrep["verified"] is True
+    assert vrep["asset_count"] >= 1
+
+    # R08: Failure verdict detection rejects baseline failure or unrecovered fault
+    assert ch38.evaluate_suite_verdict({
+        "candidates": {"baseline-v1": {"gate_passed": False}},
+        "fault_injections": [{"recovered": True}],
+    }) is False
+    assert ch38.evaluate_suite_verdict({
+        "candidates": {"baseline-v1": {"gate_passed": True}},
+        "fault_injections": [{"recovered": False}],
+    }) is False
+
+    # R12: StagingEnvironment blocks new writes when intake_enabled=False
+    env = ch39.StagingEnvironment(tmp_path)
+    env.intake_enabled = False
+    blocked = env.execute_probe({
+        "task_id": "PAUSE-NEG-01", "tenant": "tenant-alpha",
+        "amount": 250, "domestic": True, "receipt_valid": True, "policy_version": "P20-A@2.0",
+    })
+    assert blocked["status"] == "rejected"
+    assert blocked["reason"] == "intake_paused"
+    assert blocked["db_tickets"] == 0
 
 
 def test_part9_figures_and_f_markdown_links_resolve():

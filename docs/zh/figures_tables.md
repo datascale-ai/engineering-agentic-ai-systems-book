@@ -340,7 +340,7 @@
 | [表25-2](part6/ch25_multimodal_realtime.md#tab-25-2) | 播报期重叠声音与跨模态抢占的判定分流 |
 | [表25-3](part6/ch25_multimodal_realtime.md#tab-25-3) | 多模态失模态优雅降级与恢复矩阵 |
 | [表25-4](part6/ch25_multimodal_realtime.md#tab-25-4) | 第25.5节 20 项多模态合成用例构成与两类协调策略规则对照 |
-| [表25-5](part6/ch25_multimodal_realtime.md#tab-25-5) | 20 项多模态错位对照模拟的总体与分类别测量结果 |
+| [表25-5](part6/ch25_multimodal_realtime.md#tab-25-5) | 20 项多模态错位对照模拟的总体与分类别测量结果（全部 43 条事件符合 `mm-event-v1`） |
 | [表25-6](part6/ch25_multimodal_realtime.md#tab-25-6) | 多模态实时协调的架构模式及其适用条件 |
 | [表25-7](part6/ch25_multimodal_realtime.md#tab-25-7) | 多模态服务目标、协调机制与验证输入 |
 | [表25-8](part6/ch25_multimodal_realtime.md#tab-25-8) | 常见多模态运行信号及定位路径 |

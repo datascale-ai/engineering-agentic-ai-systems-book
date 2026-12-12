@@ -6,8 +6,10 @@ chat-completions streaming endpoint (e.g., `gpt-6.2-astra`) using only Python st
 - Real bounded `asyncio.Queue` (cap=16, HWM=12, LWM=4) feeding a rate-mismatched slow consumer
 - Mid-stream interruption triggered dynamically once 12 live SSE content chunks have arrived
 - Compares 3 strategies (`ui_only_stop`, `cancel_propagation_only`, `cancel_plus_gen_and_flush`)
-  on real producer socket close latency, wasted post-stop SSE chunks, visible stop latency,
-  stale chunks rendered/dropped, and late async tool callback isolation.
+  on client-side SSE reader exit & TLS socket teardown latency (`producer_stop_ms`), wasted
+  post-stop SSE chunks, visible stop latency, stale chunks rendered/dropped, and late async
+  tool callback isolation. Note: `producer_stop_ms` measures local reader exit and TLS socket
+  close completion, NOT confirmed server-side GPU inference or billing termination.
 
 Privacy & CI policy:
 - Credentials and endpoint URL are read strictly from environment variables:
@@ -209,11 +211,11 @@ async def run_live_trial(
             if not conn_box["abort_flag"]:
                 raise
         finally:
-            t3_prod_stop = time.perf_counter()
             try:
                 conn.close()
             except Exception:
                 pass
+            t3_prod_stop = time.perf_counter()
             loop.call_soon_threadsafe(interrupt_ready.set)
             asyncio.run_coroutine_threadsafe(queue.put({"eof": True}), loop)
 
