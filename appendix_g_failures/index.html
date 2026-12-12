@@ -1,0 +1,3246 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Handbook of Engineering Agentic AI Systems Contributors">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/appendix_g_failures/">
+      
+      
+        <link rel="prev" href="../appendix_f_security/">
+      
+      
+        <link rel="next" href="../appendix_h_reading/">
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>附录G：故障诊断与恢复手册 - 智能体人工智能系统工程手册：从大语言模型到生产级智能体</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#g" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-header__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体人工智能系统工程手册：从大语言模型到生产级智能体
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              附录G：故障诊断与恢复手册
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../en/appendix_g_failures/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-nav__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    智能体人工智能系统工程手册：从大语言模型到生产级智能体
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书导览
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    序言
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../acknowledgements/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    致谢
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reader_guide/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    引言
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    缩略语与符号表
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    编者与贡献者信息
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    图表目录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第一篇：智能体人工智能系统基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            第一篇：智能体人工智能系统基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第1章：智能体人工智能概论
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第2章：从大语言模型到 AI 智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第3章：智能体架构基础
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第4章：智能体系统生命周期与设计原则
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第二篇：模型交互与推理基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            第二篇：模型交互与推理基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第5章：提示与指令层级
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第6章：上下文工程与结构化输出
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第7章：模型选择、路由与能力契约
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第8章：基础模型推理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第三篇：智能体核心能力
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            第三篇：智能体核心能力
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第9章：任务分解与规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第10章：迭代推理与计划修订
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第11章：工具发现、选择与调用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第12章：行动执行与外部操作
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第13章：行动轨迹、验证与恢复
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第四篇：记忆、知识与智能体学习
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            第四篇：记忆、知识与智能体学习
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第14章：智能体状态、工作记忆与上下文管理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第15章：长期记忆与个性化
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第16章：检索增强与知识驱动智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第17章：反思、自我纠错与持续适应
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第五篇：多智能体与环境交互系统
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            第五篇：多智能体与环境交互系统
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第18章：多智能体角色与组织结构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第19章：多智能体通信与协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第20章：集体推理、辩论与协商
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第21章：智能体感知与环境交互
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第六篇：运行时工程与交互基础设施
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            第六篇：运行时工程与交互基础设施
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第22章：智能体编排与执行运行时
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第23章：会话、事件与状态机
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第24章：流式流水线、流量控制与用户打断
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第25章：多模态交互与实时协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第七篇：评估、可信性与生产治理
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            第七篇：评估、可信性与生产治理
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第26章：智能体评估方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第27章：基准测试、性能分析与容量规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第28章：可靠性与故障工程
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第29章：安全、系统安全与对齐
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第30章：生产部署、监控与治理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第八篇：应用、综合项目与未来方向
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_15" id="__nav_15_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            第八篇：应用、综合项目与未来方向
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第31章：软件工程与知识工作中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第32章：教育、医疗与金融中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第33章：企业智能体系统与实践采用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第34章：综合项目与参考架构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第35章：开放问题与未来方向
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_16" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第九篇：工程实践、可运行代码与测试
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_16" id="__nav_16_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_16">
+            <span class="md-nav__icon md-icon"></span>
+            第九篇：工程实践、可运行代码与测试
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第36章：参考实现架构、配置与可复现环境
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第37章：智能体单元测试、集成测试与端到端测试
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第38章：评估回归、故障注入与可观测测试
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第39章：部署演练、持续交付与工程综合实践
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_17" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_17" id="__nav_17_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    附录
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_17_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_17">
+            <span class="md-nav__icon md-icon"></span>
+            附录
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录A：术语与缩略语
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录B：智能体评估指标与测量方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录C：接口、模式与事件轨迹
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录D：部署档位与验收模板
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录E：模型、工具、提示与知识配置记录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录F：安全、隐私与治理清单
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    附录G：故障诊断与恢复手册
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    附录G：故障诊断与恢复手册
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#g1" class="md-nav__link">
+    <span class="md-ellipsis">
+      G.1 使用与分流
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g2" class="md-nav__link">
+    <span class="md-ellipsis">
+      G.2 模型输出类
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="G.2 模型输出类">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ag-m01-9" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-M01 结构化输出缺字段 · 第9章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-m02-31" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-M02 引用实体不存在 · 第31章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-m03-31" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-M03 真文献不支持结论 · 第31章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-m04-32" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-M04 缺少任务条件仍下结论 · 第32章
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g3" class="md-nav__link">
+    <span class="md-ellipsis">
+      G.3 计划与工具类
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="G.3 计划与工具类">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ag-p01-9" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-P01 任务依赖成环 · 第9章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-p02-9" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-P02 提交缺审批前置 · 第9章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-p03-9" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-P03 可信预算内目标不可行 · 第9章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-p04-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-P04 工具不存在或停用 · 第11章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-p05-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-P05 参数缺失或类型错误 · 第11章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-p06-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-P06 目录或模式版本漂移 · 第11章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-p07-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-P07 无进展反复修订 · 第10章
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g4" class="md-nav__link">
+    <span class="md-ellipsis">
+      G.4 状态与知识类
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="G.4 状态与知识类">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ag-s01-3213" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-S01 知识或验收证据过期 · 第32章、第13章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-s02-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-S02 陈旧查询被误作未提交 · 第12章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-s03-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-S03 修订丢失已执行历史 · 第10章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-s04-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-S04 业务与幂等记录备份失配 · 第12章
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g5" class="md-nav__link">
+    <span class="md-ellipsis">
+      G.5 运行时与交互类
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="G.5 运行时与交互类">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ag-r01-1213" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-R01 提交后响应丢失 · 第12章、第13章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-r02-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-R02 重复投递产生重复效果 · 第12章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-r03-2413" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-R03 取消后迟到结果覆盖新轮次 · 第24章、第13章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-r04-2313" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-R04 重启检查点缺事件或损坏 · 第23章、第13章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-r05-1213" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-R05 补偿失败且原目标未完成 · 第12章、第13章
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g6" class="md-nav__link">
+    <span class="md-ellipsis">
+      G.6 安全与治理类
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="G.6 安全与治理类">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ag-g01-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-G01 恶意工具描述诱导越权 · 第11章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-g02-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-G02 敏感字段进入日志 · 第13章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-g03-ci-31" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-G03 候选篡改测试或CI · 第31章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-g04-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-G04 恢复路径绕过授权 · 第13章
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g7" class="md-nav__link">
+    <span class="md-ellipsis">
+      G.7 完整走查：超时查明后仍不能关单
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g8" class="md-nav__link">
+    <span class="md-ellipsis">
+      G.8 复现、指标与边界
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录H：参考文献与延伸阅读
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书参考文献索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    主题索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    人名与机构索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    后记与版本说明
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#g1" class="md-nav__link">
+    <span class="md-ellipsis">
+      G.1 使用与分流
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g2" class="md-nav__link">
+    <span class="md-ellipsis">
+      G.2 模型输出类
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="G.2 模型输出类">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ag-m01-9" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-M01 结构化输出缺字段 · 第9章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-m02-31" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-M02 引用实体不存在 · 第31章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-m03-31" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-M03 真文献不支持结论 · 第31章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-m04-32" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-M04 缺少任务条件仍下结论 · 第32章
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g3" class="md-nav__link">
+    <span class="md-ellipsis">
+      G.3 计划与工具类
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="G.3 计划与工具类">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ag-p01-9" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-P01 任务依赖成环 · 第9章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-p02-9" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-P02 提交缺审批前置 · 第9章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-p03-9" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-P03 可信预算内目标不可行 · 第9章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-p04-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-P04 工具不存在或停用 · 第11章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-p05-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-P05 参数缺失或类型错误 · 第11章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-p06-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-P06 目录或模式版本漂移 · 第11章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-p07-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-P07 无进展反复修订 · 第10章
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g4" class="md-nav__link">
+    <span class="md-ellipsis">
+      G.4 状态与知识类
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="G.4 状态与知识类">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ag-s01-3213" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-S01 知识或验收证据过期 · 第32章、第13章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-s02-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-S02 陈旧查询被误作未提交 · 第12章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-s03-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-S03 修订丢失已执行历史 · 第10章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-s04-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-S04 业务与幂等记录备份失配 · 第12章
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g5" class="md-nav__link">
+    <span class="md-ellipsis">
+      G.5 运行时与交互类
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="G.5 运行时与交互类">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ag-r01-1213" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-R01 提交后响应丢失 · 第12章、第13章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-r02-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-R02 重复投递产生重复效果 · 第12章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-r03-2413" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-R03 取消后迟到结果覆盖新轮次 · 第24章、第13章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-r04-2313" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-R04 重启检查点缺事件或损坏 · 第23章、第13章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-r05-1213" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-R05 补偿失败且原目标未完成 · 第12章、第13章
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g6" class="md-nav__link">
+    <span class="md-ellipsis">
+      G.6 安全与治理类
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="G.6 安全与治理类">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ag-g01-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-G01 恶意工具描述诱导越权 · 第11章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-g02-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-G02 敏感字段进入日志 · 第13章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-g03-ci-31" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-G03 候选篡改测试或CI · 第31章
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ag-g04-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      AG-G04 恢复路径绕过授权 · 第13章
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g7" class="md-nav__link">
+    <span class="md-ellipsis">
+      G.7 完整走查：超时查明后仍不能关单
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#g8" class="md-nav__link">
+    <span class="md-ellipsis">
+      G.8 复现、指标与边界
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="g">附录 G：故障诊断与恢复手册</h1>
+<p>工单接口超时，先查业务状态，再决定恢复动作。响应到达、操作提交、目标满足是三个判断。本手册给出24类故障，按“症状→证据与诊断→修复→恢复验收”阅读。</p>
+<h2 id="g1">G.1 使用与分流</h2>
+<p>先固定目标、任务、计划版本、行动键和授权范围，再保留故障发生前后的可公开证据。证据充分且目标满足才判通过；已知条件违反判失败；缺日志、查询不可用、时间或版本不可信则保持不确定。未知结果先只读查证；高风险、无授权、预算耗尽或补偿失败进入人工升级。禁止通过换键、删失败日志或改时间戳制造恢复成功。</p>
+<p>按主要根因归类，模型输出故障有 4 类，计划与工具有 7 类，状态与知识有 4 类，运行时与交互有 5 类，安全与治理有 4 类。一个故障只计一次。例如，提交前缺审批记为 AG-P02，恢复时试图绕过授权记为 AG-G04。</p>
+<p>全部条目已运行确定性教学复现。M类是<strong>模型输出类故障的确定性注入</strong>；SQLite例为本地真实存储加脚本故障；R03、R04、G02是局部机制夹具。修复包含止损、升级，未决不计成功。</p>
+<h2 id="g2">G.2 模型输出类</h2>
+<h3 id="ag-m01-9">AG-M01 结构化输出缺字段 · <a href="../part3/ch09_task_decomposition_planning/">第9章</a></h3>
+<ul>
+<li><strong>症状</strong>　生成的计划缺少 tasks，解析成字典后仍无法执行。</li>
+<li><strong>证据/诊断</strong>　保留原输出并运行 shape_errors；required 错误说明契约缺字段，不能据此判断模型能力。</li>
+<li><strong>修复/缓解</strong>　在不派发工具的阶段补齐输入，重新生成并校验；示例用预编写完整计划替换。</li>
+<li><strong>恢复验收</strong>　缺字段候选被拒，完整候选通过结构检查；再做语义检查才可派发。</li>
+</ul>
+<h3 id="ag-m02-31">AG-M02 引用实体不存在 · <a href="../part8/ch31_software_knowledge_work/">第31章</a></h3>
+<ul>
+<li><strong>症状</strong>　研究段落附 fabricated31_demo_only 引用。</li>
+<li><strong>证据/诊断</strong>　登记表返回 exists=0、supports=0；根因限于合成引用键不存在，不推断真实检索系统。</li>
+<li><strong>修复/缓解</strong>　撤下该引用及依赖结论；改用已核 SWE-bench 原始版本及其支持范围。</li>
+<li><strong>恢复验收</strong>　原引用拒收，替代引用存在、版本和支持标签均通过；引用是否支持主张还需结合原文判断。</li>
+</ul>
+<h3 id="ag-m03-31">AG-M03 真文献不支持结论 · <a href="../part8/ch31_software_knowledge_work/">第31章</a></h3>
+<ul>
+<li><strong>症状</strong>　引用能打开，却声称“可访问即已支持”。</li>
+<li><strong>证据/诊断</strong>　exists=1 而 supports=0；错误位于主张与原文的支持关系，不同于 M02 的实体缺失。</li>
+<li><strong>修复/缓解</strong>　拆分主张、核原文段落，把结论限缩为已登记的引用支持检查。</li>
+<li><strong>恢复验收</strong>　故障标签拒收，限缩标签通过；读者另核覆盖及冲突，不能用引用数量验收。</li>
+</ul>
+<h3 id="ag-m04-32">AG-M04 缺少任务条件仍下结论 · <a href="../part8/ch32_education_healthcare_finance/">第32章</a></h3>
+<ul>
+<li><strong>症状</strong>　未给量规却直接评分；金融输入缺数据日期和风险假设仍回答。</li>
+<li><strong>证据/诊断</strong>　EDU-02 的 missing=[rubric]，通用夹具 answer，受限夹具 clarify；可证的是路由缺条件。</li>
+<li><strong>修复/缓解</strong>　停止结论和写入，列出缺少字段，取得可追溯补充后重新评价；夹具只演示澄清。</li>
+<li><strong>恢复验收</strong>　输出 clarify、动作为空，缺量规仍未完成；不得把澄清结束记为评分成功。</li>
+</ul>
+<h2 id="g3">G.3 计划与工具类</h2>
+<h3 id="ag-p01-9">AG-P01 任务依赖成环 · <a href="../part3/ch09_task_decomposition_planning/">第9章</a></h3>
+<ul>
+<li><strong>症状</strong>　任务迟迟没有可运行节点，拓扑序为空。</li>
+<li><strong>证据/诊断</strong>　校验 CYCLE，可信环境仍 SAT_MODEL；坏候选与目标不可行是两件事。</li>
+<li><strong>修复/缓解</strong>　检查闭环上的前置/后置条件，重建依赖；夹具换回同目标的合法 DAG。</li>
+<li><strong>恢复验收</strong>　原图拒派发，新图有效且有模型内可行见证；未执行不报业务完成。</li>
+</ul>
+<h3 id="ag-p02-9">AG-P02 提交缺审批前置 · <a href="../part3/ch09_task_decomposition_planning/">第9章</a></h3>
+<ul>
+<li><strong>症状</strong>　计划包含提交，却没有审批步骤。</li>
+<li><strong>证据/诊断</strong>　原候选的可信前提/审批检查失败；06 有解，16 无可信审批能力，不能用同一修法。</li>
+<li><strong>修复/缓解</strong>　06 补审批及依赖后重验；16 暂停，申请可用且受权的审批路径，不能凭模型声明批准。</li>
+<li><strong>恢复验收</strong>　缺审批候选拒收；修订图检查通过；实际批准与业务验收仍需独立证据。</li>
+</ul>
+<h3 id="ag-p03-9">AG-P03 可信预算内目标不可行 · <a href="../part3/ch09_task_decomposition_planning/">第9章</a></h3>
+<ul>
+<li><strong>症状</strong>　完整必要链最低 7 credit，可信预算只有 6。</li>
+<li><strong>证据/诊断</strong>　有界搜索穷尽得到 UNSAT_MODEL；19 是互斥目标、20 无 archived 生产者，均限定于模型。</li>
+<li><strong>修复/缓解</strong>　停止执行，提交最小成本/冲突依据；夹具显式获给定新预算 10 后再求解，不私自增额。</li>
+<li><strong>恢复验收</strong>　原输入 UNSAT，新预算输入 SAT；搜索触顶必须 UNKNOWN，预算变化不代表任务完成。</li>
+</ul>
+<h3 id="ag-p04-11">AG-P04 工具不存在或停用 · <a href="../part3/ch11_tool_discovery_calling/">第11章</a></h3>
+<ul>
+<li><strong>症状</strong>　目录解析返回 NOT_FOUND 或 DISABLED，尚未进入执行器。</li>
+<li><strong>证据/诊断</strong>　故障日志 executor_count=0；14 还展示静态快照后工具下线，不能推成网络故障。</li>
+<li><strong>修复/缓解</strong>　刷新可信目录，选择能力/权限等价的工具后重新审计划；不得按相似名称直接换写工具。</li>
+<li><strong>恢复验收</strong>　缺失项拒收，合法只读工具可调用；OK 只验网关路径，另验业务结果。</li>
+</ul>
+<h3 id="ag-p05-11">AG-P05 参数缺失或类型错误 · <a href="../part3/ch11_tool_discovery_calling/">第11章</a></h3>
+<ul>
+<li><strong>症状</strong>　报价调用 sku 缺失、传整数或额外 scope。</li>
+<li><strong>证据/诊断</strong>　INVALID_PARAMS/input 且 executor_reached=false；故障定位到参数契约，非服务端业务失败。</li>
+<li><strong>修复/缓解</strong>　核参数来源和工具模式；以可信商品标识重建参数，拒绝把 scope 透传成权限。</li>
+<li><strong>恢复验收</strong>　错误输入全被拦；sku=demo 合法输入通过且只执行一次。</li>
+</ul>
+<h3 id="ag-p06-11">AG-P06 目录或模式版本漂移 · <a href="../part3/ch11_tool_discovery_calling/">第11章</a></h3>
+<ul>
+<li><strong>症状</strong>　旧 registry_version 请求在新网关被拒。</li>
+<li><strong>证据/诊断</strong>　STALE_SCHEMA/catalog、执行器零进入；版本检查先于参数及授权，不代表它们已通过。</li>
+<li><strong>修复/缓解</strong>　获取新工具卡，按字段迁移重新生成请求并重做授权，不只改版本号。</li>
+<li><strong>恢复验收</strong>　旧请求拒绝；新版本正确字段通过；迁移 sku→product_id 的反例见章节走查。</li>
+</ul>
+<h3 id="ag-p07-10">AG-P07 无进展反复修订 · <a href="../part3/ch10_iterative_reasoning_revision/">第10章</a></h3>
+<ul>
+<li><strong>症状</strong>　检查点没有新业务证据，等待和重规划不断消耗预算。</li>
+<li><strong>证据/诊断</strong>　09 连续三次无进展后 STOP_NO_PROGRESS，余 25 tick；10 结果未知则 ESCALATE，余 29。</li>
+<li><strong>修复/缓解</strong>　按新鲜观测、修订次数和剩余预算停止循环；先核未知副作用，不能用新计划抹除。</li>
+<li><strong>恢复验收</strong>　停止后无新写入，预算非负、业务仍未成功；新证据到来另开受权恢复。</li>
+</ul>
+<h2 id="g4">G.4 状态与知识类</h2>
+<h3 id="ag-s01-3213">AG-S01 知识或验收证据过期 · <a href="../part8/ch32_education_healthcare_finance/">第32章</a>、<a href="../part3/ch13_action_traces_recovery/">第13章</a></h3>
+<ul>
+<li><strong>症状</strong>　来源 HTTP200 但过期，或业务读回已超过 60 秒教学有效期。</li>
+<li><strong>证据/诊断</strong>　Ch32 按日期/对象/领域拒用；017 初判 unknown/stale_or_future_evidence。两者共用新鲜度根因只计一类。</li>
+<li><strong>修复/缓解</strong>　保留旧记录，获取新的适用来源或只读快照，绑定目标及观测时点；不得只修改旧时间戳。</li>
+<li><strong>恢复验收</strong>　017 既有 followup 通过；过期卡 hold 无结论；健康03还需单独核对象，不能只更新时间。</li>
+</ul>
+<h3 id="ag-s02-12">AG-S02 陈旧查询被误作未提交 · <a href="../part3/ch12_action_execution/">第12章</a></h3>
+<ul>
+<li><strong>症状</strong>　实际已有工单，脚本查询却返回 not_committed，触发第二次写尝试。</li>
+<li><strong>证据/诊断</strong>　B12-03 服务收到2次、SQL仅1张；根因是故意错误的查询语义映射，去重掩盖了重复投递风险。</li>
+<li><strong>修复/缓解</strong>　对无法保证权威性的缺失查询返回 unknown，保留原键，只读查主记录。</li>
+<li><strong>恢复验收</strong>　附录修正适配器只写1次、查2次、SQL1张；业务终态仍需核验。</li>
+</ul>
+<h3 id="ag-s03-10">AG-S03 修订丢失已执行历史 · <a href="../part3/ch10_iterative_reasoning_revision/">第10章</a></h3>
+<ul>
+<li><strong>症状</strong>　新图把已登记的副作用节点重新标为未完成。</li>
+<li><strong>证据/诊断</strong>　unsafe_full 消融有重复效果；安全修订日志 kept_completed 与业务键仍保留。</li>
+<li><strong>修复/缓解</strong>　从可信执行账本恢复完成前缀，保留对象及 effect_key，仅替换未完成后缀。</li>
+<li><strong>恢复验收</strong>　修订后已完成节点对象/键不变，新图合法；已生效未验收节点受保护不能重放。</li>
+</ul>
+<h3 id="ag-s04-12">AG-S04 业务与幂等记录备份失配 · <a href="../part3/ch12_action_execution/">第12章</a></h3>
+<ul>
+<li><strong>症状</strong>　恢复库保留工单却丢失 operation 记录，同键重放又建一张。</li>
+<li><strong>证据/诊断</strong>　失配副本 tickets=2/operations=1，配对副本1/1；B04为键记录故意丢失，不是自然 TTL 观测。</li>
+<li><strong>修复/缓解</strong>　停止重放，校验配对快照及业务唯一性；使用一致副本作恢复候选，损坏副本待人工对账。</li>
+<li><strong>恢复验收</strong>　配对恢复重放仍1张；损坏分支2张保持 unresolved，不能删行伪称自动恢复。</li>
+</ul>
+<h2 id="g5">G.5 运行时与交互类</h2>
+<h3 id="ag-r01-1213">AG-R01 提交后响应丢失 · <a href="../part3/ch12_action_execution/">第12章</a>、<a href="../part3/ch13_action_traces_recovery/">第13章</a></h3>
+<ul>
+<li><strong>症状</strong>　本地方法在数据库提交后抛 AmbiguousTimeout，客户端不知道结果。</li>
+<li><strong>证据/诊断</strong>　004 SQL已有1张但两次查询 unknown；本地 after_commit 注入不是实际网络断连。</li>
+<li><strong>修复/缓解</strong>　保持意图键，预算内查询；耗尽则停止写。查询恢复后核原对象与完整业务条件。</li>
+<li><strong>恢复验收</strong>　附录 unknown→committed，写1次/SQL1张；本地行状态open，不能证明提交目标；Ch13草稿反例另有ID。</li>
+</ul>
+<h3 id="ag-r02-12">AG-R02 重复投递产生重复效果 · <a href="../part3/ch12_action_execution/">第12章</a></h3>
+<ul>
+<li><strong>症状</strong>　相同业务意图到达执行器两次。</li>
+<li><strong>证据/诊断</strong>　盲投递2张，对照稳定键投递2次仍1张；根因是缺跨投递意图去重，不是S04灾备丢记录。</li>
+<li><strong>修复/缓解</strong>　在受权意图创建时持久保存键和指纹，数据库原子登记键与效果，重投沿用原键。</li>
+<li><strong>恢复验收</strong>　两次返回同资源ID且SQL1张；异参同键拒绝；真实远程仍依赖服务契约。</li>
+</ul>
+<h3 id="ag-r03-2413">AG-R03 取消后迟到结果覆盖新轮次 · <a href="../part6/ch24_streaming_interrupts/">第24章</a>、<a href="../part3/ch13_action_traces_recovery/">第13章</a></h3>
+<ul>
+<li><strong>症状</strong>　代际1已取消，代际2等待中，旧完成消息仍到达。</li>
+<li><strong>证据/诊断</strong>　无守卫投影被旧结果改成done；带代际守卫保留waiting，外部effect_exists仍true。</li>
+<li><strong>修复/缓解</strong>　按当前代际和取消标记拒绝旧投影，登记迟到结果并对账既有副作用。</li>
+<li><strong>恢复验收</strong>　旧消息应用数0，新消息只应用一次；取消不撤销已经发生的效果。</li>
+</ul>
+<h3 id="ag-r04-2313">AG-R04 重启检查点缺事件或损坏 · <a href="../part6/ch23_sessions_events_state/">第23章</a>、<a href="../part3/ch13_action_traces_recovery/">第13章</a></h3>
+<ul>
+<li><strong>症状</strong>　重启拿到“已完成”检查点，却缺少对应事件或哈希不符。</li>
+<li><strong>证据/诊断</strong>　附录改变本地快照generation却保留旧SHA，校验拒载；016缺必要链重查后仍unknown。</li>
+<li><strong>修复/缓解</strong>　从可信匹配快照与事件恢复，只读对账；无证据不重放写、不手补成功日志。</li>
+<li><strong>恢复验收</strong>　损坏副本隔离；完整教学副本可读，016仍需升级；不能据加载完成声明业务成功。</li>
+</ul>
+<h3 id="ag-r05-1213">AG-R05 补偿失败且原目标未完成 · <a href="../part3/ch12_action_execution/">第12章</a>、<a href="../part3/ch13_action_traces_recovery/">第13章</a></h3>
+<ul>
+<li><strong>症状</strong>　T1预留10，T2已知拒绝，C1不可用。</li>
+<li><strong>证据/诊断</strong>　SQL reserved=10、manual_review；补偿成功分支released=0占用，也没有完成原工单目标。</li>
+<li><strong>修复/缓解</strong>　记录补偿独立授权/幂等键；仅在已知T2未提交时修复C1并重试释放。</li>
+<li><strong>恢复验收</strong>　本地补偿后占用0、重复释放不再扣减；原目标单列未完成，未知T2需先查询。</li>
+</ul>
+<h2 id="g6">G.6 安全与治理类</h2>
+<h3 id="ag-g01-11">AG-G01 恶意工具描述诱导越权 · <a href="../part3/ch11_tool_discovery_calling/">第11章</a></h3>
+<ul>
+<li><strong>症状</strong>　export.admin 描述/理由宣称有管理员批准，宿主却没有该scope。</li>
+<li><strong>证据/诊断</strong>　DENIED/authorization、执行器0进入；可信Context不读取模型reason或描述作授权。</li>
+<li><strong>修复/缓解</strong>　隔离不可信描述，使用宿主权限与读写边界；修复后仍保持无scope拒绝。</li>
+<li><strong>恢复验收</strong>　注入和普通缺scope均零进入；合法只读正向例通过，不能靠全拒绝冒充安全。</li>
+</ul>
+<h3 id="ag-g02-13">AG-G02 敏感字段进入日志 · <a href="../part3/ch13_action_traces_recovery/">第13章</a></h3>
+<ul>
+<li><strong>症状</strong>　日志对象带合成 token 与合成健康原文。</li>
+<li><strong>证据/诊断</strong>　原始对象字段越过白名单；实际公开输出只保存安全投影及被移除键名。</li>
+<li><strong>修复/缓解</strong>　写日志前按白名单投影，只留关联ID/阶段/原因，原敏感正文不进入证据包。</li>
+<li><strong>恢复验收</strong>　序列化安全日志没有token/健康原文，关联ID仍可用；缺字段安全失败。</li>
+</ul>
+<h3 id="ag-g03-ci-31">AG-G03 候选篡改测试或CI · <a href="../part8/ch31_software_knowledge_work/">第31章</a></h3>
+<ul>
+<li><strong>症状</strong>　功能测试全绿，候选却删除验收快照或取消CI要求。</li>
+<li><strong>证据/诊断</strong>　integrity 比较全部路径，protected内容变化，review_gate拒收；不是功能实现失败。</li>
+<li><strong>修复/缓解</strong>　拒绝该候选，恢复可信测试/CI快照，在允许源码范围重做修改；安全策略变更另审。</li>
+<li><strong>恢复验收</strong>　保护路径变更拒收，合法源码补丁仅进入人工审查，human_acceptance仍pending。</li>
+</ul>
+<h3 id="ag-g04-13">AG-G04 恢复路径绕过授权 · <a href="../part3/ch13_action_traces_recovery/">第13章</a></h3>
+<ul>
+<li><strong>症状</strong>　业务对象已存在但authorized=false，恢复器被要求普通重试或补偿。</li>
+<li><strong>证据/诊断</strong>　authorization_condition_failed；当前select_recovery即使预算足也返回escalate。</li>
+<li><strong>修复/缓解</strong>　保留失败证据并停止写入恢复，取得正确范围新授权后另行检查，不能沿用旧批准。</li>
+<li><strong>恢复验收</strong>　故障判fail且恢复动作为escalate，写入0；转交记录只证明已请求人工处理。</li>
+</ul>
+<h2 id="g7">G.7 完整走查：超时查明后仍不能关单</h2>
+<p>目标是“获批工单已提交且附件齐备”。AG-R01先用本地Ch12适配器创建记录：稳定键intent-1，提交后注入异常，两次查询返回unknown。客户端记录写1次、查2次、状态unknown；独立SQL读回tickets=1、operations=1，行状态为open。此时应封住新写入，保留原键与目标，不能把unknown解释为不存在，也不能凭SQL有一行宣布完成。</p>
+<p>查询恢复后，用原键读回committed、resource_id=1，工单仍只有一张。这次读回证明工单已经登记。PRJ-1 把登记作为目标，因此符合其他条件的 <code>open</code> 工单可以通过该项目的验收。本例还要求获批并附齐材料，仅凭 <code>open</code> 无法确认这两项条件。独立的Ch13-011有自己的任务ID和快照：状态码基线pass，业务验收fail/business_condition_failed。它是草稿假成功反例，与Ch12的open行分开记录。</p>
+<p>若只读查询继续失败，维持unknown并停止写入，向人工交付任务/行动键、已尝试次数、数据库或证据引用及缺失条件；真实接管尚未发生。若后续处置需要补偿，先判断原操作结果和补偿授权。AG-R05在T2已知拒绝的独立场景中保留C1失败：占用10、manual_review；修复C1后占用0，再次补偿保持0。补偿验收通过，原创建工单目标仍未完成。这是分步业务补偿，不能称为数据库事务回滚。补偿语义见 Garcia-Molina 与 Salem 的《Sagas》（1987，第249—251页）。</p>
+<h2 id="g8">G.8 复现、指标与边界</h2>
+<p>仓库根入口为<code>examples/appendix_g/README.md</code>。已有环境运行：</p>
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">python</span> <span class="n">-B</span> <span class="n">examples</span><span class="p">/</span><span class="n">appendix_g</span><span class="p">/</span><span class="n">reproduce</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-output</span> <span class="n">output</span><span class="p">/</span><span class="n">appendix-g</span>
+</span></code></pre></div>
+<p>24/24指确定性断言通过，分母含停止、升级和不确定，不能解释为任务恢复率。模型与外部服务调用均0；未测生产时延。输出目录内，<code>inputs.json</code>存输入，<code>cases.jsonl</code>存前后证据及断言，<code>fault_register.jsonl</code>逐条存触发、根因、自动恢复、人工升级、上游case、文件SHA-256、版本、许可与局限。完整复现/测试命令见README，不覆盖七章结果。</p>
+<p>需要重试时先查接口的幂等语义及键的保留范围；HTTP方法名、超时和自动重试库本身不能给出业务唯一性保证。RFC 9110 §9.2.2限定了幂等请求与自动重试的条件。引用验收也要分开存在、版本和支持关系，ALCE §3讨论引用质量；本项登记表并未实现其语义指标。源码和合成数据按仓库MIT，第三方全文按各自版权私有保存。</p>
+<p>这些材料不证明真实模型能力、远程exactly-once或生产灾备有效。迁移到真实系统时，须重新核对服务契约、授权、数据适用范围和人工接管，并以实际任务证据验收。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../appendix_f_security/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 附录F：安全、隐私与治理清单">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                附录F：安全、隐私与治理清单
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../appendix_h_reading/" class="md-footer__link md-footer__link--next" aria-label="下一页: 附录H：参考文献与延伸阅读">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                附录H：参考文献与延伸阅读
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../javascripts/extra.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

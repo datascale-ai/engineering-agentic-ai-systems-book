@@ -1,0 +1,3252 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Handbook of Engineering Agentic AI Systems Contributors">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/part2/ch07_model_routing_contracts/">
+      
+      
+        <link rel="prev" href="../ch06_context_structured_outputs/">
+      
+      
+        <link rel="next" href="../ch08_foundation_model_reasoning/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>第7章：模型选择、路由与能力契约 - 智能体人工智能系统工程手册：从大语言模型到生产级智能体</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#7" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-header__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体人工智能系统工程手册：从大语言模型到生产级智能体
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第7章：模型选择、路由与能力契约
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../en/part2/ch07_model_routing_contracts/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-nav__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    智能体人工智能系统工程手册：从大语言模型到生产级智能体
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书导览
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    序言
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../acknowledgements/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    致谢
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reader_guide/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    引言
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    缩略语与符号表
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    编者与贡献者信息
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    图表目录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第一篇：智能体人工智能系统基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            第一篇：智能体人工智能系统基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第1章：智能体人工智能概论
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第2章：从大语言模型到 AI 智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第3章：智能体架构基础
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第4章：智能体系统生命周期与设计原则
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第二篇：模型交互与推理基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            第二篇：模型交互与推理基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第5章：提示与指令层级
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第6章：上下文工程与结构化输出
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    第7章：模型选择、路由与能力契约
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    第7章：模型选择、路由与能力契约
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      摘要
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      学习目标
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#71" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.1 从调用链确定模型选择问题
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#72" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.2 模型能力契约与请求接口
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.2 模型能力契约与请求接口">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#721" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.2.1 能力登记与适用范围
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#722" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.2.2 请求需求与候选集合
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#73" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3 静态路由、质量升级与故障转移
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.3 静态路由、质量升级与故障转移">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#731" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3.1 静态选择与质量升级
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#732" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3.2 服务故障与兼容转移
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#733" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3.3 路由决定与调用结果
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#74" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.4 总成本、期限与采用门槛
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.4 总成本、期限与采用门槛">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#741" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.4.1 质量门槛与级联成本
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#742" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.4.2 任务期限与完整账本
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#75" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.5 三种策略的推演、模拟与账本核对
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.5 三种策略的推演、模拟与账本核对">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#751" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.5.1 能力筛选与停止推演
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#752" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.5.2 三种策略的模拟与复算
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#76" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.6 模型注册表的发布与运行维护
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#77" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.7 研究方法的比较与工程采用
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      本章小结
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      复习题
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      案例作业 推导路由与成本边界
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      参考文献
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第8章：基础模型推理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第三篇：智能体核心能力
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            第三篇：智能体核心能力
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第9章：任务分解与规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第10章：迭代推理与计划修订
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第11章：工具发现、选择与调用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第12章：行动执行与外部操作
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第13章：行动轨迹、验证与恢复
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第四篇：记忆、知识与智能体学习
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            第四篇：记忆、知识与智能体学习
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第14章：智能体状态、工作记忆与上下文管理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第15章：长期记忆与个性化
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第16章：检索增强与知识驱动智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第17章：反思、自我纠错与持续适应
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第五篇：多智能体与环境交互系统
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            第五篇：多智能体与环境交互系统
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第18章：多智能体角色与组织结构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第19章：多智能体通信与协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第20章：集体推理、辩论与协商
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第21章：智能体感知与环境交互
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第六篇：运行时工程与交互基础设施
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            第六篇：运行时工程与交互基础设施
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第22章：智能体编排与执行运行时
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第23章：会话、事件与状态机
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第24章：流式流水线、流量控制与用户打断
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第25章：多模态交互与实时协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第七篇：评估、可信性与生产治理
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            第七篇：评估、可信性与生产治理
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第26章：智能体评估方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第27章：基准测试、性能分析与容量规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第28章：可靠性与故障工程
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第29章：安全、系统安全与对齐
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第30章：生产部署、监控与治理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第八篇：应用、综合项目与未来方向
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_15" id="__nav_15_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            第八篇：应用、综合项目与未来方向
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第31章：软件工程与知识工作中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第32章：教育、医疗与金融中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第33章：企业智能体系统与实践采用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第34章：综合项目与参考架构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第35章：开放问题与未来方向
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_16" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第九篇：工程实践、可运行代码与测试
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_16" id="__nav_16_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_16">
+            <span class="md-nav__icon md-icon"></span>
+            第九篇：工程实践、可运行代码与测试
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第36章：参考实现架构、配置与可复现环境
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第37章：智能体单元测试、集成测试与端到端测试
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第38章：评估回归、故障注入与可观测测试
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第39章：部署演练、持续交付与工程综合实践
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_17" >
+        
+          
+          <label class="md-nav__link" for="__nav_17" id="__nav_17_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    附录
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_17_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_17">
+            <span class="md-nav__icon md-icon"></span>
+            附录
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录A：术语与缩略语
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录B：智能体评估指标与测量方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录C：接口、模式与事件轨迹
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录D：部署档位与验收模板
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录E：模型、工具、提示与知识配置记录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录F：安全、隐私与治理清单
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录G：故障诊断与恢复手册
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录H：参考文献与延伸阅读
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书参考文献索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    主题索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    人名与机构索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    后记与版本说明
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      摘要
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      学习目标
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#71" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.1 从调用链确定模型选择问题
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#72" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.2 模型能力契约与请求接口
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.2 模型能力契约与请求接口">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#721" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.2.1 能力登记与适用范围
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#722" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.2.2 请求需求与候选集合
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#73" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3 静态路由、质量升级与故障转移
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.3 静态路由、质量升级与故障转移">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#731" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3.1 静态选择与质量升级
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#732" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3.2 服务故障与兼容转移
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#733" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3.3 路由决定与调用结果
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#74" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.4 总成本、期限与采用门槛
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.4 总成本、期限与采用门槛">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#741" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.4.1 质量门槛与级联成本
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#742" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.4.2 任务期限与完整账本
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#75" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.5 三种策略的推演、模拟与账本核对
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.5 三种策略的推演、模拟与账本核对">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#751" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.5.1 能力筛选与停止推演
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#752" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.5.2 三种策略的模拟与复算
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#76" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.6 模型注册表的发布与运行维护
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#77" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.7 研究方法的比较与工程采用
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      本章小结
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      复习题
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      案例作业 推导路由与成本边界
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      参考文献
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="7">第7章 模型选择、路由与能力契约</h1>
+<h2 id="_1">摘要</h2>
+<p>模型选择从完整任务的能力、质量、期限和成本出发。本章先构造可替换端点的能力契约，再分别处理静态路由、质量升级和服务故障转移。级联公式解释升级比例怎样改变费用，60条任务的CPU模拟给出三种策略的成本与任务结果，并从逐次调用重建账本。模型注册表、备用演练和版本记录将路由决定连到后续运行。</p>
+<p><strong>关键词：</strong> 模型路由；能力契约；模型级联；故障转移；总成本；版本管理</p>
+<h2 id="_2">学习目标</h2>
+<ol>
+<li>为模型端点编写包含能力、协议、预算、隐私和版本的契约。</li>
+<li>区分任务路由、质量升级与服务故障转移。</li>
+<li>为能力不足、限流、超时和协议不兼容规定不同处理路径。</li>
+<li>计算包含重试、验证、缓存和失败任务的总成本。</li>
+<li>根据固定能力表与调用路径，复核路由决定及完整成本。</li>
+</ol>
+<h2 id="71">7.1 从调用链确定模型选择问题</h2>
+<p>下面的工单服务为教学构造，用于分析级联调用的计费边界，不对应真实公司的成本测量。</p>
+<p>某工单分类服务先调用小模型。置信分低于阈值时，控制器让同一模型重试一次；第二次仍低，再调用强模型；强模型结果最后交给一个验证模型。账单记录只把第一次请求归到“路由成本”，后续三次调用进入不同服务账户。团队因此误以为小模型路径节省了费用。</p>
+<p>把调用串起来后，一项任务包含两次主模型尝试、一次升级和一次验证。超时任务还占用了完整输入token，却没有成功产物。成本比较的分析单位应是“成功完成的一项任务”，并保留失败任务消耗。单次标价适合估算一个请求，无法代表级联路径。</p>
+<p>第二个问题出现在故障转移。主模型按<code>ticket_decision@3</code>返回对象，备用模型只支持普通文本。适配器仍按v3解析，服务故障被放大为协议故障。能力契约若在路由前检查输出模式，系统可以转入只读摘要、请求人工或明确停止。</p>
+<p>模型选择可以拆成三种决定。第一种在请求到达前完成：系统准备哪些端点、哪些适配器、哪些受审版本。第二种在调用前完成：当前请求可以进入哪些端点，先选哪一个。第三种在结果返回后完成：接受、修复、升级，还是停止。三种决定读取的证据不同，版本也可能不同。注册表负责第一种，路由规则负责第二种，结果验证与运行控制负责第三种。</p>
+<p>这种拆分能减少运行时临时决策。例如团队事先只批准S和L处理内部文本，B尚未完成保留政策审查。L限流时，路由器可以检查S是否满足当前任务，不能因为B价格低、接口畅通就临时发送内部资料。候选集合由已批准范围限制；在范围内没有可行路径时，任务排队或停止。运行故障不会自动扩大数据处理权限。</p>
+<p>调用链的对象也需要统一。工单Q1第一次调用S后得到分类候选C1，验证器拒绝，第二次调用L得到C2并通过。Q1是一项任务，两次生成与一次或多次验证分别是子调用。系统用父子关系表达这条链，按调用核算资源，按任务统计交付。若第二次请求创建新的task_id而没有关联，升级会被误记成另一项成功任务，失败成本则留在原任务中。</p>
+<p>路由的业务价值由任务分布决定。大多数请求都很简单时，先用S可能节省资源；困难请求占比上升，升级和验证就会增加。判断一次成本上涨时，先看简单、困难、多模态与被拒绝任务的占比，再看同类任务的调用数。服务接入了更多复杂任务，与同一批任务的路由退化，需要不同的处理办法。前者可能要求调整预算，后者需要检查阈值和验证器。</p>
+<h2 id="72">7.2 模型能力契约与请求接口</h2>
+<h3 id="721">7.2.1 能力登记与适用范围</h3>
+<p>模型注册表记录可以由自动探测和人工评审共同维护。至少包含：端点标识、供应商模型版本、支持模态、输入与输出限制、工具协议、结构化输出模式、数据驻留、保留政策、速率限制、超时、价格来源日期和已验证任务集。</p>
+<p><a id="tab-7-1"></a></p>
+<p><em>表7-1　能力契约的检查项目</em></p>
+<table>
+<thead>
+<tr>
+<th>契约域</th>
+<th>示例字段</th>
+<th>路由前检查</th>
+<th>不满足时的处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务能力</td>
+<td>分类、抽取、代码、视觉</td>
+<td>是否经过对应评测</td>
+<td>换候选或停止</td>
+</tr>
+<tr>
+<td>上下文</td>
+<td>最大输入、有效预算、附件限制</td>
+<td>预计token与文件类型</td>
+<td>压缩、拆分或换端点</td>
+</tr>
+<tr>
+<td>协议</td>
+<td>工具调用、模式版本、流式事件</td>
+<td>适配器兼容性</td>
+<td>迁移或受限模式</td>
+</tr>
+<tr>
+<td>隐私</td>
+<td>地区、保留、训练使用约束</td>
+<td>数据等级与租户政策</td>
+<td>选择合规端点</td>
+</tr>
+<tr>
+<td>运行</td>
+<td>限流、超时、可用区</td>
+<td>当前健康和剩余预算</td>
+<td>故障转移或排队</td>
+</tr>
+<tr>
+<td>经济</td>
+<td>输入、输出、缓存、批量价格</td>
+<td>查询日期与计费单位</td>
+<td>计入估算，不硬编码结论</td>
+</tr>
+</tbody>
+</table>
+<p>“支持JSON”仍然太宽。契约需要写明支持的模式子集、附加属性处理、拒绝状态和流式完成信号。模型服务升级后，旧探测结果自动失效，发布流程重跑契约测试。</p>
+<p>必需能力缺失时，路由器不应尝试调用。例如任务含图片且端点只接收文本，事后重试不会补上能力。可选能力影响质量或效率，可以降级：流式输出不可用时改为完整响应，缓存不可用时继续计费调用。</p>
+<p>能力标签应由任务测试支撑。“擅长推理”缺少判定边界；“在<code>reasoning_eval@4</code>的中等难度约束题中达到发布门槛”可以进入注册表。评测集、提示和预算变化后，标签需要重新验证。</p>
+<p>工具调用能力分为输出名称与参数、关联工具结果、处理错误事件等项目。注册表分别记录串行调用、并行调用和长结果的测试情况，消费者按任务申请所需能力。</p>
+<p>能力表分别记录接口上下文上限与应用已验证的有效预算。前者来自提供商文档，后者来自应用任务测试。超过已验证预算的材料先拆分处理，或转入人工审阅。</p>
+<p>多模态任务也要说明模态之间的关系。阅读图片中的数字与比较多页扫描表格，虽然都包含图像输入，难度和错误类型不同。语音任务可能涉及说话人、时间戳与背景噪声。一个宽泛的image标签只能完成接口筛选，质量标签仍需对应任务条件。</p>
+<p>注册表应保存“未知”。端点不支持某协议、支持但未检查、检查通过是三个状态。将未检查当成支持，会把风险推迟到生产调用；将未检查永久当成不支持，则需要明确补证据的责任人。状态改变留下时间与依据，避免凭印象维护能力。</p>
+<p>能力登记应尽量拆成可执行探测。检查文本输入能否被接受，用一条小请求即可；检查工具结果能否关联，需要先产生调用、返回带标识的结果，再确认后续事件；检查拒绝和输出截断，则要读取完成原因。每项测试保存请求模式与预期事件。仅用一个“你好”探测服务健康，覆盖不了长对象、并行工具与模式拒绝。</p>
+<p>注册表可以把声明值、探测值和业务评测分栏保存。提供商声明支持某种模式，说明接口设计范围；探测通过，说明当前适配器完成了一个给定交互；工单任务达到门槛，才说明这套组合适用于对应业务。三类证据互相补充，不能由其中一项代替其他两项。端点升级后，先判断哪类证据失效，再安排重测，避免每次更新只改模型名称。</p>
+<p>对输出上限也需要明确语义。任务允许的最大输出、提供商接收的参数上限和常见实际输出长度，分别用于业务控制、接口校验与成本估计。模型可以接收长输入，不表示在该长度下已经通过本应用测试；允许很长输出，也不表示应该用满。路由请求携带预估输入与输出预算，适配器检查接口上限，质量策略再检查已验证范围。</p>
+<p>数据政策不宜压成一个<code>private=true</code>字段。处理地点、保留方式、是否允许训练使用、日志访问和租户约定可能各不相同。请求登记自己的要求，端点登记受审条件，匹配器逐项比较。某项条件没有登记时返回待补证据，不用另一个字段猜测。服务团队由此能够解释为何两个技术能力相似的端点，一个可选、一个被排除。</p>
+<h3 id="722">7.2.2 请求需求与候选集合</h3>
+<p>请求中的模型名称可以留给路由器决定，需求却不能缺失。调用方传入任务类型、输入模态、模式版本、数据等级、允许区域、截止时间与最大成本。对于必须固定模型的任务，还需说明固定原因，例如受审版本依赖或可复现要求。</p>
+<p>一个教学请求可以表示为：任务是工单分类，输入为文本，输出为ticket@3，数据只允许local处理，剩余五秒，预算最多6个单位。S与L都通过接口筛选，B因为模式版本退出。是否选择S再升级，取决于该任务类别是否允许级联，以及验证器能否在预算内完成。</p>
+<p>当调用方同时要求最低成本、最高质量和最短延迟时，路由器不能凭空满足全部目标。接口明确硬门槛与排序偏好：区域和模式必须满足，质量至少达到给定条件，在此基础上优先成本。若没有候选满足门槛，返回no_compatible_endpoint，并保留具体排除原因。</p>
+<p>本节用S表示成本1单位的文本端点，L表示成本5单位的多模态端点，B表示只支持ticket@2的备用端点；一次验证成本0.5单位。路由输入可以写成r=(任务类别，模态，模式，数据范围，期限，预算)。对每个端点m，先检查它是否满足全部必需条件，形成候选集合F(r)。若F(r)为空，返回具体排除原因；有候选时，再用已验证的任务质量和预计成本排序。地区和模式都作为集合条件处理。</p>
+<p>以文本工单、ticket@3、local区域、剩余5秒和6单位预算为例，S和L通过接口筛选，B因只支持ticket@2退出。若预算还要包含验证，直接L路径需要5.5单位；S后升级并双次验证需要7单位。控制器可以先试S，但必须事先规定S失败后的去向：等待新增预算，或在已授权的限制内转人工。初始预算6单位不足以承诺完整升级路径。</p>
+<p>这体现了两种可选预算政策。预留式政策在首次调用前锁定最坏路径预算，6单位请求不采用S后升级；逐阶段政策允许先消耗1.5单位，再根据结果决定是否结束。两种都可以实现，接口需要把“允许尝试”与“保证有升级预算”分开。本文的算例使用单次计费参数，CPU实验则按实际尝试累计，限流补试也会占预算。</p>
+<p>质量升级与服务重试随后使用不同状态。S返回合法对象但分类错，事件为verification_failed；端点返回限流，事件为rate_limited。前者选择另一个生成策略，后者检查补试次数、退避与剩余期限。两类事件分别进入账本，便于计算究竟花钱修复了什么。</p>
+<p>候选集的排除顺序可以影响解释，但不能改变结论。某端点既不支持图片，又不满足地区要求，系统可保存全部排除原因；对用户只展示适合披露的部分。若只保存第一个原因，地区规则修正后才暴露图片不兼容，调试会多走一轮。批量契约检查可以同时返回各条件结果，实际调用仍只选择全部通过的端点。</p>
+<p>预算预留要覆盖并发任务。假设一个租户还剩10单位，两项任务分别检查自己可使用7单位，若检查后不预留，两项都可能开始，累计承诺14。调度器先原子预留预算，调用完成后按实际消耗结算，剩余预留释放。取消结果尚未明确时，保留待结算金额，等待提供商用量确认。这个过程与模型质量无关，却直接决定成本门槛能否成立。</p>
+<p>时间预算采用类似分配。一个请求剩余五秒，S阶段估计一秒，验证半秒，L阶段上限三秒，保存半秒，最坏路径刚好五秒。若开始时还要排队，完整升级路径就不再可承诺。路由器可以选择直接L、仅尝试S并允许停止，或转异步任务；返回对象明确采用的服务约定。把估计耗时当成保证，会让预算公式在运行时失效。</p>
+<p>能力相容还要检查输入转换。图像任务只有L可接收，若L不可用，S可以接收的文本不自动等价于原图。应用拥有经过检查的文字识别工具时，可以先生成带坐标与置信信息的文字，再将任务改成受限文本判断；表格布局、图形关系或模糊数字丢失时，转换路径可能不满足原目标。路由记录列出转换器版本与未保留信息，由任务契约决定能否采用。</p>
+<p>模式转换也有相同责任。B只支持ticket@2，v3新增了业务必须的证据引用，适配器无法从v2对象凭空恢复引用。若原任务必须追溯，B即使能生成分类，也仍不可选。可选的展示字段可以省略，必需的业务证据不能用默认值补齐。兼容表记录语义是否保留，不能仅以字段是否能填满判断转换成功。</p>
+<h2 id="73">7.3 静态路由、质量升级与故障转移</h2>
+<h3 id="731">7.3.1 静态选择与质量升级</h3>
+<p>静态路由读取任务类别、数据等级、所需模态、输出协议和预算，筛掉不兼容端点，再按已验证质量与预计成本选择。它适合规则稳定、任务类型清楚的系统，也便于审计。路由表版本与任务记录绑定，后来修改规则不会改变历史解释。</p>
+<p>动态升级在第一次结果后读取可观察信号：模式失败、验证器拒绝、证据不足、候选分歧或模型返回的受支持置信字段。自报置信不能单独证明正确，必须在独立数据上校准。升级还要检查剩余调用、token和时间预算。</p>
+<p>升级条件应直接对应失败。例如模式校验失败可以修复一次；业务验证器发现事实冲突时，换更强模型也可能重复使用同一错误证据，应先重新查询。无差别地把所有低分请求送给强模型，会把验证器偏差变成成本偏差。</p>
+<p>路由器可以分成候选筛选和结果排序两个步骤。候选筛选执行硬条件：数据能否进入该地区、模型能否接收图片、输出模式是否兼容、剩余预算是否足够。排序只在通过筛选的端点之间进行。把隐私与成本一起加权会产生危险结果：低价格可能抵消地区限制，最后选出根本不能调用的端点。</p>
+<p>排序依据也应区分估计与观察。预计输出长度来自历史分布，调用结束后替换为实际用量；预计成功率来自固定任务切片，遇到新任务类别时应标为未知。路由日志保留被排除的端点和原因。排查“为什么没有选更便宜模型”时，维护者能看到它缺少哪项必需能力。</p>
+<p>阈值在开发任务上反复调整，很容易适应那一批样本。维护者将任务分成规则开发、阈值选择和最终检验三组，最后一组在定稿前保持封存。样本不足时，报告选择过程与不确定性，不把开发集成绩称为泛化能力。</p>
+<p>一个阈值控制所有任务，通常会掩盖风险差异。低风险标签抽取可以按字段完整度升级；含财务动作的任务还需要可信金额、有效审批和外部核验。后者的授权条件始终是硬门槛，模型置信再高也不能跳过。任务类别改变后，阈值需要重新评估。</p>
+<p>升级也可能没有收益。弱模型读取了错误知识片段，强模型继续使用同一片段，两次都会生成自洽的错误答案。这时控制器应重新检索或请求澄清。实验把“换模型”和“换证据”分别作为变量，才能看清质量改善来自哪个环节。</p>
+<p>动态升级的判断可以用一组教学计数展开。设100项文本任务，S实际答对80项、答错20项；验证器拒绝18项错误，同时误拒绝8项正确。于是26项进入L，S直接交付74项，其中72项正确、2项错误。若L把升级的26项全部做对，最终正确98项。升级比例为26%，却仍留下2项错误；只报告“强模型处理了全部难题”会遗漏未被验证器识别的困难任务。</p>
+<p>若提高门槛，验证器改为拒绝全部20项错误，却误拒绝20项正确，升级量变为40项。在同一教学假设下，最终可达到100项正确，L调用也从26次增至40次。采用哪组门槛取决于质量要求、成本和期限。维护者比较的对象应是“验证器门槛加模型组合”，单独比较S或L的平均正确率无法确定级联效果。</p>
+<p>阈值训练数据需要覆盖线上决定。若训练样本只包含S已经答错的任务，路由器学不到大量简单任务的边界；若只包含用户明确反馈的失败，未反馈错误会被遗漏。可以对固定任务集同时收集S、L输出，再按任务目标独立评分，记录二者都对、只有一方对和双方都错。偏好标签适合表达回答风格的选择，业务字段正确则采用对应检查。<a href="#ref-7-1">1</a> <a href="#ref-7-2">2</a></p>
+<p>升级还有路径依赖。S已经生成一个错误分类，L若同时看到它和原材料，可能受到候选影响；L只看到原材料，则重新承担全部判读。两种调用都可以设计，但应记录传递了哪些中间对象。比较时固定这一条件，才能判断收益来自模型能力、额外证据还是候选提示。错误候选也可以仅作为验证反馈保留，避免直接变成下一次调用的事实。</p>
+<h3 id="732">7.3.2 服务故障与兼容转移</h3>
+<p>限流、超时和服务不可用属于运行故障。控制器先判断请求是否安全重试，再应用退避、抖动和总时限。备用端点必须通过协议与数据政策检查。没有兼容端点时，系统可以排队、返回可恢复错误或进入人工流程。 <a href="#ref-7-3">3</a> <a href="#ref-7-4">4</a></p>
+<p>能力不足不应伪装成服务故障。一个不支持图像的端点保持健康，重试多少次也无法完成视觉任务。永久错误、瞬时错误和质量不足使用不同事件码，运维人员才能看清路由行为。</p>
+<p><a class="glightbox" href="../../images/student_b_en/fig_07_01_routing_fallback-EN.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="任务经过能力、隐私和预算筛选后进入主模型，验证失败可升级，服务故障走兼容端点或受限降级" src="../../images/student_b_en/fig_07_01_routing_fallback-EN.png" /></a></p>
+<p><a id="fig-7-1"></a></p>
+<p><em>图7-1　模型路由、质量升级与故障转移决策树</em></p>
+<p>模型端点通过一次探测，只说明那个时间点的一项请求可用。高峰限流、特定模式错误和区域故障可能没有被覆盖。路由器将健康状态与能力、配额分别维护：服务健康却没有配额时排队或转移；服务不健康时停止继续压入新流量。</p>
+<p>故障转移前再次检查任务剩余期限。主调用已经等待大半预算，备用调用即使正常，也可能无法在用户期限内完成。明确返回可恢复状态比启动一个必然过期的工作更容易管理。后台继续执行的任务要有单独授权与结果交付方式，不能在前台超时后悄悄增加工作。</p>
+<h3 id="733">7.3.3 路由决定与调用结果</h3>
+<p>HTTP接口可以采用RFC 9457的Problem Details对象承载机器可读错误，用<code>type</code>标识问题种类，<code>detail</code>解释当前实例，<code>instance</code>关联具体事件。<a href="#ref-7-10">10</a> 路由器据此分派恢复路径，不解析面向用户的自然语言说明来决定是否补试。</p>
+<p>路由决定可以包含选中端点、候选列表、规则版本、预计成本与备用路径。模型调用结束后另写实际用量、验证状态、是否升级与终止原因。把预计与实际放在同一个字段里覆盖更新，会丢失估计误差，也不便解释上线偏离。</p>
+<p>错误对象至少区分能力缺失、政策排除、预算不足、服务故障和结果不合格。能力缺失需要调整任务或注册表，政策排除需要合法范围内的另一条路径，预算不足需要缩减任务或获得新的预算，服务故障才考虑兼容重试。结果不合格还要判断原因在证据、生成还是验证。</p>
+<p>返回一个通用model_error会让上游无法选择恢复方式。稳定错误码与可读说明并存：程序按错误码处理，用户看到当前状态和可做的下一步。提供商原始错误进入受控诊断字段，不直接暴露给用户，也不丢失关联标识。</p>
+<p>返回对象还可以包含“本次已保证什么”。契约筛选完成时，系统只确认端点满足接口与政策条件；候选验证通过后，确认已检查的业务字段；外部产物保存成功后，才确认任务交付。调用方按阶段处理：路由选中不显示完成，生成结束不立即发业务成功通知。用阶段字段代替一个含糊的success，有助于控制器在不同故障下继续工作。</p>
+<p>失败原因需要能够重放决策。对<code>budget_exhausted</code>，日志列出预留、已结算与待结算消耗；对<code>no_compatible_endpoint</code>，列出缺失的必需能力；对<code>verification_failed</code>，引用检查器结果。诊断信息存于受控记录，对用户展示可采取的下一步。这样上游无需解析提供商的自然语言错误，也不会因错误措辞变化改变恢复路径。</p>
+<p>协议转移需要处理已经建立的上下文。主端点先提出工具调用，工具返回结果前发生故障；备用端点不能直接接收主端点私有格式的半段事件。适配器根据内部任务对象重建已确认事实，保留原调用与结果关联，再按备用协议生成新的请求。尚未完整的候选不当作已执行计划，外部工具若已经提交则先核验，避免故障转移再次发起同一动作。</p>
+<p>某些协议状态无法无损迁移。例如端点依赖服务端会话，而应用没有完整保存必要输入与工具事件，备用端点无法继续原会话。注册表将这类限制列为恢复能力，路由器在入口决定是否接受对应长任务。故障时可以从已有检查点重新开始，或明确转人工，不把“备用支持同样模态”当成“备用可以接续任意中间状态”。</p>
+<p>流式服务也有交付边界。主端点已经向用户显示一段草稿，备用重新生成可能改变措辞；界面应标记原片段未完成并替换为完整结果。若片段直接被下游程序当成最终字段消费，就需要额外撤销或版本机制。机器消费对象先缓冲到完成事件，再按模式验证，故障转移才不至于把两份不同生成拼成一份对象。</p>
+<h2 id="74">7.4 总成本、期限与采用门槛</h2>
+<p>一次任务的实际成本可以写成：主调用成本、重试成本、升级成本、验证成本、缓存与存储成本之和。每成功任务成本还要把失败任务消耗分摊到成功任务数。若批次全部失败，该指标应报告“无成功任务”及总消耗，不能用零替代。</p>
+<p><a id="tab-7-2"></a></p>
+<p><em>表7-2　任务成本账本</em></p>
+<table>
+<thead>
+<tr>
+<th>账本项</th>
+<th>记录字段</th>
+<th>常见遗漏</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主调用</td>
+<td>端点、输入输出token、计费版本</td>
+<td>只记估算，不记实耗</td>
+</tr>
+<tr>
+<td>重试</td>
+<td>原因、次数、退避、幂等状态</td>
+<td>分散在网关日志</td>
+</tr>
+<tr>
+<td>升级</td>
+<td>触发信号、剩余预算、强模型结果</td>
+<td>只归入强模型项目</td>
+</tr>
+<tr>
+<td>验证</td>
+<td>验证器类型、调用成本、误判</td>
+<td>当作免费后处理</td>
+</tr>
+<tr>
+<td>失败</td>
+<td>已消耗token、外部调用、人工处理</td>
+<td>从成功率分母和成本中删除</td>
+</tr>
+</tbody>
+</table>
+<p>价格会变，注册表只保存来源、币种、计费单位和查询日期。实验报告把价格快照与原始用量分开；日后可以重新计算成本，而无需重跑模型。</p>
+<p>时间预算与调用预算共同限制级联。请求只剩200毫秒时再启动大模型，多半会在上游超时后继续消耗资源。路由器在每次升级前估算剩余时间，无法满足则返回明确的预算停止状态。</p>
+<h3 id="741">7.4.1 质量门槛与级联成本</h3>
+<p>设S成本1，验证成本0.5，L成本5，升级后还需一次0.5的验证。若升级比例为q，每项任务的期望调用成本为1.5+5.5q。直接使用L并验证需5.5。只比较调用成本时，级联更便宜的条件为q小于4除以5.5，约72.7%。</p>
+<p>这个界限没有考虑任务成功差异。若升级比例为25%，级联调用成本为2.875；最终成功比例若为80%，每成功任务成本约3.59。直接L的成功比例若为98%，每成功任务成本约5.61。两组成功比例同样是假定条件，目的是说明成本更低与质量达标需要分别判断。</p>
+<p>验证器的误拒绝会推高q，误接收则可能使q下降但增加错误交付。仅观察升级比例减少，无法证明路由改善。评审记录需同时说明哪些任务被升级、哪些错误被放过、哪些正确结果被丢弃。</p>
+<p>一个系统可以先规定最低可接受质量，再在满足条件的策略中选择成本较低者。高风险任务还可以设单独门槛，例如不得出现未经批准的付款。总体平均质量达标，不会抵消某条关键越权记录。</p>
+<p>若质量没有可靠估计，路由器先限制在已知范围。例如只把字段明确、无需外部写入的分类交给S，含歧义与复杂证据的请求走人工或更充分的验证路径。扩大分流范围需要新的依据。把全部任务都送入低价模型后再靠升级补救，可能产生更多失败与额外等待。</p>
+<p>成本函数也可包含人工处理，但要写出计量方式。人工一次复核按固定教学单位计费，与真实工作人员的时间成本不是同一事实。正式项目使用岗位、时长和统计窗口核算，避免用任意权重得出看似精确的最优策略。</p>
+<p>假设两条路径的调用成本分别为2和5，错误概率分别假定为4%和1%。每次错误若造成100个单位的可计量损失，期望总成本分别为2+0.04×100=6与5+0.01×100=6，两者在这些假设下相同。若错误损失增至1000，期望值分别为42和15，选择随之改变。</p>
+<p>错误代价越大，两条路径的期望成本差异越明显。隐私和不可撤销动作采用硬停止条件；其余任务在允许范围内按效用与预算选择。</p>
+<p>错误概率与任务分布相关。简单工单的估计不能直接代入财务审阅，开发样本上的概率也可能低估上线变化。报告列出估计来自哪里、覆盖哪些任务、哪类请求没有依据。没有依据的切片保持未知，不用全局平均数补齐。</p>
+<p>期望成本公式1.5+5.5q把两类任务混在一个平均数中：比例1−q在S后结束，比例q经历完整升级。若q=0.25，两条路径成本分别为1.5与7，按75%和25%加权得到2.875。这个计算要求每条路径的计费规则固定；出现限流、重新检索和人工检查后，相应项要单独加入。</p>
+<p>升级比例还受任务构成影响。设简单任务占80%，其中5%被误拒绝而升级；困难任务占20%，其中90%被识别并升级，则q=0.8×0.05+0.2×0.9=0.22。剩余2%的全部任务是未被识别的困难任务，可能直接交付错误。降低q既可能来自S更准确，也可能来自验证器放过更多错误，成本曲线需要与错误交付数量一起看。</p>
+<p>FrugalGPT把级联组合与成本配置作为优化对象，RouteLLM利用偏好数据学习强弱模型选择，二者都处理调用资源与回答质量的取舍。<a href="#ref-7-1">1</a> <a href="#ref-7-2">2</a> 工程落地时，可以先在固定任务集上为每个策略画一个点：成功比例、每成功任务成本与任务延迟。若策略A在三项上都不差于B，且至少一项更好，B便没有保留优势；其余策略再按服务门槛选择。</p>
+<p>模型更新后，同一阈值对应的q与错误率可能变化。注册表保留质量标签的任务版本和测量日期，路由规则引用该记录。上线观测若发现困难任务变多，就先检查切片分布，再决定重新定阈值或调整模型组合。成本偏离由任务变化、验证变化和价格变化分别解释，修订才有明确方向。</p>
+<p>可以从条件概率直接推导级联的剩余错误。设S的错误比例为e，验证器在错误中漏过的比例为a，在正确中误拒绝的比例为b。升级比例q=e(1−a)+(1−e)b，直接交付的错误比例为ea。若L在升级任务中仍有错误，最终还要加上升级部分的实际错误比例。各项按同一任务集估计，不能把普通任务上的L正确率直接套给被筛选出的困难子集。</p>
+<p>以e=0.2、a=0.1、b=0.1的教学值代入，q=0.18+0.08=0.26，未升级错误比例为0.02。采用S调用1、验证0.5、L调用5、升级后验证0.5的费用，期望调用成本为1.5+5.5×0.26=2.93。这个低成本伴随2%的直接错误，还没有计入L可能出错。若任务要求错误低于1%，该配置在进入成本比较前就应退出。</p>
+<p>盈亏界限也能写清。直接L并验证耗费5.5，级联期望1.5+5.5q低于它，要求q&lt;4/5.5，约为72.7%。当大多数任务都升级时，先调用S的额外阶段反而更贵。实际路径有重试与检索，界限要相应重算。公式适合解释何种任务构成值得级联，运行账本负责检验当前请求是否仍处在这个范围。</p>
+<p>固定费用还会改变小流量服务的选择。学习型路由需要收集数据、维护标签、重测阈值，验证器也占用运维资源。假设每月只处理几十项高影响任务，省下的调用费用可能不足以覆盖维护工作。调用成本与工程维护分别列出，团队可以选择较简单的直接路径。任务规模增长后再评估级联，避免为了减少单次费用而增加难以承担的系统复杂度。</p>
+<h3 id="742">7.4.2 任务期限与完整账本</h3>
+<p>Dean和Barroso讨论了规模扩大、利用率上升时尾延迟对整体服务的影响。<a href="#ref-7-9">9</a> 对级联调用，需要保存任务级时间线，观察少量慢请求如何经过排队、验证和升级成为较长的用户等待。</p>
+<p>顺序级联的任务延迟包括队列、首次生成、验证、升级、再次验证和结果保存。只比较模型服务的生成时间，会漏掉验证与排队。最慢的一段可能随负载变化：离线时模型占主导，高并发时队列等待可能更长。</p>
+<p>并行调用可以减少等待最快候选的时间，却同时消耗多个端点资源。最先返回的候选还需要检查，不能因速度快就越过质量与权限门槛。取消其他候选后，提供商是否停止计费要依据实际协议；无法确认时保留未知用量，等待结算。</p>
+<p>端点的P95不能直接相加得到任务P95，因为分位数与相关性有关。教学分析可以按给定时间线相加一项任务的实际耗时，也可以给出最坏界限；真实尾延迟需要任务级记录。把几个提供商宣传值相加，容易制造没有统计依据的数字。</p>
+<p>设一项任务先调用S，用量折算为1单位；验证耗费0.5；发现证据冲突后重新检索，耗费0.2；再次调用S耗费1；仍未满足要求，调用L与验证共5.5。总成本为8.2，超过直接调用L并验证的5.5。这个给定路径展示级联怎样变贵，不包含任何真实模型成绩。</p>
+<p>报告逐项列出调用原因，能够发现控制器错误地把证据冲突当作模型质量不足。若重新检索后证据仍冲突，正确去向可能是待澄清，而非继续换模型。增加强模型并不会自动决定两份冲突事实哪一份真实。</p>
+<p>再设同一批十项任务总消耗40单位，八项成功，两项失败。每成功任务成本为5；成功任务自身若只消耗30，单独计算会得到3.75，遗漏了失败任务的10。两种指标可以分别报告，但名称与纳入范围必须清楚。系统预算关注全部实际消耗，不能靠删掉失败行降低表面成本。</p>
+<p>缓存命中也可能产生费用。若服务对缓存输入采用另一计费单位，原始用量保留缓存命中与未命中部分，价格快照分别换算。免费额度、折扣或批量优惠另列，避免把临时促销当成模型固有成本优势。</p>
+<p>成本归属按业务任务汇总，提供商账单按调用核对。两者存在时间差时保留暂估与已结算状态。提供商返回用量缺失、取消后仍计费或人工复核尚未完成，都使最终值暂时未知。报告说明未知范围，不用零填补。</p>
+<p>路由器的质量判断也保留不同状态。规则验证通过说明已检查字段满足条件，外部动作独立验收通过才说明业务结果完成。报告中可分别列候选可用、已获授权、已提交与已完成。若把第一项当成最终成功，每成功任务成本就会被系统性低估。</p>
+<p>模型更新后，重新核查端点能力、模式、价格与适用任务。旧账本仍使用旧快照解释，当前决策使用新注册表。历史任务不因今天价格下降而被改写成当时更便宜；需要重估时另列“按当前价格重算”，与实际账单分开。</p>
+<p>最后的采用记录写明选择条件：哪些任务走S，哪些必须走L，哪些等待澄清，哪些由于模式、地区或期限停止。配套调用树与成本演算让维护者能够复核决定。路由价值由清楚的任务结果与成本范围呈现，单一模型标价只是其中一个输入。</p>
+<p>账本汇总要处理完成时间跨窗口的任务。Q1在月底发起S，次月才升级到L并完成，任务成本报告可以按接收批次归集全部费用，财务账单则按提供商计费时间归集。两张报表使用不同时间口径，通过call_id核对即可。若直接将当月调用费用除以当月完成任务数，长任务跨期时会出现难以解释的波动。</p>
+<p>还要区分预估与结算修订。提供商响应缺少输出用量时，系统可以保存估计及其算法版本；收到正式用量后追加结算事件，不覆盖原估计。维护者既能解释账单，又能检查估算偏差。某条策略预算频繁超支，可能来自输出长度预估，也可能来自未入账的验证与取消，两种原因在事件记录中应当分开。</p>
+<p>尾延迟最好从任务级样本直接计算。假设十项任务中九项仅走S，一项经过S、退避与L，分别保存完整结束时间。排序后得到这组样本的分位数，报告同时注明样本数与分位数算法。将S和L各自P95相加，只能得到两个端点统计值的和，无法告诉读者多少任务经过升级、两段慢调用是否出现在同一项任务上。</p>
+<p>期望预算与单任务硬上限要分开。q=0.25时级联期望成本2.875，但某条完整升级路径仍花7单位。租户为一批任务预留平均费用，可以根据分布规划总量；一项任务只获准3单位时，不能因为平均数低于3就承诺该项可升级。调用前检查单项上限，批次层再协调总预留，二者各自满足。</p>
+<p>对小批次，平均升级比例的波动也可能明显。十项任务按历史q=0.25估计会有2.5项升级，实际可能遇到五项困难任务，费用高于点估计。服务可以预留余量、限制最大升级数，或在预算不足时进入已约定的等待状态。采用哪条政策写在入口合同，运行记录统计实际分布。用历史平均替代最坏路径保证，会把概率估计误当成执行承诺。</p>
+<p>策略比较可以先排除被支配点。假设两个教学配置处理相同任务、满足相同政策，A质量90%、成本4、延迟1秒，B质量90%、成本5、延迟1.5秒，B在这三项上没有优势。若B另有本地部署或更严格数据处理条件，就先按这些条件重新筛选，而非直接宣布B无价值。比较维度与可用范围明确后，质量—成本图才不会掩盖必要约束。</p>
+<h2 id="75">7.5 三种策略的推演、模拟与账本核对</h2>
+<h3 id="751">7.5.1 能力筛选与停止推演</h3>
+<p>表7-3的教学注册表使用以下参数，单次成本单位为模拟单位。接口上限、真实计费日期等字段在接入实际端点时另行登记。</p>
+<p><a id="tab-7-3"></a></p>
+<p><em>表7-3　三个模拟端点的能力注册表</em></p>
+<table>
+<thead>
+<tr>
+<th>端点</th>
+<th>模态</th>
+<th>输出模式</th>
+<th>允许区域</th>
+<th style="text-align: right;">单次模拟成本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S（text-small）</td>
+<td>text</td>
+<td>ticket@3</td>
+<td>local</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>L（multimodal-large）</td>
+<td>text、image</td>
+<td>ticket@3</td>
+<td>local</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>B（legacy-backup）</td>
+<td>text</td>
+<td>ticket@2</td>
+<td>local</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+</tbody>
+</table>
+<p>简单文本任务可以选择S或L；图像任务只能选择L；要求ticket@4的任务没有兼容端点；要求restricted区域的任务也没有兼容端点；截止时间已过的任务停止。困难文本任务虽然满足S的接口条件，是否升级仍需任务质量证据。能力相容只能说明可以调用，不能保证结果正确。</p>
+<p>备用端点B的价格最低，却不能直接替代使用ticket@3的主端点。已有受审迁移器时可以通过转换层使用；缺少转换时保持不可选。将它列为“健康备用”会在主端点故障时引入新的模式错误。</p>
+<p>调用前先判断能力、数据政策、模式和期限。调用后再判断输出是否满足业务条件。前一次判断决定是否允许花费资源，后一次判断决定结果能否交付。模型没有返回完整对象时，控制器先识别协议状态；对象完整但证据错误时，转入业务验证与证据更新。</p>
+<p>设任务总期限五秒，排队已用一秒，S调用与验证又用三秒，剩余一秒。L的设计调用上限为三秒。即使升级预算还有钱，剩余时间也不支持新调用。控制器保留已经完成的证据与失败状态，返回需要稍后处理或人工接管，具体取决于业务允许范围。</p>
+<p>若用户同意转为异步任务，建立新的期限与交付约定，保留原任务关系。不能只因为前台已经离开，就让后台无限继续。预算与权限都需要覆盖新阶段，完成后通过已约定渠道交付结果。</p>
+<h3 id="752">7.5.2 三种策略的模拟与复算</h3>
+<p>实验将60条合成任务分别交给三种策略，共执行180次本地运行。其中30条满足契约，另30条因模式不兼容、区域不满足或期限耗尽而应停止。程序设定S能处理简单文本、在困难文本上失败，L能处理全部可受理任务。</p>
+<p>程序每隔七项对首次调用注入一次限流，并允许有限补试。每次尝试均入账：S调用1单位，L调用5单位，验证0.5单位；虚拟时间分别为80、220与20毫秒。</p>
+<p><a id="tab-7-4"></a></p>
+<p><em>表7-4　三种路由策略的CPU模拟结果</em></p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th style="text-align: right;">可受理任务成功</th>
+<th style="text-align: right;">正确处理结果（含停止）</th>
+<th style="text-align: right;">模拟总成本</th>
+<th style="text-align: right;">每业务成功成本</th>
+<th style="text-align: right;">模拟P95时间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>固定L</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">60/60</td>
+<td style="text-align: right;">175</td>
+<td style="text-align: right;">5.83</td>
+<td style="text-align: right;">440虚拟毫秒</td>
+</tr>
+<tr>
+<td>契约静态路由</td>
+<td style="text-align: right;">20/30</td>
+<td style="text-align: right;">50/60</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">4.15</td>
+<td style="text-align: right;">440虚拟毫秒</td>
+</tr>
+<tr>
+<td>验证后升级</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">60/60</td>
+<td style="text-align: right;">158</td>
+<td style="text-align: right;">5.27</td>
+<td style="text-align: right;">460虚拟毫秒</td>
+</tr>
+</tbody>
+</table>
+<p>静态路由成本最低，同时留下10项困难文本失败。验证后升级将这10项送往L，完成全部可受理任务，总成本比固定L少17单位。固定L与升级策略也正确停止了30项不满足契约的任务；这些停止单列为控制正确。</p>
+<p><a class="glightbox" href="../../images/student_b_en/fig_07_02_quality_cost_frontier-EN.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="CPU模拟中三种路由策略的可受理任务成功率与每业务成功任务的模拟成本" src="../../images/student_b_en/fig_07_02_quality_cost_frontier-EN.png" /></a></p>
+<p><a id="fig-7-2"></a></p>
+<p><em>图7-2　CPU模拟的质量—成本点位；成本为模拟单位，成功率仅覆盖30条可受理任务</em></p>
+<p>图7-2使用同一组结果。逐次调用事件用于分别统计重试、验证、升级与失败消耗；复算时应采用本节给出的计数口径。换用真实模型后，需重新填入任务通过率、计费用量与实测延迟。</p>
+<p>CPU实验的成本可以直接由事件数重建。固定L共有35次模型尝试，其中30次正常返回、5次限流，每次5单位，总计175。契约静态路由包含23次S尝试与12次L尝试，合计23×1+12×5=83。它完成20项，另有10项困难文本在S返回后失败。</p>
+<p>验证后升级记录23次S尝试、23次L尝试，以及40次验证。模型部分为23+115=138，验证部分为40×0.5=20，总计158。40次验证来自30项可受理任务的首次检查与10项升级后的再次检查。30项契约不满足任务在调用前停止，没有模型消耗。</p>
+<p>与固定L相比，升级策略的模型消耗减少37单位，同时增加20单位验证，净减少17单位。静态策略的83较低，却少完成10项。若服务规定可受理任务全部通过，固定L和验证后升级进入成本比较，静态路由先退出。质量门槛决定可以比较哪些点，随后再讨论图7-2中的成本与时间。</p>
+<p>这里两种实验策略采用不同检查配置：固定L按模拟端点返回判定结果，升级策略显式计入验证。前面5.5单位的直接L教学路径额外包含一次验证。读账本时应按配置核对检查次数，避免把两个都叫“直接L”的路径当成相同费用。</p>
+<p>R15可以说明尾部成本。它先调用S，遇到限流后补试，累计2单位；首次验证加0.5，发现困难文本失败；再调用L，首轮也限流，补试后模型部分增加10；最后验证再加0.5。合计13单位，虚拟时间为80+80+20+220+220+20=640毫秒。这一项高于全组P95的460毫秒，符合P95仍允许少量更慢任务的统计含义。</p>
+<p>模拟结果还可以按可受理与不可受理任务拆开解释。60项中，30项在调用前就该停止。固定L和升级策略的60/60表示它们既完成了30项可受理任务，也正确停止另外30项。若只看这个总比例，会把控制正确与业务产出放在一个分子里；若只看30项成功，又会遗漏契约筛选的作用。表7-4保留两种口径，账本按实际调用统计费用。</p>
+<p>成本差异的来源可以逐项归因。固定L共35次尝试，包含5次限流补试；升级策略的S和L各23次尝试，加40次验证。净节省17单位，由模型费用减少37、验证增加20构成。若验证成本从0.5提高到1，其他事件保持不变，升级策略变为23+115+40=178，反而比固定L的175高3单位。这是对既有事件的成本敏感性演算，事件与任务成功结果都没有改变。</p>
+<p>改变质量假设则需要重新运行模拟。当前S在困难文本上按设定失败，L按设定通过；若S对其中部分困难任务可处理，升级量可能减少；若验证器漏过某些错误，升级量也可能减少，但质量下降。两种现象会产生相似的低费用，需要验证事件区分。模拟参数应分别控制端点结果和验证器判断，不能用一个“难度”开关同时替代两者。</p>
+<p>模拟器还可以检查预算不变量。每次调用前剩余次数非负，累计费用不超过已批准上限，子调用期限不晚于任务期限，停止后的任务不再新增模型尝试。给定的限流模式可以稳定触发尾部路径，便于回归这些约束。换用真实端点后，端点结果与耗时来自实际响应，不变量仍由本地控制器检查。控制逻辑的测试与模型质量测量因而可以分别维护。</p>
+<p>比较模型组合还可以使用一份20题的教学评分表：16题S与L都正确，2题只有S正确，1题只有L正确，1题两者都错。S单独完成18题，L完成17题；事后逐题选较好答案，最多完成19题。将L称为强模型，只说明它在某些任务上更有能力，不保证在当前每题都胜过S。路由需要定位双方各自适合的区域。</p>
+<p>这份19/20是已知答案后的组合上界，实际控制器在调用前不知道每题落在哪类。若用标准答案决定选哪个端点，再将19/20报告为路由成绩，就泄露了评测信息。可实现策略只能读取当时可用的任务特征、受审质量记录或生成后的验证结果。最终检验保留封存标签，按实际策略运行与计费，不能事后替换失败答案。</p>
+<p>在相同教学表上，还可以检查验证器遗漏的代价。两者都对的16题，任何选择都不影响正确性，只影响费用；只有S正确的2题，盲目升级可能将正确答案换成错误；只有L正确的1题，需要识别并升级；双方都错的1题，应重新取证或转人工。路由日志记录升级前后验证状态，能够发现“升级了所以一定更好”的隐含假设。</p>
+<p>若允许并行调用S和L，再交给选择器，费用包含两份生成与选择。选择器必须在独立标签上评估，特别检查两者答案不一致的3题；如果它总偏好L的措辞，就可能丢掉只有S正确的结果。将模型输出顺序互换、隐藏模型名称，可以检查选择是否依赖位置或品牌；最终业务正确仍按原任务答案判定。</p>
+<p>这类分析也能帮助设计采样。双方结果一致且通过确定规则的普通题，可以较少人工复核；两者分歧和双方都被拒绝的题，应保留更多诊断材料。抽样概率与原任务数量一并记录，汇总全量质量时按相应口径处理。直接用高风险抽样中的错误比例代表全部线上请求，会高估普通流量风险；只看随机样本又可能遗漏稀有严重路径。</p>
+<h2 id="76">7.6 模型注册表的发布与运行维护</h2>
+<p>Sculley等人将数据依赖、配置问题和未声明消费者列为机器学习系统的技术债来源。<a href="#ref-7-8">8</a> 注册表维护因此还要追踪谁使用了端点、质量标签和输出模式；仅保存模型名称，无法解释升级影响会传播到哪里。</p>
+<p>模型更新先作为新版本进入注册表，重跑能力、协议、隐私和回归测试，再逐步接收流量。别名漂移需要记录供应商返回的实际版本。备用端点也接受同样测试，不能等主端点故障后第一次验证。</p>
+<p>第22章消费本章的模型适配器和事件码，第26章定义任务质量，第27章测量负载下的容量与价格，第30章把注册表版本放入发布清单。路由器只做已经登记的选择，未知端点不能临时加入生产路径。</p>
+<p>备用端点长期不接流量，可能因凭证失效、配额变化或模式更新而无法使用。定期契约检查用合成任务覆盖认证、结构化输出、拒绝状态、工具事件和取消。低风险探测流量仍受租户与数据政策约束，不能复制真实敏感输入到未获准的供应商。</p>
+<p>演练完成后更新注册表的检查时间与适用版本。连续失败的备用端点移出可选集合，路由器因此可能只剩停止或排队路径。可用候选减少是需要暴露的运行事实，不能临时放宽数据规则来维持表面成功率。</p>
+<p>一次选择记录任务所需能力、候选端点、排除原因、选中端点、路由规则版本与后续升级原因。模型别名解析为具体版本后也一并保存。日后调整规则时，可以解释旧任务依据什么作出选择，而无需用新规则倒推历史。</p>
+<p>账本使用父子调用关系关联重试与升级。每个提供商响应都带自己的调用标识，业务任务则拥有稳定task_id。重复消费计费事件时按调用标识去重；同一任务的不同真实调用不能被误合并。这样既避免重复计费统计，也保留级联完整成本。</p>
+<p>缓存命中可以节省模型调用，但缓存答案仍受任务、主体、知识与权限范围约束。公开知识摘要可以跨相同问题复用，账户操作意见则通常包含主体与状态依赖。缓存键缺少租户或政策版本时，低成本可能来自错误复用。</p>
+<p>路由账本区分模型缓存与应用结果缓存。前者复用一部分输入计算，后者复用最终产物，两者的计费和验证责任不同。应用结果缓存命中后，涉及最新状态或外部动作的步骤仍重新验证。成本报告把命中方式与调用省略范围写明。</p>
+<p>注册表更新需要考虑缓存与在途任务。某端点新版本改变工具协议，已经开始的任务仍引用旧适配器；将别名全局改到新版本，旧任务就可能收到无法解析的事件。发布时给新任务绑定新清单，旧任务按兼容政策完成或在检查点迁移。路由记录保存实际解析版本，不能只有一个可能随时变化的别名。</p>
+<p>端点下线则需要反向查找引用。除了主路由，还可能存在故障转移、离线批处理、定时评测和恢复脚本。退役先停止新选择，再处理在途调用和未结算用量，最后撤销凭证。若先删除注册表条目而没有保留历史，旧账本会失去端点解释；可将条目标记退役并保留受控历史，禁止新任务选择。</p>
+<p>日常监测围绕具体偏离展开。S升级比例上升，检查任务切片与验证器版本；成本上升而升级比例不变，核对用量、价格和重试；候选选择不变而失败增加，核查端点别名和证据来源。多个现象可以同时发生，日志保留相关版本后，维护者可以逐个比较。用一个“模型变差”的标签收纳全部偏离，往往找不到修复位置。</p>
+<p>质量漂移监测可以保持一组不随线上流量变化的固定探针。每天按相同输入、模式和判定运行，发现端点或适配器变化；线上任务另按来源与类别统计，观察真实分布变化。固定探针稳定、线上退化时，先查新任务和证据；两者同时退化，再查模型别名与共享配置。两组证据提供不同方向，避免看到总成功率下降就立即重训路由器。</p>
+<p>固定探针也会过时。新增工具和数据类型没有进入探针时，探针通过无法覆盖新路径。维护者保留稳定核心集，并为新功能增加版本化扩展集，分别报告。核心集用于跨版本比较，扩展集用于当前范围验收。更新探针后，历史结果仍引用当时的数据版本，不将新题补进旧分母。</p>
+<p>成本异常可以使用同样拆分。先固定价格快照，按当前用量重算，检查是否由请求变长、升级变多或补试增加造成；再固定用量，替换新价格，估计价格影响。两个分解是分析工具，正式账单继续按实际计费条件解释。若缓存折扣或批量结算无法逐项对应，保存差额与归集规则，不为了让模型账本看似精确而随意分摊。</p>
+<p>备用演练可以在合成任务上主动屏蔽主端点，确认候选筛选、预算与返回状态。分别注入限流、完成前中断、未知工具调用标识和不兼容模式，观察是否选择正确恢复路径。演练只改变已声明的服务条件，数据与权限约束保持原样。主端点故障时才临时发现备用需要新的授权，说明准备阶段尚未完成。</p>
+<p>路由规则发布采用可撤回范围。新阈值先只处理已经覆盖的低风险任务，记录实际升级比例与新增失败；旧规则保留为回退目标。若阈值调整同时引入新模型和新验证器，可以拆开上线，先固定其中两项比较第三项。多项联合变更确有必要时，完整组合成为新的评测对象，不能将结果只归因于“阈值优化”。</p>
+<h2 id="77">7.7 研究方法的比较与工程采用</h2>
+<p>路由研究采用的信号与决定时点各有区别。Hybrid LLM根据预测的查询难度和所需质量，在大小模型间分流，并允许调整质量要求。<a href="#ref-7-5">5</a> 这种调用前选择与“先生成再验证是否升级”使用的信息不同，评测时分别记录。</p>
+<p>Shnitzer等人利用基准数据学习模型路由，将选择问题转化为一组二分类任务。<a href="#ref-7-6">6</a> 基准题型提供了训练标签，业务中的新语言、工具和数据范围则需要重新覆盖，避免沿用与当前任务不匹配的标签。</p>
+<p>FORC使用元模型预测各候选模型对输入的表现，再按成本与预算安排模型选择。<a href="#ref-7-7">7</a> 对一批请求，约束可以是固定预算内尽量提高整体表现，也可以是在完成全部输入时减少费用。应用采用前先明确约束属于批次还是单项任务，再与自己的账本核对。</p>
+<p>阅读路由论文时，先记录模型组合、任务集、提示和计费时间，再看路由器使用了什么信号、怎样选择阈值。替换端点后，重新测量质量与成本。</p>
+<p>FrugalGPT从调用级联和成本配置入手，RouteLLM从偏好数据学习模型选择。前者适合分析调用顺序与停止阈值，后者适合讨论训练标签与分流质量；两者都需要结合应用数据重新评估。</p>
+<p>质量标签可以来自标准答案、人工偏好、模型裁判或执行结果。回答风格用偏好评价，工具动作按业务约束和外部结果验收；路由器采用与服务目标对应的标签。</p>
+<p>论文报告平均质量时，再检查任务切片与失败样例。少量高影响错误可能被大量简单任务稀释。工程采用时保留关键约束的独立判定，而不将所有质量折成一个总分。验证器本身的误差，也会影响路由器学习到的边界。</p>
+<p>学习型路由器需要训练数据、阈值选择与分布适配。项目初期可以先实现能力筛选、规则路由和停止路径，积累任务记录后再训练质量选择器。</p>
+<p>无法从文献确认的事项写入采用记录：新语言是否覆盖、新工具协议是否兼容、数据政策是否一致、长任务是否超出验证范围。缺少答案时采用受限路径，不能把“论文有效”当成全系统已验证。</p>
+<p>能力表用于排除不兼容调用，调用树用于核算各路径成本，截止时间用于判断是否还能发起下一次请求。模型质量和供应商延迟则填入独立测量记录。</p>
+<p>采用评审可以先比较三种简单基线：固定已获准端点、按明确类别静态分流、经过验证的级联。三种策略使用同一任务集、相同交付标准与完整费用口径。学习型路由只有在这些基线上产生足以覆盖维护成本的改善时，才有进一步采用价值。基础策略也有优点：路径少、失败容易定位、回退目标清楚，适合任务量尚小或质量标签不足的服务。</p>
+<p>数据划分按业务对象进行。一个客户的近重复工单若分别进入训练与最终检验，路由器可能只记住措辞；同一问题换一个订单号，也不构成真正的新条件。可以按来源、时间或任务族分组，再检查各组模型组合的表现。新工具或新语言没有覆盖时，先限定路由范围，积累记录后补测。发布决定具体到允许分流的任务，便于后续逐步扩大。</p>
+<p>质量报告需要解释双方都错的区域。若S与L都使用同一份过期文档，路由器再准确地选择两者，也不能恢复正确事实。将该类任务转入取证、澄清或人工路径，通常比增加模型切换有效。模型路由解决已获准候选间的资源分配，证据工程和业务授权保留各自职责。评审据此明确哪些失败可以通过更换端点修复，哪些需要修改调用链。</p>
+<p>研究中的最优策略还受可用信息限制。调用前路由只能看到输入特征，调用后级联可以看到首个候选和验证反馈，事后分析则能看到金标准。三者拥有的信息不同，比较时标出决定发生的时点。使用调用后答案分数的策略，不能假设自己只花费一次被选中模型的成本；得到这个分数所需的生成和评估也要计费。</p>
+<p>对于长任务，局部路由还需全局预算协调。任务有十个步骤，每步独立选择最多7单位路径，总任务却只批准30单位，所有步骤的局部合法并不保证整体可行。父任务按剩余目标分配阶段额度，子步骤返回实际消耗和未完成工作；新步骤开始前重新检查整体期限与预算。高风险必要验证不能为了留给后续生成而被省略，资源不足时缩减范围或停止。</p>
+<p>因此，一份采用决定最好能还原为一条实际执行路径。读者能指出请求需要什么、为何排除B、为何先选S、哪个检查触发L、哪里扣除验证费用，以及最终为何结束。复杂评分函数可以隐藏在内部，外部的契约、事件与费用保持可解释。模型组合变化以后，仍可用相同任务与账本重新验证决定。</p>
+<p>在线分流还会改变可获得的标签。若规则只把最困难任务送L，线上观测到L的平均正确率可能低于S，但两者处理的题不同。离线配对评测让同一合成任务经过两者，可以建立较公平的比较；线上则按任务切片分析，并保留路由选择条件。不能用被筛选后的两个平均值倒推出哪个端点总体更强。</p>
+<p>阈值评审需要检查决定边缘。路由分数刚低于与刚高于门槛的任务，实际质量、升级成本和等待是否出现预期差异。若只是模型措辞更自信而正确性没有变化，门槛可能在选择表达风格。对边缘样本人工复核、检查业务标签，能够把路由信号与真正目标重新对齐。分数定义和评分版本进入注册表，更新后重新核对门槛。</p>
+<p>一份可维护路由策略还有停止条件。新任务类型没有质量依据、候选都不兼容、剩余资源不足、验证结果无法判定时，各自返回具体状态。停止作为独立控制结果保存，已经发生的调用仍然入账，未完成任务不计成功。业务需要继续时，通过补证据、追加获准预算或人工接管建立新的处理约定，保留原任务关联。</p>
+<h2 id="_3">本章小结</h2>
+<p>模型路由的最小单位是一项完整任务。能力契约在调用前检查模态、上下文、协议、隐私与预算；质量升级和服务故障转移使用不同信号。账本记录主调用、重试、验证、升级和失败消耗，价格附查询日期。模型更新与备用端点都要通过同一任务集和协议测试。路由的价值由质量—成本前沿与风险切片共同判断。</p>
+<h2 id="_4">复习题</h2>
+<ol>
+<li>单次调用价格为什么不能代表任务总成本？</li>
+<li>必需能力和可选能力怎样影响降级路径？</li>
+<li>质量升级与服务故障转移分别读取哪些信号？</li>
+<li>自报置信为什么需要校准和外部验证？</li>
+<li>备用模型缺少原模式支持时，系统可以怎样处理？</li>
+<li>模型别名升级后为什么要重跑同一评测集？</li>
+</ol>
+<h2 id="_5">案例作业 推导路由与成本边界</h2>
+<p>根据S、L、B的能力表为六类任务选择端点或停止状态，并列出排除原因。令升级比例分别为25%、60%、80%，计算期望调用成本；说明哪些质量判断仍缺证据。评分依据为硬条件25分、路径20分、成本25分、证据边界20分、表达10分。</p>
+<p><a href="../../student_b_instructor_notes/">教师用答案与评分说明</a>。</p>
+<h2 id="_6">参考文献</h2>
+<p><a id="ref-7-1"></a></p>
+<p>[1] Chen L, Zaharia M, Zou J（2024）. <a href="https://openreview.net/forum?id=cSimKw5p6R">FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance</a>. Transactions on Machine Learning Research.</p>
+<p><a id="ref-7-2"></a></p>
+<p>[2] Ong I, Almahairi A, Wu V, Chiang W L, Wu T, Gonzalez J E, Kadous M, Stoica I（2025）. <a href="https://proceedings.iclr.cc/paper_files/paper/2025/hash/5503a7c69d48a2f86fc00b3dc09de686-Abstract-Conference.html">RouteLLM: Learning to Route LLMs from Preference Data</a>. ICLR 2025.</p>
+<p><a id="ref-7-3"></a></p>
+<p>[3] Ulrich M（2016）. <a href="https://sre.google/sre-book/addressing-cascading-failures/">Addressing Cascading Failures</a>. Site Reliability Engineering, Chapter 22.</p>
+<p><a id="ref-7-4"></a></p>
+<p>[4] Brooker M（2019）. <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">Timeouts, retries, and backoff with jitter</a>. [2026-12-02].</p>
+<p><a id="ref-7-5"></a></p>
+<p>[5] Ding D, Mallick A, Wang C, Sim R, Mukherjee S, Ruhle V, Lakshmanan L V S, Awadallah A H（2024）. <a href="https://arxiv.org/abs/2404.14618">Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing</a>. ICLR 2024. arXiv:2404.14618.</p>
+<p><a id="ref-7-6"></a></p>
+<p>[6] Shnitzer T, Ou A, Silva M, Soule K, Sun Y, Solomon J, Thompson N, Yurochkin M（2023）. <a href="https://arxiv.org/abs/2309.15789">Large Language Model Routing with Benchmark Datasets</a>. arXiv:2309.15789.</p>
+<p><a id="ref-7-7"></a></p>
+<p>[7] Šakota M, Peyrard M, West R（2024）. <a href="https://arxiv.org/abs/2308.06077">Fly-Swat or Cannon? Cost-Effective Language Model Choice via Meta-Modeling</a>. Proceedings of WSDM 2024. DOI:10.1145/3616855.3635825.</p>
+<p><a id="ref-7-8"></a></p>
+<p>[8] Sculley D, Holt G, Golovin D, et al.（2015）. <a href="https://papers.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html">Hidden Technical Debt in Machine Learning Systems</a>. Advances in Neural Information Processing Systems, 28:2503–2511.</p>
+<p><a id="ref-7-9"></a></p>
+<p>[9] Dean J, Barroso L A（2013）. <a href="https://research.google/pubs/the-tail-at-scale/">The Tail at Scale</a>. Communications of the ACM, 56(2):74–80. DOI:10.1145/2408776.2408794.</p>
+<p><a id="ref-7-10"></a></p>
+<p>[10] Nottingham M, Wilde E, Dalal S（2023）. <a href="https://www.rfc-editor.org/rfc/rfc9457.html">Problem Details for HTTP APIs</a>. RFC 9457. DOI:10.17487/RFC9457.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../ch06_context_structured_outputs/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 第6章：上下文工程与结构化输出">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                第6章：上下文工程与结构化输出
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch08_foundation_model_reasoning/" class="md-footer__link md-footer__link--next" aria-label="下一页: 第8章：基础模型推理">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                第8章：基础模型推理
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../javascripts/extra.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>
