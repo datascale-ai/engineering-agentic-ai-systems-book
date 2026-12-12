@@ -37,6 +37,7 @@
 | 第23章会话事件 | `event-v1`/`event-v2` | `session_id`、`turn_id`、`event_id`、`sequence`、`producer`、`payload` | 升级器只覆盖声明的旧版本，不能迁移任意第三方历史 |
 | 第25章多模态事件 | `mm-event-v1` | `modality`、`event_time_ms`、`receive_time_ms`、`revision` | 不自动完成设备时钟同步或真实媒体传输 |
 | 第34章项目交接 | 模式题名 `project-handoff-1.0`；载荷 `schema_version=1.0` | `message_id`、`task_id`、`generation`、`remaining_steps`、`release`、`evidence` | `generation`不是所有章节中同名或相似字段的通用别名 |
+| 第19章本地协调消息 | `coordination-local-1` | `revision`、`epoch`、`lease_until`、`candidate_id` | 由 `Board.envelope` 生成，`Board.submit` 接收；模式在 `examples/ch36/fixtures/study/message_schema.json`，不接收第19章概念JSON的字段拼写 |
 | 第36章任务夹具 | `demo-1` | `task_id`、`tenant`、`revision`、`assignment_epoch`、`amount`、`policy_version` | 受信本地输入，不提供真实身份、租约服务或开放工具协议 |
 
 模式文件及其声明字段集中登记在仓库的[接口来源记录](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/manuscript_metadata/interfaces.json)。阅读网页链接时注意主分支会更新；重复实验须绑定具体提交。模式检查只能验证声明范围内的结构，身份、权限、时效和业务目标仍需执行逻辑与独立观察。
@@ -48,8 +49,10 @@
 | 任务身份 | `task_id` | 跨组件保留稳定引用；若命名空间不同，增加显式来源和映射表 |
 | 租户/归属 | 第14—15章 `tenant_id`；第36章 `tenant` | 只在主体、作用域和可信来源一致时转换名称；不能从任意模型载荷建立认证身份 |
 | 任务变更 | `task_revision`；第36章 `revision` | 本地任务对象范围内可对应；不要与状态写次数、提示版本或记忆修订混合 |
-| 状态更新 | `state_version`、`facts_revision` | 检查条件更新与摘要依据；一条新事件不必导致一条新业务事实 |
-| 执行授权代次 | `assignment_epoch`、`lease_id` | 第36章只提供简化代次检查；不能因此声称具备第19章完整租约协调 |
+| 状态更新 | `state_version` | 标识条件写入所依据的状态版本 |
+| 事实修订 | `facts_revision` | 标识事实集合及摘要依据；一条新事件未必改变事实 |
+| 执行授权代次 | `assignment_epoch`、局部 `epoch` | 区分同一任务的先后授权，不能代替任务修订 |
+| 租约 | `lease_id`、局部 `lease_until` | 前者标识租约，后者是权威时钟下的期限；第36章基础夹具只有代次检查 |
 | 用户交互与输出 | `session_id`、`turn_id`、`generation_id` | 会话、轮次、某轮输出代次分层关联，不能用一个整数替代 |
 | 命令与外部作用 | `command_id`、`operation_id`、幂等键、尝试ID | 命令重发、同一业务作用和单次传输尝试分别登记；映射必须保留重复识别和同键异载荷检查 |
 | 事件身份与顺序 | `event_id`、`sequence`、因果引用 | 事件唯一性与日志全序是两项约束；不能用墙钟时间推定跨日志的总顺序 |
@@ -82,7 +85,7 @@
 }
 ```
 
-读取该事件前，应已获得序号1—2或带相应水位的可信快照。仅有这一条记录不能证明整个会话可回放；模式校验也不能证明 `TK-C-01` 真实存在。重放时将载荷归约进状态，不重新调用建单工具。若业务目标是“申请获批”，工单创建仍然不是最终验收证据。
+假定可信快照水位为2，已记录 CMD-C-01 发出的 OP-C-01，结果仍未知。应用序号3后将该操作标为已提交，关联 TK-C-01，水位进至3；再次收到完全相同的 EV-C-03 不产生第二次作用。若同一事件ID改为另一工单，应判定载荷冲突，不能更新现有映射。仅有这一条记录不能证明整个会话可回放；模式校验也不能证明 `TK-C-01` 真实存在。重放时将载荷归约进状态，不重新调用建单工具。若业务目标是“申请获批”，工单创建仍然不是最终验收证据。
 
 同理，第24章的打断记录应同时保留收到请求、停止生产、取消传播、清理旧代次和用户可见停止的时间点；第25章则需要同时保留采集与接收时钟及校准依据。记录某个时间戳，并不表示所有设备已经共享同一时钟。
 
