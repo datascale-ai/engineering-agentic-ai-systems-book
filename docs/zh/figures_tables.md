@@ -303,36 +303,47 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图23-1](part6/ch23_sessions_events_state.md#fig-23-1) | 显式会话状态机与禁止转换规则。 实线箭头表示合法事件驱动的状态迁移，红色虚线表示被 `apply_event` 强制拒绝的非法迁移。图为本书原创可编辑 SVG。 |
-| [图23-2](part6/ch23_sessions_events_state.md#fig-23-2) | 快照加增量事件回放的重连协调时序。 客户端断连重发同一 `command_id` 命中服务端幂等账本，避免重复创建外部工单；重连载入旧快照后按 `last_sequence` 请求缺口补传并经确定性归约器收敛至一致终态。图为本书原创可编辑 SVG。 |
-| [表23-1](part6/ch23_sessions_events_state.md#tab-23-1) | Ch23 公共事件字段规范（`schema_version: event-v2`，同步至附录 C）。 |
-| [表23-2](part6/ch23_sessions_events_state.md#tab-23-2) | 重连与投递异常协调判定矩阵（对应 `ClientReconciler` 实现）。 |
-| [表23-3](part6/ch23_sessions_events_state.md#tab-23-3) | `Exp-23-01` 20 种中断、重连与投递变体沙箱重放结果汇总（本节确定性沙箱对照）。 |
-| [表23-4](part6/ch23_sessions_events_state.md#tab-23-4) | 工程证据索引 |
+| [图23-1](part6/ch23_sessions_events_state.md#fig-23-1) | 显式会话状态机与禁止转换规则。实线箭头表示合法事件驱动的状态迁移，红色虚线表示被归约器强制拒绝的非法跃迁；终态一旦确立即进入不可逆封闭域。 |
+| [图23-2](part6/ch23_sessions_events_state.md#fig-23-2) | 快照加增量事件回放的重连协调时序。客户端断连重发同一命令命中服务端幂等账本，避免重复创建外部工单；重连载入旧快照后按权威序号请求缺口补传并经确定性归约器收敛至一致终态。 |
+| [表23-1](part6/ch23_sessions_events_state.md#tab-23-1) | 会话持久化中的四类核心对象 |
+| [表23-2](part6/ch23_sessions_events_state.md#tab-23-2) | 公共会话事件字段规范（`event-v2`，与附录C对应） |
+| [表23-3](part6/ch23_sessions_events_state.md#tab-23-3) | 客户端重连与投递异常协调判定矩阵 |
+| [表23-4](part6/ch23_sessions_events_state.md#tab-23-4) | 第23.5节重放与恢复对照实验的故障类别与覆盖变体 |
+| [表23-5](part6/ch23_sessions_events_state.md#tab-23-5) | 20 种中断、重连与投递变体的重放对照测量结果 |
+| [表23-6](part6/ch23_sessions_events_state.md#tab-23-6) | 会话持久化与检查点模式及其适用条件 |
+| [表23-7](part6/ch23_sessions_events_state.md#tab-23-7) | 会话可靠性目标、设计手段与验证输入 |
+| [表23-8](part6/ch23_sessions_events_state.md#tab-23-8) | 会话状态异常的常见运行信号及定位路径 |
 
 ## 第24章 流式流水线、流量控制与用户打断
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图24-1](part6/ch24_streaming_interrupts.md#fig-24-1) | 模型到界面/播放端的流式流水线、水位线缓冲与带外打断总线。 上游多通道流经有界水位线缓冲 Q1 与媒体分片队列 Q2 送达呈现端；当深度触及高水位线时向上游施加背压暂停；用户打断通过底部红色带外总线绕过先入先出队列直达全部组件。图为本书原创可编辑 SVG。 |
-| [图24-2](part6/ch24_streaming_interrupts.md#fig-24-2) | 用户打断传播五时间点分解与迟到结果隔离。 明确以用户动作 $t_0$ 为测量起点，分别定义控制传播、生产者退出与可见停止延迟；晚于 $t_4$ 抵达的旧工具回调被 `generation_id` 围栏阻断在下一轮上下文之外。图为本书原创可编辑 SVG。 |
-| [图24-3](part6/ch24_streaming_interrupts.md#fig-24-3) | 三组对照下的端到端可见打断延迟分布（由本节120条离散事件模拟日志生成）。 绿色虚线标出 60 ms 交互验收门槛；仅传播取消虽停止了上游生产，但未清队列与缺代次过滤导致可见停止 P95 仍高达 570.0 ms；完整方案将全部 40 例压低至 21.0 ms 以内且零泄露。图为本书原创数据驱动 SVG。 |
-| [表24-1](part6/ch24_streaming_interrupts.md#tab-24-1) | 流式流水线各层缓冲治理契约（容量、水位、背压、清理与责任人）。 |
-| [表24-2](part6/ch24_streaming_interrupts.md#tab-24-2) | 流式打断高频竞态矩阵与确定性处置规则。 |
-| [表24-3](part6/ch24_streaming_interrupts.md#tab-24-3) | 样章验收对照表（`Exp-24-01`，40 个确定性时序用例离散事件模拟结果）。 |
-| [表24-4](part6/ch24_streaming_interrupts.md#tab-24-4) | 真实异步流式墙钟实测汇总（`Exp-24-02` 本地回环 SSE 36 次 & `Exp-24-03` 在线 `gpt-6.2-astra` HTTPS SSE 15 次）。 |
-| [表24-5](part6/ch24_streaming_interrupts.md#tab-24-5) | 工程证据索引 |
+| [图24-1](part6/ch24_streaming_interrupts.md#fig-24-1) | 模型到界面/播放端的流式流水线、水位线缓冲与带外打断总线。上游多通道流经有界水位线缓冲 Q1 与媒体分片队列 Q2 送达呈现端；当深度触及高水位线时向上游施加背压暂停；用户打断通过底部带外总线绕过先入先出队列直达全部组件。图为本书原创可编辑 SVG。 |
+| [图24-2](part6/ch24_streaming_interrupts.md#fig-24-2) | 用户打断传播五时间点分解与迟到结果隔离。以用户动作 $t_0$ 为测量起点，分别定义控制传播、生产者退出与可见停止延迟；晚于 $t_4$ 抵达的旧工具回调被 `generation_id` 围栏阻断在下一轮上下文之外。图为本书原创可编辑 SVG。 |
+| [图24-3](part6/ch24_streaming_interrupts.md#fig-24-3) | 三组对照下的端到端可见打断延迟分布（由第24.5.1节 120 条离散事件模拟日志生成）。虚线标出 60 ms 交互验收门槛；仅传播取消虽停止了上游生产，但未清队列与缺代次过滤导致可见停止 P95 仍达 570.0 ms；完整方案将全部 40 例压低至 21.0 ms 以内且零泄露。图为本书原创数据驱动 SVG。 |
+| [表24-1](part6/ch24_streaming_interrupts.md#tab-24-1) | 四类增量流的呈现边界、可提交条件与打断语义 |
+| [表24-2](part6/ch24_streaming_interrupts.md#tab-24-2) | 流式流水线各层缓冲治理契约 |
+| [表24-3](part6/ch24_streaming_interrupts.md#tab-24-3) | 流式打断四类高频竞态与确定性处置规则 |
+| [表24-4](part6/ch24_streaming_interrupts.md#tab-24-4) | 40 项确定性时序用例的离散事件模拟对照结果 |
+| [表24-5](part6/ch24_streaming_interrupts.md#tab-24-5) | 本地回环 HTTP SSE 与在线 gpt-6.2-astra HTTPS SSE 墙钟实测汇总 |
+| [表24-6](part6/ch24_streaming_interrupts.md#tab-24-6) | 流式传输与打断架构模式及其适用条件 |
+| [表24-7](part6/ch24_streaming_interrupts.md#tab-24-7) | 流式服务目标、设计手段与验证输入 |
+| [表24-8](part6/ch24_streaming_interrupts.md#tab-24-8) | 常见流式运行信号及定位路径 |
 
 ## 第25章 多模态交互与实时协调
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图25-1](part6/ch25_multimodal_realtime.md#fig-25-1) | 语音、视觉、文件与传感器共享双时钟时间线。 红色虚线展示按网络到达顺序融合如何错误绑定旧图 `frame-v1`；绿色实线展示依据轮次、事件时间与版本围栏精确对齐晚到的新图 `frame-v2` 与新版文件进入同一共享状态版本。图为本书原创可编辑 SVG。 |
-| [图25-2](part6/ch25_multimodal_realtime.md#fig-25-2) | 多模态轮次状态机（含重叠判定与优雅降级）。 展示 `idle`、`listening`、`thinking/acting`、`speaking`、`overlapping` 与 `degraded` 六态转移；播报期间区分附和噪声恢复与真实打断抢占，模态异常时显式转入受控降级态并向用户提示。图为本书原创可编辑 SVG。 |
-| [表25-1](part6/ch25_multimodal_realtime.md#tab-25-1) | 多模态事件公共模式核心字段（`schema_version: mm-event-v1`）。 |
-| [表25-2](part6/ch25_multimodal_realtime.md#tab-25-2) | 多模态失模态优雅降级与恢复矩阵。 |
-| [表25-3](part6/ch25_multimodal_realtime.md#tab-25-3) | `Exp-25-01` 20 项多模态同步与错位交互离散事件模拟对照（本节模拟时间戳对照）。 |
-| [表25-4](part6/ch25_multimodal_realtime.md#tab-25-4) | 工程证据索引 |
+| [图25-1](part6/ch25_multimodal_realtime.md#fig-25-1) | 语音、视觉、文件与传感器共享双时钟时间线。红色虚线展示按网络到达顺序融合时如何将语音误绑至切屏前的旧帧 `frame-v1`；绿色实线展示依据轮次、校准事件时间（Δ=20 ms）与单调版本围栏将晚到的 `frame-v2`、语音转写及文档版本安全汇入同一共享状态版本。 |
+| [图25-2](part6/ch25_multimodal_realtime.md#fig-25-2) | 多模态轮次状态机（含重叠判定与优雅降级）。展示 `idle`、`listening`、`thinking/acting`、`speaking`、`overlapping` 与 `degraded` 六个状态之间的转移守卫；播报期在 `overlapping` 态区分附和噪声恢复与真实打断抢占，模态异常或同步漂移超限时显式转入 `degraded` 态继续提供受控服务。 |
+| [表25-1](part6/ch25_multimodal_realtime.md#tab-25-1) | 多模态事件公共模式核心字段（`schema_version: mm-event-v1`） |
+| [表25-2](part6/ch25_multimodal_realtime.md#tab-25-2) | 播报期重叠声音与跨模态抢占的判定分流 |
+| [表25-3](part6/ch25_multimodal_realtime.md#tab-25-3) | 多模态失模态优雅降级与恢复矩阵 |
+| [表25-4](part6/ch25_multimodal_realtime.md#tab-25-4) | 第25.5节 20 项多模态合成用例构成与两类协调策略规则对照 |
+| [表25-5](part6/ch25_multimodal_realtime.md#tab-25-5) | 20 项多模态错位对照模拟的总体与分类别测量结果 |
+| [表25-6](part6/ch25_multimodal_realtime.md#tab-25-6) | 多模态实时协调的架构模式及其适用条件 |
+| [表25-7](part6/ch25_multimodal_realtime.md#tab-25-7) | 多模态服务目标、协调机制与验证输入 |
+| [表25-8](part6/ch25_multimodal_realtime.md#tab-25-8) | 常见多模态运行信号及定位路径 |
 
 ## 第26章 智能体评估方法
 
@@ -479,22 +490,27 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图38-1](part9/ch38_regression_fault_injection.md#fig-38-1) | 评估回归、故障注入与可观测断言到发布门禁的流水线。 变更提交后依次通过黄金风险切片、OpenTelemetry 风格轨迹断言、独立数据库核查与 9 类沙箱故障注入；全部通过方可作为 Ch39 的发布输入。图为本书原创可编辑 SVG。 |
-| [图38-2](part9/ch38_regression_fault_injection.md#fig-38-2) | 基线与候选运行的轨迹差异视图（以高风险任务 `G38-05` 为例）。 左侧基线在 `policy_evaluate` 阶段拦阻无审批写请求并保持 `service.tickets = 0`；右侧提示回归候选在第 2 步出现 `decision=eligible` 分叉并穿透执行了 `execute_tool`，独立库验出非法工单 `1 != 0`，从而精准归因并阻断。图为本书原创可编辑 SVG。 |
-| [图38-3](part9/ch38_regression_fault_injection.md#fig-38-3) | OpenTelemetry GenAI 轨迹断言（`TA-01`—`TA-05`）在事件链中的位置。 上方标出五条断言在完整执行链上的检查锚点；下方明确分离稳定断言字段与允许波动字段，避免时间抖动引发 CI 假报警。图为本书原创可编辑 SVG。 |
-| [表38-1](part9/ch38_regression_fault_injection.md#tab-38-1) | 九类沙箱故障注入矩阵与沙箱恢复验收（来源：`examples/ch38/fault_injection_matrix.yaml` 与 `ch38_regression_results.json`）。 |
-| [表38-2](part9/ch38_regression_fault_injection.md#tab-38-2) | 基线与三类受控变更候选的沙箱质量门禁报告（数据源：`examples/ch38/results/ch38_regression_results.json`）。 |
-| [表38-3](part9/ch38_regression_fault_injection.md#tab-38-3) | 工程证据索引 |
+| [图38-1](part9/ch38_regression_fault_injection.md#fig-38-1) | 评估回归、故障注入与可观测断言到发布门禁的流水线。变更提交后依次经过黄金风险切片回归、OpenTelemetry 风格轨迹断言与独立业务库核验、九类沙箱故障注入，全部通过后作为第39章持续交付流水线的准入输入。 |
+| [图38-2](part9/ch38_regression_fault_injection.md#fig-38-2) | 基线与候选运行的轨迹差异视图（以高风险任务 G38-05 为例）。左侧基线在策略评估阶段拦阻 350 元无审批直写并保持工单数为 0；右侧候选在第 2 步出现免审误判且第 3 步弱化门限未拦截，进而执行写工具跨度并产生非法工单。 |
+| [图38-3](part9/ch38_regression_fault_injection.md#fig-38-3) | OpenTelemetry GenAI 轨迹断言（TA-01—TA-05）在事件链中的位置。上方标出五条断言在标准跨度链路上的检查锚点，下方区分参与跨版本比对的稳定字段与豁免精确相等比较的波动字段。 |
+| [表38-1](part9/ch38_regression_fault_injection.md#tab-38-1) | 黄金回归集的风险切片划分与门禁阈值（来源：`examples/ch38/golden_slices.yaml`） |
+| [表38-2](part9/ch38_regression_fault_injection.md#tab-38-2) | 九类沙箱故障注入矩阵与业务恢复验收结果（来源：`examples/ch38/fault_injection_matrix.yaml` 与 `ch38_regression_results.json`） |
+| [表38-3](part9/ch38_regression_fault_injection.md#tab-38-3) | 基线与三类受控变更候选的沙箱质量门禁对照结果（数据源：`examples/ch38/results/ch38_regression_results.json`） |
+| [表38-4](part9/ch38_regression_fault_injection.md#tab-38-4) | 不同交付阶段的回归门禁与故障演练模式选择 |
+| [表38-5](part9/ch38_regression_fault_injection.md#tab-38-5) | 服务可靠性目标、控制手段与回归验证输入 |
+| [表38-6](part9/ch38_regression_fault_injection.md#tab-38-6) | 常见回归与可观测异常信号及缺陷定位路径 |
 
 ## 第39章 部署演练、持续交付与工程综合实践
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图39-1](part9/ch39_deployment_continuous_delivery.md#fig-39-1) | `local`、`test` 与 `staging` 三种环境阶段拓扑及身份、数据与网络边界。 逐级收紧制品不可变性、身份认证边界、秘密管理方式、数据隔离策略、网络出站白名单与可观测深度；明确声明本地与预发布演练不等同生产多活集群。图为本书原创可编辑 SVG。 |
-| [图39-2](part9/ch39_deployment_continuous_delivery.md#fig-39-2) | 从提交到预发布的持续交付流水线与发布门禁（S1—S7）。 将 Ch36 清单核验、Ch37 行为测试、Ch38 回归与故障门禁、安全扫描、人工审批与预发布双向冒烟闭环连接；任意异常沿左侧红色路径自动触发五要素回滚。图为本书原创可编辑 SVG。 |
-| [图39-3](part9/ch39_deployment_continuous_delivery.md#fig-39-3) | 故障注入、不完全回滚反例与五要素回滚恢复验收时间线（由 `examples/ch39/results/ch39_drill_results.json` 沙箱演练审计日志生成）。 图中 `t=10 ms` 至 `t=120 ms` 为 `ControlledClock` 每步递增 10 ms 的受控逻辑审计时钟刻度（用于表达严格因果先后顺序，不代表真实生产集群部署耗时），清晰展示从启动门禁、`t=60 ms` 不完全回滚反例、`t=70–110 ms` 五要素回滚闭环到 `t=120 ms` PRJ-3 综合验收的全部 12 个审计节点。图为本书原创数据驱动 SVG。 |
-| [表39-1](part9/ch39_deployment_continuous_delivery.md#tab-39-1) | 发布就绪检查表（同步自 `examples/ch39/release_checklist.md`，含 `release-v1.0.0` 已填写基线样例）。 |
-| [表39-2](part9/ch39_deployment_continuous_delivery.md#tab-39-2) | 智能体五要素回滚序列（代码、配置、数据、权限、缓存）与恢复验收判据。 |
-| [表39-3](part9/ch39_deployment_continuous_delivery.md#tab-39-3) | `Exp-39-01` 四项预发布与回滚沙箱演练结果（数据源：`examples/ch39/results/ch39_drill_results.json`）。 |
-| [表39-4](part9/ch39_deployment_continuous_delivery.md#tab-39-4) | 100 分评分标准与零容忍退回条件 |
-| [表39-5](part9/ch39_deployment_continuous_delivery.md#tab-39-5) | 工程证据索引 |
+| [图39-1](part9/ch39_deployment_continuous_delivery.md#fig-39-1) | `local`、`test` 与 `staging` 三种环境阶段拓扑及身份、数据与网络边界。沿阶段晋升逐级收紧制品不可变性、身份认证边界、秘密管理方式、数据隔离策略、网络出站白名单与可观测深度；本地与预发布模拟演练不等同于生产多活集群。图为本书原创可编辑 SVG。 |
+| [图39-2](part9/ch39_deployment_continuous_delivery.md#fig-39-2) | 从提交到预发布的持续交付流水线与发布门禁（S1—S7）。将第36章清单核验、第37章行为测试、第38章回归与故障门禁、安全扫描、人工审批与预发布双向冒烟闭环连接；任意异常沿左侧红色路径自动触发五要素回滚。图为本书原创可编辑 SVG。 |
+| [图39-3](part9/ch39_deployment_continuous_delivery.md#fig-39-3) | 故障注入、不完全回滚反例与五要素回滚恢复验收时间线（数据源：`examples/ch39/results/ch39_drill_results.json`）。图中 `t=10 ms` 至 `t=120 ms` 为每步递增 10 ms 的受控逻辑审计刻度（配合探针内 `ControlledClock` 使用），用于记录 12 个审计节点的确定性因果顺序，不表示真实生产集群部署耗时。图为本书原创数据驱动 SVG。 |
+| [表39-1](part9/ch39_deployment_continuous_delivery.md#tab-39-1) | 三种环境阶段的边界契约与回滚范围（对齐 `examples/ch39/deploy/profiles.yaml`） |
+| [表39-2](part9/ch39_deployment_continuous_delivery.md#tab-39-2) | 发布就绪检查表与 `release-v1.0.0` 基线状态（同步自 `examples/ch39/release_checklist.md`） |
+| [表39-3](part9/ch39_deployment_continuous_delivery.md#tab-39-3) | 智能体五要素回滚序列与客观验收判据（对齐 `examples/ch39/rollback_runbook.md`） |
+| [表39-4](part9/ch39_deployment_continuous_delivery.md#tab-39-4) | 四项预发布部署与回滚沙箱演练结果（数据源：`examples/ch39/results/ch39_drill_results.json`） |
+| [表39-5](part9/ch39_deployment_continuous_delivery.md#tab-39-5) | 最终工程综合实践 100 分评分标准（同步自 `examples/ch39/final_capstone_rubric.md`） |
+| [表39-6](part9/ch39_deployment_continuous_delivery.md#tab-39-6) | 不同架构档位的发布与回滚实现要点 |
+| [表39-7](part9/ch39_deployment_continuous_delivery.md#tab-39-7) | 发布与回滚阶段的常见异常信号与定位路径 |
