@@ -143,7 +143,7 @@
 | [图10-1](part3/ch10_iterative_reasoning_revision.md#fig-10-1) | 检查点如何决定继续、修订、停止或升级 |
 | [图10-2](part3/ch10_iterative_reasoning_revision.md#fig-10-2) | 修订前后的任务图。保留已完成的 A、B，替换未执行的 C、D |
 | [表10-1](part3/ch10_iterative_reasoning_revision.md#tab-10-1) | 修订触发条件：证据、动作、上限 |
-| [表10-2](part3/ch10_iterative_reasoning_revision.md#tab-10-2) | 恢复账本（确定性mock，2026-11-26本地执行） |
+| [表10-2](part3/ch10_iterative_reasoning_revision.md#tab-10-2) | 各策略的完成情况与预算消耗（时间单位为模拟步长 tick） |
 | [表10-3](part3/ch10_iterative_reasoning_revision.md#tab-10-3) | 关键术语及概念边界 |
 
 ## 第11章 工具发现、选择与调用

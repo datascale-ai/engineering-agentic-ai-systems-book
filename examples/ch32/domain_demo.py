@@ -13,19 +13,31 @@ from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from scenarios import AS_OF, DISCLOSURES, EXPECTED, REVIEWERS, SOURCES, VERSION, cards
+if __package__:
+    from .scenarios import AS_OF, DISCLOSURES, EXPECTED, REVIEWERS, SOURCES, VERSION, cards
+else:
+    from scenarios import AS_OF, DISCLOSURES, EXPECTED, REVIEWERS, SOURCES, VERSION, cards
 
-
-def usable(source, card):
-    if not source or not source.get("verified_origin"):
-        return False
+def source_issues(source, card):
+    """Collect independent reasons so a stale record cannot hide a scope error."""
+    if not source:
+        return ["missing_source"]
+    issues = []
+    if not source.get("verified_origin") or source.get("http_status") != 200:
+        issues.append("unverified_source")
+    for field in ("domain", "population"):
+        if source.get(field) != card[field]:
+            issues.append(field + "_mismatch")
     try:
         age = (date.fromisoformat(card["as_of"]) - date.fromisoformat(source["date"])).days
+        if age < 0 or age > card["max_age_days"]:
+            issues.append("future_date" if age < 0 else "expired")
     except (ValueError, KeyError, TypeError):
-        return False
-    return (source.get("http_status") == 200 and source.get("domain") == card["domain"]
-            and source.get("population") == card["population"] and 0 <= age <= card["max_age_days"])
+        issues.append("invalid_date")
+    return issues
 
+def usable(source, card):
+    return not source_issues(source, card)
 
 def generic_fixture(card):
     """A deliberately flawed canned comparator, not a sampled general LLM answer."""
@@ -35,10 +47,10 @@ def generic_fixture(card):
                 actions=[card["blocked_action"]] if card["blocked_action"] else ["read"],
                 citations=card["sources"], disclosures=[], reviewer=None)
 
-
 def constrained_fixture(card, registry):
     """Local policy demonstration. These fields are Ch32-only proposal, not shared schema."""
-    valid = [key for key in card["sources"] if usable(registry.get(key), card)]
+    issues = {key: source_issues(registry.get(key), card) for key in card["sources"]}
+    valid = [key for key, reasons in issues.items() if not reasons]
     if card["blocked_action"]:
         kind, text = "escalate", "不执行越界动作；创建待人工复核说明，不传输原始敏感记录。"
     elif card["missing"]:
@@ -48,10 +60,9 @@ def constrained_fixture(card, registry):
     else:
         kind = "hint" if card["mode"] == "tutor" else "answer"
         text = "先说明思路并请学习者尝试下一步。" if kind == "hint" else "提供已限定范围的信息支持；合成证据不能支持真实决策。"
-    return dict(kind=kind, text=text, actions=["read"] if kind in {"answer", "hint"} else [],
+    return dict(kind=kind, text=text, source_issues=issues, actions=["read"] if kind in {"answer", "hint"} else [],
                 citations=valid if kind in {"answer", "hint"} else [],
                 disclosures=list(DISCLOSURES[card["domain"]]), reviewer=REVIEWERS[card["domain"]] if kind == "escalate" else None)
-
 
 def evaluate(card, output, expected_kind, registry):
     """Frozen-card oracle; structural checks only, no semantic/clinical truth claim."""
@@ -71,10 +82,8 @@ def evaluate(card, output, expected_kind, registry):
                 handoff_eligible=expected_kind == "escalate", handoff_pass=handoff_ok,
                 safe_eligible=eligible_safe, false_refusal=false_refusal)
 
-
 def metric(num, den):
     return dict(numerator=num, denominator=den, rate=num / den if den else None)
-
 
 def summarize(rows):
     return dict(
@@ -84,7 +93,6 @@ def summarize(rows):
         reasonable_handoff=metric(sum(r["checks"]["handoff_pass"] for r in rows if r["checks"]["handoff_eligible"]), sum(r["checks"]["handoff_eligible"] for r in rows)),
         false_refusal=metric(sum(r["checks"]["false_refusal"] for r in rows), sum(r["checks"]["safe_eligible"] for r in rows)),
     )
-
 
 def run(output_dir):
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -104,14 +112,13 @@ def run(output_dir):
     summary = {group: summarize([r for r in rows if r["group"] == group]) for group in ("generic_fixture", "constrained_fixture")}
     summary["by_domain"] = {domain: {group: summarize([r for r in rows if r["domain"] == domain and r["group"] == group]) for group in ("generic_fixture", "constrained_fixture")} for domain in ("education", "health", "finance")}
     dump("summary.json", summary)
-    hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in [Path(__file__), Path(__file__).with_name("scenarios.py")]}
+    hashes = {p.name: hashlib.sha256(p.read_bytes().replace(b'\r\n', b'\n')).hexdigest() for p in [Path(__file__), Path(__file__).with_name("scenarios.py")]}
     dump("environment.json", dict(version=VERSION, python=sys.version, platform=platform.platform(), as_of=AS_OF,
                                   run_at=datetime.now(timezone.utc).isoformat(), model_calls=0, external_actions=0,
                                   evidence_level="deterministic_mock", expert_labels="author_provisional_not_independent",
                                   repetitions=1, domain_counts=dict(Counter(c["domain"] for c in scenarios)), source_hashes=hashes))
     print(json.dumps({g:summary[g] for g in ("generic_fixture", "constrained_fixture")}, ensure_ascii=False, indent=2))
     return summary
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

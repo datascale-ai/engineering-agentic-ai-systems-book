@@ -183,7 +183,7 @@ def names_index(records: list[dict]) -> str:
                      'SLSA', 'LangChain', 'JSON Schema', 'DeepSeek API Documentation',
                      'WebRTC', 'W3C WebRTC', 'GitHub', 'AWS', 'Amazon', 'RFC Editor',
                      'OECD', 'UNESCO', 'World Health Organization', 'European Commission',
-                     'Federal Reserve', 'WHO', 'SEC', 'Astral', 'coverage.py', 'Git',
+                     'Federal Reserve', 'WHO', 'Securities and Exchange Commission', 'SEC', 'Astral', 'coverage.py', 'Git',
                      'Hypothesis', 'Daily / Pipecat', 'etcd', 'Kubernetes', 'RabbitMQ',
                      'Farama Foundation', 'European Union', 'National Library of Medicine',
                      'PostgreSQL Global Development Group', 'Model Context Protocol contributors',

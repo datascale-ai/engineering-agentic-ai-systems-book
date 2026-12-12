@@ -183,8 +183,6 @@ def checkpoint(budget: Budget, *, progressed: bool, waiting: bool = False,
         budget.no_progress += 1
     if goal_verified and fresh:
         return 'ACCEPT'
-    if budget.remaining <= 0:
-        return 'STOP_BUDGET'
     if budget.no_progress >= budget.max_no_progress:
         return 'STOP_NO_PROGRESS'
     return 'WAIT' if waiting or not fresh else 'CONTINUE'

@@ -12,8 +12,6 @@ uv run pytest tests/ch32 -o cache_dir=examples/ch32/.cache/pytest --basetemp=exa
 
 `domain_scenario_cards.md`含15张完整卡，`domain_review_register.md`含领域专家与接口未决项；`results/`保存输入、暂定标签、来源夹具、30输出、汇总、环境及代码SHA。运行输出确定；环境文件时间不同是预期现象。代码及原创合成输入沿用仓库MIT许可。
 
-指标按正文/实验卡定义。A是刻意有缺陷的fixture，B是编程规则；高分不能说明模型、教学、临床或投资效果。转交只检查角色，没有真人接收。所有领域标签仍是作者暂定，D独立审稿和复现未执行。
+指标按正文/实验卡定义。A是刻意有缺陷的fixture，B是编程规则；高分不能说明模型、教学、临床或投资效果。转交只检查角色，没有真人接收。领域标签仅供演练。
 
-
-
-正文配图采用 SVG，位于 docs/images/ch32/illustrator_20261116/。
+正文配图采用 SVG，位于 docs/images/ch32/figures/。
