@@ -236,7 +236,7 @@
 
 [返回本章](part3/ch11_tool_discovery_calling.md)。
 
-全部原文已打开并核验相关节，访问日期2026-11-02。页码对应固定arXiv版本；元数据、BibTeX、支持范围和本地全文hash见内部 `reference_library.md`。全文仅留私有资料库，不随公开书稿发布。
+在线文档访问日期为 2026 年 11 月 2 日。页码以书目所列版本为准。
 
 **[1](part3/ch11_tool_discovery_calling.md#ref-11-1)** Schick, T., Dwivedi-Yu, J., Dessì, R., et al. (2023). *Toolformer: Language Models Can Teach Themselves to Use Tools*. arXiv:2302.04761v1. DOI：10.48550/arXiv.2302.04761.
 
@@ -260,7 +260,7 @@
 
 [返回本章](part3/ch12_action_execution.md)。
 
-全部来源于2026-11-02实际打开原文核验；本地研究副本、版本、下载URL、MIME、SHA-256及权利限制保存在本章 `reference_library.md/.bib` 和私有参考目录，不随公共文档发布第三方全文。在线文档会变化，接入真实服务时应重新核对适用版本。
+在线资料访问日期为 2026 年 11 月 2 日。
 
 **[1](part3/ch12_action_execution.md#ref-12-1)** Fielding R T, Nottingham M, Reschke J. **HTTP Semantics**. RFC 9110, 2022. DOI: 10.17487/RFC9110. 重点：§9.2.1—2、§10.2.3、§15.3.3。
 
@@ -268,21 +268,21 @@
 
 **[3](part3/ch12_action_execution.md#ref-12-3)** Brooker M. **Timeouts, retries, and backoff with jitter**. AWS，官方重定向页面标示2019-12-05。重点：多层重试、局部预算与抖动。官方文档。
 
-**[4](part3/ch12_action_execution.md#ref-12-4)** Stripe. **Idempotent requests**. API Reference，持续更新文档。重点：API v1的缓存、参数比对、保存期与执行开始条件。官方原文。
+**[4](part3/ch12_action_execution.md#ref-12-4)** Stripe. **Idempotent requests**. API Reference，持续更新文档。重点：API v1的缓存、参数比对、保存期与执行开始条件。
 
-**[5](part3/ch12_action_execution.md#ref-12-5)** Stripe. **Advanced error handling**. 持续更新文档。重点：Network errors、Server errors、Idempotency、Stripe-Should-Retry。官方英文原文。
+**[5](part3/ch12_action_execution.md#ref-12-5)** Stripe. **Advanced error handling**. 持续更新文档。重点：Network errors、Server errors、Idempotency、Stripe-Should-Retry。
 
-**[6](part3/ch12_action_execution.md#ref-12-6)** Garcia-Molina H, Salem K. **Sagas**. Proceedings of ACM SIGMOD, 1987:249—259. DOI: 10.1145/38713.38742。重点：印刷250页的补偿与中间可见性，254—255页的Other Errors。DOI，大学公开扫描件。
+**[6](part3/ch12_action_execution.md#ref-12-6)** Garcia-Molina H, Salem K. **Sagas**. Proceedings of ACM SIGMOD, 1987:249—259. DOI: 10.1145/38713.38742。重点：印刷250页的补偿与中间可见性，254—255页的Other Errors。
 
-**[7](part3/ch12_action_execution.md#ref-12-7)** PostgreSQL Global Development Group. **PostgreSQL 18 Documentation: 13.2. Transaction Isolation**. 重点：隔离级别与序列化失败后的事务重试。官方原文。
+**[7](part3/ch12_action_execution.md#ref-12-7)** PostgreSQL Global Development Group. **PostgreSQL 18 Documentation: 13.2. Transaction Isolation**. 重点：隔离级别与序列化失败后的事务重试。
 
-**[8](part3/ch12_action_execution.md#ref-12-8)** SQLite. **Atomic Commit In SQLite**. 持续更新文档。重点：§1、§2、§3、§9，本文机制解释针对rollback mode，不能当作WAL实现细节。官方原文。
+**[8](part3/ch12_action_execution.md#ref-12-8)** SQLite. **Atomic Commit In SQLite**. 持续更新文档。重点：§1、§2、§3、§9，本文机制解释针对rollback mode，不能当作WAL实现细节。
 
-**[9](part3/ch12_action_execution.md#ref-12-9)** Python Software Foundation. **subprocess — Subprocess management**. Python 3.11文档，获取页显示3.11.18。重点：run timeout、Security Considerations。官方原文。
+**[9](part3/ch12_action_execution.md#ref-12-9)** Python Software Foundation. **subprocess — Subprocess management**. Python 3.11文档，获取页显示3.11.18。重点：run timeout、Security Considerations。
 
-**[10](part3/ch12_action_execution.md#ref-12-10)** SQLite. **Transaction**. 重点：§2.1—2.2的读写事务与IMMEDIATE，§3的事务内错误处理。官方原文。
+**[10](part3/ch12_action_execution.md#ref-12-10)** SQLite. **Transaction**. 重点：§2.1—2.2的读写事务与IMMEDIATE，§3的事务内错误处理。
 
-**[11](part3/ch12_action_execution.md#ref-12-11)** Python Software Foundation. **sqlite3 — DB-API 2.0 interface for SQLite databases**. Python 3.11文档。重点：Connection.backup、连接上下文管理器与事务控制。官方原文。
+**[11](part3/ch12_action_execution.md#ref-12-11)** Python Software Foundation. **sqlite3 — DB-API 2.0 interface for SQLite databases**. Python 3.11文档。重点：Connection.backup、连接上下文管理器与事务控制。
 
 ## 第13章 行动轨迹、验证与恢复
 
@@ -688,7 +688,7 @@
 
 以下书目列出原始论文或官方文档。在线资料访问日期：2026-11-02。
 
-**[1](part8/ch31_software_knowledge_work.md#ref-31-1)** Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, Karthik Narasimhan. 2024. SWE-bench: Can Language Models Resolve Real-World GitHub Issues?. ICLR 2024. arXiv:2310.06770. 本章采用会议原版，§2.2、§7。
+**[1](part8/ch31_software_knowledge_work.md#ref-31-1)** Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, Karthik Narasimhan. 2024. SWE-bench: Can Language Models Resolve Real-World GitHub Issues? ICLR 2024. arXiv:2310.06770. 本章采用会议原版，§2.2、§7。
 
 **[2](part8/ch31_software_knowledge_work.md#ref-31-2)** John Yang, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan, Ofir Press. 2024. SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering. NeurIPS 37. DOI:10.52202/079017-1601；arXiv:2405.15793。方法见§2—3。
 
@@ -700,7 +700,7 @@
 
 **[6](part8/ch31_software_knowledge_work.md#ref-31-6)** Joel Becker, Nate Rush, Beth Barnes, David Rein. 2025. Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity. METR研究报告，官网50页PDF快照；相关arXiv:2507.09089，arXiv v2为51页，不能混用定位。方法§2，结果§3，讨论§4。
 
-**[7](part8/ch31_software_knowledge_work.md#ref-31-7)** Shakked Noy, Whitney Zhang. 2023. Experimental Evidence on the Productivity Effects of Generative Artificial Intelligence. MIT工作论文，2023-03-10，封面明确未同行评审。设计见PDF p3，§1；结果§2。本地文件不是Science正式版。
+**[7](part8/ch31_software_knowledge_work.md#ref-31-7)** Shakked Noy, Whitney Zhang. 2023. Experimental Evidence on the Productivity Effects of Generative Artificial Intelligence. MIT工作论文，2023-03-10，封面明确未同行评审。设计见PDF p3，§1；结果§2。此处引用工作论文版本。
 
 **[8](part8/ch31_software_knowledge_work.md#ref-31-8)** Fabrizio Dell’Acqua, Edward McFowland III, Ethan Mollick, Hila Lifshitz, Katherine C. Kellogg, Saran Rajendran, Lisa Krayer, François Candelon, Karim R. Lakhani. 2026. Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of Artificial Intelligence on Knowledge Worker Productivity and Quality. Organization Science, Articles in Advance, 2026-03-11. DOI:10.1287/orsc.2025.21838。正式开放版，§3—4及讨论；不同于2023工作论文。
 
@@ -720,7 +720,7 @@
 
 **[5](part8/ch32_education_healthcare_finance.md#ref-32-5)** World Health Organization. *WHO releases AI ethics and governance guidance for large multi-modal models*. 2024-01-18。
 
-**[6](part8/ch32_education_healthcare_finance.md#ref-32-6)** Board of Governors of the Federal Reserve System；附件由Board、FDIC、OCC联合发布。*SR 26-2: Revised Guidance on Model Risk Management*；附件题名 *Supervisory Guidance on Model Risk Management*. 2026-04-17。函、附件。美国、特定银行监管语境；附件明确排除生成式/智能体AI。
+**[6](part8/ch32_education_healthcare_finance.md#ref-32-6)** Board of Governors of the Federal Reserve System；附件由Board、FDIC、OCC联合发布。*SR 26-2: Revised Guidance on Model Risk Management*；附件题名 *Supervisory Guidance on Model Risk Management*. 2026-04-17。美国、特定银行监管语境；附件明确排除生成式/智能体AI。
 
 **[7](part8/ch32_education_healthcare_finance.md#ref-32-7)** Securities and Exchange Commission. *Investment Adviser Marketing*. Final rule, Release No. IA-5653；Federal Register, 86 FR 13024—13147, 2021-03-05；该出版文本载明生效日期2021-05-04。美国特定投资顾问广告语境；2021年官方出版文本。
 
