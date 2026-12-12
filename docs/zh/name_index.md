@@ -24,7 +24,6 @@
 | Brown T B | [第2章，1](part1/ch02_from_llms_to_agents.md#ref-2-1)、[第5章，9](part2/ch05_prompt_instruction_hierarchies.md#ref-5-9) |
 | Brynjolfsson | [第33章，1](part8/ch33_enterprise_adoption.md#ref-33-1) |
 | Burrows M | [第19章，6](part5/ch19_multi_agent_communication.md#ref-19-6) |
-| Carlos E | [第31章，1](part8/ch31_software_knowledge_work.md#ref-31-1) |
 | Cemri M | [第18章，7](part5/ch18_multi_agent_roles.md#ref-18-7) |
 | Chen L | [第7章，1](part2/ch07_model_routing_contracts.md#ref-7-1) |
 | Cheney J | [第13章，3](part3/ch13_action_traces_recovery.md#ref-13-3) |
@@ -81,7 +80,7 @@
 | Ji Z | [第2章，3](part1/ch02_from_llms_to_agents.md#ref-2-3) |
 | Jiang H | [第6章，10](part2/ch06_context_structured_outputs.md#ref-6-10) |
 | Jiang Z | [第8章，5](part2/ch08_foundation_model_reasoning.md#ref-8-5) |
-| Jimenez C E | [第26章，3](part7/ch26_evaluation_methods.md#ref-26-3) |
+| Jimenez C E | [第26章，3](part7/ch26_evaluation_methods.md#ref-26-3)、[第31章，1](part8/ch31_software_knowledge_work.md#ref-31-1) |
 | Jimenez Carlos | [第35章，2](part8/ch35_open_problems.md#ref-35-2) |
 | Joel Becker | [第31章，6](part8/ch31_software_knowledge_work.md#ref-31-6) |
 | John Yang | [第31章，2](part8/ch31_software_knowledge_work.md#ref-31-2) |
@@ -128,6 +127,7 @@
 | NIST | [第27章，10](part7/ch27_benchmarking_capacity.md#ref-27-10)、[第29章，3](part7/ch29_security_safety_alignment.md#ref-29-3)、[第29章，4](part7/ch29_security_safety_alignment.md#ref-29-4)、[第30章，4](part7/ch30_production_governance.md#ref-30-4) |
 | Northcutt C G | [第26章，8](part7/ch26_evaluation_methods.md#ref-26-8) |
 | Nottingham M | [第3章，7](part1/ch03_agent_architecture.md#ref-3-7)、[第7章，10](part2/ch07_model_routing_contracts.md#ref-7-10) |
+| Noy S | [第31章，7](part8/ch31_software_knowledge_work.md#ref-31-7) |
 | Ong I | [第7章，2](part2/ch07_model_routing_contracts.md#ref-7-2) |
 | Open X-Embodiment | [第35章，6](part8/ch35_open_problems.md#ref-35-6) |
 | OpenAI | [第5章，4](part2/ch05_prompt_instruction_hierarchies.md#ref-5-4)、[第5章，5](part2/ch05_prompt_instruction_hierarchies.md#ref-5-5)、[第6章，3](part2/ch06_context_structured_outputs.md#ref-6-3)、[第11章，7](part3/ch11_tool_discovery_calling.md#ref-11-7)、[第38章，2](part9/ch38_regression_fault_injection.md#ref-38-2)、[第39章，1](part9/ch39_deployment_continuous_delivery.md#ref-39-1) |
@@ -163,9 +163,8 @@
 | Schulzrinne H | [第25章，4](part6/ch25_multimodal_realtime.md#ref-25-4) |
 | Sclar M | [第5章，10](part2/ch05_prompt_instruction_hierarchies.md#ref-5-10) |
 | Sculley D | [第4章，10](part1/ch04_system_lifecycle_design.md#ref-4-10)、[第7章，8](part2/ch07_model_routing_contracts.md#ref-7-8)、[第30章，9](part7/ch30_production_governance.md#ref-30-9) |
-| Securities | [第32章，7](part8/ch32_education_healthcare_finance.md#ref-32-7) |
+| Securities and Exchange Commission | [第32章，7](part8/ch32_education_healthcare_finance.md#ref-32-7) |
 | Sewon Min | [第31章，4](part8/ch31_software_knowledge_work.md#ref-31-4) |
-| Shakked Noy | [第31章，7](part8/ch31_software_knowledge_work.md#ref-31-7) |
 | Sharma M | [第20章，8](part5/ch20_collective_reasoning.md#ref-20-8) |
 | Shinn N | [第10章，4](part3/ch10_iterative_reasoning_revision.md#ref-10-4) |
 | Shinn Noah | [第17章，2](part4/ch17_reflection_adaptation.md#ref-17-2) |

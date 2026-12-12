@@ -20,7 +20,6 @@ uv run pytest tests/ch11 -o cache_dir=examples/ch11/.pytest_cache
 
 Gateway是固定单进程快照，新版本使用新Gateway。没有原子热更/撤权/资源ACL/真实身份验证/远程超时实现；timeout和cost只是卡片声明。支持的schema子集见代码，未知关键字拒注册。结果仅为mock_ok，不能作为业务验收或exactly-once证据。
 
-
 本章代码、合成工具卡及任务为原创贡献，沿用仓库根目录 MIT LICENSE；第三方依赖为仓库固定的 PyYAML 6.0.2、pytest 8.3.5，文档构建使用仓库现有 MkDocs 依赖；实际解析版本与锁文件摘要见 environment.json。外部论文/规范不因引用而转为仓库MIT授权。未新增依赖或修改锁文件。
 
-正文配图采用 SVG，位于 docs/images/ch11/illustrator_20261116/。
+正文配图采用 SVG，位于 docs/images/ch11/figures/。

@@ -25,7 +25,7 @@ Assets:
 
 - `proposals/plan_schema.json`: the only Ch09 experimental schema; do not copy
   it to a public contracts directory. Replace with an authoritative reference
-  after A/F and consumers approve migration.
+  when migrating to a shared interface.
 - `plan_validator.py`: schema-subset shape checks, trusted model checks, all
   serial topological order validation and a separate bounded feasibility search.
 - `make_cases.py`, `plan_cases.jsonl`: reproducible original data, stable IDs
@@ -58,8 +58,6 @@ Validation covers serializations, not overlapping concurrent actions. The
 shape checker supports only this schema's keyword subset. UNKNOWN is a proof
 budget limit, INVALID rejects a candidate, and UNSAT_MODEL is confined to the
 finite trusted model. No guarantee of real-world execution or optimality is
-made. Model experiments and D's independent review/reproduction remain pending.
+made.
 
-Figure deliverables follow the user's 2026-11-02 instruction: prompts only in
-`docs/images/ch09/Fig-09-01.prompt.txt` and `Fig-09-02.prompt.txt`; tables remain
-editable CSV. Full Chinese exposition is in the Ch09 manuscript.
+The two diagrams and editable tables are under `docs/images/ch09/`.

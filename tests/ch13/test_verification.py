@@ -113,3 +113,25 @@ def test_report_routes_verified_authorization_failure_to_escalation(tmp_path):
     assert denied['recovery']['executed']=='none'
     assert report['queries']['total']==25
     assert report['recovery_results']['writes_executed']==0
+
+
+def test_fresh_followup_failure_reenters_recovery(tmp_path, monkeypatch):
+    import sys
+    folder = ROOT / 'examples/ch13'
+    monkeypatch.syspath_prepend(str(folder))
+    monkeypatch.setitem(sys.modules, 'verify', mod)
+    spec = importlib.util.spec_from_file_location('report13', folder / 'run_experiment.py')
+    driver = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(driver)
+    for name in ('trajectory_examples.jsonl', 'oracle.jsonl'):
+        (tmp_path / name).write_bytes((folder / name).read_bytes())
+    snapshots = json.loads((folder / 'mock_snapshots.json').read_text(encoding='utf8'))
+    obj = snapshots['Ch13-017']['followup']['objects'][0]
+    for field, value, expected in [('owner', 'wrong-team', 'revise_proposal'),
+                                   ('authorized', False, 'escalate')]:
+        obj[field] = value
+        (tmp_path / 'mock_snapshots.json').write_text(json.dumps(snapshots), encoding='utf8')
+        row = next(r for r in driver.run(tmp_path)['rows'] if r['trajectory_id'] == 'Ch13-017')
+        assert row['recovery']['followup']['verdict'] == 'fail'
+        assert row['recovery']['terminal'] == expected
+        assert row['recovery_queries'] == 1

@@ -209,7 +209,7 @@ def main():
     paths = [HERE/'revision.py', HERE/'run_experiment.py', HERE/'checkpoint_policy.yaml', input_path]
     env = dict(python=sys.version, platform=platform.platform(), yaml_version=yaml.__version__,
                wall_seconds=time.perf_counter()-started, schema_status='ch10-proposal-v0',
-               evidence_level='deterministic_mock', sources={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths})
+               evidence_level='deterministic_mock', sources={p.name:hashlib.sha256(p.read_bytes().replace(b'\r\n', b'\n')).hexdigest() for p in paths})
     (args.out/'environment.json').write_text(json.dumps(env, indent=2), encoding='utf-8')
     print(json.dumps(summary, indent=2))
 

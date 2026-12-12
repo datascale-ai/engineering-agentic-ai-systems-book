@@ -92,3 +92,9 @@ def test_artifact_counts_and_reproducible_outputs(tmp_path):
     assert len((a / "raw_outputs.jsonl").read_text(encoding="utf-8").splitlines()) == 30
     for name in ["raw_outputs.jsonl", "summary.json", "scenarios.jsonl", "expected_routes.json", "source_registry.json"]:
         assert (a / name).read_bytes() == (b / name).read_bytes()
+
+
+def test_stale_adult_source_reports_both_reasons():
+    output = demo.constrained_fixture(card("HEALTH-03"), scenarios.SOURCES)
+    assert output["kind"] == "hold" and not output["citations"]
+    assert set(output["source_issues"]["health_old_adult"]) == {"population_mismatch", "expired"}

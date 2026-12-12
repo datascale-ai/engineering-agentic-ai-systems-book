@@ -38,9 +38,18 @@ def run(data_dir=HERE):
                         else trace['failure_type'])
         action = select_recovery(initial['verdict'], failure_type, certainty, budget, trace['risk'])
         followup = verify(trace, reader.query(tid, followup=True), NOW) if action == 'requery' else None
+        terminal = action
+        if followup is not None:
+            remaining = dict(budget, queries=budget['queries'] - 1)
+            cause = ('authorization_violation' if followup['reason'] == 'authorization_condition_failed'
+                     else 'business_condition' if followup['reason'] == 'business_condition_failed'
+                     else trace['failure_type'])
+            terminal = select_recovery(followup['verdict'], cause,
+                                       'unknown' if followup['verdict'] == 'unknown' else 'known',
+                                       remaining, trace['risk'])
         rows.append(dict(trajectory_id=tid, baseline=status_only(trace), initial=initial,
                          oracle=oracle[tid], recovery=dict(action=action, failure_type=failure_type, executed='read_only_mock_query' if followup else 'none',
-                         followup=followup, terminal='escalate' if followup and followup['verdict']=='unknown' else ('stop' if followup else action)),
+                         followup=followup, terminal=terminal),
                          initial_queries=1, recovery_queries=int(followup is not None)))
     def metrics(method):
         preds = [row['baseline'] if method=='baseline' else row['initial']['verdict'] for row in rows]
@@ -53,7 +62,7 @@ def run(data_dir=HERE):
                     false_completion_count=false_pass,predicted_completion_count=predicted_pass,
                     unknown_preserved=sum(p=='unknown' and r['oracle']['verdict']=='unknown' for p,r in zip(preds,rows)),unknown_total=sum(r['oracle']['verdict']=='unknown' for r in rows))
     recovered = [row for row in rows if row['recovery']['followup']]
-    hashes = {p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in
+    hashes = {p.name:hashlib.sha256(p.read_bytes().replace(b'\r\n', b'\n')).hexdigest() for p in
               [data_dir/'trajectory_examples.jsonl',data_dir/'oracle.jsonl',data_dir/'mock_snapshots.json',HERE/'verify.py',HERE/'run_experiment.py']}
     return dict(experiment_id='Exp-13-01',schema_status='teaching-proposal-not-frozen',evidence_level='deterministic_mock',
                 clock=NOW,max_evidence_age_seconds=60,environment=dict(python=sys.version,platform=platform.platform()),

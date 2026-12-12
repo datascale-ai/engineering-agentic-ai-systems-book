@@ -2,7 +2,7 @@
 
 版本：ch31-local-proposal-0.1；2026-11-02；原创代码/fixture按仓库MIT许可。
 
-这是两类应用的最小验收消费者，不提供规划器、工具网关、运行时或新的全书schema。Ch09—13并行新增的计划/执行/验证资产保留原主责；本目录不复制其机制。PRJ-1与公共证据卡待确认后通过适配层消费，不声称已经对接。
+本目录提供补丁与研究主张的确定性验收示例，输入和判据均随代码提供。
 
 ## 运行
 
@@ -10,7 +10,7 @@ Python>=3.11；基础路径仅标准库；从仓库根目录：
 
 ```powershell
 python examples/ch31/run_experiment.py
-uv run pytest tests/ch31 -q -o cache_dir=editorial/author-c/Ch31/.pytest_cache
+uv run pytest tests/ch31 -q
 ```
 
 可用 `--out <本章私有目录>` 保留一次独立运行；默认会更新本目录results下的生成报告。临时程序只在TemporaryDirectory创建/清理，不触及仓库测试。仅运行可信原创fixture，不把任意用户/模型代码送入此演示器；`-I`并非安全隔离。
