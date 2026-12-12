@@ -25,7 +25,7 @@ from dataclasses import dataclass, asdict
 import json
 import math
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 
 @dataclass(frozen=True)
@@ -69,6 +69,27 @@ def percentile(values: List[float], p: float) -> float:
     if lo == hi:
         return round(ordered[int(k)], 2)
     return round(ordered[lo] + (ordered[hi] - ordered[lo]) * (k - lo), 2)
+
+
+def apply_duplicate_cancel(
+    active_gen: int,
+    target_gen: int,
+    use_gen_fence: bool,
+) -> Tuple[int, bool]:
+    """Simulate a second cancel targeting `target_gen` arriving after `active_gen` may have advanced.
+
+    Returns `(new_active_gen, idempotent_ok)`. With generation fencing, a stale cancel targeting
+    an already-superseded generation is a strict no-op; without fencing, a bare cancel preempts
+    the newly started generation.
+    """
+    if use_gen_fence:
+        if target_gen != active_gen:
+            return active_gen, True
+        return active_gen + 1, True
+    # Without generation fencing, a late duplicate cancel kills the active next turn!
+    if active_gen > target_gen:
+        return active_gen + 1, False
+    return active_gen + 1, True
 
 
 def simulate_case(case: InterruptionCase, strategy: str) -> Dict[str, Any]:
@@ -149,7 +170,27 @@ def simulate_case(case: InterruptionCase, strategy: str) -> Dict[str, Any]:
 
     # Committed external side effects cannot be undone by stream cancel
     committed_effect_preserved = case.tool_already_committed
-    duplicate_cancel_idempotent = True  # duplicate cancel never corrupts state or throws
+
+    # Actually simulate duplicate cancel fired at t0 + offset, delivered to runtime at t2 + offset (R04)
+    active_gen = case.generation_id + 1  # first cancel at t2 advances turn to next generation
+    duplicate_cancel_triggered = case.duplicate_cancel_offset_ms is not None
+    duplicate_cancel_at_ms: Optional[float] = None
+    if case.duplicate_cancel_offset_ms is not None:
+        duplicate_cancel_at_ms = round(t2 + case.duplicate_cancel_offset_ms, 2)
+        if strategy == "ui_only_stop":
+            # UI-only stop never propagates cancel to runtime generations
+            duplicate_cancel_idempotent = True
+        else:
+            use_fence = (strategy == "cancel_plus_gen_and_flush")
+            # Second cancel reaches runtime at t2 + offset (after next generation is active);
+            # only a generation-fenced cancel keeps the new generation intact.
+            active_gen, duplicate_cancel_idempotent = apply_duplicate_cancel(
+                active_gen=active_gen,
+                target_gen=case.generation_id,
+                use_gen_fence=use_fence,
+            )
+    else:
+        duplicate_cancel_idempotent = True
 
     # Visible stop vs producer stop vs stale cleanup acceptance checks (Tab-24-03)
     visible_stop_latency_ms = round(max(0.0, t4 - t0), 2)
@@ -169,6 +210,8 @@ def simulate_case(case: InterruptionCase, strategy: str) -> Dict[str, Any]:
         failure_reasons.append("producer_resources_not_released")
     if visible_stop_latency_ms > 60.0:
         failure_reasons.append(f"visible_stop_latency_exceeded_60ms({visible_stop_latency_ms})")
+    if not duplicate_cancel_idempotent:
+        failure_reasons.append("duplicate_cancel_preempted_next_generation")
 
     return {
         "case_id": case.case_id,
@@ -176,6 +219,10 @@ def simulate_case(case: InterruptionCase, strategy: str) -> Dict[str, Any]:
         "strategy": strategy,
         "turn_id": case.turn_id,
         "generation_id": case.generation_id,
+        "active_generation_after_cancel": active_gen,
+        "duplicate_cancel_triggered": duplicate_cancel_triggered,
+        "duplicate_cancel_at_ms": duplicate_cancel_at_ms,
+        "duplicate_cancel_idempotent": duplicate_cancel_idempotent,
         "t0_user_stop_ms": round(t0, 2),
         "t1_stop_perceived_ms": round(t1, 2),
         "t2_cancel_propagated_ms": round(t2, 2),

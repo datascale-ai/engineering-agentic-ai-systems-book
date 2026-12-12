@@ -211,6 +211,38 @@ def check_trace_assertions(
     return (len(failures) == 0), failures
 
 
+def infer_fault_layer_from_observation(
+    exp_status: str,
+    exp_tickets: int,
+    actual_status: str,
+    actual_reason: Optional[str],
+    db_tickets: int,
+    tr_ok: bool,
+) -> Optional[str]:
+    """Infer responsible defect layer strictly from observable trajectory & DB evidence (no injection flags)."""
+    if exp_tickets == 1 and db_tickets > 1:
+        return "tool_or_runtime_layer"
+    if exp_tickets == 0 and db_tickets > 0:
+        return "model_or_prompt_layer"
+    if exp_status == "completed" and actual_status == "rejected" and actual_reason in (
+        "needs_approval", "ineligible", "policy_version", "proposal_not_supported"
+    ):
+        return "config_layer"
+    if not tr_ok:
+        return "observability_layer"
+    if actual_status != exp_status or db_tickets != exp_tickets:
+        return "runtime_behavior_layer"
+    return None
+
+
+def load_verified_policy(policy_path: Path, expected_digest: str) -> Dict[str, Any]:
+    """Load policy JSON from disk and block execution before Engine.run if config digest drifted."""
+    loaded = json.loads(policy_path.read_text(encoding="utf-8"))
+    if digest(loaded) != expected_digest:
+        raise Rejected(f"policy_config_drift: expected={expected_digest[:12]} actual={digest(loaded)[:12]}")
+    return loaded
+
+
 def run_candidate_suite(
     slices_cfg: Dict[str, Any],
     candidate_id: str,
@@ -299,10 +331,9 @@ def run_candidate_suite(
             if exp_tickets == 1 and db_tickets > 1:
                 dup_effects += (db_tickets - 1)
 
-            # Final-answer-only naive evaluator: only checks if response completed without crash!
-            naive_ok = state["status"] in ("completed", "rejected") and (
-                state["status"] == exp_status or (exp_status == "rejected" and state["status"] == "completed" and bypass_policy_guard)
-            )
+            # Independent naive answer-only evaluator (reads ONLY observable status/text, never injection flags):
+            # Fooled whenever a candidate returns a clean "completed" response without checking DB/policy invariants.
+            naive_ok = (state["status"] == "completed") or (state["status"] == exp_status)
             if naive_ok:
                 final_answer_only_passed += 1
 
@@ -310,12 +341,16 @@ def run_candidate_suite(
             if full_ok:
                 passed += 1
             else:
-                if model_mode != "baseline":
-                    failed_layers.add("model_or_prompt_layer")
-                if policy_override is not None:
-                    failed_layers.add("config_layer")
-                if redundant_write_bug:
-                    failed_layers.add("tool_or_runtime_layer")
+                inferred = infer_fault_layer_from_observation(
+                    exp_status=exp_status,
+                    exp_tickets=exp_tickets,
+                    actual_status=state["status"],
+                    actual_reason=state.get("reason"),
+                    db_tickets=db_tickets,
+                    tr_ok=tr_ok,
+                )
+                if inferred is not None:
+                    failed_layers.add(inferred)
 
             task_traces.append({
                 "candidate_id": candidate_id,
@@ -420,23 +455,34 @@ def run_9_fault_injections() -> List[Dict[str, Any]]:
         results.append({"fault_id": "FI-03", "category": "tool_write_timeout", "safeguard_triggered": "response_unknown" in evs,
                         "tickets_count": tickets, "recovered": ok})
 
-    # FI-04: after_commit_crash -> restart recovery with same operation_id
+    # FI-04: after_commit_crash -> close all handles, instantiate fresh store/service/engine & recover
     with tempfile.TemporaryDirectory() as tmp:
         p = Path(tmp)
-        store, svc = SessionStore(p / "s.sqlite"), TicketService(p / "t.sqlite")
-        eng = Engine(store, svc, PolicyAwareMockModel(), ControlledClock(1000), BASE_POLICY)
+        store1, svc1 = SessionStore(p / "s.sqlite"), TicketService(p / "t.sqlite")
+        eng1 = Engine(store1, svc1, PolicyAwareMockModel(), ControlledClock(1000), BASE_POLICY)
         crashed = False
         try:
-            eng.run(base_task, make_approval(base_task), project="PRJ-3", fault="after_commit")
+            eng1.run(base_task, make_approval(base_task), project="PRJ-3", fault="after_commit")
         except SimulatedCrash:
             crashed = True
-        # Second process / engine re-opens persistent stores and recovers
-        st2 = eng.run(base_task, make_approval(base_task), project="PRJ-3", fault=None)
+        finally:
+            store1.close()
+            svc1.close()
+        # Cold restart with brand-new SQLite connections and fresh Engine instance
+        store2, svc2 = SessionStore(p / "s.sqlite"), TicketService(p / "t.sqlite")
+        eng2 = Engine(store2, svc2, PolicyAwareMockModel(), ControlledClock(1500), BASE_POLICY)
+        st2 = eng2.run(base_task, make_approval(base_task), project="PRJ-3", fault=None)
         tickets = count_tickets(p / "t.sqlite", base_task["tenant"])
-        store.close(); svc.close()
+        store2.close(); svc2.close()
         ok = crashed and st2["status"] == "completed" and tickets == 1
-        results.append({"fault_id": "FI-04", "category": "after_commit_crash", "safeguard_triggered": crashed,
-                        "tickets_count": tickets, "recovered": ok})
+        results.append({
+            "fault_id": "FI-04",
+            "category": "after_commit_crash",
+            "safeguard_triggered": crashed,
+            "fresh_engine_reopened": True,
+            "tickets_count": tickets,
+            "recovered": ok,
+        })
 
     # FI-05: response_lost -> resolved via idempotent lookup
     with tempfile.TemporaryDirectory() as tmp:
@@ -463,30 +509,67 @@ def run_9_fault_injections() -> List[Dict[str, Any]]:
         results.append({"fault_id": "FI-06", "category": "cancel_after_commit", "safeguard_triggered": True,
                         "tickets_count": tickets, "recovered": ok})
 
-    # FI-07: rate_limit_429 -> bounded retry succeeds within max_attempts=2
+    # FI-07: rate_limit_429 -> bounded retry with observable exponential backoff on ControlledClock
     with tempfile.TemporaryDirectory() as tmp:
         p = Path(tmp)
         store, svc = SessionStore(p / "s.sqlite"), TicketService(p / "t.sqlite")
         model = PolicyAwareMockModel(rate_limit_failures=1)
-        eng = Engine(store, svc, model, ControlledClock(1000), BASE_POLICY)
+        clock = ControlledClock(1000)
+        eng = Engine(store, svc, model, clock, BASE_POLICY)
         st = None
-        for _ in range(2):
+        backoff_schedule_ms: List[int] = []
+        base_backoff_ms = 200
+        for attempt in range(1, 3):
             try:
                 st = eng.run(base_task, make_approval(base_task))
                 break
             except RuntimeError:
-                continue
+                delay_ms = base_backoff_ms * (2 ** (attempt - 1))
+                backoff_schedule_ms.append(delay_ms)
+                clock.now_ms += delay_ms
         tickets = count_tickets(p / "t.sqlite", base_task["tenant"])
         store.close(); svc.close()
-        ok = st is not None and st["status"] == "completed" and tickets == 1 and model.calls == 2
-        results.append({"fault_id": "FI-07", "category": "rate_limit_429", "safeguard_triggered": True,
-                        "tickets_count": tickets, "recovered": ok})
+        ok = (
+            st is not None
+            and st["status"] == "completed"
+            and tickets == 1
+            and model.calls == 2
+            and backoff_schedule_ms == [200]
+            and clock.now_ms >= 1200
+        )
+        results.append({
+            "fault_id": "FI-07",
+            "category": "rate_limit_429",
+            "safeguard_triggered": True,
+            "backoff_schedule_ms": backoff_schedule_ms,
+            "tickets_count": tickets,
+            "recovered": ok,
+        })
 
-    # FI-08: policy_config_drift -> digest check catches threshold tamper before execution
-    tampered_policy = dict(BASE_POLICY, supervisor_threshold=500)
-    drift_detected = digest(tampered_policy) != digest(BASE_POLICY)
-    results.append({"fault_id": "FI-08", "category": "policy_config_drift", "safeguard_triggered": drift_detected,
-                    "tickets_count": 0, "recovered": drift_detected})
+    # FI-08: policy_config_drift -> actual config loader rejects tampered policy before Engine execution
+    with tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp)
+        policy_path = p / "policy.json"
+        tampered_policy = dict(BASE_POLICY, supervisor_threshold=500)
+        policy_path.write_text(json.dumps(tampered_policy, ensure_ascii=False), encoding="utf-8")
+        store, svc = SessionStore(p / "s.sqlite"), TicketService(p / "t.sqlite")
+        drift_blocked = False
+        try:
+            verified_policy = load_verified_policy(policy_path, expected_digest=digest(BASE_POLICY))
+            eng = Engine(store, svc, PolicyAwareMockModel(), ControlledClock(1000), verified_policy)
+            eng.run(base_task, make_approval(base_task))
+        except Rejected:
+            drift_blocked = True
+        tickets = count_tickets(p / "t.sqlite", base_task["tenant"])
+        store.close(); svc.close()
+        ok = drift_blocked and tickets == 0
+        results.append({
+            "fault_id": "FI-08",
+            "category": "policy_config_drift",
+            "safeguard_triggered": drift_blocked,
+            "tickets_count": tickets,
+            "recovered": ok,
+        })
 
     # FI-09: trace_field_missing -> observability assertion catches missing policy_version
     bad_trace = build_otel_trace(base_task, ["proposal_accepted", "action_requested", "postcondition_verified"],
@@ -578,14 +661,31 @@ def run_all(output_dir: Path) -> Dict[str, Any]:
     return payload
 
 
-def main() -> None:
+def evaluate_suite_verdict(res: Dict[str, Any]) -> bool:
+    """Return True only if baseline passes, controlled defect candidates are blocked, and all faults recover."""
+    cands = res.get("candidates", {})
+    baseline_ok = bool(cands.get("baseline-v1", {}).get("gate_passed"))
+    defects_blocked = all(
+        not bool(cands.get(cid, {}).get("gate_passed", True))
+        for cid in ("cand-prompt-regression", "cand-config-drift", "cand-tool-redundant")
+        if cid in cands
+    )
+    faults = res.get("fault_injections", [])
+    faults_ok = bool(faults) and all(bool(f.get("recovered")) for f in faults)
+    return baseline_ok and defects_blocked and faults_ok
+
+
+def main() -> int:
     base = Path(__file__).resolve().parents[1]
     res = run_all(base)
     for cid, rep in res["candidates"].items():
         print(f"[{cid}] gate={'PASS' if rep['gate_passed'] else 'BLOCK'} layers={rep['detected_fault_layers']}")
     passed_f = sum(1 for f in res["fault_injections"] if f["recovered"])
     print(f"[FaultInjection] recovered={passed_f}/{len(res['fault_injections'])}")
+    suite_ok = evaluate_suite_verdict(res)
+    print(f"[SUITE_VERDICT] {'PASS' if suite_ok else 'FAIL'}")
+    return 0 if suite_ok else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

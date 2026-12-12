@@ -510,7 +510,7 @@
 
 **[6](part6/ch23_sessions_events_state.md#ref-23-6)** Cloud Native Computing Foundation (CNCF). *CloudEvents Specification v1.0.2*. [https://cloudevents.io/](https://cloudevents.io/)（核验：2026-11-28）。参考 `(source, id)` 唯一标识命名空间与重投递去重约定。
 
-**[7](part6/ch23_sessions_events_state.md#ref-23-7)** JSON Schema Specification Draft 2020-12: [https://json-schema.org/draft/2020-12/schema](https://json-schema.org/draft/2020-12/schema)（核验：2026-11-27）。用于规范 `event_schema.json` 结构校验。
+**[7](part6/ch23_sessions_events_state.md#ref-23-7)** JSON Schema Specification Draft 2020-12: [https://json-schema.org/draft/2020-12/schema](https://json-schema.org/draft/2020-12/schema)（核验：2026-11-27）。用于规范本章会话事件的结构与字段校验。
 
 **[8](part6/ch23_sessions_events_state.md#ref-23-8)** Young G. *Versioning in an Event Sourced System*. Leanpub, 2017. 事件溯源系统中不可变日志与读时 Upcaster 模式演进的经典实践。
 
@@ -552,7 +552,7 @@
 
 **[7](part6/ch25_multimodal_realtime.md#ref-25-7)** Skantze G. *Turn-taking in Conversational Systems and Human-Robot Interaction: A Review*. Computer Speech & Language, 2021, 67: 101178. 对话轮次交替、重叠说话与背渠反馈机制的系统综述。
 
-**[8](part6/ch25_multimodal_realtime.md#ref-25-8)** JSON Schema Specification Draft 2020-12: [https://json-schema.org/draft/2020-12/schema](https://json-schema.org/draft/2020-12/schema)（核验：2026-11-27）。用于约束 `multimodal_event_schema.json`。
+**[8](part6/ch25_multimodal_realtime.md#ref-25-8)** JSON Schema Specification Draft 2020-12: [https://json-schema.org/draft/2020-12/schema](https://json-schema.org/draft/2020-12/schema)（核验：2026-11-27）。用于约束本章多模态事件公共模式 `mm-event-v1`。
 
 ## 第26章 智能体评估方法
 
