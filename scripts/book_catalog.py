@@ -69,7 +69,7 @@ def collect(root: Path) -> list[dict]:
                     images = list(re.finditer(r'!\[[^\]]*\]\(([^)]+)\)', body))
                     if images:
                         image = min(images, key=lambda m: min(abs(m.end()-match.start()), abs(m.start()-match.end())))
-                        item['asset'] = str((path.parent / image[1]).resolve().relative_to(root.resolve()))
+                        item['asset'] = (path.parent / image[1]).resolve().relative_to(root.resolve()).as_posix()
                 entry[key].append(item)
         reference_tail = text.split('## 参考文献', 1)[1]
         entry['reference_note'] = reference_tail.split('<a id=', 1)[0].strip()
@@ -104,7 +104,7 @@ def validate(root: Path, records: list[dict]) -> list[str]:
         number = entry['number']
         if not source.startswith(f'# 第{number}章 {entry["title"]}\n'):
             errors.append(f'{path}: noncanonical chapter title')
-        navpath = str(path.relative_to(root / 'docs/zh'))
+        navpath = path.relative_to(root / 'docs/zh').as_posix()
         if labels.get(navpath) != f'第{number}章：{entry["title"]}':
             errors.append(f'{path}: navigation title differs')
         errors.extend(citation_errors(str(path), source))
