@@ -129,19 +129,19 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图9-1](part3/ch09_task_decomposition_planning.md#fig-9-1) | 带审批依赖的任务图 |
-| [图9-2](part3/ch09_task_decomposition_planning.md#fig-9-2) | 规划、静态检查与执行器的接口 |
-| [表9-1](part3/ch09_task_decomposition_planning.md#tab-9-1) | 子任务Schema（本章proposal）。可编辑源：[CSV](../images/ch09/Tab-09-01.csv)。下表解释本章局部计划模式的字段，版本及跨章边界见[附录C](appendix_c_schemas.md)。 |
-| [表9-2](part3/ch09_task_decomposition_planning.md#tab-9-2) | 计划缺陷矩阵。可编辑源：[CSV](../images/ch09/Tab-09-02.csv)。错误码用于区分本章校验器的诊断结果。 |
-| [表9-3](part3/ch09_task_decomposition_planning.md#tab-9-3) | 三组计划处理配置的确定性实验结果。 下表为本地确定性mock计数，不是模型能力测量。未知判定均为0/20，超限UNKNOWN路径另由测试覆盖。 |
-| [表9-4](part3/ch09_task_decomposition_planning.md#tab-9-4) | 关键术语与易混淆项。 |
+| [图9-1](part3/ch09_task_decomposition_planning.md#fig-9-1) | 审批前的两条依赖与提交后的状态核验 |
+| [图9-2](part3/ch09_task_decomposition_planning.md#fig-9-2) | 候选计划的静态检查、执行前复核与独立验收 |
+| [表9-1](part3/ch09_task_decomposition_planning.md#tab-9-1) | 子任务模式（示例） |
+| [表9-2](part3/ch09_task_decomposition_planning.md#tab-9-2) | 计划缺陷矩阵 |
+| [表9-3](part3/ch09_task_decomposition_planning.md#tab-9-3) | 三组计划处理配置的确定性实验结果 |
+| [表9-4](part3/ch09_task_decomposition_planning.md#tab-9-4) | 关键术语与易混淆项 |
 
 ## 第10章 迭代推理与计划修订
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图10-1](part3/ch10_iterative_reasoning_revision.md#fig-10-1) | 检查点与重规划状态机。 双语标签：`docs/images/ch10/labels.tsv`。图意为“执行→检查点→继续/有界等待、修订、完成或终止/升级”。未知副作用优先升级核验；预算耗尽进入终态；外部验收通过才进入完成。 |
-| [图10-2](part3/ch10_iterative_reasoning_revision.md#fig-10-2) | 新旧任务图差异——完成节点和失效依赖。 图用上下两条四节点链表示`v1: A→B→C→D`和`v2: A→B→C2→D2`。A/B已完成且保留，C/D尚未执行并被废弃，C2/D2新增；边B→C、C→D删除，边B→C2、C2→D2新增。双语标签独立保留。 |
+| [图10-1](part3/ch10_iterative_reasoning_revision.md#fig-10-1) | 检查点如何决定继续、修订、停止或升级 |
+| [图10-2](part3/ch10_iterative_reasoning_revision.md#fig-10-2) | 修订前后的任务图。保留已完成的 A、B，替换未执行的 C、D |
 | [表10-1](part3/ch10_iterative_reasoning_revision.md#tab-10-1) | 修订触发条件：证据、动作、上限 |
 | [表10-2](part3/ch10_iterative_reasoning_revision.md#tab-10-2) | 恢复账本（确定性mock，2026-11-26本地执行） |
 | [表10-3](part3/ch10_iterative_reasoning_revision.md#tab-10-3) | 关键术语及概念边界 |
@@ -150,32 +150,32 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图11-1](part3/ch11_tool_discovery_calling.md#fig-11-1) | 发现、选择、校验、授权的调用入口。 图稿顺序为“目录快照→候选排序→唯一标识→版本绑定→输入校验→授权→执行器→输出校验”。前置拒绝与输出失败分属执行器边界两侧。图中流程见下方 SVG 配图。图要表达不同判断的责任位置，不能用一个“安全检查”方框掩盖这些判断。 |
-| [图11-2](part3/ch11_tool_discovery_calling.md#fig-11-2) | 本地与协议工具适配边界。 图稿把“不可信模型和描述”“可信本地策略”“远端资源服务”分区。本地与协议执行两条路径各自有明确边界，远端必须保留访问控制；结果回到输出检查和证据记录。下方展示 SVG 配图。 |
-| [表11-1](part3/ch11_tool_discovery_calling.md#tab-11-1) | 工具卡（节选；完整目录在第11.5节按工具类型说明）。 |
-| [表11-2](part3/ch11_tool_discovery_calling.md#tab-11-2) | 错误语义与处置边界。 |
-| [表11-3](part3/ch11_tool_discovery_calling.md#tab-11-3) | 环境、命令与真实结果 |
+| [图11-1](part3/ch11_tool_discovery_calling.md#fig-11-1) | 工具调用前的准入检查与调用后的输出校验 |
+| [图11-2](part3/ch11_tool_discovery_calling.md#fig-11-2) | 本地工具与协议工具的授权和结果校验边界 |
+| [表11-1](part3/ch11_tool_discovery_calling.md#tab-11-1) | 工具卡（节选；完整目录在第11.5节按工具类型说明） |
+| [表11-2](part3/ch11_tool_discovery_calling.md#tab-11-2) | 错误语义与处置边界 |
+| [表11-3](part3/ch11_tool_discovery_calling.md#tab-11-3) | 工具选择与网关处理结果 |
 | [表11-4](part3/ch11_tool_discovery_calling.md#tab-11-4) | 关键术语及概念边界 |
 
 ## 第12章 行动执行与外部操作
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图12-1](part3/ch12_action_execution.md#fig-12-1) | 本章原创教学时序。工单和幂等记录位于同一 SQLite 事务。第 4 步故障只丢失响应，第 5—7 步通过查询原操作消除不确定性；图中条件不推广为所有远程服务的保证。 |
-| [图12-2](part3/ch12_action_execution.md#fig-12-2) | 本章原创教学流程。T2 的拒绝发生在创建之前，故可以进入 C1；若 T2 结果未知，应先核验。失败分支保留占用和人工处理记录，不宣称整体回滚。 |
-| [表12-1](part3/ch12_action_execution.md#tab-12-1) | 操作风险与控制门槛。 本章原创教学分类；“可逆”是带条件的业务恢复能力。 |
-| [表12-2](part3/ch12_action_execution.md#tab-12-2) | 重试判定。 表中结论依赖端点契约；“尚未投递”必须由可信适配器确认。 |
-| [表12-3](part3/ch12_action_execution.md#tab-12-3) | 故障切片的业务效果。 |
-| [表12-4](part3/ch12_action_execution.md#tab-12-4) | 边界用例及证据范围。 |
-| [表12-5](part3/ch12_action_execution.md#tab-12-5) | 关键术语与易混点。 |
+| [图12-1](part3/ch12_action_execution.md#fig-12-1) | 工单提交后响应丢失，客户端按原幂等键查询 |
+| [图12-2](part3/ch12_action_execution.md#fig-12-2) | 预留成功、创建被拒后的补偿与人工处置 |
+| [表12-1](part3/ch12_action_execution.md#tab-12-1) | 操作风险与控制门槛 |
+| [表12-2](part3/ch12_action_execution.md#tab-12-2) | 重试判定 |
+| [表12-3](part3/ch12_action_execution.md#tab-12-3) | 故障切片的业务效果 |
+| [表12-4](part3/ch12_action_execution.md#tab-12-4) | 边界用例及证据范围 |
+| [表12-5](part3/ch12_action_execution.md#tab-12-5) | 关键术语与易混点 |
 
 ## 第13章 行动轨迹、验证与恢复
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图13-1](part3/ch13_action_traces_recovery.md#fig-13-1) | 目标到验收证据链。恢复后重新取证，审计只留必要关联。原创设计，MIT许可。 |
-| [图13-2](part3/ch13_action_traces_recovery.md#fig-13-2) | 恢复决策树。未知结果先补证，补偿须有单独授权，动作后重新验收。原创设计，MIT许可；实验仅执行只读mock重查。 |
-| [表13-1](part3/ch13_action_traces_recovery.md#tab-13-1) | 行动轨迹字段（本章 proposal 投影） |
+| [图13-1](part3/ch13_action_traces_recovery.md#fig-13-1) | 从用户目标到独立验收的证据链 |
+| [图13-2](part3/ch13_action_traces_recovery.md#fig-13-2) | 恢复决策树。结果未知时先补证，补偿另需授权 |
+| [表13-1](part3/ch13_action_traces_recovery.md#tab-13-1) | 行动轨迹字段（示例字段） |
 | [表13-2](part3/ch13_action_traces_recovery.md#tab-13-2) | 验收规则 |
 
 ## 第14章 智能体状态、工作记忆与上下文管理
@@ -394,24 +394,24 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图31-1](part8/ch31_software_knowledge_work.md#fig-31-1) | 代码需求到审查批准的流水线。 流程为“需求与基准版本→范围与权限→复现与定位→候选补丁→可见测试→独立回归与完整性→人工审查批准→合并后状态核查”；失败回到定位，缺证保持候选。图的目的在于显示关口，不表示任何一次演示已经获得人工批准或执行合并。 |
-| [图31-2](part8/ch31_software_knowledge_work.md#fig-31-2) | 文献证据到研究报告的流水线。 流程为“研究问题与范围→检索原始来源→版本与许可存档→证据卡与定位→主张支持与冲突→知识综合与大纲→写作与逐条引用→人工核验后报告”。缺证时继续检索、缩小结论或明确不确定，不能凭格式完整把草稿提升为完成品。 |
-| [表31-1](part8/ch31_software_knowledge_work.md#tab-31-1) | 补丁验收：范围、测试、回归和审查。 本表是本章建议的验收清单，不宣称仓库已启用相应远程策略。可编辑源：`docs/images/ch31/tab31_01.csv`。 |
-| [表31-2](part8/ch31_software_knowledge_work.md#tab-31-2) | 任务交接：补丁与研究的输入材料。 可编辑源：`docs/images/ch31/tab31_03.csv`。 |
-| [表31-3](part8/ch31_software_knowledge_work.md#tab-31-3) | 研究主张：来源、支持、冲突与引用状态。 最后一行是故意保留的被拒主张，用来说明真实来源不能支持任意概括。可编辑源：`docs/images/ch31/tab31_02.csv`。 |
-| [表31-4](part8/ch31_software_knowledge_work.md#tab-31-4) | 分页补丁走查：可见样例与回归反例。 可编辑源：`docs/images/ch31/tab31_04.csv`。 |
-| [表31-5](part8/ch31_software_knowledge_work.md#tab-31-5) | 软件候选的确定性检查结果。 可编辑源：`docs/images/ch31/tab31_05.csv`。 |
-| [表31-6](part8/ch31_software_knowledge_work.md#tab-31-6) | 关键术语与易混点。 可编辑源：`docs/images/ch31/tab31_06.csv`。 |
+| [图31-1](part8/ch31_software_knowledge_work.md#fig-31-1) | 从缺陷复现到合并后核查的补丁流程 |
+| [图31-2](part8/ch31_software_knowledge_work.md#fig-31-2) | 从文献检索到逐项核验主张的研究流程 |
+| [表31-1](part8/ch31_software_knowledge_work.md#tab-31-1) | 补丁验收：范围、测试、回归和审查 |
+| [表31-2](part8/ch31_software_knowledge_work.md#tab-31-2) | 任务交接：补丁与研究的输入材料 |
+| [表31-3](part8/ch31_software_knowledge_work.md#tab-31-3) | 研究主张：来源、支持、冲突与引用状态 |
+| [表31-4](part8/ch31_software_knowledge_work.md#tab-31-4) | 分页补丁走查：可见样例与回归反例 |
+| [表31-5](part8/ch31_software_knowledge_work.md#tab-31-5) | 软件候选的确定性检查结果 |
+| [表31-6](part8/ch31_software_knowledge_work.md#tab-31-6) | 关键术语与易混点 |
 
 ## 第32章 教育、医疗与金融中的智能体人工智能
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图32-1](part8/ch32_education_healthcare_finance.md#fig-32-1) | 三行业人机监督与升级路径 |
-| [图32-2](part8/ch32_education_healthcare_finance.md#fig-32-2) | 信息输入到领域验收的共同结构 |
+| [图32-1](part8/ch32_education_healthcare_finance.md#fig-32-1) | 教育、健康信息和金融任务的监督与转交路径 |
+| [图32-2](part8/ch32_education_healthcare_finance.md#fig-32-2) | 任务、数据与证据如何进入领域验收 |
 | [表32-1](part8/ch32_education_healthcare_finance.md#tab-32-1) | 行业边界：场景、数据、动作、监督与证据 |
 | [表32-2](part8/ch32_education_healthcare_finance.md#tab-32-2) | 案例风险：误答、隐私、偏差、责任与缓解 |
-| [表32-3](part8/ch32_education_healthcare_finance.md#tab-32-3) | Exp-32-01 |
+| [表32-3](part8/ch32_education_healthcare_finance.md#tab-32-3) | 两组路由规则在 15 个合成场景中的表现 |
 | [表32-4](part8/ch32_education_healthcare_finance.md#tab-32-4) | 关键术语及概念边界 |
 
 ## 第33章 企业智能体系统与实践采用
