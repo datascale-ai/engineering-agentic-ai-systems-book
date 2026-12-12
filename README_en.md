@@ -1,5 +1,5 @@
 <p align="center">
-  <font size="5"><strong>📖 Engineering Agentic AI Systems</strong></font><br>
+  <font size="5"><strong>📖 Handbook of Engineering Agentic AI Systems</strong></font><br>
   <em>From LLMs to Production-Grade Agents</em>
 </p>
 

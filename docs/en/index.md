@@ -1,4 +1,4 @@
-# Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+# Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
 
 ## Book Overview
 

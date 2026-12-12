@@ -1,6 +1,6 @@
 <p align="center">
-  <font size="5"><strong>📖 智能体人工智能系统工程</strong></font><br>
-  <em>Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</em>
+  <font size="5"><strong>📖 智能体人工智能系统工程手册</strong></font><br>
+  <em>Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</em>
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@
 
 本书按照智能体系统从基础能力到生产落地的依赖关系组织。前八篇、35章对应 Springer 提案目录；第九篇是团队明确保留的工程实践扩展，补足从参考实现、分层测试到持续交付的可运行学习路径。当前公开书稿按九篇、39章组织：
 
-![《智能体人工智能系统工程》全书架构图](docs/images/book-structure-zh.png)
+![《智能体人工智能系统工程手册》全书架构图](docs/images/book-structure-zh.png)
 
 *从模型交互、规划与行动，到运行时、治理和可运行工程实践的完整路线。*
 
