@@ -392,7 +392,7 @@
 
 <a id="ref-26-10"></a>
 
-[10] Zheng L, Chiang W L, Sheng Y, et al. (2023) Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. Advances in Neural Information Processing Systems 36.
+[10] Zheng L, Chiang W L, Sheng Y, et al. (2023) Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. Advances in Neural Information Processing Systems 36. [公开版本](https://arxiv.org/abs/2306.05685v4)。
 
 <a id="ref-26-11"></a>
 

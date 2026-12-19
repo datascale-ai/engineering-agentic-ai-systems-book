@@ -476,7 +476,7 @@ T4  W1 恢复并携带代次 7 写入；资源端因已记录代次 8 而拒绝
 
 <a id="ref-22-1"></a>
 
-[1] Jain R, Chiu D-M, Hawe W R (1984) A Quantitative Measure of Fairness and Discrimination for Resource Allocation in Shared Computer Systems. DEC Research Report TR-301. Digital Equipment Corporation.
+[1] Jain R, Chiu D-M, Hawe W R (1984) A Quantitative Measure of Fairness and Discrimination for Resource Allocation in Shared Computer Systems. DEC Research Report TR-301. Digital Equipment Corporation. [公开版本](https://arxiv.org/abs/cs/9809099)。
 
 <a id="ref-22-2"></a>
 

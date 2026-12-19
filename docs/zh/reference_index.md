@@ -484,7 +484,7 @@
 
 [返回本章](part6/ch22_orchestration_runtime.md)。
 
-**[1](part6/ch22_orchestration_runtime.md#ref-22-1)** Jain R, Chiu D-M, Hawe W R (1984) A Quantitative Measure of Fairness and Discrimination for Resource Allocation in Shared Computer Systems. DEC Research Report TR-301. Digital Equipment Corporation.
+**[1](part6/ch22_orchestration_runtime.md#ref-22-1)** Jain R, Chiu D-M, Hawe W R (1984) A Quantitative Measure of Fairness and Discrimination for Resource Allocation in Shared Computer Systems. DEC Research Report TR-301. Digital Equipment Corporation. [公开版本](https://arxiv.org/abs/cs/9809099)。
 
 **[2](part6/ch22_orchestration_runtime.md#ref-22-2)** Kleppmann M (2017) Designing Data-Intensive Applications. O’Reilly Media, Sebastopol. ISBN 9781449373320.
 
@@ -576,7 +576,7 @@
 
 **[9](part7/ch26_evaluation_methods.md#ref-26-9)** Raji I D, Smart A, White R N, et al. (2020) Closing the AI Accountability Gap: Defining an End-to-End Framework for Internal Algorithmic Auditing. In: Proceedings of FAT* 2020, pp 33–44. https://doi.org/10.1145/3351095.3372873.
 
-**[10](part7/ch26_evaluation_methods.md#ref-26-10)** Zheng L, Chiang W L, Sheng Y, et al. (2023) Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. Advances in Neural Information Processing Systems 36.
+**[10](part7/ch26_evaluation_methods.md#ref-26-10)** Zheng L, Chiang W L, Sheng Y, et al. (2023) Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. Advances in Neural Information Processing Systems 36. [公开版本](https://arxiv.org/abs/2306.05685v4)。
 
 **[11](part7/ch26_evaluation_methods.md#ref-26-11)** Zhou S, Xu F F, Zhu H, et al. (2024) WebArena: A Realistic Web Environment for Building Autonomous Agents. In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=oKn9c6ytLx.
 
