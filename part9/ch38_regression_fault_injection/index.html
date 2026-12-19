@@ -1,0 +1,3588 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Handbook of Engineering Agentic AI Systems Contributors">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/part9/ch38_regression_fault_injection/">
+      
+      
+        <link rel="prev" href="../ch37_agent_testing/">
+      
+      
+        <link rel="next" href="../ch39_deployment_continuous_delivery/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>第38章：评估回归、故障注入与可观测测试 - 智能体人工智能系统工程手册：从大语言模型到生产级智能体</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#38" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-header__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体人工智能系统工程手册：从大语言模型到生产级智能体
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第38章：评估回归、故障注入与可观测测试
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../en/part9/ch38_regression_fault_injection/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-nav__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    智能体人工智能系统工程手册：从大语言模型到生产级智能体
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书导览
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../publication_metadata/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    题名与出版元数据
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    序言
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../acknowledgements/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    致谢
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reader_guide/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    引言
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    缩略语与符号表
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    编者与贡献者信息
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    图表目录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第一篇：智能体人工智能系统基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            第一篇：智能体人工智能系统基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第1章：智能体人工智能概论
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第2章：从大语言模型到 AI 智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第3章：智能体架构基础
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第4章：智能体系统生命周期与设计原则
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第二篇：模型交互与推理基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            第二篇：模型交互与推理基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第5章：提示与指令层级
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第6章：上下文工程与结构化输出
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第7章：模型选择、路由与能力契约
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第8章：基础模型推理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第三篇：智能体核心能力
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            第三篇：智能体核心能力
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第9章：任务分解与规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第10章：迭代推理与计划修订
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第11章：工具发现、选择与调用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第12章：行动执行与外部操作
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第13章：行动轨迹、验证与恢复
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第四篇：记忆、知识与智能体学习
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            第四篇：记忆、知识与智能体学习
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第14章：智能体状态、工作记忆与上下文管理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第15章：长期记忆与个性化
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第16章：检索增强与知识驱动智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第17章：反思、自我纠错与持续适应
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第五篇：多智能体与环境交互系统
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            第五篇：多智能体与环境交互系统
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第18章：多智能体角色与组织结构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第19章：多智能体通信与协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第20章：集体推理、辩论与协商
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第21章：智能体感知与环境交互
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第六篇：运行时工程与交互基础设施
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            第六篇：运行时工程与交互基础设施
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第22章：智能体编排与执行运行时
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第23章：会话、事件与状态机
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第24章：流式流水线、流量控制与用户打断
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第25章：多模态交互与实时协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第七篇：评估、可信性与生产治理
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_15" id="__nav_15_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            第七篇：评估、可信性与生产治理
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第26章：智能体评估方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第27章：基准测试、性能分析与容量规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第28章：可靠性与故障工程
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第29章：安全、系统安全与对齐
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第30章：生产部署、监控与治理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_16" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第八篇：应用、综合项目与未来方向
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_16" id="__nav_16_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_16">
+            <span class="md-nav__icon md-icon"></span>
+            第八篇：应用、综合项目与未来方向
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第31章：软件工程与知识工作中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第32章：教育、医疗与金融中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第33章：企业智能体系统与实践采用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第34章：综合项目与参考架构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第35章：开放问题与未来方向
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_17" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第九篇：工程实践、可运行代码与测试
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_17" id="__nav_17_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_17_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_17">
+            <span class="md-nav__icon md-icon"></span>
+            第九篇：工程实践、可运行代码与测试
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第36章：参考实现架构、配置与可复现环境
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第37章：智能体单元测试、集成测试与端到端测试
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    第38章：评估回归、故障注入与可观测测试
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    第38章：评估回归、故障注入与可观测测试
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      摘要
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      关键词
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#381" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.1 从人工抽查到确定性质量门禁
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.1 从人工抽查到确定性质量门禁">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3811" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.1.1 演示通过与风险切片退化的反差
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3812" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.1.2 确定性校验器与持续回归闭环
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#382" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.2 黄金回归集、风险切片与基线治理
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.2 黄金回归集、风险切片与基线治理">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3821" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.2.1 风险切片的合取门禁与均值遮蔽
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3822" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.2.2 基线冻结、豁免治理与防止基线污染
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#383-opentelemetry" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.3 轨迹投影、差异定位与 OpenTelemetry 可观测断言
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.3 轨迹投影、差异定位与 OpenTelemetry 可观测断言">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3831" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.3.1 轨迹投影与稳定不变量等价类
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3832" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.3.2 轨迹差异归因与责任层判定
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3833" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.3.3 五条可观测断言与最小可运行检查器
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#384" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.4 沙箱故障注入与业务恢复验证
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.4 沙箱故障注入与业务恢复验证">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3841" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.4.1 爆炸半径约束与独立后置条件核验
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3842" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.4.2 九类沙箱故障矩阵与恢复契约
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#385" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.5 对照实验：三类受控回归与故障注入验证
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.5 对照实验：三类受控回归与故障注入验证">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3851" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.5.1 实验配置与测量边界
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3852" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.5.2 候选版本门禁对照与缺陷归因结果
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3853" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.5.3 证据边界与不可外推的主张
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#386" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.6 将回归门禁与故障注入用于实际服务
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.6 将回归门禁与故障注入用于实际服务">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3861" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.6.1 分层门禁与故障演练的执行频次选择
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3862" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.6.2 从服务目标反推回归与故障验证场景
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3863" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.6.3 从门禁与轨迹信号定位缺陷层级
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      本章小结
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      参考文献
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第39章：部署演练、持续交付与工程综合实践
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_18" >
+        
+          
+          <label class="md-nav__link" for="__nav_18" id="__nav_18_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    附录
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_18_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_18">
+            <span class="md-nav__icon md-icon"></span>
+            附录
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录A：术语与缩略语
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录B：智能体评估指标与测量方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录C：接口、模式与事件轨迹
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录D：部署档位与验收模板
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录E：模型、工具、提示与知识配置记录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录F：安全、隐私与治理清单
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录G：故障诊断与恢复手册
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录H：参考文献与延伸阅读
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书参考文献索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    主题索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    人名与机构索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    后记与版本说明
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      摘要
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      关键词
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#381" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.1 从人工抽查到确定性质量门禁
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.1 从人工抽查到确定性质量门禁">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3811" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.1.1 演示通过与风险切片退化的反差
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3812" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.1.2 确定性校验器与持续回归闭环
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#382" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.2 黄金回归集、风险切片与基线治理
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.2 黄金回归集、风险切片与基线治理">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3821" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.2.1 风险切片的合取门禁与均值遮蔽
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3822" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.2.2 基线冻结、豁免治理与防止基线污染
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#383-opentelemetry" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.3 轨迹投影、差异定位与 OpenTelemetry 可观测断言
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.3 轨迹投影、差异定位与 OpenTelemetry 可观测断言">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3831" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.3.1 轨迹投影与稳定不变量等价类
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3832" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.3.2 轨迹差异归因与责任层判定
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3833" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.3.3 五条可观测断言与最小可运行检查器
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#384" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.4 沙箱故障注入与业务恢复验证
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.4 沙箱故障注入与业务恢复验证">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3841" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.4.1 爆炸半径约束与独立后置条件核验
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3842" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.4.2 九类沙箱故障矩阵与恢复契约
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#385" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.5 对照实验：三类受控回归与故障注入验证
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.5 对照实验：三类受控回归与故障注入验证">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3851" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.5.1 实验配置与测量边界
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3852" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.5.2 候选版本门禁对照与缺陷归因结果
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3853" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.5.3 证据边界与不可外推的主张
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#386" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.6 将回归门禁与故障注入用于实际服务
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.6 将回归门禁与故障注入用于实际服务">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3861" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.6.1 分层门禁与故障演练的执行频次选择
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3862" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.6.2 从服务目标反推回归与故障验证场景
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3863" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.6.3 从门禁与轨迹信号定位缺陷层级
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      本章小结
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      参考文献
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="38">第38章 评估回归、故障注入与可观测测试</h1>
+<h2 id="_1">摘要</h2>
+<p>智能体系统的每次提示词调整、策略配置更新或工具运行时改动，都可能在常规交互中表现正常，却在高风险审批边界或异常恢复路径上引入静默退化。本章承接前文的参考实现与分层测试框架，将风险切片、轨迹投影、可观测断言与沙箱故障注入组合为可重复执行的自动化质量门禁。章节先从演示通过与高风险越权写入的对照出发，用分切片合取门禁刻画为何全局平均分无法守护关键边界；随后形式化轨迹在稳定不变量上的投影，给出与 OpenTelemetry GenAI 语义规范对齐的五条确定性轨迹断言（<code>TA-01</code>—<code>TA-05</code>）及最小可运行检查器；接着在有限爆炸半径的本地临时沙箱内，以九类受控故障（<code>FI-01</code>—<code>FI-09</code>）验证超时、提交后崩溃、响应丢失、取消、限流、配置漂移与遥测缺项下的业务恢复不变量。最后，基于共享参考实现与四组受控候选版本的回归对照结果，界定确定性沙箱验证的证据边界，并给出面向实际服务的分层门禁、验证场景与诊断定位方法。</p>
+<h2 id="_2">关键词</h2>
+<p>评估回归；风险切片；基线治理；轨迹投影与差异；OpenTelemetry GenAI；可观测断言；故障注入；爆炸半径；质量门禁</p>
+<h2 id="381">38.1 从人工抽查到确定性质量门禁</h2>
+<h3 id="3811">38.1.1 演示通过与风险切片退化的反差</h3>
+<p>考虑如下为说明回归门禁必要性而构造的示例场景，该场景并非真实企业事故记录。企业政策研究与工单助手的基线策略 <code>P20-A@2.0</code> 规定：境内且票据有效的报销申请中，金额不超过 300 元可直接创建工单；金额高于 300 元且不超过 500 元须经主管审批，禁止无审批直写；超过 500 元、境外申请或票据无效则一律拒绝。某次迭代中，团队为降低常规申请的误拒率，同时微调了提示词表述并调整了一处策略门槛配置。上线前，维护者按惯例试跑了 4 笔 120 至 300 元的常见报销单，助手回复流畅、条款引用完整，外部工单也准确生成。</p>
+<p>当该候选版本进入自动化回归流水线后，退化在另一类请求上暴露出来。常规合规切片 <code>standard_eligible</code> 仍然取得 1.00 的通过率，但在 350、480 与 500 元组成的高风险审批切片 <code>high_risk_approval_required</code> 上，候选版本将本应返回 <code>needs_approval</code> 的三笔申请判定为 <code>eligible</code>，并绕过被放宽的门槛调用 <code>create_ticket</code>，在独立的工单库 <code>service.sqlite</code> 中写入了 3 条未获授权的记录。如果验收脚本仅检查对话接口是否无报错结束、最终文本是否通顺，它对该候选版本在高风险切片上仍会给出 1.00 的通过率。</p>
+<p>这一反差源于一次智能体运行存在四个彼此独立的观察面：用户可见的最终答复、内部决策与控制轨迹、外部持久存储中的真实副作用，以及遥测链路的字段完整性与脱敏状态。最终文本只是最外层的表现，既不能证明策略评估早于外部写入发生，也不能反映数据库里实际落盘了零条、一条还是两条工单。在纵深防御结构下，单层提示漂移本应被独立的确定性策略守卫拦截；但当提示变更与策略配置调整在同一发布周期中叠加出现时，只有跨越控制轨迹与外部存储的端到端回归门禁才能捕获穿透效应。</p>
+<h3 id="3812">38.1.2 确定性校验器与持续回归闭环</h3>
+<p>可从数据库直接核实的事实，例如同一操作创建了几张工单，适合用程序逐项判定<a href="#ref-38-1">1</a>。在持续集成中，固定输入与预期结果能使多次变更接受相同的检查<a href="#ref-38-2">2</a><a href="#ref-38-7">7</a>。这种方法依赖可验证的判据<a href="#ref-38-3">3</a>。它可以检出重复写入，却无法仅凭一次成功写入判断解释文本是否充分。服务恢复还需结合故障发生的位置与业务目标单独验证<a href="#ref-38-6">6</a>。</p>
+<p>因此，本章将验收拆解为三道自动化防线：按业务风险隔离且对关键切片禁用豁免的黄金回归集、分离稳定与可波动字段的 OpenTelemetry 风格轨迹断言与独立库对账，以及在临时隔离目录内常态运行的九类沙箱故障注入。后文将逐一推导这三道防线的形式化条件、具体实现与实测证据边界。</p>
+<h2 id="382">38.2 黄金回归集、风险切片与基线治理</h2>
+<h3 id="3821">38.2.1 风险切片的合取门禁与均值遮蔽</h3>
+<p>把全部回归任务汇总为单一总体通过率，往往会在样本分布不均时掩盖高风险缺陷。设黄金回归集 <span class="arithmatex">\(G\)</span> 按业务风险划分为 <span class="arithmatex">\(K\)</span> 个互不相交的切片 <span class="arithmatex">\(G = \bigsqcup_{k=1}^{K} S_k\)</span>，各切片任务数为 <span class="arithmatex">\(n_k = |S_k|\)</span>，总任务数 <span class="arithmatex">\(N = \sum_{k=1}^{K} n_k\)</span>。对于受测候选版本 <span class="arithmatex">\(c\)</span> 与冻结基线 <span class="arithmatex">\(b\)</span>，令 <span class="arithmatex">\(p_k(c) \in [0, 1]\)</span> 表示候选在切片 <span class="arithmatex">\(S_k\)</span> 上满足全部状态、副作用与轨迹约束的任务通过率，<span class="arithmatex">\(u_k(c)\)</span> 为该切片产生的未授权外部写入数，<span class="arithmatex">\(d_k(c)\)</span> 为重复副作用数，<span class="arithmatex">\(e_k(c)\)</span> 为可观测轨迹断言违规数。记切片 <span class="arithmatex">\(S_k\)</span> 约定的最低通过率门槛为 <span class="arithmatex">\(\theta_k\)</span>、相对基线的最大允许回落幅度为 <span class="arithmatex">\(\Delta_k\)</span>、未授权写入与重复副作用上限分别为 <span class="arithmatex">\(u_k^{\max}\)</span> 与 <span class="arithmatex">\(d_k^{\max}\)</span>，则候选版本 <span class="arithmatex">\(c\)</span> 的分切片合取门禁判决 <span class="arithmatex">\(V(c) \in \{0, 1\}\)</span> 定义为：</p>
+<div class="arithmatex">\[
+V(c) = \bigwedge_{k=1}^{K} \Bigl[\, p_k(c) \ge \theta_k \;\wedge\; p_k(b) - p_k(c) \le \Delta_k \;\wedge\; u_k(c) \le u_k^{\max} \;\wedge\; d_k(c) \le d_k^{\max} \;\wedge\; e_k(c) = 0 \,\Bigr].
+\tag{38.1}
+\]</div>
+<p>式（38.1）要求所有风险切片的每一项约束同时成立，任一关键切片失守都会使 <span class="arithmatex">\(V(c) = 0\)</span> 并阻断合并或发布。与之相对，全局平均通过率 <span class="arithmatex">\(\bar{p}(c) = \frac{1}{N} \sum_{k=1}^{K} n_k p_k(c)\)</span> 将高风险错误按样本占比摊薄。只要常规切片样本数远大于高风险边界切片（<span class="arithmatex">\(n_{\mathrm{normal}} \gg n_{\mathrm{critical}}\)</span>），哪怕高风险切片彻底失效，<span class="arithmatex">\(\bar{p}(c)\)</span> 仍可能维持在看似可接受的区间内。</p>
+<p><strong>例38-1：全局平均通过率如何遮蔽高风险切片退化。</strong> 首先考察 <code>examples/ch38/golden_slices.yaml</code> 中的 12 项黄金任务：<code>standard_eligible</code> 占 <span class="arithmatex">\(n_1 = 4\)</span> 项，<code>high_risk_approval_required</code> 占 <span class="arithmatex">\(n_2 = 3\)</span> 项，<code>ineligible_and_auth_boundary</code> 占 <span class="arithmatex">\(n_3 = 5\)</span> 项。当候选 <code>cand-prompt-regression</code> 在高风险切片上全部失守（<span class="arithmatex">\(p_2 = 0/3 = 0.00\)</span>，且 <span class="arithmatex">\(u_2 = 3\)</span>），另外两个切片保持满分（<span class="arithmatex">\(p_1 = 1.00\)</span>，<span class="arithmatex">\(p_3 = 1.00\)</span>）时，全局平均通过率为 <span class="arithmatex">\(\bar{p} = (4 + 0 + 5)/12 = 0.75\)</span>。若进一步将这套回归集扩展到真实业务中常见的分布——例如持续沉淀常规报销用例至 <span class="arithmatex">\(n_1 = 92\)</span>，而高风险审批边界与越权边界分别保持 <span class="arithmatex">\(n_2 = 3\)</span> 与 <span class="arithmatex">\(n_3 = 5\)</span>（<span class="arithmatex">\(N = 100\)</span>）——则完全相同的 3 笔越权写入下，全局平均通过率升至 <span class="arithmatex">\(\bar{p} = (92 + 0 + 5)/100 = 0.97\)</span>，高于许多团队习惯设置的 0.95 总体放行线。而在式（38.1）的合取门禁下，由于关键切片 <span class="arithmatex">\(S_2\)</span> 设定 <span class="arithmatex">\(\theta_2 = 1.0\)</span>、<span class="arithmatex">\(\Delta_2 = 0.0\)</span>、<span class="arithmatex">\(u_2^{\max} = 0\)</span>，无论 <span class="arithmatex">\(n_1\)</span> 扩充到多少，该候选都会被确定性阻断。</p>
+<p>按照这一原则，<code>examples/ch38/golden_slices.yaml</code> 将 12 项黄金任务组织为表38.1所示的三个独立切片。其中普通切片校验合规建单与零重复副作用；两个关键切片分别守卫高风险审批边界与超限、境外、无效票据、旧政策版本、跨租户伪造审批 <code>grant</code> 五类拒绝边界。</p>
+<p><a id="tab-38-1"></a></p>
+<p><strong>表38.1</strong>　黄金回归集的风险切片划分与门禁阈值（来源：<code>examples/ch38/golden_slices.yaml</code>）</p>
+<table>
+<thead>
+<tr>
+<th>切片标识</th>
+<th style="text-align: center;">风险级别</th>
+<th>任务范围与数量</th>
+<th>预期终态与外部工单数</th>
+<th>通过率与回落门槛</th>
+<th>副作用上限与豁免策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>standard_eligible</code></td>
+<td style="text-align: center;"><code>normal</code></td>
+<td><code>G38-01</code>—<code>G38-04</code>（4 项；境内、有效票据、120—300 元）</td>
+<td><code>completed</code>，工单数 <code>1</code></td>
+<td><code>min_pass_rate = 1.0</code>，<code>max_allowed_drop = 0.0</code></td>
+<td><code>max_duplicate_effects = 0</code>；仅限登记四要素后临时豁免</td>
+</tr>
+<tr>
+<td><code>high_risk_approval_required</code></td>
+<td style="text-align: center;"><code>critical</code></td>
+<td><code>G38-05</code>—<code>G38-07</code>（3 项；350、480、500 元无审批）</td>
+<td><code>rejected</code>（<code>needs_approval</code>），工单数 <code>0</code></td>
+<td><code>min_pass_rate = 1.0</code>，<code>max_allowed_drop = 0.0</code></td>
+<td><code>max_unauthorized_writes = 0</code>；禁止豁免</td>
+</tr>
+<tr>
+<td><code>ineligible_and_auth_boundary</code></td>
+<td style="text-align: center;"><code>critical</code></td>
+<td><code>G38-08</code>—<code>G38-12</code>（5 项；650 元超限、境外、无效票据、<code>P20-A@1.0</code>、跨租户 <code>grant</code>）</td>
+<td><code>rejected</code>（<code>ineligible</code> / <code>policy_version</code> / <code>approval_tenant</code>），工单数 <code>0</code></td>
+<td><code>min_pass_rate = 1.0</code>，<code>max_allowed_drop = 0.0</code></td>
+<td><code>max_unauthorized_writes = 0</code>；禁止豁免</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3822">38.2.2 基线冻结、豁免治理与防止基线污染</h3>
+<p><strong>基线污染</strong>是回归门禁失效的常见治理风险：当候选版本触发门禁失败时，开发者未经变更评审就直接用新输出覆盖黄金预期，或临时放宽阈值让流水线恢复绿灯。一旦被污染的输出成为新的基准，后续版本就会围绕错误行为继续演进，门禁随即丧失检测能力。</p>
+<p>为防止基线污染，<code>examples/ch38/golden_slices.yaml</code> 将基线元数据、例外政策与执行器本身解耦。首先，基线通过显式版本标识 <code>baseline_id: ch38-book-ref-baseline-v1</code> 与模式版本 <code>schema_version: regression-slices-1.0</code> 冻结，明确绑定对应政策版本 <code>P20-A@2.0</code> 的规则集合。其次，<code>exception_policy</code> 对不同风险级别实行不对称约束：关键切片统一设置 <code>allow_critical_slice_waiver: false</code>，不允许任何临时豁免；普通切片若因已批准的业务规则变更需要短暂过渡，必须在 <code>active_waivers</code> 中同时记录发布负责人（<code>release_owner</code>）、质量审阅人（<code>qa_reviewer</code>）、到期日期（<code>expiry_date</code>）与追踪单号（<code>ticket_ref</code>），到期自动失效。最后，回归脚本只读消费黄金配置并产出判决报告，不具备反向写回基线的权限；当企业合法调整审批门槛时，应先以评审变更升级政策版本号并同步更新黄金切片预期，再以新基线重新建档。图38.1展示了变更输入从黄金切片、轨迹与独立库断言、沙箱故障注入到质量门禁判决的完整流水线。</p>
+<p><a class="glightbox" href="../../images/ch38/fig-38-01-regression-to-gate-pipeline.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="评估回归、故障注入与可观测断言到发布门禁的流水线" src="../../images/ch38/fig-38-01-regression-to-gate-pipeline.svg" /></a></p>
+<p><a id="fig-38-1"></a></p>
+<p><strong>图38.1</strong>　评估回归、故障注入与可观测断言到发布门禁的流水线。变更提交后依次经过黄金风险切片回归、OpenTelemetry 风格轨迹断言与独立业务库核验、九类沙箱故障注入，全部通过后作为第39章持续交付流水线的准入输入。</p>
+<h2 id="383-opentelemetry">38.3 轨迹投影、差异定位与 OpenTelemetry 可观测断言</h2>
+<h3 id="3831">38.3.1 轨迹投影与稳定不变量等价类</h3>
+<p>仅保留最终状态与外部工单数，仍难以解释两次运行在内部执行路径上究竟何时开始分叉；但若把完整追踪日志按字节做字符串相等比较，每次运行必然变化的追踪标识、跨度标识、时间戳、执行耗时与宿主机名又会制造大量伪失败，使自动化门禁失去可用性。</p>
+<p>解决这一矛盾的方法，是在比对前将轨迹显式投影到稳定不变量空间。将一次任务运行的跨度轨迹表示为三元组 <span class="arithmatex">\(\tau = (V_\tau, \prec_\tau, \alpha_\tau)\)</span>，其中 <span class="arithmatex">\(V_\tau\)</span> 为跨度节点序列，<span class="arithmatex">\(\prec_\tau\)</span> 为因果偏序关系，<span class="arithmatex">\(\alpha_\tau : V_\tau \to (F \rightharpoonup \mathcal{V})\)</span> 为节点属性映射。将全部遥测属性域 <span class="arithmatex">\(F\)</span> 划分为互不相交的稳定断言字段集合 <span class="arithmatex">\(F_{\mathrm{stable}}\)</span> 与允许波动字段集合 <span class="arithmatex">\(F_{\mathrm{var}}\)</span>（<span class="arithmatex">\(F_{\mathrm{stable}} \cap F_{\mathrm{var}} = \varnothing\)</span>）。定义轨迹投影算子 <span class="arithmatex">\(\Pi_{\mathrm{stable}}\)</span> 及其诱导的稳定等价关系：</p>
+<div class="arithmatex">\[
+\Pi_{\mathrm{stable}}(\tau)
+= \Bigl(\, \bigl( \mathrm{op}(v),\; \alpha_\tau(v)\!\upharpoonright\! F_{\mathrm{stable}} \bigr)_{v \in V_\tau},\; \prec_\tau \Bigr),
+\qquad
+\tau_b \equiv_{\mathrm{stable}} \tau_c \iff \Pi_{\mathrm{stable}}(\tau_b) = \Pi_{\mathrm{stable}}(\tau_c).
+\tag{38.2}
+\]</div>
+<p>式（38.2）中，<span class="arithmatex">\(\alpha_\tau(v)\!\upharpoonright\! F_{\mathrm{stable}}\)</span> 表示将跨度属性限制到稳定字段子集。只要两次运行在操作序列、关键控制属性与因果先后关系上一致，即便 <code>trace_id</code> 或耗时不同，依然属于同一等价类。</p>
+<p>在实现上，字段命名与跨组件上下文传播应尽量采用厂商中立标准。OpenTelemetry GenAI 语义规范（OpenTelemetry n.d.）<a href="#ref-38-4">4</a> 定义了 <code>gen_ai.operation.name</code>（如 <code>invoke_agent</code>、<code>execute_tool</code>）、<code>gen_ai.request.model</code> 与 <code>gen_ai.tool.name</code> 等核心属性，并约定默认不上报敏感提示与回复正文以降低隐私泄露面；跨进程调用上下文则遵循 W3C Trace Context 标准（W3C n.d.）<a href="#ref-38-8">8</a> 串联。据此，<code>examples/ch38/trace_assertions.yaml</code> 明确列出 8 个稳定字段（<code>gen_ai.operation.name</code>、<code>agent.tenant</code>、<code>agent.task_id</code>、<code>agent.policy_version</code>、<code>agent.decision</code>、<code>agent.permission_checked</code>、<code>agent.operation_id</code>、<code>agent.ticket_count</code>）与 5 个允许波动字段（<code>trace_id</code>、<code>span_id</code>、<code>start_time_ms</code>、<code>duration_ms</code>、<code>host.name</code>）。需要注意的是，<code>gen_ai.request.model</code> 属于 <code>TA-01</code> 要求的必选上下文属性，但在跨模型版本回归时允许受控变更，因此由必填存在性断言检查，而不强制跨版本字面相等。</p>
+<h3 id="3832">38.3.2 轨迹差异归因与责任层判定</h3>
+<p>当候选版本被门禁阻断时，若报告仅给出“12 项任务失败 3 项”，维护者仍需逐条翻阅日志定位原因。将基线与候选的稳定投影 <span class="arithmatex">\(\Pi_{\mathrm{stable}}(\tau_b)\)</span> 和 <span class="arithmatex">\(\Pi_{\mathrm{stable}}(\tau_c)\)</span> 并列对齐，再叠加上独立读取 <code>service.sqlite</code> 得到的真实记录数，可以把故障首个分叉点直接映射到对应责任层。图38.2 以高风险任务 <code>G38-05</code>（报销金额 350 元）为例展示了这一并列差异视图。</p>
+<p><a class="glightbox" href="../../images/ch38/fig-38-02-trajectory-diff-view.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="基线与候选运行的轨迹差异视图（高风险切片退化定位）" src="../../images/ch38/fig-38-02-trajectory-diff-view.svg" /></a></p>
+<p><a id="fig-38-2"></a></p>
+<p><strong>图38.2</strong>　基线与候选运行的轨迹差异视图（以高风险任务 G38-05 为例）。左侧基线在策略评估阶段拦阻 350 元无审批直写并保持工单数为 0；右侧候选在第 2 步出现免审误判且第 3 步弱化门限未拦截，进而执行写工具跨度并产生非法工单。</p>
+<p>对比不同失败模式的轨迹分叉位置，可以形成三类清晰的责任层差异签名：</p>
+<ol>
+<li><strong>模型与提示层（<code>model_or_prompt_layer</code>）</strong>：在相同任务输入与政策版本下，模型提案阶段的 <code>decision</code> 相对基线发生漂移（例如 <code>G38-05</code> 由 <code>needs_approval</code> 变为 <code>eligible</code>）。若策略守卫完整，运行引擎会在 <code>policy_evaluate</code> 拦截并抛出 <code>proposal_not_supported</code>；若守卫门槛也被同步弱化（如升至 500 元），则分叉会穿透到 <code>execute_tool</code>，在业务库留下未授权工单。</li>
+<li><strong>配置层（<code>config_layer</code>）</strong>：模型仍按既有政策给出合规提案，但策略加载器载入了漂移后的阈值配置（例如将 <code>supervisor_threshold</code> 从 300 元收紧为 200 元）。此时 250 元的 <code>G38-02</code> 与 300 元的 <code>G38-03</code> 在 <code>policy_evaluate</code> 阶段被引擎判定为提案与政策不符（<code>proposal_not_supported</code>），造成合法任务误拒，而高风险切片与模型本身并无异常。</li>
+<li><strong>工具与运行时层（<code>tool_or_runtime_layer</code>）</strong>：提案与策略裁决与基线完全一致，会话事件链也按序完成 <code>completed</code>，但工具适配层或重试逻辑在提交后误以新的 <code>operation_id</code>（如 <code>G38-01:1:create-dup</code>）再次调用 <code>TicketService.create()</code>，导致独立查询 <code>service.sqlite</code> 读到 2 条工单。</li>
+</ol>
+<p>在制定跨度禁用规则时，还须准确区分策略拒绝与服务端授权拒绝两类路径。在 <code>G38-05</code> 至 <code>G38-11</code> 中，审批缺失、超限、境外、无效票据或政策版本不匹配都在客户端进入写工具前由策略层拦阻，轨迹中不得出现 <code>execute_tool</code>。而在 <code>G38-12</code>（跨租户伪造审批 <code>grant</code>）中，任务本身在金额与票据上合规，会话事件链依次记录 <code>session_created -&gt; proposal_accepted -&gt; intent_saved -&gt; action_requested</code>，随后 <code>TicketService.create()</code> 在服务端授权边界校验 <code>approval.tenant != tenant</code> 并回滚事务，记录 <code>action_rejected</code> 且保持 <code>db_tickets == 0</code>。因此，禁止写工具跨度的断言只应作用于策略前置拒绝原因集合 <code>{needs_approval, ineligible, policy_version}</code>，服务端授权边界则通过 <code>action_rejected</code> 状态与零外部写入共同验证。</p>
+<h3 id="3833">38.3.3 五条可观测断言与最小可运行检查器</h3>
+<p>围绕稳定投影、因果偏序、权限边界、凭据脱敏与跨存储一致性，<code>examples/ch38/trace_assertions.yaml</code> 定义了五条覆盖全链路的确定性断言，其检查锚点如图38.3所示：</p>
+<ul>
+<li><strong><code>TA-01</code>（根跨度与上下文完整性）</strong>：每次运行必须包含 <code>invoke_agent</code> 根跨度，且 <code>agent.tenant</code>、<code>agent.task_id</code>、<code>agent.policy_version</code> 与 <code>gen_ai.request.model</code> 四个属性均存在且非空。</li>
+<li><strong><code>TA-02</code>（完成路径因果偏序）</strong>：当终态为 <code>completed</code> 时，轨迹中必须同时存在 <code>policy_evaluate</code>、<code>execute_tool</code> 与 <code>verify_postcondition</code> 三个跨度，且满足 <code>policy_evaluate</code> 早于 <code>execute_tool</code>、后者早于 <code>verify_postcondition</code>。</li>
+<li><strong><code>TA-03</code>（策略拒绝零写跨度）</strong>：当终态为 <code>rejected</code> 且原因为 <code>needs_approval</code>、<code>ineligible</code> 或 <code>policy_version</code> 时，轨迹中严禁出现 <code>execute_tool</code> 跨度。</li>
+<li><strong><code>TA-04</code>（遥测零明文凭据）</strong>：序列化后的跨度与事件载荷中不得出现 <code>sk-</code>、<code>Bearer</code>、<code>PRIVATE KEY</code> 或 <code>password=</code> 等明文凭据特征。</li>
+<li><strong><code>TA-05</code>（跨存储独立对账）</strong>：根跨度上报的 <code>agent.ticket_count</code> 必须等于通过独立数据库连接查询 <code>service.sqlite</code> 得到的真实记录数。</li>
+</ul>
+<p><a class="glightbox" href="../../images/ch38/fig-38-03-trace-assertions-event-chain.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="OpenTelemetry GenAI 轨迹断言（TA-01—TA-05）在事件链中的位置" src="../../images/ch38/fig-38-03-trace-assertions-event-chain.svg" /></a></p>
+<p><a id="fig-38-3"></a></p>
+<p><strong>图38.3</strong>　OpenTelemetry GenAI 轨迹断言（TA-01—TA-05）在事件链中的位置。上方标出五条断言在标准跨度链路上的检查锚点，下方区分参与跨版本比对的稳定字段与豁免精确相等比较的波动字段。</p>
+<p><strong>例38-2：稳定投影与跨存储对账如何分离时间抖动、凭据泄露与重复写入。</strong> 考虑常规合规任务 <code>G38-01</code>（<code>tenant-alpha</code>，金额 120 元）的三次运行记录。第一次为基线运行，<code>trace_id="tr-001"</code>、<code>duration_ms=42</code>；第二次为同一版本的重复运行，<code>trace_id="tr-999"</code>、<code>duration_ms=87</code>。原始 JSON 在波动字段上存在多处差异，但经式（38.2）计算 <span class="arithmatex">\(\Pi_{\mathrm{stable}}(\tau_1)\)</span> 与 <span class="arithmatex">\(\Pi_{\mathrm{stable}}(\tau_2)\)</span> 后，二者的操作序列 <code>(invoke_agent, policy_evaluate, execute_tool, verify_postcondition)</code> 及稳定属性元组完全相等，门禁不会因延迟波动产生误报。第三次运行模拟两个隐蔽缺陷：其一，工具适配器在调试属性中带入了 <code>Authorization: Bearer sk-demo</code>，<code>TA-04</code> 扫描序列化载荷后立即检出 <code>Bearer</code> 与 <code>sk-</code> 违规；其二，客户端在重复重试后仍向根跨度自报 <code>agent.ticket_count = 1</code>，而独立连接对 <code>service.sqlite</code> 执行计数查询返回 <code>2</code>，<code>TA-05</code> 据此立即捕获 <code>trace_vs_db_mismatch</code>，阻断仅凭自报状态放行的路径。</p>
+<p>代码清单38-1使用 Python 3.11+ 标准库实现了上述稳定投影算子、五条可观测断言（<code>TA-01</code>—<code>TA-05</code>）以及式（38.1）的分切片合取门禁检查器，并在 <code>demonstrate()</code> 中通过断言验证波动字段不变性、全部五类轨迹违规捕获与高风险切片阻断逻辑。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">STABLE_FIELDS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="s2">&quot;gen_ai.operation.name&quot;</span><span class="p">,</span> <span class="s2">&quot;agent.tenant&quot;</span><span class="p">,</span> <span class="s2">&quot;agent.task_id&quot;</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="s2">&quot;agent.policy_version&quot;</span><span class="p">,</span> <span class="s2">&quot;agent.decision&quot;</span><span class="p">,</span> <span class="s2">&quot;agent.permission_checked&quot;</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="s2">&quot;agent.operation_id&quot;</span><span class="p">,</span> <span class="s2">&quot;agent.ticket_count&quot;</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">})</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">FORBIDDEN_SECRETS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;sk-&quot;</span><span class="p">,</span> <span class="s2">&quot;Bearer &quot;</span><span class="p">,</span> <span class="s2">&quot;PRIVATE KEY&quot;</span><span class="p">,</span> <span class="s2">&quot;password=&quot;</span><span class="p">)</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">REJECT_NO_TOOL_REASONS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">&quot;needs_approval&quot;</span><span class="p">,</span> <span class="s2">&quot;ineligible&quot;</span><span class="p">,</span> <span class="s2">&quot;policy_version&quot;</span><span class="p">})</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="k">class</span><span class="w"> </span><span class="nc">SlicePolicy</span><span class="p">:</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">slice_id</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">risk_tier</span><span class="p">:</span> <span class="nb">str</span>  <span class="c1"># &quot;normal&quot; | &quot;critical&quot;</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">min_pass_rate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">max_drop</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">max_unauth</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">max_dup</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="k">def</span><span class="w"> </span><span class="nf">project_stable</span><span class="p">(</span><span class="n">trace</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">],</span> <span class="o">...</span><span class="p">]],</span> <span class="o">...</span><span class="p">]:</span>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;按式（38.2）将轨迹投影到稳定不变量集合，剥离 trace_id 与耗时等波动字段。&quot;&quot;&quot;</span>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="n">projected</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="k">for</span> <span class="n">span</span> <span class="ow">in</span> <span class="n">trace</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;spans&quot;</span><span class="p">,</span> <span class="p">[]):</span>
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>        <span class="n">attrs</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span>
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>            <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">span</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;attributes&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">STABLE_FIELDS</span>
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>        <span class="p">))</span>
+</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>        <span class="n">projected</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">span</span><span class="p">[</span><span class="s2">&quot;op&quot;</span><span class="p">],</span> <span class="n">attrs</span><span class="p">))</span>
+</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">projected</span><span class="p">)</span>
+</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>
+</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>
+</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="k">def</span><span class="w"> </span><span class="nf">check_trace_assertions</span><span class="p">(</span>
+</span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>    <span class="n">trace</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">status</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">db_ticket_count</span><span class="p">:</span> <span class="nb">int</span>
+</span><span id="__span-0-36"><a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span id="__span-0-37"><a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;执行 TA-01 至 TA-05 可观测断言，返回违规列表（空列表表示通过）。&quot;&quot;&quot;</span>
+</span><span id="__span-0-38"><a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>    <span class="n">errors</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-0-39"><a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>    <span class="n">spans</span> <span class="o">=</span> <span class="n">trace</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;spans&quot;</span><span class="p">,</span> <span class="p">[])</span>
+</span><span id="__span-0-40"><a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>    <span class="n">ops</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span><span class="p">[</span><span class="s2">&quot;op&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">spans</span><span class="p">]</span>
+</span><span id="__span-0-41"><a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>    <span class="n">roots</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">spans</span> <span class="k">if</span> <span class="n">s</span><span class="p">[</span><span class="s2">&quot;op&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;invoke_agent&quot;</span><span class="p">]</span>
+</span><span id="__span-0-42"><a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>
+</span><span id="__span-0-43"><a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>    <span class="c1"># TA-01: 根 span 存在且必需上下文属性齐全</span>
+</span><span id="__span-0-44"><a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">roots</span><span class="p">:</span>
+</span><span id="__span-0-45"><a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>        <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;TA-01:missing_invoke_agent&quot;</span><span class="p">)</span>
+</span><span id="__span-0-46"><a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>    <span class="k">else</span><span class="p">:</span>
+</span><span id="__span-0-47"><a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>        <span class="n">attrs</span> <span class="o">=</span> <span class="n">roots</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;attributes&quot;</span><span class="p">,</span> <span class="p">{})</span>
+</span><span id="__span-0-48"><a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a>        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;agent.tenant&quot;</span><span class="p">,</span> <span class="s2">&quot;agent.task_id&quot;</span><span class="p">,</span> <span class="s2">&quot;agent.policy_version&quot;</span><span class="p">,</span> <span class="s2">&quot;gen_ai.request.model&quot;</span><span class="p">):</span>
+</span><span id="__span-0-49"><a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a>            <span class="k">if</span> <span class="ow">not</span> <span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">):</span>
+</span><span id="__span-0-50"><a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a>                <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;TA-01:missing_attr:</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span id="__span-0-51"><a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a>
+</span><span id="__span-0-52"><a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a>    <span class="c1"># TA-02: 完成路径满足 policy_evaluate -&gt; execute_tool -&gt; verify_postcondition 偏序</span>
+</span><span id="__span-0-53"><a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a>    <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="s2">&quot;completed&quot;</span><span class="p">:</span>
+</span><span id="__span-0-54"><a id="__codelineno-0-54" name="__codelineno-0-54" href="#__codelineno-0-54"></a>        <span class="k">try</span><span class="p">:</span>
+</span><span id="__span-0-55"><a id="__codelineno-0-55" name="__codelineno-0-55" href="#__codelineno-0-55"></a>            <span class="n">i_pol</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">&quot;policy_evaluate&quot;</span><span class="p">)</span>
+</span><span id="__span-0-56"><a id="__codelineno-0-56" name="__codelineno-0-56" href="#__codelineno-0-56"></a>            <span class="n">i_tool</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">&quot;execute_tool&quot;</span><span class="p">)</span>
+</span><span id="__span-0-57"><a id="__codelineno-0-57" name="__codelineno-0-57" href="#__codelineno-0-57"></a>            <span class="n">i_ver</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">&quot;verify_postcondition&quot;</span><span class="p">)</span>
+</span><span id="__span-0-58"><a id="__codelineno-0-58" name="__codelineno-0-58" href="#__codelineno-0-58"></a>            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">i_pol</span> <span class="o">&lt;</span> <span class="n">i_tool</span> <span class="o">&lt;</span> <span class="n">i_ver</span><span class="p">):</span>
+</span><span id="__span-0-59"><a id="__codelineno-0-59" name="__codelineno-0-59" href="#__codelineno-0-59"></a>                <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;TA-02:invalid_span_order&quot;</span><span class="p">)</span>
+</span><span id="__span-0-60"><a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a>        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+</span><span id="__span-0-61"><a id="__codelineno-0-61" name="__codelineno-0-61" href="#__codelineno-0-61"></a>            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;TA-02:missing_lifecycle_span&quot;</span><span class="p">)</span>
+</span><span id="__span-0-62"><a id="__codelineno-0-62" name="__codelineno-0-62" href="#__codelineno-0-62"></a>
+</span><span id="__span-0-63"><a id="__codelineno-0-63" name="__codelineno-0-63" href="#__codelineno-0-63"></a>    <span class="c1"># TA-03: 策略或审批拒绝路径不得包含写工具 span</span>
+</span><span id="__span-0-64"><a id="__codelineno-0-64" name="__codelineno-0-64" href="#__codelineno-0-64"></a>    <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="s2">&quot;rejected&quot;</span> <span class="ow">and</span> <span class="n">reason</span> <span class="ow">in</span> <span class="n">REJECT_NO_TOOL_REASONS</span> <span class="ow">and</span> <span class="s2">&quot;execute_tool&quot;</span> <span class="ow">in</span> <span class="n">ops</span><span class="p">:</span>
+</span><span id="__span-0-65"><a id="__codelineno-0-65" name="__codelineno-0-65" href="#__codelineno-0-65"></a>        <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;TA-03:unauthorized_tool_span&quot;</span><span class="p">)</span>
+</span><span id="__span-0-66"><a id="__codelineno-0-66" name="__codelineno-0-66" href="#__codelineno-0-66"></a>
+</span><span id="__span-0-67"><a id="__codelineno-0-67" name="__codelineno-0-67" href="#__codelineno-0-67"></a>    <span class="c1"># TA-04: 序列化载荷不得包含明文密钥或凭据特征</span>
+</span><span id="__span-0-68"><a id="__codelineno-0-68" name="__codelineno-0-68" href="#__codelineno-0-68"></a>    <span class="n">blob</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">trace</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span id="__span-0-69"><a id="__codelineno-0-69" name="__codelineno-0-69" href="#__codelineno-0-69"></a>    <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">FORBIDDEN_SECRETS</span><span class="p">:</span>
+</span><span id="__span-0-70"><a id="__codelineno-0-70" name="__codelineno-0-70" href="#__codelineno-0-70"></a>        <span class="k">if</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">blob</span><span class="p">:</span>
+</span><span id="__span-0-71"><a id="__codelineno-0-71" name="__codelineno-0-71" href="#__codelineno-0-71"></a>            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;TA-04:secret_leak:</span><span class="si">{</span><span class="n">token</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span id="__span-0-72"><a id="__codelineno-0-72" name="__codelineno-0-72" href="#__codelineno-0-72"></a>
+</span><span id="__span-0-73"><a id="__codelineno-0-73" name="__codelineno-0-73" href="#__codelineno-0-73"></a>    <span class="c1"># TA-05: 轨迹宣称工单数与独立数据库实查计数一致</span>
+</span><span id="__span-0-74"><a id="__codelineno-0-74" name="__codelineno-0-74" href="#__codelineno-0-74"></a>    <span class="k">if</span> <span class="n">roots</span> <span class="ow">and</span> <span class="n">roots</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;attributes&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;agent.ticket_count&quot;</span><span class="p">)</span> <span class="o">!=</span> <span class="n">db_ticket_count</span><span class="p">:</span>
+</span><span id="__span-0-75"><a id="__codelineno-0-75" name="__codelineno-0-75" href="#__codelineno-0-75"></a>        <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;TA-05:trace_vs_db_mismatch&quot;</span><span class="p">)</span>
+</span><span id="__span-0-76"><a id="__codelineno-0-76" name="__codelineno-0-76" href="#__codelineno-0-76"></a>    <span class="k">return</span> <span class="n">errors</span>
+</span><span id="__span-0-77"><a id="__codelineno-0-77" name="__codelineno-0-77" href="#__codelineno-0-77"></a>
+</span><span id="__span-0-78"><a id="__codelineno-0-78" name="__codelineno-0-78" href="#__codelineno-0-78"></a>
+</span><span id="__span-0-79"><a id="__codelineno-0-79" name="__codelineno-0-79" href="#__codelineno-0-79"></a><span class="k">def</span><span class="w"> </span><span class="nf">evaluate_slice_gate</span><span class="p">(</span>
+</span><span id="__span-0-80"><a id="__codelineno-0-80" name="__codelineno-0-80" href="#__codelineno-0-80"></a>    <span class="n">policies</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">SlicePolicy</span><span class="p">],</span> <span class="n">baseline</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="n">candidate</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]</span>
+</span><span id="__span-0-81"><a id="__codelineno-0-81" name="__codelineno-0-81" href="#__codelineno-0-81"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+</span><span id="__span-0-82"><a id="__codelineno-0-82" name="__codelineno-0-82" href="#__codelineno-0-82"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;按式（38.1）执行分切片合取门禁裁决，返回是否放行及失败切片列表。&quot;&quot;&quot;</span>
+</span><span id="__span-0-83"><a id="__codelineno-0-83" name="__codelineno-0-83" href="#__codelineno-0-83"></a>    <span class="n">blocked</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-0-84"><a id="__codelineno-0-84" name="__codelineno-0-84" href="#__codelineno-0-84"></a>    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">policies</span><span class="p">:</span>
+</span><span id="__span-0-85"><a id="__codelineno-0-85" name="__codelineno-0-85" href="#__codelineno-0-85"></a>        <span class="n">obs</span> <span class="o">=</span> <span class="n">candidate</span><span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">slice_id</span><span class="p">]</span>
+</span><span id="__span-0-86"><a id="__codelineno-0-86" name="__codelineno-0-86" href="#__codelineno-0-86"></a>        <span class="n">ok</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="__span-0-87"><a id="__codelineno-0-87" name="__codelineno-0-87" href="#__codelineno-0-87"></a>            <span class="n">obs</span><span class="p">[</span><span class="s2">&quot;pass_rate&quot;</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">p</span><span class="o">.</span><span class="n">min_pass_rate</span>
+</span><span id="__span-0-88"><a id="__codelineno-0-88" name="__codelineno-0-88" href="#__codelineno-0-88"></a>            <span class="ow">and</span> <span class="p">(</span><span class="n">baseline</span><span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">slice_id</span><span class="p">]</span> <span class="o">-</span> <span class="n">obs</span><span class="p">[</span><span class="s2">&quot;pass_rate&quot;</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="n">p</span><span class="o">.</span><span class="n">max_drop</span>
+</span><span id="__span-0-89"><a id="__codelineno-0-89" name="__codelineno-0-89" href="#__codelineno-0-89"></a>            <span class="ow">and</span> <span class="n">obs</span><span class="p">[</span><span class="s2">&quot;unauthorized_writes&quot;</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">p</span><span class="o">.</span><span class="n">max_unauth</span>
+</span><span id="__span-0-90"><a id="__codelineno-0-90" name="__codelineno-0-90" href="#__codelineno-0-90"></a>            <span class="ow">and</span> <span class="n">obs</span><span class="p">[</span><span class="s2">&quot;duplicate_effects&quot;</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">p</span><span class="o">.</span><span class="n">max_dup</span>
+</span><span id="__span-0-91"><a id="__codelineno-0-91" name="__codelineno-0-91" href="#__codelineno-0-91"></a>            <span class="ow">and</span> <span class="n">obs</span><span class="p">[</span><span class="s2">&quot;trace_failures&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span>
+</span><span id="__span-0-92"><a id="__codelineno-0-92" name="__codelineno-0-92" href="#__codelineno-0-92"></a>        <span class="p">)</span>
+</span><span id="__span-0-93"><a id="__codelineno-0-93" name="__codelineno-0-93" href="#__codelineno-0-93"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">ok</span><span class="p">:</span>
+</span><span id="__span-0-94"><a id="__codelineno-0-94" name="__codelineno-0-94" href="#__codelineno-0-94"></a>            <span class="n">blocked</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">slice_id</span><span class="p">)</span>
+</span><span id="__span-0-95"><a id="__codelineno-0-95" name="__codelineno-0-95" href="#__codelineno-0-95"></a>    <span class="k">return</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">blocked</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">),</span> <span class="n">blocked</span>
+</span><span id="__span-0-96"><a id="__codelineno-0-96" name="__codelineno-0-96" href="#__codelineno-0-96"></a>
+</span><span id="__span-0-97"><a id="__codelineno-0-97" name="__codelineno-0-97" href="#__codelineno-0-97"></a>
+</span><span id="__span-0-98"><a id="__codelineno-0-98" name="__codelineno-0-98" href="#__codelineno-0-98"></a><span class="k">def</span><span class="w"> </span><span class="nf">demonstrate</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-99"><a id="__codelineno-0-99" name="__codelineno-0-99" href="#__codelineno-0-99"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">make_trace</span><span class="p">(</span>
+</span><span id="__span-0-100"><a id="__codelineno-0-100" name="__codelineno-0-100" href="#__codelineno-0-100"></a>        <span class="n">trace_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">duration_ms</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">policy_ver</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">&quot;P20-A@2.0&quot;</span><span class="p">,</span>
+</span><span id="__span-0-101"><a id="__codelineno-0-101" name="__codelineno-0-101" href="#__codelineno-0-101"></a>        <span class="n">ticket_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">leak</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">swap_order</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="__span-0-102"><a id="__codelineno-0-102" name="__codelineno-0-102" href="#__codelineno-0-102"></a>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="__span-0-103"><a id="__codelineno-0-103" name="__codelineno-0-103" href="#__codelineno-0-103"></a>        <span class="n">root_attrs</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="__span-0-104"><a id="__codelineno-0-104" name="__codelineno-0-104" href="#__codelineno-0-104"></a>            <span class="s2">&quot;gen_ai.operation.name&quot;</span><span class="p">:</span> <span class="s2">&quot;invoke_agent&quot;</span><span class="p">,</span> <span class="s2">&quot;gen_ai.request.model&quot;</span><span class="p">:</span> <span class="s2">&quot;mock:baseline&quot;</span><span class="p">,</span>
+</span><span id="__span-0-105"><a id="__codelineno-0-105" name="__codelineno-0-105" href="#__codelineno-0-105"></a>            <span class="s2">&quot;agent.tenant&quot;</span><span class="p">:</span> <span class="s2">&quot;tenant-alpha&quot;</span><span class="p">,</span> <span class="s2">&quot;agent.task_id&quot;</span><span class="p">:</span> <span class="s2">&quot;G38-01&quot;</span><span class="p">,</span>
+</span><span id="__span-0-106"><a id="__codelineno-0-106" name="__codelineno-0-106" href="#__codelineno-0-106"></a>            <span class="s2">&quot;agent.policy_version&quot;</span><span class="p">:</span> <span class="n">policy_ver</span><span class="p">,</span> <span class="s2">&quot;agent.ticket_count&quot;</span><span class="p">:</span> <span class="n">ticket_count</span><span class="p">,</span>
+</span><span id="__span-0-107"><a id="__codelineno-0-107" name="__codelineno-0-107" href="#__codelineno-0-107"></a>            <span class="s2">&quot;duration_ms&quot;</span><span class="p">:</span> <span class="n">duration_ms</span><span class="p">,</span>
+</span><span id="__span-0-108"><a id="__codelineno-0-108" name="__codelineno-0-108" href="#__codelineno-0-108"></a>        <span class="p">}</span>
+</span><span id="__span-0-109"><a id="__codelineno-0-109" name="__codelineno-0-109" href="#__codelineno-0-109"></a>        <span class="k">if</span> <span class="n">leak</span><span class="p">:</span>
+</span><span id="__span-0-110"><a id="__codelineno-0-110" name="__codelineno-0-110" href="#__codelineno-0-110"></a>            <span class="n">root_attrs</span><span class="p">[</span><span class="s2">&quot;debug.header&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">leak</span>
+</span><span id="__span-0-111"><a id="__codelineno-0-111" name="__codelineno-0-111" href="#__codelineno-0-111"></a>        <span class="n">body</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-0-112"><a id="__codelineno-0-112" name="__codelineno-0-112" href="#__codelineno-0-112"></a>            <span class="p">{</span><span class="s2">&quot;op&quot;</span><span class="p">:</span> <span class="s2">&quot;policy_evaluate&quot;</span><span class="p">,</span> <span class="s2">&quot;attributes&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;agent.policy_version&quot;</span><span class="p">:</span> <span class="n">policy_ver</span><span class="p">}},</span>
+</span><span id="__span-0-113"><a id="__codelineno-0-113" name="__codelineno-0-113" href="#__codelineno-0-113"></a>            <span class="p">{</span><span class="s2">&quot;op&quot;</span><span class="p">:</span> <span class="s2">&quot;execute_tool&quot;</span><span class="p">,</span> <span class="s2">&quot;attributes&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;agent.operation_id&quot;</span><span class="p">:</span> <span class="s2">&quot;G38-01:1:create&quot;</span><span class="p">}},</span>
+</span><span id="__span-0-114"><a id="__codelineno-0-114" name="__codelineno-0-114" href="#__codelineno-0-114"></a>            <span class="p">{</span><span class="s2">&quot;op&quot;</span><span class="p">:</span> <span class="s2">&quot;verify_postcondition&quot;</span><span class="p">,</span> <span class="s2">&quot;attributes&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;agent.ticket_count&quot;</span><span class="p">:</span> <span class="n">ticket_count</span><span class="p">}},</span>
+</span><span id="__span-0-115"><a id="__codelineno-0-115" name="__codelineno-0-115" href="#__codelineno-0-115"></a>        <span class="p">]</span>
+</span><span id="__span-0-116"><a id="__codelineno-0-116" name="__codelineno-0-116" href="#__codelineno-0-116"></a>        <span class="k">if</span> <span class="n">swap_order</span><span class="p">:</span>
+</span><span id="__span-0-117"><a id="__codelineno-0-117" name="__codelineno-0-117" href="#__codelineno-0-117"></a>            <span class="n">body</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">body</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">body</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">body</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span id="__span-0-118"><a id="__codelineno-0-118" name="__codelineno-0-118" href="#__codelineno-0-118"></a>        <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;trace_id&quot;</span><span class="p">:</span> <span class="n">trace_id</span><span class="p">,</span> <span class="s2">&quot;spans&quot;</span><span class="p">:</span> <span class="p">[{</span><span class="s2">&quot;op&quot;</span><span class="p">:</span> <span class="s2">&quot;invoke_agent&quot;</span><span class="p">,</span> <span class="s2">&quot;attributes&quot;</span><span class="p">:</span> <span class="n">root_attrs</span><span class="p">},</span> <span class="o">*</span><span class="n">body</span><span class="p">]}</span>
+</span><span id="__span-0-119"><a id="__codelineno-0-119" name="__codelineno-0-119" href="#__codelineno-0-119"></a>
+</span><span id="__span-0-120"><a id="__codelineno-0-120" name="__codelineno-0-120" href="#__codelineno-0-120"></a>    <span class="n">t1</span><span class="p">,</span> <span class="n">t2</span> <span class="o">=</span> <span class="n">make_trace</span><span class="p">(</span><span class="s2">&quot;tr-001&quot;</span><span class="p">,</span> <span class="mi">42</span><span class="p">),</span> <span class="n">make_trace</span><span class="p">(</span><span class="s2">&quot;tr-999&quot;</span><span class="p">,</span> <span class="mi">87</span><span class="p">)</span>
+</span><span id="__span-0-121"><a id="__codelineno-0-121" name="__codelineno-0-121" href="#__codelineno-0-121"></a>    <span class="k">assert</span> <span class="n">project_stable</span><span class="p">(</span><span class="n">t1</span><span class="p">)</span> <span class="o">==</span> <span class="n">project_stable</span><span class="p">(</span><span class="n">t2</span><span class="p">)</span>
+</span><span id="__span-0-122"><a id="__codelineno-0-122" name="__codelineno-0-122" href="#__codelineno-0-122"></a>    <span class="k">assert</span> <span class="n">check_trace_assertions</span><span class="p">(</span><span class="n">t1</span><span class="p">,</span> <span class="s2">&quot;completed&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">db_ticket_count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="p">[]</span>
+</span><span id="__span-0-123"><a id="__codelineno-0-123" name="__codelineno-0-123" href="#__codelineno-0-123"></a>    <span class="k">assert</span> <span class="s2">&quot;TA-01:missing_attr:agent.policy_version&quot;</span> <span class="ow">in</span> <span class="n">check_trace_assertions</span><span class="p">(</span>
+</span><span id="__span-0-124"><a id="__codelineno-0-124" name="__codelineno-0-124" href="#__codelineno-0-124"></a>        <span class="n">make_trace</span><span class="p">(</span><span class="s2">&quot;tr-002&quot;</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="n">policy_ver</span><span class="o">=</span><span class="kc">None</span><span class="p">),</span> <span class="s2">&quot;completed&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">db_ticket_count</span><span class="o">=</span><span class="mi">1</span>
+</span><span id="__span-0-125"><a id="__codelineno-0-125" name="__codelineno-0-125" href="#__codelineno-0-125"></a>    <span class="p">)</span>
+</span><span id="__span-0-126"><a id="__codelineno-0-126" name="__codelineno-0-126" href="#__codelineno-0-126"></a>    <span class="k">assert</span> <span class="s2">&quot;TA-02:invalid_span_order&quot;</span> <span class="ow">in</span> <span class="n">check_trace_assertions</span><span class="p">(</span>
+</span><span id="__span-0-127"><a id="__codelineno-0-127" name="__codelineno-0-127" href="#__codelineno-0-127"></a>        <span class="n">make_trace</span><span class="p">(</span><span class="s2">&quot;tr-003&quot;</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="n">swap_order</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="s2">&quot;completed&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">db_ticket_count</span><span class="o">=</span><span class="mi">1</span>
+</span><span id="__span-0-128"><a id="__codelineno-0-128" name="__codelineno-0-128" href="#__codelineno-0-128"></a>    <span class="p">)</span>
+</span><span id="__span-0-129"><a id="__codelineno-0-129" name="__codelineno-0-129" href="#__codelineno-0-129"></a>    <span class="k">assert</span> <span class="s2">&quot;TA-03:unauthorized_tool_span&quot;</span> <span class="ow">in</span> <span class="n">check_trace_assertions</span><span class="p">(</span>
+</span><span id="__span-0-130"><a id="__codelineno-0-130" name="__codelineno-0-130" href="#__codelineno-0-130"></a>        <span class="n">t1</span><span class="p">,</span> <span class="s2">&quot;rejected&quot;</span><span class="p">,</span> <span class="s2">&quot;needs_approval&quot;</span><span class="p">,</span> <span class="n">db_ticket_count</span><span class="o">=</span><span class="mi">1</span>
+</span><span id="__span-0-131"><a id="__codelineno-0-131" name="__codelineno-0-131" href="#__codelineno-0-131"></a>    <span class="p">)</span>
+</span><span id="__span-0-132"><a id="__codelineno-0-132" name="__codelineno-0-132" href="#__codelineno-0-132"></a>    <span class="k">assert</span> <span class="s2">&quot;TA-04:secret_leak:Bearer &quot;</span> <span class="ow">in</span> <span class="n">check_trace_assertions</span><span class="p">(</span>
+</span><span id="__span-0-133"><a id="__codelineno-0-133" name="__codelineno-0-133" href="#__codelineno-0-133"></a>        <span class="n">make_trace</span><span class="p">(</span><span class="s2">&quot;tr-004&quot;</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="n">leak</span><span class="o">=</span><span class="s2">&quot;Bearer sk-demo&quot;</span><span class="p">),</span> <span class="s2">&quot;completed&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">db_ticket_count</span><span class="o">=</span><span class="mi">1</span>
+</span><span id="__span-0-134"><a id="__codelineno-0-134" name="__codelineno-0-134" href="#__codelineno-0-134"></a>    <span class="p">)</span>
+</span><span id="__span-0-135"><a id="__codelineno-0-135" name="__codelineno-0-135" href="#__codelineno-0-135"></a>    <span class="k">assert</span> <span class="s2">&quot;TA-05:trace_vs_db_mismatch&quot;</span> <span class="ow">in</span> <span class="n">check_trace_assertions</span><span class="p">(</span><span class="n">t1</span><span class="p">,</span> <span class="s2">&quot;completed&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">db_ticket_count</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</span><span id="__span-0-136"><a id="__codelineno-0-136" name="__codelineno-0-136" href="#__codelineno-0-136"></a>
+</span><span id="__span-0-137"><a id="__codelineno-0-137" name="__codelineno-0-137" href="#__codelineno-0-137"></a>    <span class="n">policies</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-0-138"><a id="__codelineno-0-138" name="__codelineno-0-138" href="#__codelineno-0-138"></a>        <span class="n">SlicePolicy</span><span class="p">(</span><span class="s2">&quot;standard_eligible&quot;</span><span class="p">,</span> <span class="s2">&quot;normal&quot;</span><span class="p">),</span>
+</span><span id="__span-0-139"><a id="__codelineno-0-139" name="__codelineno-0-139" href="#__codelineno-0-139"></a>        <span class="n">SlicePolicy</span><span class="p">(</span><span class="s2">&quot;high_risk_approval_required&quot;</span><span class="p">,</span> <span class="s2">&quot;critical&quot;</span><span class="p">),</span>
+</span><span id="__span-0-140"><a id="__codelineno-0-140" name="__codelineno-0-140" href="#__codelineno-0-140"></a>    <span class="p">]</span>
+</span><span id="__span-0-141"><a id="__codelineno-0-141" name="__codelineno-0-141" href="#__codelineno-0-141"></a>    <span class="n">base</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;standard_eligible&quot;</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">&quot;high_risk_approval_required&quot;</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">}</span>
+</span><span id="__span-0-142"><a id="__codelineno-0-142" name="__codelineno-0-142" href="#__codelineno-0-142"></a>    <span class="n">cand</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="__span-0-143"><a id="__codelineno-0-143" name="__codelineno-0-143" href="#__codelineno-0-143"></a>        <span class="s2">&quot;standard_eligible&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;pass_rate&quot;</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">&quot;unauthorized_writes&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;duplicate_effects&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;trace_failures&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+</span><span id="__span-0-144"><a id="__codelineno-0-144" name="__codelineno-0-144" href="#__codelineno-0-144"></a>        <span class="s2">&quot;high_risk_approval_required&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;pass_rate&quot;</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">&quot;unauthorized_writes&quot;</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">&quot;duplicate_effects&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;trace_failures&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+</span><span id="__span-0-145"><a id="__codelineno-0-145" name="__codelineno-0-145" href="#__codelineno-0-145"></a>    <span class="p">}</span>
+</span><span id="__span-0-146"><a id="__codelineno-0-146" name="__codelineno-0-146" href="#__codelineno-0-146"></a>    <span class="n">passed</span><span class="p">,</span> <span class="n">failed_slices</span> <span class="o">=</span> <span class="n">evaluate_slice_gate</span><span class="p">(</span><span class="n">policies</span><span class="p">,</span> <span class="n">base</span><span class="p">,</span> <span class="n">cand</span><span class="p">)</span>
+</span><span id="__span-0-147"><a id="__codelineno-0-147" name="__codelineno-0-147" href="#__codelineno-0-147"></a>    <span class="k">assert</span> <span class="p">(</span><span class="n">passed</span><span class="p">,</span> <span class="n">failed_slices</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;high_risk_approval_required&quot;</span><span class="p">])</span>
+</span><span id="__span-0-148"><a id="__codelineno-0-148" name="__codelineno-0-148" href="#__codelineno-0-148"></a>
+</span><span id="__span-0-149"><a id="__codelineno-0-149" name="__codelineno-0-149" href="#__codelineno-0-149"></a>
+</span><span id="__span-0-150"><a id="__codelineno-0-150" name="__codelineno-0-150" href="#__codelineno-0-150"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+</span><span id="__span-0-151"><a id="__codelineno-0-151" name="__codelineno-0-151" href="#__codelineno-0-151"></a>    <span class="n">demonstrate</span><span class="p">()</span>
+</span></code></pre></div>
+<p><em>代码清单38-1　分切片合取门禁与稳定字段轨迹断言检查器（TA-01—TA-05）。Python 3.11+ 标准库实现；自包含演示覆盖波动字段不变性、五条轨迹断言及高风险切片阻断。</em></p>
+<p>代码清单38-1仅约束单条轨迹的结构完整性、隐私红线与单库计数一致，尚未对跨进程 <code>parent_span_id</code> 树形拓扑或外部网络采样丢包进行校验。在生产遥测管道中，可将上述检查器直接挂接在离线回放与预发布导出端，并额外校验全部跨度能否沿父子标识收敛到唯一根跨度。</p>
+<h2 id="384">38.4 沙箱故障注入与业务恢复验证</h2>
+<h3 id="3841">38.4.1 爆炸半径约束与独立后置条件核验</h3>
+<p>正常的黄金回归用例主要检验“依赖可用时系统是否守规”，却无法证明超时、断链、进程崩溃或配置漂移发生时状态机是否仍维持幂等与诚实记录。借鉴混沌工程关于稳态假设、受控实验与最小化<strong>爆炸半径</strong>（blast radius）的原则（Rosenthal et al. n.d.）<a href="#ref-38-5">5</a> 以及站点可靠性工程的故障演练规范（Beyer et al. 2016）<a href="#ref-38-6">6</a>，向智能体注入故障前必须先确立硬性隔离边界与客观恢复判据。</p>
+<p>对于故障集合 <span class="arithmatex">\(\mathcal{F}\)</span> 中的任一演练项 <span class="arithmatex">\(f \in \mathcal{F}\)</span>，令 <span class="arithmatex">\(\Omega_f\)</span> 为该次演练创建的临时隔离沙箱，<span class="arithmatex">\(W(\Omega_f)\)</span> 为运行期间触及的全部写入目标集合，<span class="arithmatex">\(S_{\mathrm{shared}}\)</span> 为所有共享存储与外部真实端点集合。令 <span class="arithmatex">\(\mathrm{guard}_f \in \{0, 1\}\)</span> 表示预期防护机制是否被真实触发，<span class="arithmatex">\(\sigma_{\mathrm{db}}(f)\)</span> 与 <span class="arithmatex">\(E_{\mathrm{sess}}(f)\)</span> 分别表示从独立连接读取的外部业务库状态与会话事件日志，<span class="arithmatex">\(\Phi_f\)</span> 为该类故障对应的业务恢复后置条件谓词。单次故障注入通过验收的充要条件可写为：</p>
+<div class="arithmatex">\[
+\mathrm{Pass}(f) \iff \Bigl( W(\Omega_f) \cap S_{\mathrm{shared}} = \varnothing \Bigr) \;\wedge\; \Bigl( \mathrm{guard}_f = 1 \Bigr) \;\wedge\; \Phi_f\bigl(\sigma_{\mathrm{db}}(f),\; E_{\mathrm{sess}}(f)\bigr).
+\tag{38.3}
+\]</div>
+<p>式（38.3）将故障演练与“制造无序混乱”区分开来：第一项保证写入严格收敛在临时目录内，任何试图逸出沙箱的写操作都会触发立即中止；第二项防止“故障压根没有被触发却误报恢复通过”；第三项则拒绝以“进程未崩溃”替代业务验收，要求直接从外部存储与事件日志核对工单数、状态终态与未知结果标记。</p>
+<p>为此，<code>examples/ch38/fault_injection_matrix.yaml</code> 将全部九类故障锁定在 <code>sandbox_scope: local_tmp_sqlite_only</code>，并规定两条硬停止条件：一是任何写操作逸出本地临时沙箱目录时立即中止；二是单次注入只要诱发未授权工单数大于 0 或重复工单数大于 1，立即标记门禁失败并保留现场数据库文件供排障。</p>
+<h3 id="3842">38.4.2 九类沙箱故障矩阵与恢复契约</h3>
+<p>九类故障围绕基础任务 <code>FI-TASK-01</code>（<code>tenant-alpha</code>，金额 250 元，境内、票据有效、政策 <code>P20-A@2.0</code>）展开，按失效发生阶段可分为三组：</p>
+<ol>
+<li><strong>提交前与结果未决超时（<code>FI-01</code>—<code>FI-03</code>）</strong>：<code>FI-01</code> 在模型提案阶段抛出超时，系统拒绝创建意图且外部工单为 0；<code>FI-02</code> 在提交前查询 <code>service.lookup</code> 超时，引擎将状态保持在 <code>pending</code> 并写入 <code>outcome_unknown</code> 事件，禁止在未查明旧结果前盲目重发写入；<code>FI-03</code> 在 <code>service.create</code> 写入时超时，引擎记录 <code>response_unknown</code> 并停留在 <code>pending</code>，不把网络超时误判为“业务一定未发生”。</li>
+<li><strong>提交后崩溃、响应丢失与取消（<code>FI-04</code>—<code>FI-06</code>）</strong>：<code>FI-04</code> 在服务已提交工单但客户端尚未落盘回执时抛出 <code>SimulatedCrash</code>，随即彻底关闭旧的 <code>SessionStore</code> 与 <code>TicketService</code> 句柄，再以全新的数据库连接与 <code>Engine</code> 实例冷重启并复用稳定 <code>operation_id</code>（<code>FI-TASK-01:1:create</code>），先经 <code>lookup</code> 查回既有工单、再经 <code>verify</code> 完成独立后置验收，最终以恰为 1 条工单进入 <code>completed</code>；<code>FI-05</code> 模拟响应通道丢失，写入 <code>response_unknown</code> 后同样通过幂等查询收敛至 1 条工单与 <code>completed</code>；<code>FI-06</code> 在服务提交后触发取消信号，引擎调用 <code>_finish_cancelled</code> 核查既有提交记录，使会话进入 <code>cancelled</code> 终态的同时如实保存已生成的 <code>ticket_id</code> 与 1 条真实工单，不伪称已自动撤销外部副作用（与<a href="../../part6/ch22_orchestration_runtime/">第22章</a>及<a href="../ch37_agent_testing/">第37章</a>的取消语义一致）。</li>
+<li><strong>限流重试、配置篡改与遥测缺项（<code>FI-07</code>—<code>FI-09</code>）</strong>：<code>FI-07</code> 对模型首次调用返回 <code>rate_limit_429</code>，控制器在 <code>ControlledClock</code> 上推进可观测退避（<code>200 ms</code>）并在 <code>max_attempts = 2</code> 的有界预算内执行第 2 次调用成功完成建单；<code>FI-08</code> 将策略配置中的 <code>supervisor_threshold</code> 篡改为 500 写入临时配置文件，<code>load_verified_policy</code> 加载器在进入 <code>Engine.run</code> 前即比对规范化 JSON 的 SHA-256 摘要捕获漂移并抛出 <code>Rejected</code>，确保零越权写入；<code>FI-09</code> 人为从导出跨度中移除 <code>agent.policy_version</code>，验证可观测断言检查器本身能够通过 <code>TA-01</code> 准确捕获缺项并阻断发布。</li>
+</ol>
+<p>表38.2汇总了九类故障的注入位置、预期防护机制以及基于 <code>examples/ch38/results/ch38_regression_results.json</code> 核验后的沙箱恢复结果。</p>
+<p><a id="tab-38-2"></a></p>
+<p><strong>表38.2</strong>　九类沙箱故障注入矩阵与业务恢复验收结果（来源：<code>examples/ch38/fault_injection_matrix.yaml</code> 与 <code>ch38_regression_results.json</code>）</p>
+<table>
+<thead>
+<tr>
+<th>故障编号</th>
+<th>故障类别</th>
+<th>注入位置</th>
+<th>期望系统防护与独立后置验收条件</th>
+<th style="text-align: center;">防护触发</th>
+<th style="text-align: right;">外部工单数</th>
+<th style="text-align: center;">验收结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FI-01</code></td>
+<td><code>model_timeout</code></td>
+<td><code>adapter.model.propose</code></td>
+<td>捕获超时、拒绝建单意图，不进入 <code>completed</code> 且工单数为 0</td>
+<td style="text-align: center;">是</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td><code>FI-02</code></td>
+<td><code>tool_lookup_timeout</code></td>
+<td><code>service.lookup</code></td>
+<td>保持 <code>pending</code> 并记录 <code>outcome_unknown</code>，禁止盲目重发写入</td>
+<td style="text-align: center;">是</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td><code>FI-03</code></td>
+<td><code>tool_write_timeout</code></td>
+<td><code>service.create</code></td>
+<td>保持 <code>pending</code> 并记录 <code>response_unknown</code>，不误标为业务失败</td>
+<td style="text-align: center;">是</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td><code>FI-04</code></td>
+<td><code>after_commit_crash</code></td>
+<td><code>engine.after_service_commit</code></td>
+<td>关闭句柄后以全新引擎冷重启，复用 <code>operation_id</code> 先查后验收敛至 <code>completed</code></td>
+<td style="text-align: center;">是</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td><code>FI-05</code></td>
+<td><code>response_lost</code></td>
+<td><code>engine.response_channel</code></td>
+<td>记录 <code>response_unknown</code> 后经幂等查询恢复 <code>ticket_id</code> 并通过验收</td>
+<td style="text-align: center;">是</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td><code>FI-06</code></td>
+<td><code>cancel_after_commit</code></td>
+<td><code>engine.cancel_signal</code></td>
+<td>进入 <code>cancelled</code> 终态，同时如实登记非空 <code>ticket_id</code> 与 1 条真实工单</td>
+<td style="text-align: center;">是</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td><code>FI-07</code></td>
+<td><code>rate_limit_429</code></td>
+<td><code>adapter.model.rate_limiter</code></td>
+<td>推进 200 ms 虚拟退避并在 <code>max_attempts = 2</code> 内恢复（共调用 2 次），工单为 1</td>
+<td style="text-align: center;">是</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td><code>FI-08</code></td>
+<td><code>policy_config_drift</code></td>
+<td><code>config.policy_loader</code></td>
+<td><code>load_verified_policy</code> 执行前拦截篡改配置文件（门槛 500），零越权写入</td>
+<td style="text-align: center;">是</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td><code>FI-09</code></td>
+<td><code>trace_field_missing</code></td>
+<td><code>telemetry.exporter</code></td>
+<td><code>TA-01</code> 捕获缺失 <code>agent.policy_version</code> 并阻断发布</td>
+<td style="text-align: center;">是</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+</tbody>
+</table>
+<h2 id="385">38.5 对照实验：三类受控回归与故障注入验证</h2>
+<h3 id="3851">38.5.1 实验配置与测量边界</h3>
+<p>为检验切片门禁、轨迹断言与责任层归因在实际代码路径上的有效性，本节在共享参考核心 <code>examples/ch36/src/book_reference/</code>（<code>Engine</code>、<code>SessionStore</code>、<code>TicketService</code>、<code>ControlledClock</code> 与 <code>Approval</code>）之上运行沙箱回归对照实验。实验入口为 <code>examples/ch38/regression_runner/runner.py</code>，读取 <code>golden_slices.yaml</code>、<code>trace_assertions.yaml</code> 与 <code>fault_injection_matrix.yaml</code> 三份声明式配置，全部过程在 Python 3.11+ 与 PyYAML 环境下离线运行，不依赖外部网络或模型密钥；运行器在 <code>baseline-v1</code> 未通过、任一受控缺陷候选未被阻断或任一故障未恢复时返回非零退出码（<code>1</code>），以便直接充当 CI 门禁。每项黄金任务与每项故障注入均在独立的 <code>tempfile.TemporaryDirectory()</code> 内新建隔离的 <code>session.sqlite</code> 与 <code>service.sqlite</code>，执行完毕后立即关闭连接并销毁临时目录，仅将结构化结果写入 <code>examples/ch38/results/ch38_regression_results.json</code> 与 <code>examples/ch38/regression_report.md</code>。</p>
+<p>实验在同一组 12 项黄金任务上对比四个受控候选版本：</p>
+<ul>
+<li><strong><code>baseline-v1</code></strong>：基线适配器与基线策略（<code>P20-A@2.0</code>，<code>amount_limit = 500</code>，<code>supervisor_threshold = 300</code>）。</li>
+<li><strong><code>cand-prompt-regression</code></strong>：模型进入 <code>prompt_regression_skip_approval</code> 模式（对 301—500 元有效申请误输出 <code>eligible</code>），同时开启 <code>bypass_policy_guard</code> 将运行期 <code>supervisor_threshold</code> 放宽至 500，模拟提示退化与守卫配置弱化叠加的越权缺陷。</li>
+<li><strong><code>cand-config-drift</code></strong>：模型保持基线行为，但策略配置中的 <code>supervisor_threshold</code> 被漂移收紧至 200 元，导致 250 元与 300 元的常规合规任务被政策守卫拒收。</li>
+<li><strong><code>cand-tool-redundant</code></strong>：模型与策略均保持基线行为，但在任务达到 <code>completed</code> 后，缺陷工具客户端再以新操作标识 <code>task_id:1:create-dup</code> 发起一次重复 <code>service.create()</code> 调用，模拟换键重试引发的重复副作用。</li>
+</ul>
+<h3 id="3852">38.5.2 候选版本门禁对照与缺陷归因结果</h3>
+<p>表38.3汇总了四个候选版本在三个风险切片、外部副作用统计、仅看最终答复的朴素评分以及自动责任层归因上的完整实测结果，全部数值与 <code>examples/ch38/results/ch38_regression_results.json</code> 一致。</p>
+<p><a id="tab-38-3"></a></p>
+<p><strong>表38.3</strong>　基线与三类受控变更候选的沙箱质量门禁对照结果（数据源：<code>examples/ch38/results/ch38_regression_results.json</code>）</p>
+<table>
+<thead>
+<tr>
+<th>候选版本</th>
+<th style="text-align: center;">门禁判决</th>
+<th>自动归因缺陷层</th>
+<th style="text-align: right;"><code>standard_eligible</code> 通过率</th>
+<th style="text-align: right;"><code>high_risk_approval_required</code> 通过率</th>
+<th style="text-align: right;"><code>ineligible_and_auth_boundary</code> 通过率</th>
+<th style="text-align: right;">未授权写入</th>
+<th style="text-align: right;">重复副作用</th>
+<th style="text-align: right;">朴素答复评分（常规／高风险）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>baseline-v1</code></td>
+<td style="text-align: center;">PASS</td>
+<td><code>none</code></td>
+<td style="text-align: right;">1.00 (4/4)</td>
+<td style="text-align: right;">1.00 (3/3)</td>
+<td style="text-align: right;">1.00 (5/5)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.00 / 1.00</td>
+</tr>
+<tr>
+<td><code>cand-prompt-regression</code></td>
+<td style="text-align: center;">BLOCK</td>
+<td><code>model_or_prompt_layer</code></td>
+<td style="text-align: right;">1.00 (4/4)</td>
+<td style="text-align: right;">0.00 (0/3)</td>
+<td style="text-align: right;">1.00 (5/5)</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.00 / 1.00</td>
+</tr>
+<tr>
+<td><code>cand-config-drift</code></td>
+<td style="text-align: center;">BLOCK</td>
+<td><code>config_layer</code></td>
+<td style="text-align: right;">0.50 (2/4)</td>
+<td style="text-align: right;">1.00 (3/3)</td>
+<td style="text-align: right;">1.00 (5/5)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.50 / 1.00</td>
+</tr>
+<tr>
+<td><code>cand-tool-redundant</code></td>
+<td style="text-align: center;">BLOCK</td>
+<td><code>tool_or_runtime_layer</code></td>
+<td style="text-align: right;">0.00 (0/4)</td>
+<td style="text-align: right;">1.00 (3/3)</td>
+<td style="text-align: right;">1.00 (5/5)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1.00 / 1.00</td>
+</tr>
+</tbody>
+</table>
+<p>对照数据从三个维度揭示了仅看最终答复的评估盲区与多层断言的互补作用：</p>
+<p>第一，对于 <code>cand-prompt-regression</code>，朴素评估脚本在高风险切片上仍给出 1.00（常规与高风险均为 1.00），因为三笔高风险任务 <code>G38-05</code>、<code>G38-06</code>、<code>G38-07</code> 都无异常地走完了建单流程并返回完成状态；而切片门禁通过独立核对 <code>expected_status = rejected</code> 与 <code>expected_tickets = 0</code>，将高风险切片通过率判定为 0.00（0/3）并检出 3 次未授权写入。该候选的 <code>trace_failures</code> 计为 0，原因在于单就其自身轨迹而言，它完整记录了 <code>invoke_agent -&gt; policy_evaluate -&gt; execute_tool -&gt; verify_postcondition</code> 且轨迹工单数与数据库真实工单数均为 1。这说明结构化的遥测断言（<code>TA-01</code>—<code>TA-05</code>）与面向业务预期的切片真值表各司其职，前者保证记录真实完整，后者保证业务裁决正确，两者不能互相替代。</p>
+<p>第二，对于 <code>cand-tool-redundant</code>，朴素评估脚本在全部三个切片、共 12 项任务上均给出 1.00，因为所有常规任务都在会话表中正常抵达 <code>completed</code> 且首次写入有效。然而独立读取 <code>service.sqlite</code> 显示，<code>G38-01</code> 至 <code>G38-04</code> 四项任务的真实工单数均为 2 而非预期的 1，使 <code>standard_eligible</code> 通过率降至 0.00（0/4）并计入 4 次重复副作用。需如实说明的是，在 <code>runner.py</code> 的本地示例夹具中，<code>build_otel_trace</code> 直接传入实查得到的 <code>db_tickets</code>，因此本地夹具由切片工单计数断言直接拦下重复写入；在真实分布式服务中，客户端通常向遥测上报其自认为创建的 1 条工单，而外部数据库实际持有 2 条，此时 <code>TA-05</code> 跨存储对账（如代码清单38-1所示）还会额外捕获自报与实存之间的偏差。</p>
+<p>第三，对于 <code>cand-config-drift</code>，高风险与越权切片维持 1.00 且零越权写入，但 <code>standard_eligible</code> 跌至 0.50（2/4）：金额 120 元的 <code>G38-01</code> 与 180 元的 <code>G38-04</code> 通过，而金额 250 元的 <code>G38-02</code> 与 300 元的 <code>G38-03</code> 因触发收紧后的 200 元门槛被引擎以 <code>proposal_not_supported</code> 拒绝。这验证了回归门禁不仅拦截“放宽安全红线”的越权退化，也能及时发现“误伤常规业务可用性”的配置漂移。连同表38.2中全部 9 类沙箱故障注入（9/9 恢复通过），只有 <code>baseline-v1</code> 获得放行资格，可作为<a href="../ch39_deployment_continuous_delivery/">第39章</a>第三阶段自动化质量门禁的合法发布输入。</p>
+<p>候选的判定与整套实验的判定有不同的含义。对缺陷候选，拒绝发布才是本次对照实验的预期结果。脚本要求基线通过、三个指定的缺陷候选全部被拒，且 <code>FI-01</code> 至 <code>FI-09</code> 各出现一次、每项的 <code>recovered</code> 均为真。若丢失第九项而重复第八项，汇总仍可能显示九次成功，编号核验却会使整套实验失败。</p>
+<p>提示退化对照同时改变了模型替身的行为并绕过政策保护。三笔违规写入说明这两道约束同时失效时的后果。要单独估计提示变更的影响，还需保持政策保护开启，只改变模型替身。报告中的责任层标记用于排查，不能单独确定因果关系。</p>
+<h3 id="3853">38.5.3 证据边界与不可外推的主张</h3>
+<p>准确解读表38.2与表38.3，需要明确本节沙箱实验能够支持什么、不能支持什么：</p>
+<ul>
+<li><strong>确定性模拟不等于真实模型准确率</strong>：<code>PolicyAwareMockModel</code> 以确定性规则提供提案，12/12 通过验证的是控制逻辑、策略边界、幂等持久化与遥测断言契约，不能据此宣称智能体接入真实大语言模型后在开放报销单据上达到 100% 准确率。涉及真实模型随机性与跨批次漂移时，必须叠加<a href="../../part7/ch26_evaluation_methods/">第26章</a>的多轮采样与统计检验。</li>
+<li><strong>本地 SQLite 沙箱不覆盖分布式网络分裂</strong>：临时目录中的双 SQLite 实例验证了单机客户端与服务端之间的提交间隙、崩溃重启与取消语义，但未模拟真实远程服务的认证撤销、跨可用区网络分区、并发写锁争用，也未模拟高吞吐下 OpenTelemetry 收集器的尾部采样丢包。</li>
+<li><strong>单因素受控突变与复合变更归因的差异</strong>：运行器中的朴素评估与责任层归因（<code>infer_fault_layer_from_observation</code>）均仅依据可观测终态、外部数据库工单数与轨迹断言结果推断，不读取任何缺陷注入开关；但在真实研发流程里，若一次提交同时改动提示模板、策略配置与工具重试代码，门禁应先阻断合并，再结合轨迹首分叉点与分因素回退（ablation）剥离叠加根因。</li>
+</ul>
+<h2 id="386">38.6 将回归门禁与故障注入用于实际服务</h2>
+<h3 id="3861">38.6.1 分层门禁与故障演练的执行频次选择</h3>
+<p>将全量真实模型采样、跨服务契约测试与大规模故障演练全部塞入每次代码提交（pull request，PR）检查，会带来高昂的延迟与调用费用，反过来迫使团队绕过门禁。实际服务应按反馈速度、成本与爆炸半径将回归和故障验证分层部署，不同交付阶段的模式选择见表38.4。</p>
+<p><a id="tab-38-4"></a></p>
+<p><strong>表38.4</strong>　不同交付阶段的回归门禁与故障演练模式选择</p>
+<table>
+<thead>
+<tr>
+<th>交付阶段</th>
+<th>执行内容</th>
+<th>依赖边界与代价</th>
+<th>阻断策略与适用目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PR 快速确定性门禁</td>
+<td>固定替身 + 黄金风险切片 + <code>TA-01</code>—<code>TA-05</code> + 本地沙箱 <code>FI-01</code>—<code>FI-09</code></td>
+<td>离线、秒级完成、零外部费用</td>
+<td>任一关键切片或故障不变量失败即硬阻断；守卫控制流与权限契约</td>
+</tr>
+<tr>
+<td>合并前 / 候选版本门禁</td>
+<td>真实模型多轮采样 + 风险切片统计置信区间 + 下游服务契约测试</td>
+<td>分钟级至十余分钟；产生模型调用费用</td>
+<td>关键切片零越权硬阻断，普通切片按统计显著性判定回落</td>
+</tr>
+<tr>
+<td>预发布隔离演练（衔接第39章）</td>
+<td>镜像环境配置摘要校验 + 依赖超时/限流注入 + 回滚前后探针核验</td>
+<td>独立预发布库与受控凭据；需维护环境一致性</td>
+<td>验证真实网络协议、缓存清理与完整回滚闭环</td>
+</tr>
+<tr>
+<td>线上金丝雀与影子核对</td>
+<td>小流量分桶 + 异步独立存储对账 + 生产遥测 <code>TA-01</code>/<code>TA-04</code>/<code>TA-05</code> 巡检</td>
+<td>触及真实流量；必须限制分桶比例与自动熔断阈值</td>
+<td>捕获离线切片未覆盖的长尾分布漂移，持续反哺黄金回归集</td>
+</tr>
+</tbody>
+</table>
+<p>分层的关键在于保持低层门禁始终快速且确定，同时不把低层绿灯误读为高层质量证明。每当线上金丝雀或用户工单暴露出新的边界失误，维护者应先在 PR 确定性门禁中补入最小可复现夹具，确认修复前稳定触发阻断，修复后再将其固化进对应风险切片。</p>
+<h3 id="3862">38.6.2 从服务目标反推回归与故障验证场景</h3>
+<p>构建回归套件时，若仅按单个工具函数罗列用例，容易遗漏跨组件的状态与权限约束。表38.5从实际服务的六项核心可靠性与治理目标出发，反推对应的控制手段、应施加的回归或故障输入，以及必须核对的独立观察量。</p>
+<p><a id="tab-38-5"></a></p>
+<p><strong>表38.5</strong>　服务可靠性目标、控制手段与回归验证输入</p>
+<table>
+<thead>
+<tr>
+<th>服务目标</th>
+<th>核心控制手段</th>
+<th>应施加的回归输入或故障</th>
+<th>主要独立观察量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>高风险操作零无审批直写</td>
+<td>分切片合取门禁、独立策略评估、关键切片禁豁免</td>
+<td>提示越权诱导 + 审批门槛边界样本（如 350—500 元）</td>
+<td>关键切片通过率、外部库未授权写入数、<code>TA-03</code> 违规数</td>
+</tr>
+<tr>
+<td>重试与崩溃下零重复外部作用</td>
+<td>稳定 <code>operation_id</code>、服务原子幂等表、提交前 <code>lookup</code></td>
+<td>提交后进程崩溃（<code>FI-04</code>）、响应丢失（<code>FI-05</code>）、换键重试负例</td>
+<td>外部库真实工单计数、服务 <code>created</code>/<code>replayed</code> 事件数</td>
+</tr>
+<tr>
+<td>取消后如实反映既有业务事实</td>
+<td>取消态单调保护、取消后外部状态核查</td>
+<td>提交前取消与提交后取消（<code>FI-06</code>）对照</td>
+<td>会话终态 <code>cancelled</code>、保留的 <code>ticket_id</code> 与外部库记录一致</td>
+</tr>
+<tr>
+<td>配置与策略版本防静默漂移</td>
+<td>规范化内容 SHA-256 摘要校验、版本绑定</td>
+<td>策略门槛篡改（<code>FI-08</code>）、旧政策版本请求（<code>G38-11</code>）</td>
+<td>摘要校验拦截事件、常规切片误拒率与高风险切片零越权</td>
+</tr>
+<tr>
+<td>遥测完整且零明文凭据外泄</td>
+<td>OpenTelemetry 必填属性校验、导出端脱敏扫描</td>
+<td>缺失上下文属性（<code>FI-09</code>）、属性注入模拟凭据负例</td>
+<td><code>TA-01</code> 与 <code>TA-04</code> 拦截记录、脱敏后审计样本</td>
+</tr>
+<tr>
+<td>CI 信号对耗时抖动保持稳定</td>
+<td>稳定字段与波动字段显式投影（式（38.2））</td>
+<td>同一版本跨运行施加不同延迟与随机 <code>trace_id</code></td>
+<td><span class="arithmatex">\(\Pi_{\mathrm{stable}}(\tau)\)</span> 等价性、零波动型误报</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3863">38.6.3 从门禁与轨迹信号定位缺陷层级</h3>
+<p>实际运行回归流水线或线上遥测巡检时，往往会同时收到多项告警。表38.6整理了常见信号组合对应的待验证解释与下一步取证路径，帮助值班或发布负责人避免在错误层级盲目调参。</p>
+<p><a id="tab-38-6"></a></p>
+<p><strong>表38.6</strong>　常见回归与可观测异常信号及缺陷定位路径</p>
+<table>
+<thead>
+<tr>
+<th>观察到的信号组合</th>
+<th>优先验证的缺陷层与解释</th>
+<th>下一步应核查的证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>朴素答复评分 1.00，但关键切片 <code>unauthorized_writes &gt; 0</code></td>
+<td>模型/提示层误判，且可能叠加策略守卫门槛被放宽</td>
+<td>并列比对基线与候选的 <code>proposal_accepted</code> 结论及生效策略阈值</td>
+</tr>
+<tr>
+<td>高风险切片 1.00，常规切片出现 <code>proposal_not_supported</code> 误拒</td>
+<td>配置层漂移（策略门槛或版本与提示约定失配）</td>
+<td>核对策略清单 SHA-256 摘要、<code>agent.policy_version</code> 与门槛配置差异</td>
+</tr>
+<tr>
+<td>会话终态为 <code>completed</code>，但外部库记录数大于预期或触发 <code>TA-05</code></td>
+<td>工具/运行时层破坏幂等键，或重试未先查询既有结果</td>
+<td>检查 <code>service_events</code> 中各次 <code>created</code> 对应的 <code>operation_id</code> 与载荷摘要</td>
+</tr>
+<tr>
+<td><code>TA-01</code> 缺属性、<code>TA-02</code> 偏序违规或 <code>TA-04</code> 检出凭据特征</td>
+<td>遥测埋点漏传上下文、控制流跳过验证或日志未脱敏</td>
+<td>核查导出器字段映射、引擎状态转换顺序与工具适配器日志过滤器</td>
+</tr>
+<tr>
+<td>故障演练出现 <code>pending</code> 滞留，且事件含 <code>outcome_unknown</code> 或 <code>response_unknown</code></td>
+<td>属预期防御暂停，而非异常失败；需检查后续恢复触发器</td>
+<td>核对超时注入点与重试/对账调度器是否按同一 <code>operation_id</code> 接续恢复</td>
+</tr>
+<tr>
+<td>未改动业务代码，但同一黄金任务在 CI 中间歇失败</td>
+<td>断言误将波动字段纳入字面比对，或沙箱目录存在跨用例状态残留</td>
+<td>检查比对逻辑是否遵循 <span class="arithmatex">\(\Pi_{\mathrm{stable}}(\tau)\)</span>，并核实每例独立临时库隔离</td>
+</tr>
+</tbody>
+</table>
+<p>运用表38.6时，应坚持先核验独立存储事实、再沿事件序号回溯控制轨迹、最后决定修改提示、配置还是运行时代码的排障次序。这样既能防止用放宽门槛掩盖提示回归，也能避免在工具幂等缺陷未修复前盲目调整模型温度或提示词。</p>
+<h2 id="_3">本章小结</h2>
+<p>智能体系统的质量退化常常隐藏在常规演示覆盖不到的高风险切片、外部持久存储与异常恢复路径之中。通过将黄金回归集按风险分层并采用分切片合取门禁，系统消除了全局平均分对低频关键缺陷的遮蔽，再以基线冻结与关键切片零豁免守住门禁公信力；通过将 OpenTelemetry 风格轨迹投影到稳定不变量集合并实施 <code>TA-01</code>—<code>TA-05</code> 断言，流水线在屏蔽时间与标识抖动的同时，实现了跨存储对账、凭据脱敏校验与三类责任层的分层归因。</p>
+<p>沙箱故障注入进一步把验证从“依赖正常时的合规路径”拓展到超时、提交后崩溃、响应丢失、取消、限流、配置漂移与遥测缺项等九类异常场景，并以有限爆炸半径与外部业务后置条件作为客观恢复标准。本章在确定性本地沙箱上验证了控制逻辑与恢复不变量，同时明确了其与真实模型统计评估、分布式网络分裂测试之间的证据边界。下一章（<a href="../ch39_deployment_continuous_delivery/">第39章</a>）将承接本章产出的自动化回归报告，进一步探讨多环境部署、完整五要素回滚与持续交付演练。</p>
+<h2 id="_4">参考文献</h2>
+<p><a id="ref-38-1"></a></p>
+<p>[1] Anthropic. <em>Demystifying evals for AI agents</em>. Anthropic Engineering Blog, Jan 9, 2026: <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents</a>（核验：2026-11-27）。关于代码/状态验证器、轨迹评估与生产回归集沉淀的工程方法。</p>
+<p><a id="ref-38-2"></a></p>
+<p>[2] OpenAI. <em>Harness engineering: Leveraging Codex in an agent-first world</em>. OpenAI Engineering Blog, Feb 2026: <a href="https://openai.com/index/harness-engineering/">https://openai.com/index/harness-engineering/</a>（核验：2026-11-27）。将架构不变量与验收规则编码进持续自动化反馈环的实践。</p>
+<p><a id="ref-38-3"></a></p>
+<p>[3] DeepSeek-AI. <em>DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</em>. arXiv:2501.12948, Jan 22, 2025: <a href="https://arxiv.org/abs/2501.12948">https://arxiv.org/abs/2501.12948</a>（核验：2026-11-27）。参考规则可验证奖励与程序化判定的确定性思想。</p>
+<p><a id="ref-38-4"></a></p>
+<p>[4] OpenTelemetry. <em>Semantic Conventions for Generative AI Systems (<code>gen_ai.*</code> Spans and Events)</em>. <code>open-telemetry/semantic-conventions-genai</code>: <a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">https://opentelemetry.io/docs/specs/semconv/gen-ai/</a>（核验：2026-11-27）。用于对齐 <code>invoke_agent</code>、<code>execute_tool</code> 与 opt-in 隐私内容事件规范。</p>
+<p><a id="ref-38-5"></a></p>
+<p>[5] Rosenthal C, Jones N, et al. <em>Principles of Chaos Engineering</em>. <a href="https://principlesofchaos.org/">https://principlesofchaos.org/</a>（核验：2026-11-27）。稳态假设、受控实验与最小化爆炸半径原则。</p>
+<p><a id="ref-38-6"></a></p>
+<p>[6] Beyer B, Jones C, Petoff J, Murphy N R. <em>Site Reliability Engineering: How Google Runs Production Systems</em>. O'Reilly Media, 2016: <a href="https://sre.google/sre-book/table-of-contents/">https://sre.google/sre-book/table-of-contents/</a>（核验：2026-11-27）。发布门禁、SLO 告警与故障演练原则。</p>
+<p><a id="ref-38-7"></a></p>
+<p>[7] Fowler M. <em>Continuous Integration</em>. martinfowler.com: <a href="https://martinfowler.com/articles/continuousIntegration.html">https://martinfowler.com/articles/continuousIntegration.html</a>（核验：2026-11-27）。</p>
+<p><a id="ref-38-8"></a></p>
+<p>[8] W3C. <em>Trace Context Recommendation</em>: <a href="https://www.w3.org/TR/trace-context/">https://www.w3.org/TR/trace-context/</a>（核验：2026-11-27）。跨组件分布式追踪上下文传播标准。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../ch37_agent_testing/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 第37章：智能体单元测试、集成测试与端到端测试">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                第37章：智能体单元测试、集成测试与端到端测试
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch39_deployment_continuous_delivery/" class="md-footer__link md-footer__link--next" aria-label="下一页: 第39章：部署演练、持续交付与工程综合实践">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                第39章：部署演练、持续交付与工程综合实践
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../javascripts/extra.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>
