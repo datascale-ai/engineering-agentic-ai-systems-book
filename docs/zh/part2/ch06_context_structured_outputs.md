@@ -278,7 +278,7 @@ JSON Schema Draft 2020-12定义了结构与验证词汇，可以约束类型、�
 
 这个模式能拒绝缺字段和错误格式，仍会接受属于其他用户的合法账户号。业务验证器需要用已认证主体查询账户归属，并检查确认事件的时间与作用域。
 
-普通文本生成每一步从词元候选中选择后续内容。约束生成在解码时依据语法或模式限制可选词元，使输出沿允许的结构继续。JSON 模式只保证输出符合 JSON 语法。按模式约束生成时，还可以限制键名、类型、枚举和字段组合。服务端可接受的关键字集合由具体接口规定。[3](#ref-6-3)
+普通文本生成每一步从词元候选中选择后续内容。约束生成在解码时依据语法或模式限制可选词元，使输出沿允许的结构继续。以 OpenAI 的接口为例，JSON 模式约束输出为合法 JSON；Structured Outputs 还可按受支持的 JSON Schema 子集约束键名、类型、枚举和字段组合[3](#ref-6-3)。
 
 这会改变错误出现的位置。缺少右括号、将数组写成对象等结构问题可以在生成过程中减少；账户是否属于当前主体，则取决于可信业务状态。将账户号列为枚举能缩小输出范围，但枚举本身必须先按主体过滤，并在状态变化后刷新。输入列表错误时，结构受限的输出仍会选错对象。
 
@@ -286,7 +286,7 @@ JSON Schema Draft 2020-12定义了结构与验证词汇，可以约束类型、�
 
 ### 6.4.2 工具事件与可信业务状态
 
-函数调用协议把工具名称、参数模式和返回内容组织成接口事件，便于控制器区分文本与行动候选。普通结构化输出适合分类、抽取和报告。两种方式都需要校验；协议封装不会自动证明参数真实或行动获权。 [3](#ref-6-3) [4](#ref-6-4) [5](#ref-6-5)
+OpenAI 的发布说明将函数调用与结构化响应区分为两种接口用法[3](#ref-6-3)。Anthropic SDK 的工具定义包含名称和 `input_schema`[4](#ref-6-4)，Gemini 的 API 定义另设 `FunctionCall` 与 `FunctionResponse`[5](#ref-6-5)。这些结构便于控制器区分文本与行动候选。控制器仍需检查参数是否符合业务事实与当前授权。
 
 适配器应处理模型拒绝、无工具选择、空参数、多个候选调用和工具结果异常。供应商协议不一致时，内部事件可以统一为`proposed_call`、`validated_call`、`tool_result`和`rejected_call`，同时保留原始提供商事件供调试。
 
@@ -512,15 +512,15 @@ v2只有approval_state，无法关联批准来源；v3加入approval_id，并由
 
 <a id="ref-6-3"></a>
 
-[3] OpenAI（无日期）. [Structured model outputs](https://developers.openai.com/api/docs/guides/structured-outputs). [2026-12-02].
+[3] OpenAI (2024) [Introducing Structured Outputs in the API](https://openai.com/index/introducing-structured-outputs-in-the-api/).
 
 <a id="ref-6-4"></a>
 
-[4] Anthropic（无日期）. [Tool use with Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview). [2026-12-02].
+[4] Anthropic (n.d.) [ToolParam](https://github.com/anthropics/anthropic-sdk-python/blob/main/src/anthropic/types/tool_param.py). Anthropic Python SDK.
 
 <a id="ref-6-5"></a>
 
-[5] Google（无日期）. [Function calling with the Gemini API](https://aistudio.google.com/docs/function-calling). [2026-12-02].
+[5] Google (n.d.) [Generative Language API content types](https://github.com/googleapis/googleapis/blob/master/google/ai/generativelanguage/v1beta/content.proto). FunctionDeclaration, FunctionCall and FunctionResponse.
 
 <a id="ref-6-6"></a>
 

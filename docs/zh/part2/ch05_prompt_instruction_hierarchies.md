@@ -439,7 +439,7 @@ rollback_to: refund-review@1.1.2
 
 <a id="ref-5-2"></a>
 
-[2] Google（无日期）. [Generating content](https://aistudio.google.com/api-reference/generate-content). [2026-12-02].
+[2] Google (n.d.) [GenerativeService API definition](https://github.com/googleapis/googleapis/blob/master/google/ai/generativelanguage/v1beta/generative_service.proto). GenerateContentRequest.
 
 <a id="ref-5-3"></a>
 
@@ -451,7 +451,7 @@ rollback_to: refund-review@1.1.2
 
 <a id="ref-5-5"></a>
 
-[5] OpenAI（无日期）. [Prompt engineering](https://developers.openai.com/api/docs/guides/prompt-engineering). [2026-12-02].
+[5] OpenAI (2025) [GPT-5 prompting guide](https://cookbook.openai.com/examples/gpt-5/gpt-5_prompting_guide). OpenAI Cookbook.
 
 <a id="ref-5-6"></a>
 

@@ -159,7 +159,7 @@ Toolformer 研究训练模型决定何时调用 API、传何参数并利用结�
 
 ### 11.3.2 函数调用是请求生成
 
-函数调用接口将名称与参数模式交给模型，模型产生调用请求，宿主再执行并回传结果。OpenAI 官方文档的 strict 模式要求对象关闭额外属性，并把所有属性列为必填；可选语义可用 nullable 表示。这是该接口严格模式的条件，不能当成所有 JSON Schema 的通则，也不能证明商品有效或主体已获授权[7](#ref-11-7)。
+函数调用接口将名称与参数模式交给模型，模型产生调用请求，宿主再执行并回传结果。例如，Azure OpenAI 的严格结构化输出要求对象禁止额外属性，并把字段列为必填。若某个字段可以没有有效值，可以使用包含 `null` 的联合类型，仍须在响应中保留这个键。这是该接口严格模式的条件，不能当成所有 JSON Schema 的通则，也不能证明商品有效或主体已获授权[7](#ref-11-7)。
 
 宿主将模型请求转为内部 ToolCall，再交给唯一入口。调用示例如下：
 
@@ -520,7 +520,7 @@ MCP 固定版授权章节面向 HTTP，stdio 的凭证来源有不同要求。�
 
 <a id="ref-11-7"></a>
 
-[7] OpenAI. *Function calling*. 持续更新的在线文档，访问于 2026-11-02。 [原文](https://developers.openai.com/api/docs/guides/function-calling)
+[7] Microsoft (n.d.) [Structured outputs](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/structured-outputs). Azure OpenAI documentation, JSON Schema support and limitations.
 
 <a id="ref-11-8"></a>
 

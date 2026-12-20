@@ -534,7 +534,7 @@ WHERE task_id = ? AND state_version = ?;
 <a id="fn:r01"></a>
 <a id="ref-14-1"></a>
 
-[1] Baddeley, A. D.; Hitch, G. *Working Memory*. Psychology of Learning and Motivation, 1974, pp. 47–89. DOI: [10.1016/S0079-7421(08)60452-1](https://doi.org/10.1016/S0079-7421(08)60452-1)。
+[1] Baddeley A (1992) Working Memory. Science 255(5044):556–559. <https://doi.org/10.1126/science.1736359>.
 
 <a id="fn:r02"></a>
 <a id="ref-14-2"></a>

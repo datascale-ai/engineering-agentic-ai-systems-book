@@ -154,9 +154,14 @@ def test_reader_citations_restart_at_one_in_each_chapter():
 
 
 def test_first_eight_parts_have_no_examples_repository_dependency():
+    import re
+
     for part in range(1, 9):
         for path in (ROOT / f'docs/zh/part{part}').glob('*.md'):
-            assert 'examples/' not in path.read_text(), path
+            # The OpenAI Cookbook places its public reference under /examples/.
+            # Keep rejecting paths into this book's examples, including its GitHub URL.
+            prose = re.sub(r'https://cookbook\.openai\.com/[^\s)>]+', '', path.read_text())
+            assert 'examples/' not in prose, path
 
 
 def test_sample_caption_styles_keep_all_exhibits_and_stable_anchors():

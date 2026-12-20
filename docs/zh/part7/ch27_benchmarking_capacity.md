@@ -184,7 +184,7 @@
 
 ### 27.3.8 测量系统本身需要校验
 
-客户端、入口、调度器、模型网关和工具服务的时钟应同步，并使用同一任务标识关联事件。分布式时钟仍可能有微小偏差，持续时间优先由同一进程的单调时钟测量，跨服务时间线则保留时钟误差范围。[6](#ref-27-6)
+客户端、入口、调度器、模型网关和工具服务共用任务标识。进程内耗时用同一单调时钟的读数差计算。例如，Python 的 `time.monotonic()` 不受系统时钟更新影响，其绝对读数没有跨节点比较意义[6](#ref-27-6)。合并跨服务时间线时，应保留各节点的同步误差范围。
 
 采样会影响长尾可见性。只采集少量详细轨迹可以降低观测成本，但请求计数、错误和延迟直方图应覆盖全部运行。若详细轨迹只保留成功任务，瓶颈分析会系统性缺少失败路径。
 
@@ -250,7 +250,7 @@
 
 ### 27.4.7 受控实验验证瓶颈而不只依赖相关性
 
-指标同时变化只能产生瓶颈假设。例如，模型排队和端到端P95一起升高，可能是模型容量不足，也可能是上游一次任务生成了更多模型调用。验证时每次改变一个关键约束，如固定任务调用次数后提高模型并发，或保持模型配置不变而降低到达率。这类受控实验把观测相关性推进为可验证的瓶颈证据。[3](#ref-27-3) [5](#ref-27-5)
+指标同时变化只能产生瓶颈假设。例如，模型排队和端到端P95一起升高，可能是模型容量不足，也可能是上游一次任务生成了更多模型调用。验证时每次改变一个关键约束，如固定任务调用次数后提高模型并发，或保持模型配置不变而降低到达率。这种检查采用性能分析中的假设、预测和试验步骤[3](#ref-27-3)。设计多因素实验时，还可以参考 Jain 的实验设计方法[5](#ref-27-5)。
 
 若调整某资源后成功吞吐提高、对应等待下降且其他资源尚有余量，瓶颈证据得到加强。若端到端表现不变，原指标可能只是伴随信号。所有验证实验保持任务组合和质量门槛一致，避免通过减少工作量制造改善。
 
@@ -315,7 +315,7 @@
 
 容量模型输入包括峰值到达率、任务比例、每类任务服务需求、质量目标、延迟目标、外部配额、增长预测和故障余量。输出包括实例数、worker、并发上限、队列上限、连接池、模型与工具配额、成本和扩容触发条件。
 
-模型先用低负载测量建立单任务资源需求，再用混合负载校正竞争效应。估算结果必须由阶梯与突发实验验证，偏差返回模型参数。容量规划因此是“估算—测试—修正”的循环。[4](#ref-27-4) [9](#ref-27-9)
+模型先用低负载测量建立单任务资源需求，再用混合负载校正竞争效应。Gunther 将容量规划组织为持续评估与调整的过程[4](#ref-27-4)。在估计共享资源竞争时，可以参考 Menascé 等对软件竞争的建模方法[9](#ref-27-9)。本章用阶梯与突发实验检查估算偏差，再据此修正模型。
 
 <a id="tab-27-4"></a>
 
@@ -387,7 +387,7 @@
 | 成本与容量 | 每成功任务成本、上限、余量、外推 | 账单、容量模型 |
 | 改进与复测 | 措施、预期影响、复测条件 | 责任和验收指标 |
 
-报告中的曲线由保存的原始数据生成。模拟端点与真实端点分开标记，不能用模拟延迟代表供应商真实表现。原始时间序列、运行标识和配置快照使聚合结论能够复查。实时观测与离线剖析最好共享同一事件源和指标定义；若批处理与流处理各自维护一套逻辑，口径分叉会让性能结论难以复核。[7](#ref-27-7)
+报告中的曲线由保存的原始数据生成。模拟端点与真实端点分开标记，不能用模拟延迟代表供应商真实表现。原始时间序列、运行标识和配置快照使聚合结论能够复查。实时与离线可以共享原始观测和指标定义。以 OpenTelemetry 的指标数据模型为例，增量与累计两种聚合时间口径不能直接混用[7](#ref-27-7)。本章在导出时保留口径和时间窗，以便离线重算。
 
 ### 27.6.4 从性能预算进入运行治理
 
@@ -413,7 +413,7 @@
 
 <a id="ref-27-3"></a>
 
-[3] Gregg B (2020) Systems Performance: Enterprise and the Cloud, 2nd edn. Addison-Wesley.
+[3] Gregg B (n.d.) [Performance Analysis Methodology](https://www.brendangregg.com/methodology.html). Scientific Method.
 
 <a id="ref-27-4"></a>
 
@@ -421,15 +421,15 @@
 
 <a id="ref-27-5"></a>
 
-[5] Jain R (1991) The Art of Computer Systems Performance Analysis. Wiley.
+[5] Jain R (1991) The Art of Computer Systems Performance Analysis. Wiley. [出版说明与目录](https://www.wiley.com/en-us/The+Art+of+Computer+Systems+Performance+Analysis%3A+Techniques+for+Experimental+Design%2C+Measurement%2C+Simulation%2C+and+Modeling-p-9780471503361)。
 
 <a id="ref-27-6"></a>
 
-[6] Kleppmann M (2017) Designing Data-Intensive Applications. O'Reilly Media.
+[6] Python Software Foundation (n.d.) [Time access and conversions](https://docs.python.org/3.11/library/time.html#time.monotonic). Python 3.11 documentation.
 
 <a id="ref-27-7"></a>
 
-[7] Kreps J (2014) Questioning the Lambda Architecture. O'Reilly Radar. https://www.oreilly.com/radar/questioning-the-lambda-architecture/.
+[7] OpenTelemetry (n.d.) [Metrics Data Model](https://opentelemetry.io/docs/specs/otel/metrics/data-model/). Sums and aggregation temporality.
 
 <a id="ref-27-8"></a>
 

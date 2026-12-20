@@ -77,7 +77,7 @@ $$
 
 ### 39.3.1 七阶段发布流水线（S1—S7）
 
-持续交付的核心是将架构不变量、安全红线与业务后置条件前移至自动化流水线中，使不合规变更在触及真实用户前自动阻断。这一思路既继承了经典持续交付的部署流水线方法论[4](#ref-39-4)，也呼应了近期智能体工程的实践共识：OpenAI 在 *Harness engineering* 中强调把仓库约束与不变式编入持续自动化反馈环[1](#ref-39-1)，Anthropic 的编程案例展示了如何用进度记录和端到端测试检查模型声称已完成的功能[3](#ref-39-3)。基于上述原则，`examples/ch39/ci/cd_pipeline.yaml` 将前序各章的工程资产串联为七阶段发布流水线，见图39.2：
+持续交付用部署流水线逐步验证变更是否可发布[4](#ref-39-4)。本章在这条流水线上检查架构不变量、权限边界和业务后置条件。例如，OpenAI 在 *Harness engineering* 中强调把仓库约束与不变式编入持续自动化反馈环[1](#ref-39-1)，Anthropic 的编程案例展示了如何用进度记录和端到端测试检查模型声称已完成的功能[3](#ref-39-3)。基于上述原则，`examples/ch39/ci/cd_pipeline.yaml` 将前序各章的工程资产串联为七阶段发布流水线，见图39.2：
 
 - **S1 构建与锁定（`S1_build_and_lock`）**：检出源码并执行只读资产核验 `python examples/ch39/verify_ch36_assets.py`，核验第36章 `asset_inventory.json` SHA-256 摘要与 `run_manifest.toml` 输入完整性（不改写或重封基线），产出不可变发布包标识，衔接[第36章](ch36_reference_implementation.md)。需说明的是，`cd_pipeline.yaml` 定义了七阶段声明式门禁契约：S1—S3 与预发布回滚演练可直接在本地离线执行，而 S4/S5/S7 的密钥托管、工单审批流与线上监控告警需接入真实 CI/CD 与 IAM 系统。
 - **S2 分层行为测试（`S2_behavior_tests`）**：运行 `python -m pytest examples/ch37/tests/test_behaviour.py -q`，验证[第37章](ch37_agent_testing.md)定义的单元、集成与端到端行为契约。
@@ -436,7 +436,7 @@ uv run --locked --extra test pytest tests/ch38_39
 
 <a id="ref-39-4"></a>
 
-[4] Humble J, Farley D. *Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation*. Addison-Wesley, 2010. 部署流水线、不可变制品与发布门禁的基础理论。
+[4] Humble J (n.d.) [What is Continuous Delivery?](https://continuousdelivery.com/).
 
 <a id="ref-39-5"></a>
 

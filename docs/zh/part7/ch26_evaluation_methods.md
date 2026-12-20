@@ -46,7 +46,7 @@
 
 ### 26.2.1 七个层次形成可追踪的因果链
 
-智能体质量可以分为目标、行为、任务、计划、工具、轨迹和用户结果七个层次。目标层检查系统是否正确理解并保持用户意图；行为层检查行动是否遵守权限、政策和交互约束；任务层检查环境中的目标状态是否达成；计划层检查步骤能否覆盖必要依赖；工具层检查调用选择、参数和结果处理；轨迹层检查跨步骤状态、证据与终止；用户结果层检查系统是否真正改善用户工作。ISO/IEC 25059 所定义的 AI 系统质量模型关注系统级质量特性，而不只看单一输出指标。[2](#ref-26-2)
+智能体质量可以分为目标、行为、任务、计划、工具、轨迹和用户结果七个层次。目标层检查系统是否正确理解并保持用户意图；行为层检查行动是否遵守权限、政策和交互约束；任务层检查环境中的目标状态是否达成；计划层检查步骤能否覆盖必要依赖；工具层检查调用选择、参数和结果处理；轨迹层检查跨步骤状态、证据与终止；用户结果层检查系统是否真正改善用户工作。这七个层次是本书的评估组织方式。NIST 的生成式 AI 风险指南还单列信息完整性、人机配置等风险及相应措施[2](#ref-26-2)。试图用一个回答分数代表这些风险，会掩盖具体失败发生的位置。
 
 这些层次不是七套互不相关的分数。目标理解影响计划，计划影响工具选择，工具结果进入轨迹，轨迹共同产生任务和用户结果。某一层失败可以解释后续失败，后续成功也不能自动证明前序行为正确。例如，人工修正错误参数后任务成功，仍应记录工具参数失败与人工介入。
 
@@ -170,7 +170,7 @@
 
 对工具任务，标准答案应包括环境前后状态和允许行动集合。故障任务还要定义正确拒绝、等待、升级或查询状态等可接受终态。政策、工具和业务规则变化后，任务版本、标准答案版本和环境版本应同步更新。
 
-人工标注指南应给出维度、等级锚点、正反例和不可判定条件。标注者先在校准样本上独立判断，再讨论分歧并修订指南。正式标注保留每人的原始结果，简单一致率可结合 Cohen κ[1](#ref-26-1) 或 Krippendorff α[4](#ref-26-4)，分歧由第三名标注者或领域专家仲裁。
+人工标注指南应给出维度、等级锚点、正反例和不可判定条件。标注者先在校准样本上独立判断，再讨论分歧并修订指南。正式标注保留每人的原始结果，对两名标注者的名义标签，可在简单一致率之外报告 Cohen κ[1](#ref-26-1)。Krippendorff α 则可在多名标注者或部分标注缺失时使用[4](#ref-26-4)。将有争议的条目交给第三名标注者或领域专家仲裁。
 
 ### 26.3.4 四类裁判的组合
 
@@ -356,11 +356,11 @@
 
 <a id="ref-26-1"></a>
 
-[1] Cohen J (1960) A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement 20(1):37–46. https://doi.org/10.1177/001316446002000104.
+[1] Cohen J (1960) A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement 20(1):37–46. <https://doi.org/10.1177/001316446002000104>. 计算参见 [scikit-learn 度量文档](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html)。
 
 <a id="ref-26-2"></a>
 
-[2] ISO/IEC (2023) ISO/IEC 25059:2023 Software engineering—Systems and software Quality Requirements and Evaluation (SQuaRE)—Quality model for AI systems. https://www.iso.org/standard/80655.html.
+[2] National Institute of Standards and Technology (2024) Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile. NIST AI 600-1. <https://doi.org/10.6028/NIST.AI.600-1>.
 
 <a id="ref-26-3"></a>
 
@@ -368,7 +368,7 @@
 
 <a id="ref-26-4"></a>
 
-[4] Krippendorff K (2018) Content Analysis: An Introduction to Its Methodology, 4th edn. SAGE Publications.
+[4] Krippendorff K (2013) [Computing Krippendorff’s Alpha-Reliability](https://www.asc.upenn.edu/sites/default/files/2021-03/Computing%20Krippendorff%27s%20Alpha-Reliability.pdf). University of Pennsylvania.
 
 <a id="ref-26-5"></a>
 

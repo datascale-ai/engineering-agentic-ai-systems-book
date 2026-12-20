@@ -257,7 +257,7 @@ Kubernetes Deployment提供滚动更新和版本回退机制，能管理工作�
 
 服务目标99%成功，允许失败比例为1%。某时间窗口观察失败比例2%，预算消耗速率是允许比例的两倍；若任务量和口径稳定，这意味着预算被更快消耗。该算例解释比值，不提供具体服务的告警阈值。
 
-发布政策可以规定预算耗尽时暂停增加风险的功能变更，优先处理可靠性问题。安全修复或减少风险的变更可能需要继续，不能机械冻结所有动作。Google的错误预算政策示例提供了将可靠性状态连接组织决策的思路[2](#ref-30-2)，具体例外和批准责任由项目定义。
+发布政策可以规定预算耗尽时暂停增加风险的功能变更，优先处理可靠性问题。安全修复或减少风险的变更可能需要继续，不能机械冻结所有动作。Google SRE 的实例是在错误预算用尽后暂停常规变更，并为紧急安全修复及导致超额错误的缺陷修复保留例外[2](#ref-30-2)。本章的具体批准责任由项目定义。
 
 错误预算不用于允许一定数量的严重越权。某些风险是硬停止条件，触发后立即限制相关能力。业务质量、延迟与重大安全事件采用各自口径，不能把它们全折成一个平均成功率。
 
@@ -476,7 +476,7 @@ R17/R18案例将发布清单、知识索引、缓存和在途任务连成一条�
 
 <a id="ref-30-2"></a>
 
-[2] Google（2018）. [Example Error Budget Policy](https://sre.google/workbook/error-budget-policy/). The Site Reliability Workbook, Appendix B.
+[2] Beyer B, Jones C, Petoff J, Murphy N R (eds) (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media, Appendix B, Error Budgets. [在线版](https://sre.google/sre-book/example-best-practices/)。
 
 <a id="ref-30-3"></a>
 

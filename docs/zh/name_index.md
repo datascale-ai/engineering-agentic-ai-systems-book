@@ -11,12 +11,12 @@
 | Anthropic | [第5章，1](part2/ch05_prompt_instruction_hierarchies.md#ref-5-1)、[第5章，7](part2/ch05_prompt_instruction_hierarchies.md#ref-5-7)、[第6章，4](part2/ch06_context_structured_outputs.md#ref-6-4)、[第18章，8](part5/ch18_multi_agent_roles.md#ref-18-8)、[第23章，4](part6/ch23_sessions_events_state.md#ref-23-4)、[第24章，7](part6/ch24_streaming_interrupts.md#ref-24-7)、[第38章，1](part9/ch38_regression_fault_injection.md#ref-38-1)、[第39章，3](part9/ch39_deployment_continuous_delivery.md#ref-39-3) |
 | Asai A | [第16章，1](part4/ch16_retrieval_knowledge_agents.md#ref-16-1) |
 | Astral | [第36章，5](part9/ch36_reference_implementation.md#ref-36-5) |
-| Baddeley A D | [第14章，1](part4/ch14_state_working_memory_context.md#ref-14-1) |
+| Baddeley A | [第14章，1](part4/ch14_state_working_memory_context.md#ref-14-1) |
 | Barroso L A | [第27章，1](part7/ch27_benchmarking_capacity.md#ref-27-1) |
 | Basiri A | [第28章，1](part7/ch28_reliability_failure.md#ref-28-1) |
 | Bass L | [第4章，2](part1/ch04_system_lifecycle_design.md#ref-4-2) |
 | Beijing Academy of Artificial Intelligence | [第16章，2](part4/ch16_retrieval_knowledge_agents.md#ref-16-2) |
-| Beyer B | [第4章，3](part1/ch04_system_lifecycle_design.md#ref-4-3)、[第38章，6](part9/ch38_regression_fault_injection.md#ref-38-6)、[第39章，5](part9/ch39_deployment_continuous_delivery.md#ref-39-5) |
+| Beyer B | [第4章，3](part1/ch04_system_lifecycle_design.md#ref-4-3)、[第30章，2](part7/ch30_production_governance.md#ref-30-2)、[第38章，6](part9/ch38_regression_fault_injection.md#ref-38-6)、[第39章，5](part9/ch39_deployment_continuous_delivery.md#ref-39-5) |
 | Board of Governors of the Federal Reserve System | [第32章，6](part8/ch32_education_healthcare_finance.md#ref-32-6) |
 | Brohan A | [第21章，8](part5/ch21_perception_environment.md#ref-21-8) |
 | Brooker M | [第7章，4](part2/ch07_model_routing_contracts.md#ref-7-4)、[第12章，3](part3/ch12_action_execution.md#ref-12-3)、[第28章，3](part7/ch28_reliability_failure.md#ref-28-3) |
@@ -37,6 +37,7 @@
 | DeepSeek-AI | [第23章，5](part6/ch23_sessions_events_state.md#ref-23-5)、[第24章，1](part6/ch24_streaming_interrupts.md#ref-24-1)、[第38章，3](part9/ch38_regression_fault_injection.md#ref-38-3)、[第39章，2](part9/ch39_deployment_continuous_delivery.md#ref-39-2) |
 | Dietterich T G | [第20章，4](part5/ch20_collective_reasoning.md#ref-20-4) |
 | Ding D | [第7章，5](part2/ch07_model_routing_contracts.md#ref-7-5) |
+| DORA | [第4章，4](part1/ch04_system_lifecycle_design.md#ref-4-4) |
 | Du Y | [第20章，2](part5/ch20_collective_reasoning.md#ref-20-2) |
 | Eddy W (Ed.) | [第24章，8](part6/ch24_streaming_interrupts.md#ref-24-8) |
 | Edge D | [第16章，4](part4/ch16_retrieval_knowledge_agents.md#ref-16-4) |
@@ -51,14 +52,13 @@
 | Fikes R E | [第9章，1](part3/ch09_task_decomposition_planning.md#ref-9-1) |
 | Fischer M J | [第19章，10](part5/ch19_multi_agent_communication.md#ref-19-10) |
 | Forero Cuervo A | [第28章，9](part7/ch28_reliability_failure.md#ref-28-9) |
-| Forsgren N | [第4章，4](part1/ch04_system_lifecycle_design.md#ref-4-4) |
 | Fowler M | [第3章，4](part1/ch03_agent_architecture.md#ref-3-4)、[第13章，5](part3/ch13_action_traces_recovery.md#ref-13-5)、[第23章，1](part6/ch23_sessions_events_state.md#ref-23-1)、[第38章，7](part9/ch38_regression_fault_injection.md#ref-38-7) |
 | Fox M | [第10章，1](part3/ch10_iterative_reasoning_revision.md#ref-10-1) |
 | Franklin S | [第1章，2](part1/ch01_agentic_ai_overview.md#ref-1-2) |
 | Garcia-Molina H | [第12章，6](part3/ch12_action_execution.md#ref-12-6)、[第13章，9](part3/ch13_action_traces_recovery.md#ref-13-9)、[第28章，5](part7/ch28_reliability_failure.md#ref-28-5) |
 | Git | [第36章，7](part9/ch36_reference_implementation.md#ref-36-7) |
 | GitHub | [第31章，9](part8/ch31_software_knowledge_work.md#ref-31-9) |
-| Google | [第5章，2](part2/ch05_prompt_instruction_hierarchies.md#ref-5-2)、[第6章，5](part2/ch06_context_structured_outputs.md#ref-6-5)、[第30章，2](part7/ch30_production_governance.md#ref-30-2) |
+| Google | [第5章，2](part2/ch05_prompt_instruction_hierarchies.md#ref-5-2)、[第6章，5](part2/ch06_context_structured_outputs.md#ref-6-5) |
 | Gray C G | [第19章，5](part5/ch19_multi_agent_communication.md#ref-19-5)、[第28章，6](part7/ch28_reliability_failure.md#ref-28-6) |
 | Gregg B | [第27章，3](part7/ch27_benchmarking_capacity.md#ref-27-3) |
 | Greshake K | [第5章，3](part2/ch05_prompt_instruction_hierarchies.md#ref-5-3)、[第29章，1](part7/ch29_security_safety_alignment.md#ref-29-1) |
@@ -72,7 +72,7 @@
 | Huang W | [第10章，5](part3/ch10_iterative_reasoning_revision.md#ref-10-5) |
 | Humble J | [第39章，4](part9/ch39_deployment_continuous_delivery.md#ref-39-4) |
 | Hypothesis | [第37章，8](part9/ch37_agent_testing.md#ref-37-8) |
-| ISO/IEC | [第4章，5](part1/ch04_system_lifecycle_design.md#ref-4-5)、[第4章，6](part1/ch04_system_lifecycle_design.md#ref-4-6)、[第26章，2](part7/ch26_evaluation_methods.md#ref-26-2) |
+| ISO/IEC | [第4章，5](part1/ch04_system_lifecycle_design.md#ref-4-5)、[第4章，6](part1/ch04_system_lifecycle_design.md#ref-4-6) |
 | Jain R | [第22章，1](part6/ch22_orchestration_runtime.md#ref-22-1)、[第27章，5](part7/ch27_benchmarking_capacity.md#ref-27-5) |
 | Jennings N R | [第20章，5](part5/ch20_collective_reasoning.md#ref-20-5) |
 | Ji Z | [第2章，3](part1/ch02_from_llms_to_agents.md#ref-2-3) |
@@ -91,8 +91,7 @@
 | Kestin G | [第32章，2](part8/ch32_education_healthcare_finance.md#ref-32-2) |
 | Khattab O | [第16章，6](part4/ch16_retrieval_knowledge_agents.md#ref-16-6) |
 | Kirkpatrick James | [第17章，4](part4/ch17_reflection_adaptation.md#ref-17-4)、[第35章，5](part8/ch35_open_problems.md#ref-35-5) |
-| Kleppmann M | [第22章，2](part6/ch22_orchestration_runtime.md#ref-22-2)、[第27章，6](part7/ch27_benchmarking_capacity.md#ref-27-6)、[第28章，7](part7/ch28_reliability_failure.md#ref-28-7) |
-| Kreps J | [第27章，7](part7/ch27_benchmarking_capacity.md#ref-27-7) |
+| Kleppmann M | [第22章，2](part6/ch22_orchestration_runtime.md#ref-22-2)、[第28章，7](part7/ch28_reliability_failure.md#ref-28-7) |
 | Krippendorff K | [第26章，4](part7/ch26_evaluation_methods.md#ref-26-4) |
 | Kubernetes | [第30章，3](part7/ch30_production_governance.md#ref-30-3)、[第30章，7](part7/ch30_production_governance.md#ref-30-7)、[第30章，8](part7/ch30_production_governance.md#ref-30-8) |
 | Lamport L | [第19章，1](part5/ch19_multi_agent_communication.md#ref-19-1) |
@@ -114,12 +113,12 @@
 | Maharana Adyasha | [第15章，4](part4/ch15_long_term_memory.md#ref-15-4)、[第35章，8](part8/ch35_open_problems.md#ref-35-8) |
 | Malone T W | [第18章，4](part5/ch18_multi_agent_roles.md#ref-18-4) |
 | Menasce D A | [第27章，9](part7/ch27_benchmarking_capacity.md#ref-27-9) |
-| Microsoft | [第18章，9](part5/ch18_multi_agent_roles.md#ref-18-9) |
+| Microsoft | [第11章，7](part3/ch11_tool_discovery_calling.md#ref-11-7)、[第18章，9](part5/ch18_multi_agent_roles.md#ref-18-9)、[第23章，8](part6/ch23_sessions_events_state.md#ref-23-8) |
 | Mitchell M | [第30章，10](part7/ch30_production_governance.md#ref-30-10) |
 | MITRE | [第29章，2](part7/ch29_security_safety_alignment.md#ref-29-2) |
 | Model Context Protocol contributors | [第11章，4](part3/ch11_tool_discovery_calling.md#ref-11-4)、[第11章，5](part3/ch11_tool_discovery_calling.md#ref-11-5)、[第11章，6](part3/ch11_tool_discovery_calling.md#ref-11-6) |
 | Moreau L | [第13章，2](part3/ch13_action_traces_recovery.md#ref-13-2)、[第33章，5](part8/ch33_enterprise_adoption.md#ref-33-5) |
-| National Institute of Standards and Technology | [第1章，3](part1/ch01_agentic_ai_overview.md#ref-1-3)、[第4章，8](part1/ch04_system_lifecycle_design.md#ref-4-8)、[第4章，9](part1/ch04_system_lifecycle_design.md#ref-4-9)、[第26章，7](part7/ch26_evaluation_methods.md#ref-26-7)、[第32章，3](part8/ch32_education_healthcare_finance.md#ref-32-3) |
+| National Institute of Standards and Technology | [第1章，3](part1/ch01_agentic_ai_overview.md#ref-1-3)、[第4章，8](part1/ch04_system_lifecycle_design.md#ref-4-8)、[第4章，9](part1/ch04_system_lifecycle_design.md#ref-4-9)、[第26章，2](part7/ch26_evaluation_methods.md#ref-26-2)、[第26章，7](part7/ch26_evaluation_methods.md#ref-26-7)、[第32章，3](part8/ch32_education_healthcare_finance.md#ref-32-3) |
 | National Library of Medicine | [第32章，4](part8/ch32_education_healthcare_finance.md#ref-32-4) |
 | Nii H P | [第19章，3](part5/ch19_multi_agent_communication.md#ref-19-3) |
 | NIST | [第27章，10](part7/ch27_benchmarking_capacity.md#ref-27-10)、[第29章，3](part7/ch29_security_safety_alignment.md#ref-29-3)、[第29章，4](part7/ch29_security_safety_alignment.md#ref-29-4)、[第30章，4](part7/ch30_production_governance.md#ref-30-4) |
@@ -128,8 +127,8 @@
 | Noy S | [第31章，7](part8/ch31_software_knowledge_work.md#ref-31-7) |
 | Ong I | [第7章，2](part2/ch07_model_routing_contracts.md#ref-7-2) |
 | Open X-Embodiment | [第35章，6](part8/ch35_open_problems.md#ref-35-6) |
-| OpenAI | [第5章，4](part2/ch05_prompt_instruction_hierarchies.md#ref-5-4)、[第5章，5](part2/ch05_prompt_instruction_hierarchies.md#ref-5-5)、[第6章，3](part2/ch06_context_structured_outputs.md#ref-6-3)、[第11章，7](part3/ch11_tool_discovery_calling.md#ref-11-7)、[第38章，2](part9/ch38_regression_fault_injection.md#ref-38-2)、[第39章，1](part9/ch39_deployment_continuous_delivery.md#ref-39-1) |
-| OpenTelemetry | [第13章，4](part3/ch13_action_traces_recovery.md#ref-13-4)、[第30章，5](part7/ch30_production_governance.md#ref-30-5)、[第38章，4](part9/ch38_regression_fault_injection.md#ref-38-4)、[第39章，8](part9/ch39_deployment_continuous_delivery.md#ref-39-8) |
+| OpenAI | [第5章，4](part2/ch05_prompt_instruction_hierarchies.md#ref-5-4)、[第5章，5](part2/ch05_prompt_instruction_hierarchies.md#ref-5-5)、[第6章，3](part2/ch06_context_structured_outputs.md#ref-6-3)、[第38章，2](part9/ch38_regression_fault_injection.md#ref-38-2)、[第39章，1](part9/ch39_deployment_continuous_delivery.md#ref-39-1) |
+| OpenTelemetry | [第13章，4](part3/ch13_action_traces_recovery.md#ref-13-4)、[第27章，7](part7/ch27_benchmarking_capacity.md#ref-27-7)、[第30章，5](part7/ch30_production_governance.md#ref-30-5)、[第38章，4](part9/ch38_regression_fault_injection.md#ref-38-4)、[第39章，8](part9/ch39_deployment_continuous_delivery.md#ref-39-8) |
 | Oviatt S | [第25章，6](part6/ch25_multimodal_realtime.md#ref-25-6) |
 | OWASP | [第14章，9](part4/ch14_state_working_memory_context.md#ref-14-9)、[第15章，7](part4/ch15_long_term_memory.md#ref-15-7)、[第29章，5](part7/ch29_security_safety_alignment.md#ref-29-5)、[第29章，6](part7/ch29_security_safety_alignment.md#ref-29-6)、[第29章，7](part7/ch29_security_safety_alignment.md#ref-29-7)、[第36章，6](part9/ch36_reference_implementation.md#ref-36-6)、[第39章，7](part9/ch39_deployment_continuous_delivery.md#ref-39-7) |
 | Packer C | [第14章，3](part4/ch14_state_working_memory_context.md#ref-14-3) |
@@ -143,7 +142,7 @@
 | Preston-Werner T | [第36章，8](part9/ch36_reference_implementation.md#ref-36-8) |
 | pytest | [第37章，5](part9/ch37_agent_testing.md#ref-37-5)、[第37章，6](part9/ch37_agent_testing.md#ref-37-6)、[第37章，7](part9/ch37_agent_testing.md#ref-37-7)、[第37章，9](part9/ch37_agent_testing.md#ref-37-9) |
 | Python Packaging Authority | [第36章，2](part9/ch36_reference_implementation.md#ref-36-2) |
-| Python Software Foundation | [第12章，9](part3/ch12_action_execution.md#ref-12-9)、[第12章，11](part3/ch12_action_execution.md#ref-12-11)、[第22章，4](part6/ch22_orchestration_runtime.md#ref-22-4)、[第36章，4](part9/ch36_reference_implementation.md#ref-36-4)、[第37章，4](part9/ch37_agent_testing.md#ref-37-4) |
+| Python Software Foundation | [第12章，9](part3/ch12_action_execution.md#ref-12-9)、[第12章，11](part3/ch12_action_execution.md#ref-12-11)、[第22章，4](part6/ch22_orchestration_runtime.md#ref-22-4)、[第27章，6](part7/ch27_benchmarking_capacity.md#ref-27-6)、[第36章，4](part9/ch36_reference_implementation.md#ref-36-4)、[第37章，4](part9/ch37_agent_testing.md#ref-37-4) |
 | Qin Y | [第11章，3](part3/ch11_tool_discovery_calling.md#ref-11-3) |
 | RabbitMQ | [第19章，2](part5/ch19_multi_agent_communication.md#ref-19-2) |
 | Raji I D | [第26章，9](part7/ch26_evaluation_methods.md#ref-26-9) |
@@ -206,7 +205,6 @@
 | Yao S | [第1章，7](part1/ch01_agentic_ai_overview.md#ref-1-7)、[第2章，7](part1/ch02_from_llms_to_agents.md#ref-2-7)、[第3章，11](part1/ch03_agent_architecture.md#ref-3-11)、[第8章，3](part2/ch08_foundation_model_reasoning.md#ref-8-3)、[第8章，4](part2/ch08_foundation_model_reasoning.md#ref-8-4)、[第9章，8](part3/ch09_task_decomposition_planning.md#ref-9-8)、[第10章，3](part3/ch10_iterative_reasoning_revision.md#ref-10-3)、[第11章，2](part3/ch11_tool_discovery_calling.md#ref-11-2)、[第13章，7](part3/ch13_action_traces_recovery.md#ref-13-7) |
 | Yao Y | [第2章，8](part1/ch02_from_llms_to_agents.md#ref-2-8) |
 | Yijia Shao | [第31章，5](part8/ch31_software_knowledge_work.md#ref-31-5) |
-| Young G | [第23章，8](part6/ch23_sessions_events_state.md#ref-23-8) |
 | Zheng L | [第20章，7](part5/ch20_collective_reasoning.md#ref-20-7)、[第26章，10](part7/ch26_evaluation_methods.md#ref-26-10) |
 | Zhong Wanjun | [第15章，3](part4/ch15_long_term_memory.md#ref-15-3) |
 | Zhou S | [第13章，6](part3/ch13_action_traces_recovery.md#ref-13-6)、[第21章，3](part5/ch21_perception_environment.md#ref-21-3)、[第26章，11](part7/ch26_evaluation_methods.md#ref-26-11) |

@@ -139,7 +139,7 @@ $$
 
 长生命周期系统不可避免地经历事件格式演进。以本章的跨版本场景为例，`event-v1` 尚未包含 `command_id`、`correlation_id` 与 `causation_id` 三个追踪字段，且工单提交载荷使用旧字段名 `ticket_ref`；升级到 `event-v2` 后，追踪字段被纳入标准包络，工单标识统一更名为 `ticket_id`。若直接原地改写历史事件表，会破坏不可变日志的审计证据链与哈希校验；若在归约器内部到处散落 `if version == "event-v1"` 分支，状态迁移逻辑又会迅速膨胀。
 
-事件溯源系统可在读取边界引入无副作用的读时模式升级器（upcaster）[8](#ref-23-8)：磁盘上的原始事件逐字节保持不动，读取路径先将 `event-v1` 确定性地映射为 `event-v2`（补齐默认可空字段并重命名 `ticket_ref` 为 `ticket_id`），归约器本身只面向最新模式编写；遇到未注册的主版本则立即抛出异常，拒绝静默忽略。
+事件溯源系统可在反序列化时用模式升级器（upcaster）转换旧事件，同时保留原始记录[8](#ref-23-8)。本章要求转换不产生外部副作用。具体做法是，磁盘上的原始事件逐字节保持不动，读取路径先将 `event-v1` 确定性地映射为 `event-v2`（补齐默认可空字段并重命名 `ticket_ref` 为 `ticket_id`），归约器本身只面向最新模式编写；遇到未注册的主版本则立即抛出异常，拒绝静默忽略。
 
 代码清单23-1给出一个自包含的最小实现，涵盖状态机守卫、读时模式升级、确定性归约、快照增量重放以及式（23.2）的命令幂等与同键异载荷冲突检测。
 
@@ -500,4 +500,4 @@ $$
 
 <a id="ref-23-8"></a>
 
-[8] Young G (2017) [Versioning in an Event Sourced System](https://leanpub.com/esversioning). Leanpub, Upcasting.
+[8] Microsoft (n.d.) [Event Sourcing Pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing). Azure Architecture Center, Issues and considerations.

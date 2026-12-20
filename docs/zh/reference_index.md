@@ -78,11 +78,11 @@
 
 **[3](part1/ch04_system_lifecycle_design.md#ref-4-3)** Beyer B, Jones C, Petoff J, Murphy N R (eds) (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media. https://sre.google/sre-book/table-of-contents/.
 
-**[4](part1/ch04_system_lifecycle_design.md#ref-4-4)** Forsgren N, Humble J, Kim G (2018) Accelerate: The Science of Lean Software and DevOps. IT Revolution Press. ISBN 9781942788331. https://itrevolution.com/product/accelerate/.
+**[4](part1/ch04_system_lifecycle_design.md#ref-4-4)** DORA (n.d.) [Working in small batches](https://dora.dev/capabilities/working-in-small-batches/).
 
-**[5](part1/ch04_system_lifecycle_design.md#ref-4-5)** ISO/IEC/IEEE (2022) ISO/IEC/IEEE 42010:2022 Software, systems and enterprise — Architecture description. International Organization for Standardization. https://www.iso.org/standard/74393.html.
+**[5](part1/ch04_system_lifecycle_design.md#ref-4-5)** ISO/IEC/IEEE (2022) 42010:2022 Software, systems and enterprise — Architecture description. [IEEE Standards Association](https://standards.ieee.org/ieee/42010/6846/).
 
-**[6](part1/ch04_system_lifecycle_design.md#ref-4-6)** ISO/IEC/IEEE (2023) ISO/IEC/IEEE 15288:2023 Systems and software engineering — System life cycle processes. International Organization for Standardization. https://www.iso.org/standard/81702.html.
+**[6](part1/ch04_system_lifecycle_design.md#ref-4-6)** ISO/IEC/IEEE (2023) 15288:2023 Systems and software engineering — System life cycle processes. [IEEE Standards Association](https://standards.ieee.org/ieee/15288/10424/).
 
 **[7](part1/ch04_system_lifecycle_design.md#ref-4-7)** Leveson N G (2012) Engineering a Safer World: Systems Thinking Applied to Safety. MIT Press. Electronic edition. ISBN 9780262298247. https://doi.org/10.7551/mitpress/8179.001.0001.
 
@@ -98,13 +98,13 @@
 
 **[1](part2/ch05_prompt_instruction_hierarchies.md#ref-5-1)** Anthropic（无日期）. [Prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview). [2026-12-02].
 
-**[2](part2/ch05_prompt_instruction_hierarchies.md#ref-5-2)** Google（无日期）. [Generating content](https://aistudio.google.com/api-reference/generate-content). [2026-12-02].
+**[2](part2/ch05_prompt_instruction_hierarchies.md#ref-5-2)** Google (n.d.) [GenerativeService API definition](https://github.com/googleapis/googleapis/blob/master/google/ai/generativelanguage/v1beta/generative_service.proto). GenerateContentRequest.
 
 **[3](part2/ch05_prompt_instruction_hierarchies.md#ref-5-3)** Greshake K, Abdelnabi S, Mishra S, Endres C, Holz T, Fritz M（2023）. [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/abs/2302.12173).
 
 **[4](part2/ch05_prompt_instruction_hierarchies.md#ref-5-4)** OpenAI（2025）. [Model Spec: Instructions and levels of authority / The chain of command](https://model-spec.openai.com/2025-10-27.html). [2026-12-02].
 
-**[5](part2/ch05_prompt_instruction_hierarchies.md#ref-5-5)** OpenAI（无日期）. [Prompt engineering](https://developers.openai.com/api/docs/guides/prompt-engineering). [2026-12-02].
+**[5](part2/ch05_prompt_instruction_hierarchies.md#ref-5-5)** OpenAI (2025) [GPT-5 prompting guide](https://cookbook.openai.com/examples/gpt-5/gpt-5_prompting_guide). OpenAI Cookbook.
 
 **[6](part2/ch05_prompt_instruction_hierarchies.md#ref-5-6)** Wallace E, Xiao K, Leike R, Weng L, Heidecke J, Beutel A（2024）. [The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions](https://arxiv.org/abs/2404.13208).
 
@@ -124,11 +124,11 @@
 
 **[2](part2/ch06_context_structured_outputs.md#ref-6-2)** Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P（2024）. [Lost in the Middle: How Language Models Use Long Contexts](https://aclanthology.org/2024.tacl-1.9/). Transactions of the Association for Computational Linguistics, 12:157–173. DOI:10.1162/tacl_a_00638.
 
-**[3](part2/ch06_context_structured_outputs.md#ref-6-3)** OpenAI（无日期）. [Structured model outputs](https://developers.openai.com/api/docs/guides/structured-outputs). [2026-12-02].
+**[3](part2/ch06_context_structured_outputs.md#ref-6-3)** OpenAI (2024) [Introducing Structured Outputs in the API](https://openai.com/index/introducing-structured-outputs-in-the-api/).
 
-**[4](part2/ch06_context_structured_outputs.md#ref-6-4)** Anthropic（无日期）. [Tool use with Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview). [2026-12-02].
+**[4](part2/ch06_context_structured_outputs.md#ref-6-4)** Anthropic (n.d.) [ToolParam](https://github.com/anthropics/anthropic-sdk-python/blob/main/src/anthropic/types/tool_param.py). Anthropic Python SDK.
 
-**[5](part2/ch06_context_structured_outputs.md#ref-6-5)** Google（无日期）. [Function calling with the Gemini API](https://aistudio.google.com/docs/function-calling). [2026-12-02].
+**[5](part2/ch06_context_structured_outputs.md#ref-6-5)** Google (n.d.) [Generative Language API content types](https://github.com/googleapis/googleapis/blob/master/google/ai/generativelanguage/v1beta/content.proto). FunctionDeclaration, FunctionCall and FunctionResponse.
 
 **[6](part2/ch06_context_structured_outputs.md#ref-6-6)** Wright A, Andrews H, Hutton B（2022）. [JSON Schema Validation: A Vocabulary for Structural Validation of JSON](https://json-schema.org/draft/2020-12/json-schema-validation). draft-bhutton-json-schema-validation-01. [2026-12-02].
 
@@ -198,7 +198,7 @@
 
 **[3](part3/ch09_task_decomposition_planning.md#ref-9-3)** Erol, K., Hendler, J., & Nau, D. S. (1994). HTN Planning: Complexity and Expressivity. *AAAI*, 1123–1128. [原文](https://cdn.aaai.org/AAAI/1994/AAAI94-173.pdf)
 
-**[4](part3/ch09_task_decomposition_planning.md#ref-9-4)** Howey, R., Long, D., & Fox, M. (2004). VAL: Automatic Plan Validation, Continuous Effects and Mixed Initiative Planning Using PDDL. *ICTAI*, 294–301. DOI: 10.1109/ICTAI.2004.120。 [原文](https://doi.org/10.1109/ICTAI.2004.120)
+**[4](part3/ch09_task_decomposition_planning.md#ref-9-4)** Howey R, Long D, Fox M (2004) VAL: Automatic Plan Validation, Continuous Effects and Mixed Initiative Planning Using PDDL. In: Proceedings of ICTAI, pp 294–301. <https://doi.org/10.1109/ICTAI.2004.120>. [VAL 官方项目](https://github.com/KCL-Planning/VAL)。
 
 **[5](part3/ch09_task_decomposition_planning.md#ref-9-5)** Valmeekam, K., Marquez, M., Sreedharan, S., & Kambhampati, S. (2023). On the Planning Abilities of Large Language Models: A Critical Investigation. *NeurIPS*, 36. DOI: 10.52202/075280-3320。 [原文](https://papers.neurips.cc/paper_files/paper/2023/hash/efb2072a358cefb75886a315a6fcf880-Abstract-Conference.html)
 
@@ -250,7 +250,7 @@
 
 **[6](part3/ch11_tool_discovery_calling.md#ref-11-6)** Model Context Protocol contributors. (2025). *Authorization*, specification 2025-06-18. [原文](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization)
 
-**[7](part3/ch11_tool_discovery_calling.md#ref-11-7)** OpenAI. *Function calling*. 持续更新的在线文档，访问于 2026-11-02。 [原文](https://developers.openai.com/api/docs/guides/function-calling)
+**[7](part3/ch11_tool_discovery_calling.md#ref-11-7)** Microsoft (n.d.) [Structured outputs](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/structured-outputs). Azure OpenAI documentation, JSON Schema support and limitations.
 
 **[8](part3/ch11_tool_discovery_calling.md#ref-11-8)** Wright, A., Andrews, H., & Hutton, B. (2022). *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. draft-bhutton-json-schema-validation-01，2022-06-16，2020-12体系草案。 [原文](https://json-schema.org/draft/2020-12/json-schema-validation)
 
@@ -310,7 +310,7 @@
 
 [返回本章](part4/ch14_state_working_memory_context.md)。
 
-**[1](part4/ch14_state_working_memory_context.md#ref-14-1)** Baddeley, A. D.; Hitch, G. *Working Memory*. Psychology of Learning and Motivation, 1974, pp. 47–89. DOI: [10.1016/S0079-7421(08)60452-1](https://doi.org/10.1016/S0079-7421(08)60452-1)。
+**[1](part4/ch14_state_working_memory_context.md#ref-14-1)** Baddeley A (1992) Working Memory. Science 255(5044):556–559. <https://doi.org/10.1126/science.1736359>.
 
 **[2](part4/ch14_state_working_memory_context.md#ref-14-2)** Sumers, T. R.; Yao, S.; Narasimhan, K.; Griffiths, T. L. *Cognitive Architectures for Language Agents*. arXiv:2309.02427, 2023，核对版本 v3, 2024. [原文](https://arxiv.org/abs/2309.02427)。
 
@@ -512,7 +512,7 @@
 
 **[7](part6/ch23_sessions_events_state.md#ref-23-7)** JSON Schema (2022) [JSON Schema Validation: A Vocabulary for Structural Validation of JSON](https://json-schema.org/draft/2020-12/json-schema-validation). Draft 2020-12, §6.
 
-**[8](part6/ch23_sessions_events_state.md#ref-23-8)** Young G (2017) [Versioning in an Event Sourced System](https://leanpub.com/esversioning). Leanpub, Upcasting.
+**[8](part6/ch23_sessions_events_state.md#ref-23-8)** Microsoft (n.d.) [Event Sourcing Pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing). Azure Architecture Center, Issues and considerations.
 
 ## 第24章 流式流水线、流量控制与用户打断
 
@@ -548,9 +548,9 @@
 
 **[5](part6/ch25_multimodal_realtime.md#ref-25-5)** W3C (n.d.) [Media Capture and Streams](https://www.w3.org/TR/mediacapture-streams/). MediaStreamTrack, Media Flow and Life-cycle.
 
-**[6](part6/ch25_multimodal_realtime.md#ref-25-6)** Oviatt S. *Ten Myths of Multimodal Interaction*. Communications of the ACM, 1999, 42(11): 74–81. 多模态人机交互中时间异步与互补指代的经典实证基础。
+**[6](part6/ch25_multimodal_realtime.md#ref-25-6)** Oviatt S (1999) Ten Myths of Multimodal Interaction. Communications of the ACM 42(11):74–81. <https://doi.org/10.1145/319382.319398>.
 
-**[7](part6/ch25_multimodal_realtime.md#ref-25-7)** Skantze G. *Turn-taking in Conversational Systems and Human-Robot Interaction: A Review*. Computer Speech & Language, 2021, 67: 101178. 对话轮次交替、重叠说话与背渠反馈机制的系统综述。
+**[7](part6/ch25_multimodal_realtime.md#ref-25-7)** Skantze G (2021) Turn-taking in Conversational Systems and Human-Robot Interaction: A Review. Computer Speech & Language 67:101178. <https://doi.org/10.1016/j.csl.2020.101178>.
 
 **[8](part6/ch25_multimodal_realtime.md#ref-25-8)** JSON Schema (2022) [JSON Schema Validation: A Vocabulary for Structural Validation of JSON](https://json-schema.org/draft/2020-12/json-schema-validation). Draft 2020-12, §6.
 
@@ -558,13 +558,13 @@
 
 [返回本章](part7/ch26_evaluation_methods.md)。
 
-**[1](part7/ch26_evaluation_methods.md#ref-26-1)** Cohen J (1960) A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement 20(1):37–46. https://doi.org/10.1177/001316446002000104.
+**[1](part7/ch26_evaluation_methods.md#ref-26-1)** Cohen J (1960) A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement 20(1):37–46. <https://doi.org/10.1177/001316446002000104>. 计算参见 [scikit-learn 度量文档](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html)。
 
-**[2](part7/ch26_evaluation_methods.md#ref-26-2)** ISO/IEC (2023) ISO/IEC 25059:2023 Software engineering—Systems and software Quality Requirements and Evaluation (SQuaRE)—Quality model for AI systems. https://www.iso.org/standard/80655.html.
+**[2](part7/ch26_evaluation_methods.md#ref-26-2)** National Institute of Standards and Technology (2024) Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile. NIST AI 600-1. <https://doi.org/10.6028/NIST.AI.600-1>.
 
 **[3](part7/ch26_evaluation_methods.md#ref-26-3)** Jimenez C E, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can Language Models Resolve Real-World GitHub Issues? In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=VTF8yNQM66.
 
-**[4](part7/ch26_evaluation_methods.md#ref-26-4)** Krippendorff K (2018) Content Analysis: An Introduction to Its Methodology, 4th edn. SAGE Publications.
+**[4](part7/ch26_evaluation_methods.md#ref-26-4)** Krippendorff K (2013) [Computing Krippendorff’s Alpha-Reliability](https://www.asc.upenn.edu/sites/default/files/2021-03/Computing%20Krippendorff%27s%20Alpha-Reliability.pdf). University of Pennsylvania.
 
 **[5](part7/ch26_evaluation_methods.md#ref-26-5)** Liang P, Bommasani R, Lee T, et al. (2023) Holistic Evaluation of Language Models. Transactions on Machine Learning Research. https://openreview.net/forum?id=iO4LZibEqW.
 
@@ -588,15 +588,15 @@
 
 **[2](part7/ch27_benchmarking_capacity.md#ref-27-2)** Dean J, Barroso L A (2013) The Tail at Scale. Communications of the ACM 56(2):74–80. https://doi.org/10.1145/2408776.2408794.
 
-**[3](part7/ch27_benchmarking_capacity.md#ref-27-3)** Gregg B (2020) Systems Performance: Enterprise and the Cloud, 2nd edn. Addison-Wesley.
+**[3](part7/ch27_benchmarking_capacity.md#ref-27-3)** Gregg B (n.d.) [Performance Analysis Methodology](https://www.brendangregg.com/methodology.html). Scientific Method.
 
 **[4](part7/ch27_benchmarking_capacity.md#ref-27-4)** Gunther N J (2007) Guerrilla Capacity Planning: A Tactical Approach to Planning for Highly Scalable Applications and Services. Springer. https://doi.org/10.1007/978-3-540-31010-5.
 
-**[5](part7/ch27_benchmarking_capacity.md#ref-27-5)** Jain R (1991) The Art of Computer Systems Performance Analysis. Wiley.
+**[5](part7/ch27_benchmarking_capacity.md#ref-27-5)** Jain R (1991) The Art of Computer Systems Performance Analysis. Wiley. [出版说明与目录](https://www.wiley.com/en-us/The+Art+of+Computer+Systems+Performance+Analysis%3A+Techniques+for+Experimental+Design%2C+Measurement%2C+Simulation%2C+and+Modeling-p-9780471503361)。
 
-**[6](part7/ch27_benchmarking_capacity.md#ref-27-6)** Kleppmann M (2017) Designing Data-Intensive Applications. O'Reilly Media.
+**[6](part7/ch27_benchmarking_capacity.md#ref-27-6)** Python Software Foundation (n.d.) [Time access and conversions](https://docs.python.org/3.11/library/time.html#time.monotonic). Python 3.11 documentation.
 
-**[7](part7/ch27_benchmarking_capacity.md#ref-27-7)** Kreps J (2014) Questioning the Lambda Architecture. O'Reilly Radar. https://www.oreilly.com/radar/questioning-the-lambda-architecture/.
+**[7](part7/ch27_benchmarking_capacity.md#ref-27-7)** OpenTelemetry (n.d.) [Metrics Data Model](https://opentelemetry.io/docs/specs/otel/metrics/data-model/). Sums and aggregation temporality.
 
 **[8](part7/ch27_benchmarking_capacity.md#ref-27-8)** Little J D C (1961) A Proof for the Queuing Formula L = λW. Operations Research 9(3):383–387. https://doi.org/10.1287/opre.9.3.383.
 
@@ -612,7 +612,7 @@
 
 [返回本章](part7/ch28_reliability_failure.md)。
 
-**[1](part7/ch28_reliability_failure.md#ref-28-1)** Basiri A, Behnam N, de Rooij R, Hochstein L, Kosewski L, Reynolds J, Rosenthal C（2016）. [Chaos Engineering](https://doi.org/10.1109/MS.2016.60). IEEE Software, 33(3):35–41.
+**[1](part7/ch28_reliability_failure.md#ref-28-1)** Basiri A, Behnam N, de Rooij R, Hochstein L, Kosewski L, Reynolds J, Rosenthal C (2016) Chaos Engineering. IEEE Software 33(3):35–41. <https://doi.org/10.1109/MS.2016.60>. [作者公开稿](https://arxiv.org/abs/1702.05843)。
 
 **[2](part7/ch28_reliability_failure.md#ref-28-2)** Ulrich M（2016）. [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/). Site Reliability Engineering, Chapter 22.
 
@@ -664,7 +664,7 @@
 
 **[1](part7/ch30_production_governance.md#ref-30-1)** Jones C, Wilkes J, Murphy N, Smith C（2016）. [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/). Site Reliability Engineering, Chapter 4.
 
-**[2](part7/ch30_production_governance.md#ref-30-2)** Google（2018）. [Example Error Budget Policy](https://sre.google/workbook/error-budget-policy/). The Site Reliability Workbook, Appendix B.
+**[2](part7/ch30_production_governance.md#ref-30-2)** Beyer B, Jones C, Petoff J, Murphy N R (eds) (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media, Appendix B, Error Budgets. [在线版](https://sre.google/sre-book/example-best-practices/)。
 
 **[3](part7/ch30_production_governance.md#ref-30-3)** Kubernetes（无日期）. [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/). [2026-12-02].
 
@@ -842,7 +842,7 @@
 
 **[3](part9/ch39_deployment_continuous_delivery.md#ref-39-3)** Anthropic. *Effective harnesses for long-running agents*. Anthropic Engineering Blog, Nov 2025: [https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)（核验：2026-11-27）。长程智能体端到端独立验收与状态工件移交原则。
 
-**[4](part9/ch39_deployment_continuous_delivery.md#ref-39-4)** Humble J, Farley D. *Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation*. Addison-Wesley, 2010. 部署流水线、不可变制品与发布门禁的基础理论。
+**[4](part9/ch39_deployment_continuous_delivery.md#ref-39-4)** Humble J (n.d.) [What is Continuous Delivery?](https://continuousdelivery.com/).
 
 **[5](part9/ch39_deployment_continuous_delivery.md#ref-39-5)** Beyer B, Jones C, Petoff J, Murphy N R. *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media, 2016: [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-11-27）。发布就绪评审、事故响应运行手册与回滚恢复验证原则。
 
