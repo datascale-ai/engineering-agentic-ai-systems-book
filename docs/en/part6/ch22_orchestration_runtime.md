@@ -1,58 +1,499 @@
 # Chapter 22: Agent Orchestration and Execution Runtimes
 
-> **Writing scaffold:** This page fixes the chapter path and delivery fields. The responsible student will replace it with reviewed English prose after the Chinese manuscript is frozen.
+## Abstract
 
-| Field | Current baseline |
-| --- | --- |
-| Owner | F |
-| Target equivalent pages | 32 |
-| Part | Part 6: Runtime Engineering and Interaction Infrastructure |
-| Dependencies | Ch21 → this chapter → Ch23 |
-| Version status | en-scaffold-0.1 |
+An agent loop that works in a single demonstration can encounter fan-out, slow tools, competing quotas, cancellation, and uncertain outcomes in a multi-user service. This chapter uses an overload scenario for a two-tenant policy assistant to explain how a task graph becomes a resource-constrained execution process. It distinguishes orchestration, scheduling policy, and runtime responsibilities, then relates service demand and queueing to concurrency controls, queue limits, and deadlines. Structured concurrency, tenant isolation, cancellation propagation, and failover require separate checks for resource release, task termination, and reversal of business effects. A local asynchronous simulation of 50 tasks across two tenants illustrates trade-offs among resource bounds, completion rate, and tail latency. The chapter concludes with operational measurements and fault scenarios for verifying a runtime design.
 
-## 1. Chapter role
+## Keywords
 
-This chapter develops verifiable concepts, engineering boundaries, and reader tasks for “Agent Orchestration and Execution Runtimes”. The final manuscript should begin with a concrete failure scenario and explain the problem, method, trade-offs, evidence, and limits.
+Asynchronous runtime · Backpressure · Structured concurrency · Tenant isolation · Cancellation propagation · Failure recovery
 
-## 2. Learning outcomes
+The [task graph in Chapter 9](../part3/ch09_task_decomposition_planning.md) defines execution dependencies, and the [external action semantics in Chapter 12](../part3/ch12_action_execution.md) define business effects. The runtime implements both within resource and lifecycle constraints. This chapter develops the design, then uses a Python standard-library simulation to examine resource limits and outcomes when local scheduling interacts with tool waits.
 
-By the end of this chapter, readers should be able to:
+## 22.1 From task requests to execution load
 
-1. Explain the central concepts, inputs, outputs, and assumptions.
-2. Design a minimal solution compatible with the shared book contracts.
-3. Identify failure signals, validation evidence, and human handoff boundaries.
+### 22.1.1 Congestion under fan-out
 
-## 3. Suggested structure
+Consider a hypothetical enterprise policy assistant serving two tenants. Alpha mostly submits individual travel queries. Beta compares multiple policies in batches at month end. The engineering team replaces the synchronous loop with asynchronous calls so a slow tool will no longer block other requests. In a demonstration, a single task can consult five sources in parallel, substantially reducing its wait.
 
-1. Problem scenario and failure mode
-2. Core concepts, model, or system boundary
-3. Engineering workflow, interfaces, and trade-offs
-4. Case study, experiment, and limitations
-5. Summary, review questions, and practical exercise
+Concurrent arrivals change the result. Beta submits eight audits in succession. After planning, each issues five queries, making forty steps ready. Some wait for a legacy enterprise resource planning (ERP) interface and keep connections occupied. Alpha's short queries queue behind this work. When an employee presses Cancel, the application places the cancellation message at the back of the same queue. The interface says “Stopping” while execution continues.
 
-## 4. Figure and table placeholders
+**Fan-out changes the unit of resource demand.** Ingress monitoring sees eight requests and downstream systems see forty calls. Retrying each failed branch once can increase the attempt count further. Tasks, steps, attempts, and active calls describe different properties and need separate measures.
 
-- `Fig-22-01`: core architecture or workflow (source and license to be registered).
-- `Fig-22-02`: failure path or validation workflow.
-- `Tab-22-01`: terminology, interface, or metric comparison.
-- `Tab-22-02`: case, experiment, or acceptance matrix.
+An asynchronous coroutine can yield its thread while waiting for input or output. The connection, quota, downstream service capacity, and task state can remain occupied. Switching a blocking call to `async` reduces one local cost of waiting and leaves external capacity unchanged. If cancellation shares the congested data path, the system may also lose a timely means of reducing load.
 
-## 5. Code and experiment
+### 22.1.2 Responsibilities of orchestration, scheduling, and the runtime
 
-- Experiment card: `Exp-22-01`, including question, hypothesis, data/license, versions, control, repetitions, success criteria, and raw results.
-- Code entry point: `examples/ch22/` (to be created).
-- Reproduction command, expected output, and known limitations: pending.
+Orchestration specifies relationships among steps, such as consulting five policies before synthesizing a conclusion. Scheduling assigns resources to ready steps, such as admitting alpha's short queries first. The runtime manages the execution lifecycle, including connections, deadlines, cancellation, exceptions, state handoff, and cleanup. Each function depends on the other two and handles a different decision.
 
-## 6. Delivery checklist
+A statically valid directed acyclic graph (DAG) establishes valid dependencies and leaves the timing of resource allocation open. A tightly bounded thread pool restricts concurrent execution but has no knowledge of which business steps may be canceled, which failures can be retried, or whether a write took effect. The runtime design has to connect task semantics to resource constraints.
 
-- [ ] English prose is near the target page budget and covers all six structural blocks.
-- [ ] Figures, citations, terminology, and cross-chapter links use shared IDs.
-- [ ] Case studies, simulated results, and real measurements are clearly separated.
-- [ ] Review questions, practical exercise, and scoring guidance are complete.
+Table 22.1 distinguishes the objects involved.
 
-## References and version record
+<a id="tab-22-1"></a>
 
-The final manuscript records at least eight key sources and keeps claim, source location, applicability conditions, and verifier in `claim_sources.md`.
+**Table 22.1** Objects from business request through execution
 
-- Current version: en-scaffold-0.1
-- Last updated: 2026-09-09
+| Object | Example | Typical counts | Question |
+| --- | --- | --- | --- |
+| Task | A policy audit request | Received, accepted, completed, and rejected tasks | Did the system achieve the user's goal? |
+| Step | Look up one policy or create one ticket | Ready, waiting, and active steps | Which dependencies are satisfied and which resources are available? |
+| Attempt | First call and retry of one step | Attempts, error classes, and budget consumed | Is this a new effect or a retry of the same one? |
+| Execution resource | Connection, slot, or sandbox | Current and peak occupancy | Who holds it and when must it be released? |
+| External business effect | Ticket record, email, or payment | Committed, unknown, and compensated effects | What persists after the local task ends? |
+
+The design and experiments keep these categories separate. A task rejected for overload may have completed planning or earlier work before requesting resources for a later fan-out. Rejection metrics should identify which stage rejected the work.
+
+## 22.2 The execution lifecycle and fault boundaries
+
+### 22.2.1 From ready nodes to controlled execution
+
+A minimal executor repeatedly identifies nodes whose dependencies are satisfied, executes them, stores results, and updates successors. In serial execution, controlling the number of resources is straightforward. When several nodes are ready simultaneously, the executor also needs a policy for allocating resources.
+
+Consider a task that reads an assignment, consults five policies in parallel, and combines the results. After reading, five queries become ready. With two tool slots, two can run and three wait. As a query completes, the scheduler releases its slot and selects the next ready node. The join step waits until all five predecessors reach the specified completion state. If one source fails, the task contract determines whether the system may combine the remaining four. A free slot does not authorize skipping a dependency.
+
+Three states follow from this distinction. Nodes with unmet dependencies are ineligible for scheduling. Ready nodes without resources wait for scheduling. Nodes with resources enter execution. Recording all three as pending obscures dependency delay, queue time, and service time, and makes it harder to locate where cancellation occurred.
+
+The executor also needs a control path that can change the lifecycle. On user cancellation, a deadline, or service shutdown, it should stop issuing new work and handle waiting and running nodes. If cancellation queues behind the five queries, heavier load delays stopping precisely when the control path is most needed. Reserve a separate queue or scheduling opportunity for the control plane, with model and tool calls on the data plane.
+
+Figure 22.1 shows the responsibilities and interfaces of the orchestrator, scheduler, execution domain, and control plane.
+
+![The orchestrator tracks dependencies, the scheduler allocates resources, the execution domain manages calls, and a control path carries cancellation. Durable state supports recovery.](../../images/ch22/fig-22-01-runtime-fault-domains-sample-en.svg)
+
+<a id="fig-22-1"></a>
+
+**Fig. 22.1** Runtime components and control paths. The orchestrator tracks dependencies, the scheduler allocates resources, the execution domain manages calls, and the control plane carries cancellation and administrative events. Persistence and cross-worker takeover require additional recovery design
+
+Choose the isolation shown in Fig. 22.1 according to the required fault tolerance. If both queues share an event loop, a long synchronous operation can block both. To tolerate an unresponsive execution process, move supervision to an independent process that can terminate workers and query state. A component diagram assigns responsibilities. Deployment determines which common failures those components can withstand.
+
+### 22.2.2 Adapters and resource ownership
+
+Model and tool adapters translate external protocol outcomes into internal results such as success, explicit denial, rate limiting, timeout, or unknown outcome. Turning every exception into an empty string leaves the scheduler without the information needed to decide whether to retry or reconcile state. The adapter should declare connection lifetime, call timeouts, and which operations can have external effects.
+
+Assign resource lifetimes to explicit owners. Request-scoped objects should be released when the request ends. The service should own its shared pools. Write receipts should remain available until outcome reconciliation is complete. A single task object that owns all three can close shared connections or erase recovery evidence on cancellation. Clear ownership limits cleanup to the resources that belong to the relevant scope.
+
+For a shared tool adapter, the service creates the pool at startup and registers its shutdown callback. Tasks borrow connections and return them when done. On shutdown the service stops accepting new work, waits for or cancels existing calls, and then closes the pool. If a callback fails, allow other cleanup steps to run and aggregate exceptions.
+
+A service registry can register, look up, and replace adapters. Removing an entry leaves open the question of what to do with connections still in use. The registry describes access to an object. The ownership protocol decides when it may be closed.
+
+### 22.2.3 Scheduling, resource, and business invariants
+
+A cancellable runtime should satisfy three observable invariants. A new step may start only if its dependencies have been met and the task is still active. Every acquired resource has a release path. Task termination must preserve records of effects that occurred or whose outcomes are unknown.
+
+Each invariant needs distinct evidence. Step start times show whether dispatch continued after termination. Acquisition and release records reveal leaks. Stable operation IDs and external lookups establish business effects. A locally canceled task should retain links to pending remote outcomes so later handling can verify them.
+
+## 22.3 Deriving concurrency limits, queue sizes, and budgets
+
+### 22.3.1 Service demand and capacity
+
+First define the resource boundary. Consider execution slots for one tool. A call holds a slot until it receives a response or finishes local cleanup. Let $\lambda_{\mathrm{task}}$ be the task arrival rate into this workload and $M$ the number of attempts using this tool per task, including retries. If attempt $j$ occupies a slot for $S_j$, total service demand per task is $D_{\mathrm{task}}=\sum_{j=1}^{M}S_j$. For $C$ equivalent slots, estimate the mean utilization as follows.
+
+$$
+\rho=\frac{\lambda_{\mathrm{task}}\,\mathbb E[D_{\mathrm{task}}]}{C}
+\approx\frac{\lambda_{\mathrm{task}}\,\mathbb E[M]\,\mathbb E[S]}{C}.
+\tag{22.1}
+$$
+
+The approximation factors demand into a representative mean attempt count and a representative service time. If slower tasks retry more often and the factorization is unreliable, estimate total demand directly. Tasks per second multiplied by slot-seconds per task yields mean demand in slots. Dividing by available slots gives dimensionless $\rho$. This estimates mean load and provides no tail latency prediction.
+
+**Example 22.1. Capacity under fan-out and retries.** At 2 tasks per second, an average of 3 attempts per task occupying a slot for 0.2 s each needs about 1.2 slots. With 2 slots, $\rho\approx0.6$. At 8 attempts per task, the requirement rises to 3.2 slots and $\rho\approx1.6$. If the system continues to admit work at the same rate without drops or degradation and the service rate is unchanged, backlog grows. The ingress task rate has stayed the same while average service demand has exceeded capacity.
+
+Even $\rho<1$ cannot guarantee a service deadline. Bursts, long-tailed service times, resource contention, and correlated retries can produce large tail delays. Measure service times and quotas separately for models, read interfaces, and write interfaces. One concurrency limit rarely represents all these constraints.
+
+Little's law relates the mean number of requests, effective arrival rate, and time in a stable system [3](#ref-22-3).
+
+$$
+L=\lambda_{\mathrm{eff}}W.
+\tag{22.2}
+$$
+
+If the boundary includes queueing and service, $L$ is the mean number of requests within that boundary and $W$ the mean total time there. For only the waiting queue, use its mean size and waiting time. Where the system rejects requests, $\lambda_{\mathrm{eff}}$ must correspond to the requests crossing the measured boundary. Total ingress rate and mean time among completed requests may describe different populations. A growing backlog also invalidates a steady-state capacity argument.
+
+Concurrency and rate represent independent limits. The second case in Example 22.1 requires 16 calls per second. With a downstream quota of 10 per second, even ten local slots cannot sustain all of that demand. Concurrency limits simultaneous occupancy. Rate limits bound calls issued per window. Tokens, bytes, and money can impose additional budgets.
+
+### 22.3.2 Queueing, backpressure, and admission
+
+A bounded queue absorbs brief bursts. When the service rate stays below the arrival rate, the designer must still choose among rejection, delay, degradation, rate limiting, and capacity expansion. Unbounded waiting postpones that decision until user timeouts or memory exhaustion.
+
+Choose queue capacity alongside deadlines. In a simplified workload with similar service times, 12 steps ahead, 3 slots, and a mean service time of 0.2 s imply a rough wait of `12×0.2/3=0.8` s. Bursts and slow steps can alter it, and it gives no 95th-percentile (P95) guarantee. If only 0.3 s remain, admission may be futile even with space in the queue.
+
+Backpressure conveys a downstream limit to producers. A bounded queue can make a producer wait for space. If ingress can create unlimited producers waiting to enqueue, backlog moves outside the queue. An admission policy needs joint limits on ingress, queued work, and work in progress, with an explicit stage for rejection.
+
+**Example 22.2. How a larger queue changes completions.** Six tasks J1–J6 arrive at 0 ms. Each occupies one tool slot for 100 ms. There are two equivalent slots, served in arrival order with task IDs breaking ties, no preemption or retries, and negligible scheduling overhead. The scheduler fills idle slots first, allows two more tasks to wait, and immediately rejects requests beyond that limit.
+
+J1 and J2 run during 0–100 ms, and J3 and J4 during 100–200 ms. J5 and J6 are rejected at ingress. Four complete, two are rejected, and the peak queue depth is two. With four waiting positions, all six are admitted and the last pair runs during 200–300 ms. The queue increases the number that can wait, while the service rate remains two completions per 100 ms.
+
+With a deadline of 250 ms from arrival, the last two admitted requests still miss it. Under these simplified conditions the system can reject tasks whose predicted completion exceeds the deadline or send them to a background job. A real prediction needs a margin for variability. Queue space and time to completion are separate admission criteria.
+
+Retries also change the arrival process. Suppose attempts independently encounter retryable failure with probability $p$, and at most $r$ retries are allowed. The expected number of attempts is
+
+$$
+\mathbb E[A]=1+p+\cdots+p^r
+=\frac{1-p^{r+1}}{1-p},\qquad 0\leq p<1.
+\tag{22.3}
+$$
+
+For $p=0.2$ and at most two retries, the mean is 1.24. If overload increases $p$ to 0.8, the mean rises to 2.44. Failures during actual overload are often correlated, so Eq. (22.3) illustrates the scale rather than establishing a prediction. Exponential backoff and jitter spread attempts over time. Caps on attempts, deadlines, and idempotent write semantics still matter to prevent overload from amplifying itself.
+
+Table 22.2 describes several responses to queue overload.
+
+<a id="tab-22-2"></a>
+
+**Table 22.2** Responses to queue overload
+
+| Policy | When it fits | Related behavior to specify | Risk to check |
+| --- | --- | --- | --- |
+| Reject immediately | Interactive workload with upstream coordination of retries | Explicit errors, suggested retry time, and idempotency | Synchronized retries create another burst |
+| Wait with a deadline | Brief burst and a caller that can tolerate delay | Waiting deadline and cancellation while queued | Unbounded buildup of waiting requests |
+| Defer as a background job | Large batches suitable for asynchronous delivery | Job ID, status query, and durable storage | Users infer the job has already finished |
+| Degrade or reduce work | The business allows partial sources or lower precision | Disclose omissions and changes in quality | Omit required evidence without informing the user |
+
+Distinguish required dependencies from optional enrichment. If two of five searches provide background only, a tight budget may justify omitting them. If all five correspond to required legal jurisdictions, a full queue does not justify reporting the task complete without them. The scheduler needs these semantics from the task design.
+
+### 22.3.3 Bounded workers and structured concurrency
+
+A semaphore around tool calls can bound active calls while tens of thousands of coroutines wait. Connections remain bounded while coroutines, request bodies, and context can consume increasing memory. A stronger local design uses finitely many workers and a bounded queue. The producer waits or rejects work when the queue is full, and all child tasks belong to a scope that can shut down as a unit.
+
+Structured concurrency nests child lifetimes inside a parent scope. Normal exit waits for children. An error that requires stopping cancels sibling tasks and waits for cleanup. Python 3.11's `asyncio.TaskGroup` implements this structure [4](#ref-22-4) [5](#ref-22-5). Application code still decides which business failures should stop execution and how to handle already committed remote effects. A local failure that permits continuation should be represented explicitly as a business result.
+
+Listing 22.1 implements a self-contained bounded worker pool. `Queue(maxsize=3)` bounds waiting items, two workers bound concurrent execution, and a full queue applies backpressure to the producer. The example illustrates resource and scope relationships without multi-tenancy, persistence, deadlines, or write semantics.
+
+```python
+import asyncio
+
+async def bounded_map(items, operation):
+    queue = asyncio.Queue(maxsize=3)
+    results = []
+    stop = object()
+
+    async def consume():
+        while True:
+            item = await queue.get()
+            try:
+                if item is stop:
+                    return
+                results.append(await operation(item))
+            finally:
+                queue.task_done()
+
+    async with asyncio.TaskGroup() as group:
+        for _ in range(2):
+            group.create_task(consume())
+        for item in items:
+            await queue.put(item)
+        for _ in range(2):
+            await queue.put(stop)
+    return results
+
+async def demonstrate():
+    active = 0
+    peak = 0
+
+    async def work(value):
+        nonlocal active, peak
+        active += 1
+        peak = max(peak, active)
+        try:
+            await asyncio.sleep(0.001)
+            if value < 0:
+                raise ValueError("injected failure")
+            return value * value
+        finally:
+            active -= 1
+
+    values = await bounded_map(range(6), work)
+    assert sorted(values) == [0, 1, 4, 9, 16, 25]
+    assert peak <= 2 and active == 0
+
+    failed = False
+    try:
+        await bounded_map([1, -1, 2, 3, 4], work)
+    except* ValueError:
+        failed = True
+    assert failed and active == 0
+
+if __name__ == "__main__":
+    asyncio.run(demonstrate())
+```
+
+*Listing 22.1 A bounded queue, two workers, and cleanup after failure. Requires Python 3.11 or later. Results arrive in completion order, so the assertion sorts them.*
+
+Three waits explain the bounds. While the producer is blocked on `queue.put()`, it creates no new consumers. Consumers waiting at `queue.get()` hold no tool execution slots. At most two consumers can enter `operation()` concurrently. If a consumer raises an unhandled exception other than cancellation, `TaskGroup` cancels remaining tasks and waits for them to exit before propagating the corresponding exception. `CancelledError` does not trigger the same sibling-failure handling. The `finally` block releases local resource accounting, but exit still depends on coroutines responding to cancellation. Synchronous blocking or code that suppresses cancellation can delay the entire scope.
+
+Bounded workers do not establish a total memory bound. `results` grows with completions, and `items` can already be a large list. A streaming memory bound needs lazy input and a bounded output channel. Worker counts bound parallel work. Input, queue, and output storage determine the overall memory requirement.
+
+The negative-value test checks that the parent scope exits after a failure and releases resources acquired inside `work()`. It does not show that unstarted work persists or that each input runs once. A durable job system needs those semantics separately. Parent cancellation also requires a separate test. Cancel while work is queued, executing, or being collected, then check child exit, resource release, and propagation of cancellation. A negative argument triggers a different path.
+
+### 22.3.4 Propagating deadlines and budgets
+
+Within a common monotonic clock domain, a task ending at deadline $D$ with current time $t$ has $\max(0,D-t)$ time left for all later steps. Monotonic readings on separate hosts cannot be directly subtracted. Pass the remaining budget or use an explicit clock conversion protocol, accounting for transmission time. That budget covers queueing, connection acquisition, calls, retries, and result processing. If every retry receives the full original allowance, locally valid timeouts can still exceed the user's overall deadline.
+
+Suppose 600 ms remain and 100 ms are reserved for verification and cleanup. The next tool call and its queue wait share at most 500 ms. After 200 ms of queueing, the call has 300 ms. If it consumes those 300 ms, the controller should reconcile the outcome or stop. A retry is eligible only when time remains and the error class permits one.
+
+Cost and call counts can propagate the same way. Reserve a budget before starting a branch and settle it against realized usage. Coordinate reservations across branches so each cannot claim the entire remainder. Billing after remote cancellation depends on the service protocol. The ledger should record the actual charge rather than inferring it from local status.
+
+While awaiting human approval, save the task and release its execution slot. On resumption, recheck remaining time, current data, and authorization. This separates lengthy business waits from scarce compute resources and gives recovery a defined point of entry.
+
+## 22.4 Tenant isolation, cancellation, and recovery
+
+### 22.4.1 Resource allocation and fairness across tenants
+
+A global limit protects shared capacity. A per-tenant limit prevents one tenant from monopolizing it. Both limits must account for queued work as well as running tasks. A semaphore per tenant alone leaves a scheduling problem. If tasks acquire a global slot before waiting for a tenant slot, a tenant already at its limit can tie up global capacity while its tasks sit idle. Inconsistent acquisition orders across resources can also lead to deadlock.
+
+Within a single process, the runtime can impose a common acquisition order and ensure that every cancellation path releases the first permit once acquired. A scheduler can avoid holding one resource while waiting for another by checking the full set of required resources before allocating any of them. For tasks that use several tools, separate limits per downstream service can keep a slow enterprise resource planning (ERP) call from tying up unrelated model capacity.
+
+Static limits leave open the question of weighted fairness. When tenant alpha is idle, can beta borrow its reserved capacity? Should an expensive task count as much as a short query? Choosing among round-robin scheduling, weighted queues, and separate pools requires comparing demand served, resource consumption, and waiting time in light of business priorities.
+
+Jain's index summarizes how evenly a nonnegative quantity is distributed [1](#ref-22-1). For $n$ tenants, let $x_i$ be the service delivered to tenant $i$, measured in the same units over the same time window. For a nonzero denominator,
+
+$$
+J(x_1,\ldots,x_n)=\frac{\left(\sum_{i=1}^{n}x_i\right)^2}
+{n\sum_{i=1}^{n}x_i^2},\qquad \frac1n\leq J\leq1.
+\tag{22.4}
+$$
+
+Suppose two tenants receive 30 and 10 slot-seconds of execution time. Then $J=0.8$. If the agreed service weights are 3:1, dividing each allocation by its weight gives 10 and 10, and the index becomes 1. Whether the allocation is fair depends on the objective specified in advance. Even an index close to 1 says little about service quality unless the report identifies what went into the calculation, such as throughput, execution time, or the fraction of demand served.
+
+Tenants can experience similar latencies while receiving inadequate service. Both may be slow, or the system may reject most of one tenant's tasks. Comparing tail latency only among completed tasks can then give an impression of parity. An evaluation should report demand, completions, rejection rates, and latency distributions together for each tenant. Section 22.5 illustrates this point using results from a single simulation.
+
+### 22.4.2 Cancellation propagation and resource cleanup
+
+Cancellation takes time. Let $t_0$ be the instant the user requests cancellation, $t_1$ the instant the runtime receives the signal, $t_2$ the point at which it stops initiating new actions, and $t_3$ the completion of local cleanup. With all four timestamps in the same clock domain, the elapsed time decomposes as follows.
+
+$$
+T_{\mathrm{cancel}}=t_3-t_0
+=(t_1-t_0)+(t_2-t_1)+(t_3-t_2).
+\tag{22.5}
+$$
+
+The three intervals measure signal propagation, the time to stop launching actions, and cleanup of work already in progress. Across processes, the clocks must be comparable or each interval must be measured separately. A timer that starts when the cancellation token is set omits earlier transmission and queueing delays. A remote transaction may continue after the client disconnects, so reaching $t_3$ locally establishes nothing about reversal of the remote effect.
+
+Cancellation should remove a queued task from consideration for dispatch. Otherwise it may acquire resources later and start running. For a running task, the runtime must wake or interrupt blocked calls and allow cleanup to run. Setting an `Event` does not automatically interrupt another coroutine blocked on `Semaphore.acquire()` or a network read. The implementation can wait for either the cancellation event or the resource, cancel the corresponding task, or use a cancellable queue. Each design needs to account for the interval in which the task holds a tenant permit but has yet to acquire a global permit.
+
+Suppose task A occupies the only global slot. Task B holds a tenant permit and is waiting for that slot when a cancellation request arrives for B. The runtime should withdraw B's pending request for the global slot and release its tenant permit in a `finally` block. B has yet to issue a tool request, so there is no tool call to clean up. When A releases the slot, the scheduler should assign it to another eligible waiter.
+
+If the runtime merely sets a flag, B may remain blocked until A finishes. If B then issues a call immediately, it initiates a new action after cancellation. If it checks the flag and raises an exception but fails to release the tenant permit, subsequent requests from that tenant may remain blocked. A test must inspect both the call log and the availability of the permit for reuse to catch both failures. This intermediate state also explains the need for a consistent acquisition order and an explicit assignment of cleanup responsibilities.
+
+An out-of-band control channel reduces the risk that ordinary work will delay the signal. Cleanup can still take time because of synchronous blocking, the cancellation behavior of third-party libraries, or the cleanup operations themselves. If the cleanup deadline expires, the runtime can isolate the worker process or close the connection and record unconfirmed effects as unknown. A client disconnect supplies no evidence that the remote transaction rolled back.
+
+### 22.4.3 Cancellation and external effects
+
+Suppose a service receives a request to create a ticket and commits the transaction, but the reply is lost. The user then cancels. From the client's perspective, the outcome remains unknown. The runtime should stop subsequent steps and flag the operation for verification. Recovery should query the service using the original stable operation ID. If the record exists, the system should report that the ticket was created and apply the business rules for compensation or human intervention.
+
+Table 22.3 relates the timing of cancellation to what the system can establish about the operation.
+
+<a id="tab-22-3"></a>
+
+**Table 22.3** What the system knows when cancellation arrives
+
+| Point of cancellation | Known facts | Next action | Claim or action to avoid |
+| --- | --- | --- | --- |
+| Before the write request leaves the client | No remote call was made for this operation | Withdraw the pending action and release resources | Claiming a rollback occurred |
+| After dispatch, with the result unknown | The write may have committed | Retain the operation ID and query the outcome | “The timeout proves the write failed” |
+| After receipt of commit evidence | The effect has occurred | Stop new actions and compensate or hand off according to policy | “Cancellation automatically reverses all effects” |
+| After compensation also fails | Both the original effect and compensation status require verification | Escalate to a human with a traceable case record | Simply marking the operation as never executed |
+
+The business contract defines these semantics. The runtime should retain the facts the contract requires and invoke the appropriate interfaces. [Chapter 12](../part3/ch12_action_execution.md) covers idempotency, compensation, and write outcomes. [Chapter 23](ch23_sessions_events_state.md) addresses events and recovery points. The runtime connects these mechanisms to the execution lifecycle.
+
+### 22.4.4 Leases, execution generations, and recovery
+
+A lease lets a scheduler reassign a task after losing contact with a worker. A crash, a network partition, and a long process pause can all look alike to the scheduler. The original worker may still be running. If W2 takes over when the lease expires and W1 subsequently resumes, both may believe they have authority to execute the step.
+
+One common safeguard assigns a monotonically increasing *fencing token* at each takeover. The protected storage system or resource service checks the token and rejects requests from older generations. Suppose W1 holds generation 7 and W2 receives generation 8 at takeover. Once the service has accepted 8, it rejects 7. The distinction between granting the lease and recording the token at the resource is critical. During the intervening interval, the resource may still accept an old request. The incoming worker must therefore reconcile effects that may already have occurred.
+
+Tokens must be comparable within the scope of the protected resource or execution authority. Keeping a number in worker memory provides no protection unless the resource checks it. Business operations still need distinct idempotency keys so that the service can distinguish a retry of the same operation from a new action.
+
+```text
+T0  W1 acquires authority to run the step (generation 7).
+T1  Contact with W1 is lost. The outcome of an external write is unknown.
+T2  The coordinator verifies lease expiry and grants generation 8 to W2.
+T3  The resource records generation 8. W2 looks up the operation ID
+    before deciding whether to reuse the result or retry.
+T4  W1 resumes and sends a write with generation 7. The resource
+    rejects it because it has already recorded generation 8.
+```
+
+A paused leaseholder can resume after expiry and issue a late write [2](#ref-22-2). If the external application programming interface (API) supports neither fencing nor stable idempotency keys, a local lease alone cannot prevent duplicate effects. A controlled proxy, an operation ledger, or manual reconciliation can reduce the risk. The design must state the limits of each safeguard. Raising an exception, waiting, and retrying within a single process exercises the exception handler. It cannot reproduce contention between two workers that both believe they hold the lease.
+
+Figure 22.2 places dependency scheduling for a directed acyclic graph (DAG), takeover, and cancellation on a common timeline. The takeover protocol requires the resource to reject stale generations.
+
+![Ready nodes enter a bounded queue. A new worker takes over under a new generation. Cancellation stops further dispatch and triggers local cleanup. Remote effects require separate verification.](../../images/ch22/fig-22-02-dag-queue-worker-timeline-sample-en.svg)
+
+<a id="fig-22-2"></a>
+
+**Fig. 22.2** Design sequence for DAG scheduling, takeover, and cancellation. The timeline illustrates the intended protocol. Cross-worker takeover requires an authoritative lease, resource-side fencing, and outcome reconciliation. The local simulation implements neither cross-host heartbeats nor fencing
+
+## 22.5 Comparison of resource bounds and task service levels
+
+### 22.5.1 Experimental questions and design
+
+Runtime design often seeks lower latency, higher throughput, and reduced resource occupancy. These goals can conflict at fixed capacity. We use a two-tenant asynchronous workload to ask whether concurrency and queue limits actually bound active resources, and how completion, cancellation, and rejection change together once the limits are imposed. The experiment simulates tool service times using the standard library and contacts no real model, ERP service, or database. It examines local scheduling.
+
+Each tenant submits 25 of the 50 tasks. Alpha has 17 regular tasks, 4 whose first write attempt raises an exception, and 4 canceled tasks. Beta has 12 regular tasks, 8 with five-way fan-out, and 5 that use slow tools. The task graphs, scheduled arrivals, and service time parameters are fixed. Actual coroutine interleavings depend on the event loop and host load, so runtimes, rejection counts, and activity peaks may differ across runs.
+
+The three policies share the workload fixture. The serial policy uses one execution slot. The unbounded policy applies no concurrency semaphore. The bounded policy imposes global and per-tenant limits on active and queued steps and enables the cancellation control channel option. Concurrent changes to execution, queueing, and control make this a comparison of policy bundles. Isolating the cause of a latency difference would require holding the other settings fixed.
+
+Table 22.4 gives the parameters of the local asynchronous simulation.
+
+<a id="tab-22-4"></a>
+
+**Table 22.4** Policy settings in the local asynchronous simulation
+
+| Setting | Serial | Unbounded | Bounded |
+| --- | --- | --- | --- |
+| Global active step limit | 1 | No semaphore limit | 6 |
+| Active step limit per tenant | No separate limit | No separate limit | 3 |
+| Global queue limit | No rejection threshold | No rejection threshold | 40 |
+| Queue limit per tenant | No rejection threshold | No rejection threshold | 18 for each tenant |
+| Cancellation control channel option | Off | Off | On |
+
+Explicit implementation parameters drive the experiment. The accompanying `runtime_config.yaml` illustrates a declarative configuration. The simulator does not load it, and deployment settings that have yet to be implemented do not apply to this run. Table 22.4 reflects the actual invocation. Arrivals follow a fixed schedule. Overload checks apply to ready steps, so a parent task can execute some predecessors before being rejected at a later fan-out. Its executed steps and simulated effects remain in the records.
+
+### 22.5.2 Results and the trade-off between resource use and rejection
+
+Table 22.5 reports measurements from one run. Throughput divides completed tasks by the makespan for that policy. Latency percentiles include completed tasks only. Section 22.5.3 defines the interval for cancellation. Resources are measured as active steps and simulated adapter handles, independent of the number of operating system processes.
+
+Percentiles use linear interpolation between sorted observations at zero-based position $(n-1)p$, for $n$ observations and $p=0.95$ for P95. The policies complete 46, 46, and 37 tasks, respectively, and each has 4 cancellation observations. Cancellation P95 is determined largely by the two largest observations and describes this run only. It cannot establish a production tail latency or a service-level commitment.
+
+<a id="tab-22-5"></a>
+
+**Table 22.5** Local asynchronous simulation measurements for 50 tasks
+
+| Metric | Serial | Unbounded concurrency | Bounded concurrency |
+| --- | ---: | ---: | ---: |
+| Completed / canceled / rejected for overload | 46 / 4 / 0 | 46 / 4 / 0 | 37 / 4 / 9 |
+| Simulated retries after exception | 4 | 4 | 4 |
+| Simulated committed effects retained among canceled tasks | 2 | 4 | 2 |
+| Makespan (ms) | 3,611.45 | 213.83 | 418.34 |
+| Effective throughput (tasks/s) | 12.74 | 215.12 | 88.44 |
+| Completed-task latency P50 / P95 / P99 (ms) | 2,358.67 / 3,507.13 / 3,513.55 | 37.61 / 94.89 / 96.57 | 203.09 / 328.45 / 336.85 |
+| Peak active steps / peak adapter handles | 1 / 1 | 27 / 27 | 6 / 6 |
+| Peak queue depth | 49 | 1 | 32 observed, below the global limit of 40 |
+| Token set to task exit P95 (ms) | 296.32 | 8.62 | 27.34 |
+| Tenant alpha completed / rejected for overload | 21 / 0 | 21 / 0 | 21 / 0 |
+| Tenant beta completed / rejected for overload | 25 / 0 | 25 / 0 | 16 / 9 |
+| Active handles remaining at shutdown | 0 | 0 | 0 |
+
+The bounded policy limited peak active steps and handles to 6, compared with 27 for the unbounded policy. This shows that the concurrency bound took effect in the simulation. The experiment does not establish that a real service would fail at 27 concurrent calls. Without real downstream rate limits or contention, the unbounded policy was faster under the simulated service times. Production selection needs evidence under operating constraints.
+
+Consider the resource savings alongside all task outcomes. Serial and unbounded policies each completed 46/50, or 92%, with 4 cancellations. The bounded policy completed 37/50, or 74%, canceled 4, and rejected 9, or 18%. The bounded policy's P95 of 328.45 ms applies to a smaller set of completed tasks than the serial P95 of 3,507.13 ms. Their ratio cannot show end-to-end speedup at the same service level. Rejection can be clearer to a user than a timeout and still leaves a request unfulfilled.
+
+The breakdown by tenant adds detail. Under the bounded policy, alpha completed 21/25 and had 0/25 rejections. Beta completed 16/25 and had 9/25 rejections. Beta's fan-out increased step-level queue pressure and it incurred more rejections. Even similar tail latencies for completed tasks would leave a large difference in service received. To test isolation, hold alpha's task distribution and arrival rate fixed, then increase beta's load and measure whether alpha still meets completion and tail latency targets.
+
+Resource bounds expose overload through explicit states. Appropriate limits still depend on deadlines, rejection costs, and downstream capacity. When a limit changes, compare the full outcome distribution to see which tasks bear the cost.
+
+### 22.5.3 Interpreting cancellation and recovery within the measured scope
+
+Equation (22.5) gives the full cancellation interval. This experiment measures from setting the cancellation token to task exit. Policies with the control channel option off include a simulated wait before the token is set. Table 22.5 shows exit response after that point. Measuring the delay perceived by the user requires recording when the cancellation was issued and when the runtime received it.
+
+The location of a wait explains some of the delay. The current path checks cancellation as steps advance. Changing the flag does not wake a coroutine waiting for a semaphore. In the bounded run, active work and resource waits both affected exit time. The case of task B in Sect. 22.4.2 shows what to improve. Make the wait itself cancellable and verify that the exit path returns permits already acquired.
+
+Recovery here covers exception handling in one process and an in-memory effect ledger. The fault fixture makes the first write step throw before commit. The runtime waits briefly and retries in the same process, retaining committed effects under stable keys. The experiment does not wait a full lease interval or transfer a task to another process. Process loss, takeover, and resource-side fencing need a separate fault environment. Use the results to check local cleanup, retries, and effect records. Apply the execution authority conditions in Sect. 22.4.4 when designing distributed recovery.
+
+This fixed workload with simulated tool service times changes several policies together and reveals associations between resource limits and outcomes. A follow-up can hold cancellation fixed and vary queue capacity, then hold scheduling parameters fixed and vary cancellation propagation. A study of real downstream capacity should introduce server rate limits and resource contention and report completions, rejections, timeouts, and latency distributions across repeated runs.
+
+### 22.5.4 Checking results and designing subsequent comparisons
+
+Checking saved records establishes whether a table was computed from observations as stated. Rerunning the workload tests whether the mechanism holds under new interleavings. A check should inspect per-task outcomes, events, and aggregate metrics. Verify that task counts reconcile, peak steps satisfy the limit, and handles return to zero before examining time and tenant distributions.
+
+A rerun introduces different timings and event orderings. Exact agreement to every decimal place is an inappropriate reproduction criterion. When service times, arrival patterns, or cancellation points change, retain the configuration and apply the same measurement definitions to subsequent comparisons.
+
+### 22.5.5 Availability of materials and limits to reproduction
+
+The companion repository includes the simulator, individual outcomes, event stream, and summary metrics for the 50 tasks. These support checking counts, percentiles, and throughput in Table 22.5. The table records one local run. Host load and coroutine interleaving can affect times and rejection counts on a rerun, so these observations provide no performance guarantee. The listing in Sect. 22.3.3 illustrates a local concurrency mechanism. The full simulator and a separate distributed fault test are needed to investigate behavior beyond that mechanism.
+
+## 22.6 Applying runtime design to deployed services
+
+### 22.6.1 Selecting an implementation by task lifetime and recovery needs
+
+Two decisions guide runtime selection. Can the task be recomputed after the process exits? Can existing business effects be independently verified? A short read-only query can typically start with a single event loop, a bounded worker pool, and deadlines. A process that waits hours for approval needs durable progress independent of compute resources.
+
+Table 22.6 describes candidate implementation patterns.
+
+<a id="tab-22-6"></a>
+
+**Table 22.6** Runtime implementation patterns and their conditions
+
+| Pattern | Suitable workload | Mechanisms and costs to specify |
+| --- | --- | --- |
+| In-process event loop and bounded workers | Short I/O tasks that can be recomputed after failure | Ingress and queue limits and cancellation cleanup. Process exit loses progress that has not been persisted |
+| Durable queue with workers | Asynchronous jobs with queryable status | Acknowledgment, redelivery, deduplication, and result storage. The application coordinates step state |
+| Durable workflow or explicit state machine | Multi-step processes with long waits and checkpoint recovery | State transitions, timers, correlation of external events, and versioning of workflow definitions |
+| Execution coordinated across workers | Large fan-out or recovery across hosts | Sharding, execution authority, leases, and rejection of obsolete generations. Coordination and network failures become possible |
+| Separate process or sandbox | User code, blocking libraries, or tools that must be forcibly stopped | Resource quotas, process cleanup, and reconciliation across boundaries. Isolation and communication add cost |
+
+Patterns can be combined. A durable workflow may advance business state, dispatch a step into a sandbox, and use an in-process pool for short calls inside the step. At every layer, specify what is retained, when completion is acknowledged, and who retries after a failure. A queue can redeliver a message if the handler finished but its acknowledgment was lost. External effects need stable business IDs and reconciliation. The messaging layer cannot infer whether a repeated request represents the same business action.
+
+A long-running task may outlive its workflow definition. A new version could deploy while an approval is pending. On resumption, recover the original workflow and schema versions and decide whether to continue as defined, migrate explicitly, or hand off. Executing old state with new code can skip conditions left open under the previous definition. Persistence includes a contract for interpreting earlier state in later software.
+
+Scaling across hosts requires both capacity and coordination. Additional workers help with parallel work, while shared databases, model quotas, and downstream rate limits may remain bottlenecks. A local semaphore constrains one worker's calls. Shared quotas require centralized admission, allocated shares, or another coordination mechanism and a policy for new requests when coordination fails. [Chapter 27](../part7/ch27_benchmarking_capacity.md) discusses capacity and [Chapter 30](../part7/ch30_production_governance.md) discusses deployment and operations.
+
+Isolation follows the faults to be tolerated. Short, trusted network calls can share an event loop. Tools that can block synchronously or run untrusted code need a separate execution domain. A host can reclaim resources after terminating a process, while the system still has to verify remote effects. Choose according to task lifetime, recovery commitments, external interfaces, and operating costs.
+
+### 22.6.2 Deriving verification scenarios from service objectives
+
+The service introduced at the start has three objectives. It must bound downstream demand, keep short queries available, and let users stop unnecessary work. Separate experiments can examine these objectives so one aggregate performance table does not carry the full argument.
+
+Table 22.7 links objectives to mechanisms, faults, and observables.
+
+<a id="tab-22-7"></a>
+
+**Table 22.7** Service objectives, mechanisms, and verification inputs
+
+| Service objective | Mechanism | Input or fault | Main measurements |
+| --- | --- | --- | --- |
+| Bound downstream work | Slots, rate limits, and admission control | Increase arrivals and fan-out per task | Active calls, waits, rejections, and cost |
+| Keep batch work from delaying short requests indefinitely | Tenant quotas, scheduling weights, or separate pools | Hold short query load fixed while increasing batch demand | Completion, tail latency, and resource share by tenant |
+| Stop new work and release local resources on cancellation | Cancellable waits and scoped cleanup | Cancel during queueing, permit acquisition, and tool calls | Time of last new call, permit reuse, and cleanup time |
+| Resume after restart without duplicating effects | Durable state, idempotency, and reconciliation | Lose the response after commit, then restart the executor | Operation ID, external outcome, and recovery trace |
+| Reject writes from a stale worker after takeover | Resource-side checks of execution generation | Pause an old worker, transfer authority, then resume it | Resource-side accept and reject records |
+
+If a larger queue raises both completion and timeout rates, review admission deadlines. If tenant limits leave global capacity idle while short queries wait, inspect scheduling and the permit acquisition order. Effective iteration links a change in a metric to an execution path that can be investigated and revised.
+
+### 22.6.3 Using operational signals to locate bottlenecks
+
+Separate dependency wait, admission queueing, resource acquisition, tool service, and cleanup in runtime records. End-to-end time alone cannot reveal whether delay came from a slow tool, another tenant holding resources, or an unfinished predecessor. Correlate task, step, and attempt IDs across these intervals. Log a retry as a new attempt and preserve the link to the original business operation.
+
+Table 22.8 summarizes common combinations of signals and where to investigate.
+
+<a id="tab-22-8"></a>
+
+**Table 22.8** Operational signals and diagnostic evidence
+
+| Signals | Explanation to check | Further evidence |
+| --- | --- | --- |
+| Queue grows while active slots are full | Tools have slowed, or fan-out or retries have increased demand | Arrival rate, attempt counts, per-tool service times, and rejections |
+| Queue grows while active slots remain idle | Dependencies are unmet, permits are acquired in the wrong order, or scheduling is blocked | Predecessor state, permit acquisition and release, and event-loop stalls |
+| Cancellation token is set but the task stays active | A resource wait was not interrupted, a call ignores cancellation, or cleanup is blocked | Signal propagation, last new call, and durations of cleanup phases |
+| Duplicate external records appear after a restart | Redelivery was treated as a new action, or commit was not reconciled | Stable operation ID, acknowledgments, external lookups, and retry trace |
+| Global metrics are healthy while one tenant fails frequently | Aggregation hides differences in demand, rejection, or scheduling | Demand, completions, rejections, resource shares, and latency by tenant |
+
+These signals support hypotheses to verify. Idle slots can indicate a scheduling fault or simply that every task is still waiting for a legitimate predecessor. Check correlated records before tuning. Diagnose at the layer where the failure occurs to avoid hiding slow tools with a larger queue or amplifying downstream overload with more workers.
+
+## Chapter summary
+
+The runtime turns task dependencies into execution subject to resource and lifecycle constraints. Readiness, queueing, and running reflect dependency checks, scheduling waits, and resource occupancy. Fan-out and retries drive step-level service demand, while queues and admission determine how the system handles bursts and sustained overload. Deadlines travel with the task and cover waiting, calls, and cleanup.
+
+Cancellation, recovery, and scaling involve both execution state and external effects. In-process pools, durable queues, workflows, and isolated execution domains solve different parts of the problem. State the recovery commitments and interface conditions for any combination. The controlled comparison illustrates the trade-off among peak resource use, completion, and rejection. Phase-specific records and fault scenarios let engineers verify these designs in deployed services. The next chapter examines how sessions, events, and state machines preserve lifecycle information.
+
+## References
+
+<a id="ref-22-1"></a>
+
+[1] Jain R, Chiu D-M, Hawe W R (1984) A Quantitative Measure of Fairness and Discrimination for Resource Allocation in Shared Computer Systems. DEC Research Report TR-301. Digital Equipment Corporation. [公开版本](https://arxiv.org/abs/cs/9809099)。
+
+<a id="ref-22-2"></a>
+
+[2] Kleppmann M (2017) Designing Data-Intensive Applications. O’Reilly Media, Sebastopol. ISBN 9781449373320. 另见作者对锁与隔离令牌的[专题讨论](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)。
+
+<a id="ref-22-3"></a>
+
+[3] Little J D C (1961) A Proof for the Queuing Formula: L = λW. Operations Research 9(3):383–387. <https://doi.org/10.1287/opre.9.3.383>.
+
+<a id="ref-22-4"></a>
+
+[4] Python Software Foundation (n.d.) Coroutines and Tasks. Python 3.11.18 documentation. [官方文档](https://docs.python.org/3.11/library/asyncio-task.html). Accessed 13 Dec 2026
+
+<a id="ref-22-5"></a>
+
+[5] Smith N J (2018) Notes on Structured Concurrency, or: Go Statement Considered Harmful. [作者技术文章](https://vorpus.org/blog/notes-on-structured-concurrency-or-go-statement-considered-harmful/). Accessed 13 Dec 2026

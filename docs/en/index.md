@@ -6,7 +6,7 @@ This Handbook presents a systems-engineering framework for designing, evaluating
 
 The Chinese edition's full-book architecture is available in the [Chinese overview](../index.md).
 
-> The Chinese draft covers all 39 chapters. English pages are provisional pending translation and technical review.
+> The Chinese draft covers all 39 chapters. [Chapter 1](part1/ch01_agentic_ai_overview.md), [Chapter 16](part4/ch16_retrieval_knowledge_agents.md), and [Chapter 22](part6/ch22_orchestration_runtime.md) have complete English drafts for review. The other English chapter pages are outlines.
 
 ## Reading paths
 
@@ -23,5 +23,5 @@ The Chinese edition's full-book architecture is available in the [Chinese overvi
 | Proposal outline | Parts I–VIII, Chapters 1–35 |
 | Team manuscript plan | Nine parts, 39 chapters; Part IX (Chapters 36–39) retained as an engineering-practice extension |
 | Chinese manuscript | All 39 chapters drafted and under cross-chapter review |
-| English manuscript | Batch translation and review after the Chinese text is finalized |
+| English manuscript | Three pilot chapters translated, with technical and language review pending |
 | Original proposal target | December 30, 2026, subject to editorial confirmation |
