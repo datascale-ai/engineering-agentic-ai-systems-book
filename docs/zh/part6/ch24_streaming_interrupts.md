@@ -24,9 +24,9 @@
 
 ### 24.1.2 四类增量流与可提交边界
 
-传统请求—响应服务在完整结果生成后才统一返回，中间态对外不可见。实时智能体为了压低首字延迟（time to first token，TTFT），必须将大模型解码、协议分帧、文本切句、语音合成与工具调用组织为并发流水线。Pipecat 的帧处理管线[3](#ref-24-3)与 LiveKit Agents 的级联实时架构[4](#ref-24-4)都表明，流式交互中的每一次用户打断，都需要跨越多级异步缓冲同步作废过期状态。
+传统请求—响应服务在完整结果生成后才统一返回，中间态对外不可见。实时智能体为了压低首字延迟（time to first token，TTFT），必须将大模型解码、协议分帧、文本切句、语音合成与工具调用组织为并发流水线。Pipecat 的帧处理管线[3](#ref-24-3)与 LiveKit Agents 的级联实时架构[4](#ref-24-4)提供了两种工程参照。对本章系统而言，处理打断的难点在于识别分散在各级异步缓冲中的过期数据。
 
-单条网络响应流在传输层看似连续字节，在应用层却交织着风险属性不同的四类增量载荷。以 DeepSeek-R1 与 DeepSeek-V3 的服务器推送事件（Server-Sent Events，SSE）接口[1](#ref-24-1)[2](#ref-24-2)以及 WHATWG SSE 规范[6](#ref-24-6)为参照，一条响应流往往交替推送思考增量 `reasoning_content`、正文增量 `content` 与结构化工具参数碎片 `tool_calls`，语音交互系统还会进一步派生固定时长的媒体音频块。若不区分载荷类别直接向后转发，部分到达的中间片段就会破坏执行安全性[7](#ref-24-7)。
+DeepSeek-R1 论文讨论推理过程与最终答案的生成[1](#ref-24-1)。应用能收到哪些字段，则由服务接口决定。以 DeepSeek Chat Completions 的流式响应为例，视模型和请求选项而定，增量对象可包含 `reasoning_content`、`content` 或 `tool_calls`[2](#ref-24-2)。服务器推送事件（Server-Sent Events，SSE）规定事件流的分帧与解析方式[6](#ref-24-6)，并不规定这些字段的出现顺序。语音系统还会从可播报的正文生成音频块。工具设计需要明确调用条件和参数含义[7](#ref-24-7)；本章只在参数拼接完成并通过校验和授权后才允许执行。
 
 <a id="tab-24-1"></a>
 
@@ -104,7 +104,7 @@ $$
 
 ### 24.3.1 带外控制通道与代次围栏判定
 
-与[第22章](ch22_orchestration_runtime.md)将控制面从数据面分离的原则一致，流式系统的取消指令绝对不能排在普通数据分片之后进入先入先出队列；否则缓冲越满，停止信号抵达得越晚。Pipecat 框架将流水线帧区分为普通数据帧、控制帧和高优先级系统帧[3](#ref-24-3)：用户打断时注入继承自系统帧的 `InterruptionFrame`，绕过全部先入先出队列沿上下游双向立即广播，同步取消协程并清空各级可中断缓冲，同时保留不可中断的审计记录。LiveKit Agents 则在级联的语言模型、语音合成与传输三层同步执行取消与队列清空[4](#ref-24-4)。
+打断信号若与待播音频共用一条先进先出队列，积压的音频越多，取消就越迟。Pipecat 将 `InterruptionFrame` 归入高优先级的系统帧，同一优先级内仍有处理顺序。数据帧和控制帧则在普通队列中依次处理[3](#ref-24-3)。LiveKit Agents 允许配置打断策略[4](#ref-24-4)。这些机制都不能保证各级缓冲在同一时刻清空。本章沿用[第22章](ch22_orchestration_runtime.md)的控制面与数据面划分，先作废旧代次，再取消仍可中止的工作。即便某个分片晚于取消信号到达，播放端也能根据代次拒收。
 
 仅有[第23章](ch23_sessions_events_state.md)的 `session_id` 无法在低延迟流式通道中隔离新旧输出：同一会话内既可能发生用户中途重生成同一轮，也可能发生直接抢占开启新轮次。因此，每个流式分片与异步工具调用在创建时必须绑定不可变的身份元组 $(\texttt{session\_id},\, \texttt{turn\_id},\, \texttt{generation\_id},\, \texttt{seq},\, \texttt{channel})$。其中 `generation_id` 为会话内严格单调递增的生成代次号 $g \in \mathbb{Z}^+$。每当带外控制通道受理停止、重生成或新轮次抢占，协调器原子地将当前活跃代次 $g_{\mathrm{act}}$ 加 1。
 
@@ -425,7 +425,7 @@ $$
 | 级联流式代理网关 | 多模型统一接入、需要集中代次围栏与审计的平台 | 网关统一实现 `generation_id` 分配、上下游连接联动中止与分租户限流；增加一跳代理延迟 |
 | 异步作业 + 状态事件订阅 | 耗时较长的写工具或批处理任务 | 将耗时执行移出实时交互流，仅流式推送进度事件；打断交互不等于撤销后台持久作业 |
 
-实践中有三处高频部署陷阱需要提前规避。第一，反向代理（如 Nginx 或云网关）默认开启响应缓冲，会攒满数千字节才一次性刷给浏览器，使应用层精心调校的低水位与毫秒级清空全部失效；流式端点必须在网关配置与响应头中显式禁用代理缓冲。第二，SSE 客户端断线重连时常自动携带 `Last-Event-ID`[6](#ref-24-6)；如果重连发生在用户已打断并开启新轮次之后，服务端必须同时核验 `generation_id`，防止重播已作废代次的旧事件。第三，多实例水平扩展时，用户发起取消的 HTTP 请求可能落到与流式连接不同的网关节点，因此需要通过会话亲和路由或跨节点控制广播（如轻量发布—订阅频道）将带外取消精准送达持有上游连接的宿主进程，相关部署与治理见[第30章](../part7/ch30_production_governance.md)。
+实践中有三处高频部署陷阱需要提前规避。第一，反向代理（如 Nginx 或云网关）默认开启响应缓冲，会攒满数千字节才一次性刷给浏览器，使应用层精心调校的低水位与毫秒级清空全部失效；流式端点必须在网关配置与响应头中显式禁用代理缓冲。第二，浏览器的 `EventSource` 重连时，若已记录非空的最后事件标识，就会发送 `Last-Event-ID`[6](#ref-24-6)；如果重连发生在用户已打断并开启新轮次之后，服务端必须同时核验 `generation_id`，防止重播已作废代次的旧事件。第三，多实例水平扩展时，用户发起取消的 HTTP 请求可能落到与流式连接不同的网关节点，因此需要通过会话亲和路由或跨节点控制广播（如轻量发布—订阅频道）将带外取消精准送达持有上游连接的宿主进程，相关部署与治理见[第30章](../part7/ch30_production_governance.md)。
 
 ### 24.6.2 从服务目标反推流式验证场景
 
@@ -479,15 +479,15 @@ $$
 
 <a id="ref-24-2"></a>
 
-[2] DeepSeek API Documentation. *Streaming and Reasoning Content (`reasoning_content` / SSE `stream: true`)*. [https://api-docs.deepseek.com/](https://api-docs.deepseek.com/)（核验：2026-11-27）。用于参考思考增量、正文增量与工具参数增量多通道流语义。
+[2] DeepSeek (n.d.) [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). Streaming response, choices.delta.
 
 <a id="ref-24-3"></a>
 
-[3] Daily / Pipecat. *Frames and Interruption Handling (`InterruptionFrame` / `SystemFrame`)*. Pipecat Documentation: [https://docs.pipecat.ai/](https://docs.pipecat.ai/)（核验：2026-11-27）。带外高优先级系统帧绕过 FIFO 数据队列实现双向取消与队列清空的开源参考实现。
+[3] Pipecat (n.d.) [Pipeline & Frame Processing](https://docs.pipecat.ai/guides/learn/pipeline).
 
 <a id="ref-24-4"></a>
 
-[4] LiveKit. *LiveKit Agents: Real-Time Voice Pipelines, Streaming, and Interruption Flushing*. Documentation: [https://docs.livekit.io/agents/](https://docs.livekit.io/agents/)（核验：2026-11-27）。级联流水线中 LLM、TTS 与传输三层同步清空的工程设计。
+[4] LiveKit (n.d.) [Turn detection and interruptions](https://docs.livekit.io/agents/build/turns/).
 
 <a id="ref-24-5"></a>
 

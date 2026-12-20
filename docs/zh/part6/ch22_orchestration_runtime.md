@@ -309,7 +309,7 @@ T3  资源端确立代次 8；W2 按业务操作编号查结果，再决定复�
 T4  W1 恢复并携带代次 7 写入；资源端因已记录代次 8 而拒绝
 ```
 
-如果外部 API 不支持 fencing 或稳定幂等，系统不能仅凭本地租约保证不重复。可以通过受控代理、操作账本或人工核对降低风险，但必须把边界写清楚。单进程内“抛异常—等待—再次执行”的示例，只验证异常处理路径，不能模拟真实双主竞争[2](#ref-22-2)。
+租约过期后，暂停的旧持有者仍可能恢复执行并发出迟到的写请求[2](#ref-22-2)。如果外部 API 不支持 fencing 或稳定幂等，系统不能仅凭本地租约保证不重复。可以通过受控代理、操作账本或人工核对降低风险，但必须把边界写清楚。单进程内“抛异常—等待—再次执行”的示例，只验证异常处理路径，不能模拟真实双主竞争。
 
 图22.2将依赖调度、接管和取消放在同一设计时序中；资源端拒绝旧代次是接管机制的必要条件。
 
@@ -480,7 +480,7 @@ T4  W1 恢复并携带代次 7 写入；资源端因已记录代次 8 而拒绝
 
 <a id="ref-22-2"></a>
 
-[2] Kleppmann M (2017) Designing Data-Intensive Applications. O’Reilly Media, Sebastopol. ISBN 9781449373320.
+[2] Kleppmann M (2017) Designing Data-Intensive Applications. O’Reilly Media, Sebastopol. ISBN 9781449373320. 另见作者对锁与隔离令牌的[专题讨论](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)。
 
 <a id="ref-22-3"></a>
 

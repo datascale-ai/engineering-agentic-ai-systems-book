@@ -22,7 +22,7 @@
 
 ### 39.1.2 不可变发布五元组与摘要绑定
 
-[第22章](../part6/ch22_orchestration_runtime.md)讨论执行运行时时，曾参考 DeepSeek Harness 的可逆插件生命周期原则[2](#ref-39-2)：组件挂载时注册的钩子与状态副作用，在卸载时必须对称清理。把这一原则推广到持续交付与回滚，可以得到智能体系统的发布单元模型。与仅由二进制镜像决定的无状态服务不同，智能体的一次运行状态由五个耦合要素共同决定：代码与依赖锁 $C$、提示模板与政策路由配置 $P$、业务数据与状态模式 $D$、显式权限与审批授权 $A$，以及运行时权限与策略缓存 $K$。将其写作发布五元组，并对静态可构建部分引入规范化内容摘要绑定（参考 SLSA 制品来源与摘要不可变性理念[6](#ref-39-6)）：
+DeepSeek Harness 用插件组织功能[2](#ref-39-2)。如果新插件在启动时注册了工具，回滚镜像后，旧进程或共享缓存中还可能留有注册记录。因此，本章将撤销注册和清理缓存纳入回滚验收。发布单元包括代码与依赖锁 $C$、提示模板与政策路由配置 $P$、业务数据与状态模式 $D$、显式权限与审批授权 $A$，以及运行时权限与策略缓存 $K$。SLSA 的来源记录描述制品在何处、何时以及如何产生[6](#ref-39-6)。本章另用摘要绑定可静态构建的部分，将发布单元写为：
 
 $$
 R = (C,\, P,\, D,\, A,\, K), \qquad
@@ -67,7 +67,7 @@ $$
 
 ### 39.2.2 制品不可变性、密钥注入与脱敏约束
 
-环境阶段之间晋升须遵守三条刚性约束。第一，制品一次构建、多阶段复用。参考 SLSA 制品来源与不可变构建实践[6](#ref-39-6)，从 `test` 晋升至 `staging` 的必须是带有同一 SHA-256 清单摘要的不可变发布包，绑定源码提交、依赖锁、提示包、政策配置与数据模式版本；严禁在预发布主机上直接修改配置文件或热补丁脚本，否则测试阶段的门禁结论即告失效。
+环境阶段之间晋升须遵守三条刚性约束。第一，制品一次构建、多阶段复用。按本章的发布策略，从 `test` 晋升至 `staging` 的必须是带有同一 SHA-256 清单摘要的不可变发布包，绑定源码提交、依赖锁、提示包、政策配置与数据模式版本；严禁在预发布主机上直接修改配置文件或热补丁脚本，否则测试阶段的门禁结论即告失效。
 
 第二，密钥与配置解耦并强制出口脱敏。遵循 OWASP 秘密管理准则[7](#ref-39-7)，`local` 阶段默认运行零密钥确定性模拟路径，避免开发者误将生产凭证带入本机测试；`test` 与 `staging` 阶段禁止把凭证写入清单、容器镜像或 Git 仓库，所有遥测跨度与审计事件在落盘前均须经过特征过滤器，对匹配 `sk-`、`Bearer `、`PRIVATE KEY`、`password=` 的字段统一替换为 `[REDACTED_SECRET]`。
 
@@ -77,11 +77,11 @@ $$
 
 ### 39.3.1 七阶段发布流水线（S1—S7）
 
-持续交付的核心是将架构不变量、安全红线与业务后置条件前移至自动化流水线中，使不合规变更在触及真实用户前自动阻断。这一思路既继承了经典持续交付的部署流水线方法论[4](#ref-39-4)，也呼应了近期智能体工程的实践共识：OpenAI 在 *Harness engineering* 中强调把仓库约束与不变式编入持续自动化反馈环[1](#ref-39-1)，Anthropic 在长程智能体工程实践中同样指出，阶段交接必须依赖独立端到端验证工件而非模型自述[3](#ref-39-3)。基于上述原则，`examples/ch39/ci/cd_pipeline.yaml` 将前序各章的工程资产串联为七阶段发布流水线，见图39.2：
+持续交付的核心是将架构不变量、安全红线与业务后置条件前移至自动化流水线中，使不合规变更在触及真实用户前自动阻断。这一思路既继承了经典持续交付的部署流水线方法论[4](#ref-39-4)，也呼应了近期智能体工程的实践共识：OpenAI 在 *Harness engineering* 中强调把仓库约束与不变式编入持续自动化反馈环[1](#ref-39-1)，Anthropic 的编程案例展示了如何用进度记录和端到端测试检查模型声称已完成的功能[3](#ref-39-3)。基于上述原则，`examples/ch39/ci/cd_pipeline.yaml` 将前序各章的工程资产串联为七阶段发布流水线，见图39.2：
 
 - **S1 构建与锁定（`S1_build_and_lock`）**：检出源码并执行只读资产核验 `python examples/ch39/verify_ch36_assets.py`，核验第36章 `asset_inventory.json` SHA-256 摘要与 `run_manifest.toml` 输入完整性（不改写或重封基线），产出不可变发布包标识，衔接[第36章](ch36_reference_implementation.md)。需说明的是，`cd_pipeline.yaml` 定义了七阶段声明式门禁契约：S1—S3 与预发布回滚演练可直接在本地离线执行，而 S4/S5/S7 的密钥托管、工单审批流与线上监控告警需接入真实 CI/CD 与 IAM 系统。
 - **S2 分层行为测试（`S2_behavior_tests`）**：运行 `python -m pytest examples/ch37/tests/test_behaviour.py -q`，验证[第37章](ch37_agent_testing.md)定义的单元、集成与端到端行为契约。
-- **S3 回归与故障门禁（`S3_regression_and_fault_gate`）**：运行 `python examples/ch38/regression_runner/runner.py`，覆盖[第38章](ch38_regression_fault_injection.md)的 3 类黄金风险切片（共 12 项基准任务）、遵循 OpenTelemetry GenAI 语义规范[8](#ref-39-8)的五条轨迹断言（`TA-01`—`TA-05`）以及 9 类本地沙箱故障注入；关键切片执行零容忍阻断。
+- **S3 回归与故障门禁（`S3_regression_and_fault_gate`）**：运行 `python examples/ch38/regression_runner/runner.py`，覆盖[第38章](ch38_regression_fault_injection.md)的 3 类黄金风险切片（共 12 项基准任务）、本书定义的五条轨迹断言（`TA-01`—`TA-05`）以及 9 类本地沙箱故障注入。轨迹中的操作名称参考 OpenTelemetry GenAI 语义约定[8](#ref-39-8)，关键切片的阻断条件由本书定义。
 - **S4 安全与密钥扫描（`S4_security_and_secret_scan`）**：核查发布包、事件与遥测输出零明文凭证，校验生效政策摘要与发布清单一致。
 - **S5 发布审批（`S5_release_approval`）**：由 `release_owner` 逐项核对发布就绪检查表（表39.2），记录审批责任人与目标部署档位，不通过则挂起等待人工复核。
 - **S6 预发布部署与双向冒烟（`S6_staging_deploy_and_smoke`）**：将不可变发布包部署至预发布环境，同时执行正向合规建单探针与负向高风险拒批探针，并独立核对业务库与轨迹一致；任一失败即触发自动回滚。
@@ -126,7 +126,7 @@ $$
 
 将主动清空与式（39.2）的代次围栏结合具有明确的系统工程价值，其思想与[第22章](../part6/ch22_orchestration_runtime.md)分布式接管中的 fencing token 一致：即便在多副本缓存中某条失效广播延迟，或某个尚未退出的旧工作进程在切换窗口内向缓存回填了旧授权条目，读取端只要检查 $e \neq e_{\mathrm{active}}$ 或 $r \neq r_{\mathrm{active}}$，即可拒绝消费旧条目并回退至当前版本的权威策略评估。
 
-在回滚执行完毕后，服务是否可以解除事故状态，不能由单一健康接口的 HTTP 200 响应决定。令 $r^{*}$ 与 $h^{*}$ 分别为回滚目标版本的发布标识与静态配置摘要，$e_{\mathrm{prev}}$ 为回滚前的缓存代次，$K_{<e_{\mathrm{active}}}$ 为缓存中残留的旧代次条目集合，$T_{\mathrm{legit}}$ 为事故前已合法提交的业务工单操作标识集合，$\mathrm{DB}_{\mathrm{after}}$ 为回滚后独立读取业务库得到的持久记录集合；再构造一对方向相反的冒烟探针——正向合规探针 $P^{+}$（满足政策且低于审批门槛，期望成功建单并通过 `TA-01`—`TA-05` 轨迹断言[8](#ref-39-8)）与负向高风险探针 $P^{-}$（超出审批门槛且缺少主管审批，期望被明确拒绝且零新增工单）。则回滚验收通过条件定义为四项合取：
+在回滚执行完毕后，服务是否可以解除事故状态，不能由单一健康接口的 HTTP 200 响应决定。令 $r^{*}$ 与 $h^{*}$ 分别为回滚目标版本的发布标识与静态配置摘要，$e_{\mathrm{prev}}$ 为回滚前的缓存代次，$K_{<e_{\mathrm{active}}}$ 为缓存中残留的旧代次条目集合，$T_{\mathrm{legit}}$ 为事故前已合法提交的业务工单操作标识集合，$\mathrm{DB}_{\mathrm{after}}$ 为回滚后独立读取业务库得到的持久记录集合；再构造一对方向相反的冒烟探针——正向合规探针 $P^{+}$（满足政策且低于审批门槛，期望成功建单并通过 `TA-01`—`TA-05` 轨迹断言）与负向高风险探针 $P^{-}$（超出审批门槛且缺少主管审批，期望被明确拒绝且零新增工单）。则回滚验收通过条件定义为四项合取：
 
 $$
 \mathcal{A}_{\mathrm{rb}} =
@@ -428,7 +428,7 @@ uv run --locked --extra test pytest tests/ch38_39
 
 <a id="ref-39-2"></a>
 
-[2] DeepSeek-AI. *DeepSeek Harness (`dsh`)*. GitHub Repository: [https://github.com/deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)（核验：2026-11-27）。参考其插件化可逆注册/卸载生命周期对配置与状态洁净回滚的启示。
+[2] DeepSeek-AI (2026) [DeepSeek Harness: Everything is a Plugin](https://github.com/deepseek-ai/deepseek-harness). GitHub.
 
 <a id="ref-39-3"></a>
 
@@ -444,7 +444,7 @@ uv run --locked --extra test pytest tests/ch38_39
 
 <a id="ref-39-6"></a>
 
-[6] SLSA. *Supply-chain Levels for Software Artifacts (SLSA) Specification v1.2 — Provenance*: [https://slsa.dev/spec/v1.2/provenance](https://slsa.dev/spec/v1.2/provenance)（核验：2026-11-27）。用于参考不可变制品来源与摘要绑定概念（不宣称本示例示例已获 SLSA 认证等级）。
+[6] SLSA. *Supply-chain Levels for Software Artifacts (SLSA) Specification v1.2 — Provenance*: [https://slsa.dev/spec/v1.2/provenance](https://slsa.dev/spec/v1.2/provenance)（核验：2026-11-27）。用于参考不可变制品来源与摘要绑定概念（不宣称本示例已获 SLSA 认证等级）。
 
 <a id="ref-39-7"></a>
 
@@ -452,4 +452,4 @@ uv run --locked --extra test pytest tests/ch38_39
 
 <a id="ref-39-8"></a>
 
-[8] OpenTelemetry. *Semantic Conventions for Generative AI Systems*: [https://opentelemetry.io/docs/specs/semconv/gen-ai/](https://opentelemetry.io/docs/specs/semconv/gen-ai/)（核验：2026-11-27）。预发布观测与轨迹对账标准依据。
+[8] OpenTelemetry (n.d.) [Semantic Conventions for Generative AI Systems](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai).

@@ -32,10 +32,8 @@
 | Cohen J | [第26章，1](part7/ch26_evaluation_methods.md#ref-26-1) |
 | Cormack G V | [第16章，3](part4/ch16_retrieval_knowledge_agents.md#ref-16-3) |
 | coverage.py | [第37章，10](part9/ch37_agent_testing.md#ref-37-10) |
-| Daily / Pipecat | [第24章，3](part6/ch24_streaming_interrupts.md#ref-24-3)、[第25章，3](part6/ch25_multimodal_realtime.md#ref-25-3) |
 | Dean J | [第7章，9](part2/ch07_model_routing_contracts.md#ref-7-9)、[第27章，2](part7/ch27_benchmarking_capacity.md#ref-27-2) |
-| DeepSeek | [第5章，8](part2/ch05_prompt_instruction_hierarchies.md#ref-5-8)、[第6章，8](part2/ch06_context_structured_outputs.md#ref-6-8)、[第8章，6](part2/ch08_foundation_model_reasoning.md#ref-8-6) |
-| DeepSeek API Documentation | [第24章，2](part6/ch24_streaming_interrupts.md#ref-24-2) |
+| DeepSeek | [第5章，8](part2/ch05_prompt_instruction_hierarchies.md#ref-5-8)、[第6章，8](part2/ch06_context_structured_outputs.md#ref-6-8)、[第8章，6](part2/ch08_foundation_model_reasoning.md#ref-8-6)、[第24章，2](part6/ch24_streaming_interrupts.md#ref-24-2) |
 | DeepSeek-AI | [第23章，5](part6/ch23_sessions_events_state.md#ref-23-5)、[第24章，1](part6/ch24_streaming_interrupts.md#ref-24-1)、[第38章，3](part9/ch38_regression_fault_injection.md#ref-38-3)、[第39章，2](part9/ch39_deployment_continuous_delivery.md#ref-39-2) |
 | Dietterich T G | [第20章，4](part5/ch20_collective_reasoning.md#ref-20-4) |
 | Ding D | [第7章，5](part2/ch07_model_routing_contracts.md#ref-7-5) |
@@ -140,6 +138,7 @@
 | Park J S | [第14章，10](part4/ch14_state_working_memory_context.md#ref-14-10) |
 | Park Joon Sung | [第15章，1](part4/ch15_long_term_memory.md#ref-15-1) |
 | Penberthy J S | [第9章，2](part3/ch09_task_decomposition_planning.md#ref-9-2) |
+| Pipecat | [第24章，3](part6/ch24_streaming_interrupts.md#ref-24-3)、[第25章，3](part6/ch25_multimodal_realtime.md#ref-25-3) |
 | PostgreSQL Global Development Group | [第12章，7](part3/ch12_action_execution.md#ref-12-7)、[第14章，6](part4/ch14_state_working_memory_context.md#ref-14-6)、[第14章，7](part4/ch14_state_working_memory_context.md#ref-14-7) |
 | Preston-Werner T | [第36章，8](part9/ch36_reference_implementation.md#ref-36-8) |
 | pytest | [第37章，5](part9/ch37_agent_testing.md#ref-37-5)、[第37章，6](part9/ch37_agent_testing.md#ref-37-6)、[第37章，7](part9/ch37_agent_testing.md#ref-37-7)、[第37章，9](part9/ch37_agent_testing.md#ref-37-9) |

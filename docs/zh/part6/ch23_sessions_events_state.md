@@ -26,7 +26,7 @@
 
 本书将状态相关职责划分到三个层次：[第14章](../part4/ch14_state_working_memory_context.md)界定业务状态字段的语义、来源与摘要边界；本章解决这些状态如何经由命令、事件、显式状态机与快照实现持久化与一致恢复；[第24章](ch24_streaming_interrupts.md)处理单个交互轮次内的毫秒级流式输出与打断清理。对于外部工具写入、超时未知与补偿语义，本章直接衔接[第12章](../part3/ch12_action_execution.md)的行动契约与[第22章](ch22_orchestration_runtime.md)的执行生命周期。
 
-这一分层与多项工业工程实践相互印证。事件溯源模型主张以不可变事件序列而非就地覆写作为状态真相源[1](#ref-23-1)。Temporal 的持久化执行引擎将工作流逻辑约束为确定性历史重放，而把外部 I/O 隔离在活动边界内[2](#ref-23-2)；LangGraph 则以 `thread_id` 为作用域在每个超步落盘状态检查点[3](#ref-23-3)。Anthropic 在长程智能体工程总结中指出，仅依赖对话上下文窗口难以跨越长时中断，必须将进度固化为结构化状态工件[4](#ref-23-4)；DeepSeek Harness 也将事件流与推理循环解耦为独立模块，使审计、断点续跑与离线回放共享同一事件协议[5](#ref-23-5)。这些方案在持久化粒度上各有取舍，这些实现将状态重建与外部副作用分开处理。对事件的确定性重放本身不应调用外部写入。命令重试和写入结果不确定时的处理，则取决于回执持久化、外部操作幂等能力及结果核查机制。
+不同系统对恢复所需信息的选择有所不同。事件溯源用事件序列重建状态[1](#ref-23-1)。Temporal 要求工作流重放时产生与历史一致的命令序列，外部 I/O 通常交给活动执行[2](#ref-23-2)。LangGraph 的检查点保存线程范围内的图状态[3](#ref-23-3)，能否跨进程恢复取决于所用存储。Anthropic 的长程编程案例通过进度文件和版本记录衔接多个上下文窗口[4](#ref-23-4)。DeepSeek Harness 采用插件化组织方式[5](#ref-23-5)。在本章的插件接口中，重放器只读取事件并重建状态，不调用外部写接口。如果一条命令已经发出却没有回执，是否重试还取决于外部接口的幂等语义和结果核查机制。
 
 为避免实现中再次混淆意图、事实与缓存，表23.1界定了会话持久化中的四类核心对象。
 
@@ -104,7 +104,7 @@ $$
 
 式（23.1）中的等价号 $\equiv$ 作用于核心业务状态（包含当前状态名、已应用序号、已完成轮次、在途意图集合、已提交副作用集合、审批状态与已见事件集合），而不包含与历史加载路径相关的纯诊断计数（例如某次重放过程中触发了多少次 `event-v1` 升级）。只要这一不变式成立，系统便可在任意时刻丢弃并重建快照，或在任意合法检查点上恢复执行，而不会引入路径依赖的状态漂移。
 
-沿用 Temporal 对确定性工作流的核心约束[2](#ref-23-2)，函数 $\delta$ 内部严禁读取系统墙钟、生成随机数或 UUID、遍历无序哈希映射产生依赖运行时的输出，也严禁发起任何网络或工具调用。所有非确定性结果——包括外部工单编号、审批人标识、工具失败原因与服务端时间戳——都必须在首次在线执行时生成并冻结到事件载荷中。后续无论因进程重启、客户端重连还是离线回归测试重放多少次，归约器都只消费不可变载荷推演内存状态，从结构上保证合法重放绝不会重复触发外部副作用。
+Temporal 对确定性的要求针对重放时产生的命令序列[2](#ref-23-2)。本章采用更严格的纯函数约束，函数 $\delta$ 内部严禁读取系统墙钟、生成随机数或 UUID、遍历无序哈希映射产生依赖运行时的输出，也严禁发起任何网络或工具调用。所有非确定性结果——包括外部工单编号、审批人标识、工具失败原因与服务端时间戳——都必须在首次在线执行时生成并冻结到事件载荷中。后续无论因进程重启、客户端重连还是离线回归测试重放多少次，归约器都只消费不可变载荷推演内存状态，从结构上保证合法重放绝不会重复触发外部副作用。
 
 ### 23.3.2 命令幂等与同键异载荷冲突判定
 
@@ -480,24 +480,24 @@ $$
 
 <a id="ref-23-3"></a>
 
-[3] LangChain / LangGraph. *Persistence, Checkpointers, and Threads (`thread_id`)*. Documentation: [https://langchain-ai.github.io/langgraph/concepts/persistence/](https://langchain-ai.github.io/langgraph/concepts/persistence/)（核验：2026-11-27）。用于对照超步检查点快照与基于事件的回放模型差异。
+[3] LangChain (n.d.) [Persistence](https://docs.langchain.com/oss/python/langgraph/persistence). LangGraph documentation.
 
 <a id="ref-23-4"></a>
 
-[4] Anthropic. *Effective harnesses for long-running agents*. Anthropic Engineering Blog, Nov 2025: [https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)（核验：2026-11-27）。阐述跨会话结构化 JSON 状态工件相对于非结构化文本历史在防状态漂移上的优势。
+[4] Anthropic. *Effective harnesses for long-running agents*. Anthropic Engineering Blog, Nov 2025: [https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)（核验：2026-11-27）。介绍跨会话进度记录和功能清单。
 
 <a id="ref-23-5"></a>
 
-[5] DeepSeek-AI. *DeepSeek Harness (`dsh`)*. GitHub Repository: [https://github.com/deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)（核验：2026-11-27）。参考其会话事件日志与推理核心解耦的插件化组织方式。
+[5] DeepSeek-AI (2026) [DeepSeek Harness: Everything is a Plugin](https://github.com/deepseek-ai/deepseek-harness). GitHub.
 
 <a id="ref-23-6"></a>
 
-[6] Cloud Native Computing Foundation (CNCF). *CloudEvents Specification v1.0.2*. [https://cloudevents.io/](https://cloudevents.io/)（核验：2026-11-28）。参考 `(source, id)` 唯一标识命名空间与重投递去重约定。
+[6] Cloud Native Computing Foundation (2022) [CloudEvents Specification v1.0.2](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md). Required Attributes, id and source.
 
 <a id="ref-23-7"></a>
 
-[7] JSON Schema Specification Draft 2020-12: [https://json-schema.org/draft/2020-12/schema](https://json-schema.org/draft/2020-12/schema)（核验：2026-11-27）。用于规范本章会话事件的结构与字段校验。
+[7] JSON Schema (2022) [JSON Schema Validation: A Vocabulary for Structural Validation of JSON](https://json-schema.org/draft/2020-12/json-schema-validation). Draft 2020-12, §6.
 
 <a id="ref-23-8"></a>
 
-[8] Young G. *Versioning in an Event Sourced System*. Leanpub, 2017. 事件溯源系统中不可变日志与读时 Upcaster 模式演进的经典实践。
+[8] Young G (2017) [Versioning in an Event Sourced System](https://leanpub.com/esversioning). Leanpub, Upcasting.

@@ -309,7 +309,7 @@ D31-07是一个典型的语义返工。输入 `[None,5]` 要求返回5，过拟�
 
 总成本包括工具和计算费用，也包括准备、处理、审查、返工及交付的实际工时。人工主动工时与任务经过时间分别记录：两人并行审查时，经过时间可能缩短，但两人的工时都计入投入。若换算为货币，统一费率、币种和分摊口径，同一笔审查费用只计一次。
 若角色 $j$ 的费率为每小时 $r_j$，主动工时为 $h_j$ 小时，则 $C=\sum_j r_j h_j+C_{\mathrm{tool}}+C_{\mathrm{compute}}$。各项按同一币种计量，已计入工时的审查费用不再重复相加。
-Noy 与 Zhang 的职业写作研究采用随机分组和质量盲评，METR 的软件研究则记录开发者在真实仓库中的任务用时[7](#ref-31-7)[6](#ref-31-6)。 两项研究的任务、人群和工具设置不同，不能把其中一项的效果直接外推到另一项。Dell’Acqua 等人的研究也表明，同一工作流中，不同任务的辅助效果可能不同[8](#ref-31-8)。
+Noy 与 Zhang 随机分配职业写作任务中的 ChatGPT 使用条件[7](#ref-31-7)，METR 的软件研究则记录开发者在真实仓库中的任务用时[6](#ref-31-6)。 两项研究的任务、人群和工具设置不同，不能把其中一项的效果直接外推到另一项。Dell’Acqua 等人的研究也表明，同一工作流中，不同任务的辅助效果可能不同[8](#ref-31-8)。
 
 ### 31.5.3 从原始记录生成可解释的比较
 
@@ -394,7 +394,7 @@ Noy 与 Zhang 的职业写作研究采用随机分组和质量盲评，METR 的�
 
 <a id="ref-31-8"></a>
 
-[8] Fabrizio Dell’Acqua, Edward McFowland III, Ethan Mollick, Hila Lifshitz, Katherine C. Kellogg, Saran Rajendran, Lisa Krayer, François Candelon, Karim R. Lakhani. 2026. Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of Artificial Intelligence on Knowledge Worker Productivity and Quality. Organization Science, Articles in Advance, 2026-03-11. DOI:10.1287/orsc.2025.21838。正式开放版，§3—4及讨论；不同于2023工作论文。 [原文](https://doi.org/10.1287/orsc.2025.21838)
+[8] Fabrizio Dell’Acqua, Edward McFowland III, Ethan Mollick, Hila Lifshitz, Katherine C. Kellogg, Saran Rajendran, Lisa Krayer, François Candelon, Karim R. Lakhani. 2026. Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of Artificial Intelligence on Knowledge Worker Productivity and Quality. Organization Science, 37(2), 403–423. DOI:10.1287/orsc.2025.21838。期刊版，与2023年工作论文区分。 [原文](https://doi.org/10.1287/orsc.2025.21838)
 
 <a id="ref-31-9"></a>
 

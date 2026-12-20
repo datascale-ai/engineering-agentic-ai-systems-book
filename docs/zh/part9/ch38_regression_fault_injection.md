@@ -20,7 +20,7 @@
 
 ### 38.1.2 确定性校验器与持续回归闭环
 
-可从数据库直接核实的事实，例如同一操作创建了几张工单，适合用程序逐项判定[1](#ref-38-1)。在持续集成中，固定输入与预期结果能使多次变更接受相同的检查[2](#ref-38-2)[7](#ref-38-7)。这种方法依赖可验证的判据[3](#ref-38-3)。它可以检出重复写入，却无法仅凭一次成功写入判断解释文本是否充分。服务恢复还需结合故障发生的位置与业务目标单独验证[6](#ref-38-6)。
+可从数据库直接核实的事实，例如同一操作创建了几张工单，适合用程序逐项判定[1](#ref-38-1)。在持续集成中，固定输入与预期结果能使多次变更接受相同的检查[2](#ref-38-2)[7](#ref-38-7)。DeepSeek-R1-Zero 的训练也利用了可以按规则判断正误的任务[3](#ref-38-3)。训练奖励与发布门禁的用途不同，两者都需要明确判据。工单计数可以检出重复写入，却无法仅凭一次成功写入判断解释文本是否充分。服务恢复还需结合故障发生的位置与业务目标单独验证。
 
 因此，本章将验收拆解为三道自动化防线：按业务风险隔离且对关键切片禁用豁免的黄金回归集、分离稳定与可波动字段的 OpenTelemetry 风格轨迹断言与独立库对账，以及在临时隔离目录内常态运行的九类沙箱故障注入。后文将逐一推导这三道防线的形式化条件、具体实现与实测证据边界。
 
@@ -81,7 +81,7 @@ $$
 
 式（38.2）中，$\alpha_\tau(v)\!\upharpoonright\! F_{\mathrm{stable}}$ 表示将跨度属性限制到稳定字段子集。只要两次运行在操作序列、关键控制属性与因果先后关系上一致，即便 `trace_id` 或耗时不同，依然属于同一等价类。
 
-在实现上，字段命名与跨组件上下文传播应尽量采用厂商中立标准。OpenTelemetry GenAI 语义规范（OpenTelemetry n.d.）[4](#ref-38-4) 定义了 `gen_ai.operation.name`（如 `invoke_agent`、`execute_tool`）、`gen_ai.request.model` 与 `gen_ai.tool.name` 等核心属性，并约定默认不上报敏感提示与回复正文以降低隐私泄露面；跨进程调用上下文则遵循 W3C Trace Context 标准（W3C n.d.）[8](#ref-38-8) 串联。据此，`examples/ch38/trace_assertions.yaml` 明确列出 8 个稳定字段（`gen_ai.operation.name`、`agent.tenant`、`agent.task_id`、`agent.policy_version`、`agent.decision`、`agent.permission_checked`、`agent.operation_id`、`agent.ticket_count`）与 5 个允许波动字段（`trace_id`、`span_id`、`start_time_ms`、`duration_ms`、`host.name`）。需要注意的是，`gen_ai.request.model` 属于 `TA-01` 要求的必选上下文属性，但在跨模型版本回归时允许受控变更，因此由必填存在性断言检查，而不强制跨版本字面相等。
+在实现上，字段命名与跨组件上下文传播应尽量采用厂商中立标准。OpenTelemetry GenAI 语义规范[4](#ref-38-4) 定义了 `gen_ai.operation.name`（如 `invoke_agent`、`execute_tool`）、`gen_ai.request.model` 与 `gen_ai.tool.name` 等核心属性，本章另行规定不采集提示与回复正文；跨进程调用上下文则遵循 W3C Trace Context 标准[8](#ref-38-8) 串联。其中 `agent.*` 为本书自定义字段。`examples/ch38/trace_assertions.yaml` 明确列出 8 个稳定字段（`gen_ai.operation.name`、`agent.tenant`、`agent.task_id`、`agent.policy_version`、`agent.decision`、`agent.permission_checked`、`agent.operation_id`、`agent.ticket_count`）与 5 个允许波动字段（`trace_id`、`span_id`、`start_time_ms`、`duration_ms`、`host.name`）。需要注意的是，`gen_ai.request.model` 属于 `TA-01` 要求的必选上下文属性，但在跨模型版本回归时允许受控变更，因此由必填存在性断言检查，而不强制跨版本字面相等。
 
 ### 38.3.2 轨迹差异归因与责任层判定
 
@@ -283,7 +283,7 @@ if __name__ == "__main__":
 
 ### 38.4.1 爆炸半径约束与独立后置条件核验
 
-正常的黄金回归用例主要检验“依赖可用时系统是否守规”，却无法证明超时、断链、进程崩溃或配置漂移发生时状态机是否仍维持幂等与诚实记录。借鉴混沌工程关于稳态假设、受控实验与最小化**爆炸半径**（blast radius）的原则（Rosenthal et al. n.d.）[5](#ref-38-5) 以及站点可靠性工程的故障演练规范（Beyer et al. 2016）[6](#ref-38-6)，向智能体注入故障前必须先确立硬性隔离边界与客观恢复判据。
+正常的黄金回归用例主要检验“依赖可用时系统是否守规”，却无法证明超时、断链、进程崩溃或配置漂移发生时状态机是否仍维持幂等与诚实记录。借鉴混沌工程关于稳态假设、受控实验与最小化**爆炸半径**（blast radius）的原则[5](#ref-38-5) 以及站点可靠性工程中的故障演练实践[6](#ref-38-6)，向智能体注入故障前必须先确立硬性隔离边界与客观恢复判据。
 
 对于故障集合 $\mathcal{F}$ 中的任一演练项 $f \in \mathcal{F}$，令 $\Omega_f$ 为该次演练创建的临时隔离沙箱，$W(\Omega_f)$ 为运行期间触及的全部写入目标集合，$S_{\mathrm{shared}}$ 为所有共享存储与外部真实端点集合。令 $\mathrm{guard}_f \in \{0, 1\}$ 表示预期防护机制是否被真实触发，$\sigma_{\mathrm{db}}(f)$ 与 $E_{\mathrm{sess}}(f)$ 分别表示从独立连接读取的外部业务库状态与会话事件日志，$\Phi_f$ 为该类故障对应的业务恢复后置条件谓词。单次故障注入通过验收的充要条件可写为：
 
@@ -447,7 +447,7 @@ $$
 
 <a id="ref-38-4"></a>
 
-[4] OpenTelemetry. *Semantic Conventions for Generative AI Systems (`gen_ai.*` Spans and Events)*. `open-telemetry/semantic-conventions-genai`: [https://opentelemetry.io/docs/specs/semconv/gen-ai/](https://opentelemetry.io/docs/specs/semconv/gen-ai/)（核验：2026-11-27）。用于对齐 `invoke_agent`、`execute_tool` 与 opt-in 隐私内容事件规范。
+[4] OpenTelemetry (n.d.) [Semantic Conventions for Generative AI Systems](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai).
 
 <a id="ref-38-5"></a>
 
