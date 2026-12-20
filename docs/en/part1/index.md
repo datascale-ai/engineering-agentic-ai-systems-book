@@ -2,7 +2,7 @@
 
 **Page budget:** 110 pages  
 **Lead:** A  
-**Focus:** 目标、边界、架构与生命周期公共语言。
+**Focus:** A shared language for goals, boundaries, architecture, and lifecycle.
 
 ## Chapters
 

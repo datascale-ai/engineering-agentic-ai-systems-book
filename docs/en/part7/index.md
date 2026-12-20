@@ -2,7 +2,7 @@
 
 **Page budget:** 165 pages  
 **Lead:** A/B  
-**Focus:** 统一证据、性能、故障、安全和生产运作。
+**Focus:** Unified evidence, performance, failure, security, and production operations.
 
 ## Chapters
 
