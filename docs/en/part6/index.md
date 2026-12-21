@@ -1,16 +1,41 @@
-# Part 6: Runtime Engineering and Interaction Infrastructure
+# Part VI: Runtime Engineering and Interaction Infrastructure
 
-**Page budget:** 130 pages  
-**Lead:** F  
-**Focus:** 调度、会话、流、打断与多模态实时协调。
+Parts I through V examined model interaction, task planning and external action, state and knowledge management, and multi-agent collaboration. Once an agent that succeeds in a single demonstration enters a multi-user service with long-running session recovery, streaming output, and real-time multimodal interaction, failures rarely stem from single-step reasoning alone. More often, they arise because the runtime infrastructure surrounding the model lacks explicit boundaries.
 
-## Chapters
+The model handles conditional reasoning, whereas the surrounding runtime enforces bounded concurrency, durable session state, cancellation propagation, buffer draining, and multimodal clock alignment. Without bounded concurrency and tenant isolation, a single task fan-out can exhaust downstream connection pools. Without an explicit state machine and an append-only event log, a network reconnect can create duplicate external tickets. Without out-of-band cancellation and generation fencing, buffered output and late tool callbacks continue appearing after the user stops generation. Without dual-clock alignment and controlled degradation, a late video frame can bind a spoken reference to a stale object.
 
-- [Chapter 22: Agent Orchestration and Execution Runtimes](ch22_orchestration_runtime.md) — 32 pages, owner F
-- [Chapter 23: Sessions, Events, and State Machines](ch23_sessions_events_state.md) — 30 pages, owner F
-- [Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts](ch24_streaming_interrupts.md) — 34 pages, owner F
-- [Chapter 25: Multimodal Interaction and Real-Time Coordination](ch25_multimodal_realtime.md) — 34 pages, owner F
+This part separates general runtime mechanisms from specific frameworks or media codecs. Its four chapters organize object contracts, state invariants, backpressure rules, and timing measurement conventions, while distinguishing the evidence boundaries of deterministic simulation, local loopback measurement, and live streaming measurement.
 
-## Part-level delivery
+## Chapters and reading progression
 
-The part lead coordinates the overview, capability map, input/output contracts, and a part-level exercise. Adjacent chapters are assigned as continuous blocks; each handoff includes one interface and terminology record.
+| Chapter | Core problem and engineering boundary | Contracts and metrics carried forward |
+| --- | --- | --- |
+| [Chapter 22: Agent Orchestration and Execution Runtimes](ch22_orchestration_runtime.md) | Translates task graphs into resource-constrained asynchronous execution; addresses task fan-out, bounded queues, tenant isolation, lease takeover, and cancellation cleanup | Layered runtime responsibilities, resource-limit configurations, and load criteria |
+| [Chapter 23: Sessions, Events, and State Machines](ch23_sessions_events_state.md) | Models long-running sessions as explicit state machines over append-only event logs; implements deterministic reduction, incremental snapshot replay, read-time schema upcasting, command idempotency, event replay, and external outcome reconciliation | Session state machine, event field specifications, and replay invariants (see [Appendix C](../appendix_c_schemas.md)) |
+| [Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts](ch24_streaming_interrupts.md) | Manages multichannel incremental streams, high/low watermark backpressure buffers, out-of-band cancellation propagation, generation fencing, and five-timestamp interruption latency measurement | Multichannel chunk boundaries, three-tier interruption comparison conventions, and tail-latency distributions |
+| [Chapter 25: Multimodal Interaction and Real-Time Coordination](ch25_multimodal_realtime.md) | Integrates text, speech, vision, document, and sensor events into shared state; separates event time from receive time, and handles transcript revisions, adaptive interruption, and graceful degradation | Multimodal event schema, dual-clock alignment rules, and degradation matrix |
+
+Together, these four chapters form a layered runtime stack. Chapter 22 keeps tasks progressing asynchronously within bounded compute and quota limits. Chapter 23 provides the event model and persistence boundaries required for interruption and cross-process recovery. Chapter 24 manages incremental output, backpressure, and user interruption at single-turn, sub-second timescales. Chapter 25 extends real-time channels to multimodal dual-clock synchronization and controlled degradation.
+
+## Running scenario and cross-chapter interfaces
+
+This part continues the book's enterprise policy-research and ticket-assistant scenario, joined in Chapters 24 and 25 by voice playback, screen-sharing assistance, and warehouse inspection sensors. Each chapter defines its own inputs, baseline policies, acceptance rules, and evidence scope: Chapters 22, 23, and 25 use local simulation fixtures, whereas Chapter 24 reports local loopback and live streaming measurements alongside discrete-event simulation. These evidence scopes are not interchangeable and do not replace production capacity acceptance.
+
+| Interface contract | Provider → Consumer | Minimum required semantics and key invariants | Main-text entry |
+| --- | --- | --- | --- |
+| Runtime configuration and ownership boundary | Chapter 22 → Chapters 27, 30, 36 | Global and per-tenant active limits, queue limits, lease generations, and control-plane channels; verifiable resource ownership and cleanup | [Chapter 22](ch22_orchestration_runtime.md) |
+| Session state machine and event schema | Chapter 23 → Chapters 19, 22, 24, 36, Appendix C | `session_id`, `turn_id`, `event_id`, `sequence`, `schema_version`, and `command_id`; strictly increasing per-session sequence numbers; replay reduction performs no external writes; external writes are reconciled separately by stable ID | [Chapter 23](ch23_sessions_events_state.md) |
+| Streaming chunks and interruption fencing | Chapter 24 → Chapters 25, 27, 34 | `turn_id`, `generation_id`, `channel`, and five timestamps $t_0\text{–}t_4$; stale generations never enter a new turn; cancellation does not claim reversal of committed side effects | [Chapter 24](ch24_streaming_interrupts.md) |
+| Multimodal events and degradation contract | Chapter 25 → Chapters 27, 29, 35, Appendix C | `modality`, `event_time_ms`, `receive_time_ms`, `revision`, `ref_target_id`, and `state_version`; higher revisions supersede lower ones; stale sensor data blocks automated writes | [Chapter 25](ch25_multimodal_realtime.md) |
+
+## Reading paths
+
+Platform and backend engineers can read Chapters 22 through 25 in sequence, then continue to [Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning](../part7/ch27_benchmarking_capacity.md) and [Part IX: Engineering Practice, Runnable Code, and Testing](../part9/index.md). Developers of real-time voice and multimodal applications can start with [Chapter 24](ch24_streaming_interrupts.md) for backpressure, out-of-band cancellation, and generation fencing, continue to [Chapter 25](ch25_multimodal_realtime.md) for dual-clock alignment and adaptive interruption, and then return to [Chapter 23](ch23_sessions_events_state.md) to complete disconnect-tolerant state coordination.
+
+## Cross-chapter analysis: ticket state after a lost receipt
+
+Suppose an expense request of 250 CNY has passed policy verification. The executor submits a write to the ticketing service, the connection drops, and the client receives no receipt. Session state, the external operation, and the user-visible view can now be at different stages; a client timeout alone is insufficient grounds for resubmission.
+
+Chapter 22 separates canceling a running task from reversing an external effect that has already occurred. Stopping local waiting ends only the local task and provides no proof that the remote write rolled back. Chapter 23 requires commands to carry stable identifiers and stores intent, confirmed events, and derived state separately. After reconnecting, the client queries the authoritative record using the original command or operation identifier and advances session state according to the returned receipt. If the external service lacks an idempotency key and status lookup is temporarily unavailable, the outcome remains pending and passes to controlled reconciliation. Event replay reconstructs local state, but it cannot substitute for confirming the actual write with the external service.
+
+If the task was initiated through streaming voice interaction, Chapter 24 also routes the stop signal around the output queue and isolates late callbacks with output generations. Chapter 25 requires the requested amount, receipt image, and sensor data to be correlated under their respective timestamps and revision numbers; expired or unaligned material cannot carry forward into a new submission. Taken together, the four chapters establish a clear verification order: confirm business evidence and object versions, confirm execution authority, query the write outcome, restore the session view, and only then report a definitive status to the user.

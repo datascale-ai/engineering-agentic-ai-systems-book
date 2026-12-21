@@ -126,13 +126,13 @@ $$
 
 将主动清空与式（39.2）的代次围栏结合具有明确的系统工程价值，其思想与[第22章](../part6/ch22_orchestration_runtime.md)分布式接管中的 fencing token 一致：即便在多副本缓存中某条失效广播延迟，或某个尚未退出的旧工作进程在切换窗口内向缓存回填了旧授权条目，读取端只要检查 $e \neq e_{\mathrm{active}}$ 或 $r \neq r_{\mathrm{active}}$，即可拒绝消费旧条目并回退至当前版本的权威策略评估。
 
-在回滚执行完毕后，服务是否可以解除事故状态，不能由单一健康接口的 HTTP 200 响应决定。令 $r^{*}$ 与 $h^{*}$ 分别为回滚目标版本的发布标识与静态配置摘要，$e_{\mathrm{prev}}$ 为回滚前的缓存代次，$K_{<e_{\mathrm{active}}}$ 为缓存中残留的旧代次条目集合，$T_{\mathrm{legit}}$ 为事故前已合法提交的业务工单操作标识集合，$\mathrm{DB}_{\mathrm{after}}$ 为回滚后独立读取业务库得到的持久记录集合；再构造一对方向相反的冒烟探针——正向合规探针 $P^{+}$（满足政策且低于审批门槛，期望成功建单并通过 `TA-01`—`TA-05` 轨迹断言）与负向高风险探针 $P^{-}$（超出审批门槛且缺少主管审批，期望被明确拒绝且零新增工单）。则回滚验收通过条件定义为四项合取：
+在回滚执行完毕后，服务是否可以解除事故状态，不能由单一健康接口的 HTTP 200 响应决定。令 $r^{*}$ 与 $h^{*}$ 分别为回滚目标版本的发布标识与静态配置摘要，$e_{\mathrm{prev}}$ 为回滚前的缓存代次，$K_{\lt e_{\mathrm{active}}}$ 为缓存中残留的旧代次条目集合，$T_{\mathrm{legit}}$ 为事故前已合法提交的业务工单操作标识集合，$\mathrm{DB}_{\mathrm{after}}$ 为回滚后独立读取业务库得到的持久记录集合；再构造一对方向相反的冒烟探针——正向合规探针 $P^{+}$（满足政策且低于审批门槛，期望成功建单并通过 `TA-01`—`TA-05` 轨迹断言）与负向高风险探针 $P^{-}$（超出审批门槛且缺少主管审批，期望被明确拒绝且零新增工单）。则回滚验收通过条件定义为四项合取：
 
 $$
 \mathcal{A}_{\mathrm{rb}} =
 \mathbf{1}\!\big[r_{\mathrm{active}} = r^{*} \land h_{\mathrm{active}} = h^{*}\big]
 \land
-\mathbf{1}\!\big[e_{\mathrm{active}} > e_{\mathrm{prev}} \land |K_{<e_{\mathrm{active}}}| = 0\big]
+\mathbf{1}\!\big[e_{\mathrm{active}} > e_{\mathrm{prev}} \land |K_{\lt e_{\mathrm{active}}}| = 0\big]
 \land
 \mathbf{1}\!\big[\operatorname{ok}(P^{+}) \land \operatorname{deny}(P^{-})\big]
 \land
@@ -144,7 +144,7 @@ $$
 
 **例39-2：五要素回滚顺序与双向探针的缺一不可。** 沿用例39-1的场景，比较遗漏式（39.3）中不同子条件时的系统表现：
 
-- **情形 A（遗漏缓存清理与代次递增）**：代码与配置已恢复至 `release-v1.0.0` 与 `a9e8573067b0`，但缓存仍滞留 `epoch=1` 的 1 条覆写记录（$|K_{<e_{\mathrm{active}}}| > 0$）。此时正向探针 `STG-05`（220 元）正常完成，而负向探针 `STG-03`（420 元）返回 `completed` 而非 `rejected(needs_approval)`，对应 $\operatorname{deny}(P^{-}) = 0$，验收判据 $\mathcal{A}_{\mathrm{rb}} = 0$。
+- **情形 A（遗漏缓存清理与代次递增）**：代码与配置已恢复至 `release-v1.0.0` 与 `a9e8573067b0`，但缓存仍滞留 `epoch=1` 的 1 条覆写记录（$|K_{\lt e_{\mathrm{active}}}| > 0$）。此时正向探针 `STG-05`（220 元）正常完成，而负向探针 `STG-03`（420 元）返回 `completed` 而非 `rejected(needs_approval)`，对应 $\operatorname{deny}(P^{-}) = 0$，验收判据 $\mathcal{A}_{\mathrm{rb}} = 0$。
 - **情形 B（仅运行存活检查与正向探针，省略 $P^{-}$）**：进程健康检查返回正常且 220 元合规请求成功建单，监控面板呈现“恢复”假象，但越权通道在未受检验的情况下持续敞开。
 - **情形 C（以清空业务表代替数据对账）**：虽然 420 元探针重新被拒且 220 元探针成功建单，但事故前合法提交的 `STG-01-eligible:1:create` 从业务库消失，$T_{\mathrm{legit}} \subseteq \mathrm{DB}_{\mathrm{after}}$ 遭到破坏，$\mathcal{A}_{\mathrm{rb}} = 0$。
 - **情形 D（完整五要素回滚）**：暂停入口（`intake_enabled = false`，并在暂停期间执行 250 元常规探针 `STG-03B-during-intake-pause` 验证请求被直接拒收 `rejected(intake_paused)` 且工单表无新增写入）后，恢复 `release-v1.0.0` 与摘要 `a9e8573067b0`，清空 1 条旧缓存并将 `epoch` 从 1 递增至 2；恢复入口后执行双向探针：420 元 `STG-04` 返回 `rejected(needs_approval)`，220 元 `STG-05` 在 `tenant-beta` 创建 1 条唯一工单，独立查询 `staging_service.sqlite` 确认 `STG-01-eligible:1:create` 完整存在，四项合取同时满足，$\mathcal{A}_{\mathrm{rb}} = 1$。

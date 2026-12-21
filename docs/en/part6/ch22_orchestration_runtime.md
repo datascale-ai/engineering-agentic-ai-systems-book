@@ -480,11 +480,11 @@ Cancellation, recovery, and scaling involve both execution state and external ef
 
 <a id="ref-22-1"></a>
 
-[1] Jain R, Chiu D-M, Hawe W R (1984) A Quantitative Measure of Fairness and Discrimination for Resource Allocation in Shared Computer Systems. DEC Research Report TR-301. Digital Equipment Corporation. [公开版本](https://arxiv.org/abs/cs/9809099)。
+[1] Jain R, Chiu D-M, Hawe W R (1984) A Quantitative Measure of Fairness and Discrimination for Resource Allocation in Shared Computer Systems. DEC Research Report TR-301. Digital Equipment Corporation. [Public preprint](https://arxiv.org/abs/cs/9809099).
 
 <a id="ref-22-2"></a>
 
-[2] Kleppmann M (2017) Designing Data-Intensive Applications. O’Reilly Media, Sebastopol. ISBN 9781449373320. 另见作者对锁与隔离令牌的[专题讨论](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)。
+[2] Kleppmann M (2017) Designing Data-Intensive Applications. O’Reilly Media, Sebastopol. ISBN 9781449373320. See also the author's [technical note on distributed locking and fencing tokens](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html).
 
 <a id="ref-22-3"></a>
 
@@ -492,8 +492,8 @@ Cancellation, recovery, and scaling involve both execution state and external ef
 
 <a id="ref-22-4"></a>
 
-[4] Python Software Foundation (n.d.) Coroutines and Tasks. Python 3.11.18 documentation. [官方文档](https://docs.python.org/3.11/library/asyncio-task.html). Accessed 13 Dec 2026
+[4] Python Software Foundation (n.d.) Coroutines and Tasks. Python 3.11.18 documentation. [Official documentation](https://docs.python.org/3.11/library/asyncio-task.html). Accessed 13 Dec 2026
 
 <a id="ref-22-5"></a>
 
-[5] Smith N J (2018) Notes on Structured Concurrency, or: Go Statement Considered Harmful. [作者技术文章](https://vorpus.org/blog/notes-on-structured-concurrency-or-go-statement-considered-harmful/). Accessed 13 Dec 2026
+[5] Smith N J (2018) Notes on Structured Concurrency, or: Go Statement Considered Harmful. [Author's technical essay](https://vorpus.org/blog/notes-on-structured-concurrency-or-go-statement-considered-harmful/). Accessed 13 Dec 2026
