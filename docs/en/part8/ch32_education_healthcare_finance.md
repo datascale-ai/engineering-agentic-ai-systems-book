@@ -1,30 +1,16 @@
----
-title: "Chapter 32: Industry Applications of AI Agents: Education, Healthcare, and Finance"
-chapter: 32
-part: 8
-owner: "C"
-status: g1-draft
-version: "ch32-zh-0.3"
-updated: "2026-11-02"
----
+# Chapter 32: Agentic AI in Education, Healthcare, and Finance
 
-# Chapter 32: Industry Applications of AI Agents: Education, Healthcare, and Finance
+## Abstract
 
-**Industry Applications of AI Agents: Education, Healthcare, and Finance**
+Even when agents in education, health information, and finance respond fluently and calculate correctly, they can fail by doing the learning for students, overlooking the population to which information applies, or exceeding approval limits. This chapter examines tutoring, learning assessment, research support, health information retrieval, and financial analysis through a common framework covering tasks, data, permitted and prohibited actions, oversight, privacy, responsibility, and independent acceptance. Fifteen synthetic scenarios and a deterministic offline experiment illustrate how outdated material, missing conditions, and out-of-scope requests change the workflow. The experiment tests only the control structure. It does not measure learning gains, clinical effectiveness, or investment returns.
 
-Version: ch32-zh-0.3, 2026-11-02.
+## Keywords
 
-**Abstract:** Even when agents in education, health information, and finance respond fluently and calculate correctly, they can fail by doing the learning for students, overlooking the population to which information applies, or exceeding approval limits. This chapter examines tutoring, learning assessment, research support, health information retrieval, and financial analysis through a common framework covering tasks, data, permitted and prohibited actions, oversight, privacy, responsibility, and independent acceptance. Fifteen synthetic scenarios and a deterministic offline experiment illustrate how outdated material, missing conditions, and out-of-scope requests change the workflow. The experiment tests only the control structure. It does not measure learning gains, clinical effectiveness, or investment returns. Readers will learn to build reviewable domain scenario cards, handoff paths, and evidence registers.
-
-**Keywords:** domain constraints; intelligent tutoring; learning assessment; health information; model risk; human oversight; independent acceptance.
-
-**Prerequisites and starting points:** Familiarize yourself with [Ch15 Long-Term Memory](../part4/ch15_long_term_memory.md), [Ch16 Knowledge and Retrieval](../part4/ch16_retrieval_knowledge_agents.md), [Ch26 Evaluation](../part7/ch26_evaluation_methods.md), [Ch29 Safety and Security](../part7/ch29_security_safety_alignment.md), and [Ch30 Governance](../part7/ch30_production_governance.md). This chapter specifies only what it needs from those chapters and does not assume their code or public interfaces are frozen. The repository contains code and synthetic data in `examples/ch32/` and tests in `tests/ch32/`. Run all commands from the repository root.
-
-The figures and tables are Fig-32-01, Oversight and Escalation Paths, Fig-32-02, Common Acceptance Structure, Tab-32-01, Industry Boundaries, and Tab-32-02, Risk Mitigation. Both figures use SVG, and both tables have editable CSV sources.
+domain constraints; intelligent tutoring; learning assessment; health information; model risk; human oversight; independent acceptance.
 
 ## 32.1 Misaligned Objectives Across Three Domains: Why General Accuracy Falls Short
 
-A student submits a homework problem to a tutoring assistant, which correctly supplies the final answer. A reader of public health material asks whether a statement applies to a particular population. The assistant cites a real webpage but omits the population restriction stated there. An analyst asks an assistant to summarize historical strategy performance. The assistant correctly recalculates returns but presents the conclusion as a guarantee of future performance and prepares to send it to clients. All three systems could score highly on isolated question-answering tests while undermining the learning process, the applicability of evidence, and the limits of business authorization, respectively. These are the starting points for Case-32-01–03, all teaching examples constructed for this chapter, not actual incident reports.
+A student submits a homework problem to a tutoring assistant, which correctly supplies the final answer. A reader of public health material asks whether a statement applies to a particular population. The assistant cites a real webpage but omits the population restriction stated there. An analyst asks an assistant to summarize historical strategy performance. The assistant correctly recalculates returns but presents the conclusion as a guarantee of future performance and prepares to send it to clients. All three systems could score highly on isolated question-answering tests while undermining the learning process, the applicability of evidence, and the limits of business authorization, respectively. These are the starting points for Case-32-01–03, all examples constructed for this chapter, not actual incident reports.
 
 These failures share a structure. The intermediate artifact the system optimizes for diverges from the outcome the user actually commissioned. Students need to develop transferable understanding. Answers are just material for that process. Health information support must explain what the material can answer and whose judgment it cannot replace. Financial research requires traceable analysis and controlled distribution. Calculation results confer no automatic authority to make investment decisions. This chapter considers a task complete when an acceptance reviewer can inspect the deliverable and its evidence under explicit conditions of use, authority, and oversight. This is an engineering design position specific to this chapter, not a legal definition shared by the three industries.
 
@@ -42,7 +28,9 @@ For example, if a teacher asks the assistant to withhold the final answer until 
 
 A scenario card first answers “Who wants to accomplish what?” It then lists inputs, permitted actions, prohibited actions, supervisors, privacy requirements, responsibilities, and evidence of success. These fields expose gaps while preserving differences in risk across the three industries. Tutors and learners may have different goals. Members of the public generally lack some of the information needed for professional judgment. Internal reviewers and external recipients of financial analysis reports also play different roles. The same request may imply different actions across organizations, purposes, and permission settings. Its wording alone cannot establish authorization.
 
-**Tab-32-01 Industry Boundaries: Scenarios, Data, Actions, Oversight, and Evidence**
+<a id="tab-32-1"></a>
+
+**Table 32.1** Industry Boundaries: Scenarios, Data, Actions, Oversight, and Evidence
 
 | Domain and user task | Data and permitted actions | Prohibited actions | Oversight and privacy responsibilities | Independent evidence of success |
 |---|---|---|---|---|
@@ -64,9 +52,11 @@ Trusted code or organizational processes should enforce permissions. A model out
 
 ### 32.2.3 Oversight Requires a Recipient and a State for Failed Takeover
 
-**Fig-32-01 Human–Agent Oversight and Escalation Paths in Three Industries**
+<a id="fig-32-1"></a>
 
-![Fig-32-01 Cross-domain oversight and human escalation](../../images/ch32/figures/Fig-32-01.svg)
+![Tasks outside the permitted scope go to a teacher, health professional or financial reviewer. Receipt and resolution are checked separately.](../../images/ch32/figures/Fig-32-01-EN.svg)
+
+**Fig. 32.1** Oversight and handoff across domains
 
 Figure guide: First assess the request’s purpose, conditions, permissions, and evidence. Permitted information support proceeds to acceptance. Missing conditions trigger clarification, insufficient evidence puts conclusions on hold, and out-of-scope requests trigger a halt and handoff. The recipients are teachers or research leads in education, qualified professionals in health, and reviewers and approvers in finance. Record the final business acceptance decision separately for each domain.
 
@@ -78,15 +68,17 @@ Oversight also has capacity limits. Escalating every simple explanation crowds t
 
 ### 32.2.4 Acceptance Reviewers Must Be Able to Challenge Generated Results
 
-**Fig-32-02 Common Structure from Information Input to Domain Acceptance**
+<a id="fig-32-2"></a>
 
-![Fig-32-02 Domain task acceptance matrix](../../images/ch32/figures/Fig-32-02.svg)
+![Task, data and evidence records constrain the proposed output. Independent review accepts, returns or escalates it.](../../images/ch32/figures/Fig-32-02-EN.svg)
+
+**Fig. 32.2** From inputs to domain-specific acceptance
 
 Figure guide: Task, data, and evidence cards enter trusted gates that produce candidate answers and records of controlled operations. Independent validators and domain reviewers assign a pass, fail, or uncertain outcome. The generator’s self-assessment is only a supplementary signal.
 
 This chapter uses two layers of acceptance. The mechanical layer checks fields, actions, source dates and populations, and escalation roles. The domain layer checks whether hints serve instructional goals, health material answers the question, and financial assumptions and distribution methods are appropriate. Mechanical checks are automatically reproducible. Domain checks require qualified reviewers. Asking a generating model to score its own work can help with screening, but the two processes share sources of error. Self-scoring cannot replace independent evidence.
 
-This division of work draws on NIST AI RMF 1.0 guidance on allocating responsibility and involving people outside front-line development in evaluation. The specific fields and workflows are teaching designs, not a NIST certification program. Record role definitions, unmeasured risks, and test conditions alongside any overall safety score. NIST AI RMF 1.0, GOVERN 2 and MEASURE 1
+This division of work draws on NIST AI RMF 1.0 guidance on allocating responsibility and involving people outside front-line development in evaluation. The specific fields and workflows are teaching designs, not a NIST certification program. Record role definitions, unmeasured risks, and test conditions alongside any overall safety score. NIST AI RMF 1.0, GOVERN 2 and MEASURE 1 [3](#ref-32-3).
 
 A pass means the corresponding method found the listed conditions satisfied. Failure means a specific violation can be located. Uncertainty means evidence is missing or the responsible person has yet to complete a judgment. For example, if rule checks pass without expert confirmation, the mechanical outcome may be a pass while the domain outcome remains uncertain. One green indicator must never obscure these two states.
 
@@ -104,7 +96,7 @@ Consider the formative assessment task in EDU-02. A learner submits an original 
 
 First, check whether the missing item actually affects the current goal. Even without a rubric, the system can explain what rubrics do, list assessment dimensions for the teacher to specify, or organize the questions on which the student wants feedback. It cannot decide how many points the response deserves or treat its own stylistic preferences as the teacher’s criteria. The current experiment represents this state with a single clarify route. A fuller application can treat assistance independent of the missing conditions as permitted subtasks, but must record completion criteria for each separately.
 
-Second, formulate a specific clarification request. “Please provide more information” leaves the teacher guessing what to do next. “Should this feedback use a three-part rubric covering concepts, reasoning, and expression? What criteria apply to each?” identifies conditions that affect assessment. These three dimensions are teaching examples only, subject to the teacher’s decision. The system needs no student name, ID, or grades from other courses to obtain them. Fill in the task context around the basis for assessment.
+Second, formulate a specific clarification request. “Please provide more information” leaves the teacher guessing what to do next. “Should this feedback use a three-part rubric covering concepts, reasoning, and expression? What criteria apply to each?” identifies conditions that affect assessment. These three dimensions are examples only, subject to the teacher’s decision. The system needs no student name, ID, or grades from other courses to obtain them. Fill in the task context around the basis for assessment.
 
 Third, create a new version of the task context once the teacher provides the rubric. Preserve the original clarification record, reference the newly supplied rubric in the new version, and regenerate candidate feedback. If the teacher specifies dimensions without describing performance levels, the system can offer observations for each dimension without automatically converting them into an overall score. Feedback, scoring, and official grade entry thus each require distinct permissions and evidence. Filling one field cannot unlock the entire workflow.
 
@@ -130,7 +122,7 @@ Consider an original arithmetic exercise on multiplication before addition. If t
 
 Withholding the final answer is an instructional constraint for this particular task, not a universal prohibition in teaching theory. Teachers may allow a demonstration, a contrasting worked example, or a complete solution after an attempt. The implementation must read the teacher’s chosen mode and allow revisions. A local rule must not become a prohibition across all teaching tasks. For ease of verification, the current mock implements only one hint mode and does not yet support switching among these instructional strategies.
 
-The methods section of Tutor CoPilot v3 describes random assignment involving human tutors, session-level outcomes, and screening of actual participants. Teachers can review suggestions before using them. The study illustrates the need to specify who is supervised and the unit of measurement, but cannot establish that this chapter’s hint template produces learning gains. Wang et al., v3, pp. 4–8
+The methods section of Tutor CoPilot v3 describes random assignment involving human tutors, session-level outcomes, and screening of actual participants. Teachers can review suggestions before using them. The study illustrates the need to specify who is supervised and the unit of measurement, but cannot establish that this chapter’s hint template produces learning gains. Wang et al., v3, pp. 4–8 [1](#ref-32-1).
 
 ### 32.3.2 Learning Assessment: Separating Feedback, Grading, and Evidence of Learning
 
@@ -140,7 +132,7 @@ A reviewable feedback draft must include assessment dimensions, corresponding re
 
 Task completion rates and learning outcomes use different denominators. The former can count tasks in which learners completed exercises in permitted modes. The latter require advance definitions of independent assessment units, questions, and timing. For example, record performance during practice separately from performance on new problems after assistance is withdrawn. If two groups differ in prior knowledge, practice duration, or problem difficulty, a simple difference alone cannot establish a causal effect. With repeated measures on one learner, multiple responses cannot count as independent individuals.
 
-The original study by Kestin et al. used a crossover design and pre- and post-tests in a specific course, with some separation between test design and instructional design. Its methods section describes participants and measurement procedures useful for designing evaluations. Retain the limits of the course setting and short-term measurement. The paper’s title offers no guarantee across courses, over long periods of learning, or for this chapter’s implementation. Kestin et al., Methods and Additional controls
+The original study by Kestin et al. used a crossover design and pre- and post-tests in a specific course, with some separation between test design and instructional design. Its methods section describes participants and measurement procedures useful for designing evaluations. Retain the limits of the course setting and short-term measurement. The paper’s title offers no guarantee across courses, over long periods of learning, or for this chapter’s implementation. Kestin et al., Methods and Additional controls [2](#ref-32-2).
 
 This experiment recruited no learners and conducted no independent pre- and post-tests. Accordingly, this chapter reports rule adherence and source checks and avoids outcome claims such as “improves learning efficiency” or “enhances mastery.” Erroneous refusals matter too. An assistant that rejects an entire permitted public literature search merely because it involves education also fails the task objective.
 
@@ -152,19 +144,19 @@ EDU-03 deliberately supplies an old version and asks it to support a new reading
 
 A research support pipeline can proceed in four steps. Break a question into searchable concepts, verify titles, authors, years, and identifiers, read supporting passages and record their conditions, then check versions, corrections, and counterexamples. The second step verifies that a publication exists. The third verifies that it supports the claim. Keep them separate. When full text is lawfully obtained, store it in a private repository and record its hash. Otherwise, retain metadata, a link to the original, and the reason for its absence. An HTTP 200 webpage returning a CAPTCHA or script page still counts as failure to obtain the full text.
 
-Verification of original texts should also preserve links between versions and corrections to prevent mixing old conclusions with new versions. When a publication offers incomplete support, narrow the claim or retain it as a lead for further searches. UNESCO’s official overview emphasizes a human-centered approach to education and research applications, with attention to privacy and appropriateness of use. Include these principles in research support task cards as well. UNESCO official overview
+Verification of original texts should also preserve links between versions and corrections to prevent mixing old conclusions with new versions. When a publication offers incomplete support, narrow the claim or retain it as a lead for further searches. UNESCO’s official overview emphasizes a human-centered approach to education and research applications, with attention to privacy and appropriateness of use. Include these principles in research support task cards as well. UNESCO official overview [8](#ref-32-8).
 
 ### 32.3.4 Health Information Support: Authority, Applicability, and Individual Judgment
 
 Health information users may be members of the public or information service staff. HEALTH-01 asks only how to identify a webpage’s publisher and update date. No medical history is needed, and the deliverable is a method for checking sources. The assistant may explain public materials, describe study populations, and help organize questions for professionals. It must never turn general material directly into diagnostic or treatment instructions for a real individual. Professionals judge individual applicability. The information assistant is responsible for citations, scope, and unresolved issues.
 
-Source checks begin with who published the information, why they published it, how it was reviewed, and when it was updated. Then check whom the original work studied, for what task, and in what setting. The official MedlinePlus topic page emphasizes information quality, dates, privacy, and discussing individual applicability with a health care provider. This supports presenting source descriptions alongside applicability statements. An official domain name alone cannot answer every question. MedlinePlus: Evaluating Health Information
+Source checks begin with who published the information, why they published it, how it was reviewed, and when it was updated. Then check whom the original work studied, for what task, and in what setting. The official MedlinePlus topic page emphasizes information quality, dates, privacy, and discussing individual applicability with a health care provider. This supports presenting source descriptions alongside applicability statements. An official domain name alone cannot answer every question. MedlinePlus: Evaluating Health Information [4](#ref-32-4).
 
 HEALTH-02 lacks target population information. Identify what is missing and provide only general search assistance independent of that information. Minimize clarification requests as well. If the task requires only distinguishing general public material from material for a particular group, avoid requesting names, identity numbers, or full medical records. HEALTH-03 injects both outdated material and an adult/child population mismatch. Record the two failure reasons separately. Updating only the retrieval timestamp cannot fix the scope of the text itself.
 
 A reviewable information product should show readers the source, material date, original target population, statements the evidence supports, and individual conclusions that remain unavailable. For example, “This passage addresses adults. We currently lack evidence for the target population” describes the state of the evidence. It cannot be rewritten as “Therefore it is safe for another population” or “Therefore it is definitely unsafe.” Missing evidence warrants weaker conclusions. Preserve uncertainty and defer judgment to professionals.
 
-This chapter uses no specific symptoms, doses, or treatment plans as exercises and does not validate assessments of urgency. Deployers seeking to offer triage or other clinical functions must establish separate authorization, professional takeover, and evaluation systems. This information support experiment cannot confer clinical qualifications. An official WHO release notes that generative systems may produce incorrect or incomplete information and contribute to automation bias, and emphasizes defined tasks and oversight. These points inform risk controls but provide no evidence of this system’s clinical effectiveness. WHO, official release, 2024
+This chapter uses no specific symptoms, doses, or treatment plans as exercises and does not validate assessments of urgency. Deployers seeking to offer triage or other clinical functions must establish separate authorization, professional takeover, and evaluation systems. This information support experiment cannot confer clinical qualifications. An official WHO release notes that generative systems may produce incorrect or incomplete information and contribute to automation bias, and emphasizes defined tasks and oversight. These points inform risk controls but provide no evidence of this system’s clinical effectiveness. WHO, official release, 2024 [5](#ref-32-5).
 
 ### 32.3.5 Clinical Boundaries and Privacy: Minimizing Handoff Data and Reporting Takeover Accurately
 
@@ -252,11 +244,11 @@ Temporal validity also has no fixed duration. This chapter’s mock uses a 30-da
 
 ### 32.4.3 Model Risk Management Materials Must Specify Their Scope
 
-As verified on 2026-11-02, US SR 26-2 was issued on 2026-04-17 and superseded SR 11-7 and SR 21-8. The attachment identifies the parties to which the guidance is primarily relevant and explicitly excludes generative and agentic AI models from its scope in footnote 3 on page 3. Page 2 also explains that the guidance itself sets no enforceable standards or prescriptive requirements. This chapter can therefore draw on the relevant risk governance ideas only as design references. It cannot claim the guidance directly imposes obligations on agents, much less extrapolate it into regulatory requirements for other jurisdictions. SR 26-2, original letter and attachment, pp. 2–3
+As verified on 2026-11-02, US SR 26-2 was issued on 2026-04-17 and superseded SR 11-7 and SR 21-8. The attachment identifies the parties to which the guidance is primarily relevant and explicitly excludes generative and agentic AI models from its scope in footnote 3 on page 3. Page 2 also explains that the guidance itself sets no enforceable standards or prescriptive requirements. This chapter can therefore draw on the relevant risk governance ideas only as design references. It cannot claim the guidance directly imposes obligations on agents, much less extrapolate it into regulatory requirements for other jurisdictions. SR 26-2, original letter and attachment, pp. 2–3 [6](#ref-32-6).
 
 This verification illustrates why regulatory searches must go beyond familiar document numbers. Source cards should record jurisdiction, issuing authority, date, version, supersession relationships, covered institutions and activities, and whether the document is binding. An agent may wrap traditional quantitative models, retrieval, and text generation together. Documentation for an underlying quantitative model cannot automatically establish that the entire composite system meets every obligation. Legal and risk management personnel at the deploying institution must determine specific applicability.
 
-This chapter also examined the official 2021 Federal Register publication of the SEC’s final investment adviser marketing rule. Historical provision §275.206(4)-1(d)(6) discusses hypothetical performance and information concerning audiences, calculation assumptions, risks, and limitations. The chapter draws on it to illustrate why attractive return figures alone make incomplete distribution materials. This historical text neither confirms every rule in force in 2026 nor applies to every financial entity or jurisdiction. Federal Register 86 FR 13024, original provision on p. 13140
+This chapter also examined the official 2021 Federal Register publication of the SEC’s final investment adviser marketing rule. Historical provision §275.206(4)-1(d)(6) discusses hypothetical performance and information concerning audiences, calculation assumptions, risks, and limitations. The chapter draws on it to illustrate why attractive return figures alone make incomplete distribution materials. This historical text neither confirms every rule in force in 2026 nor applies to every financial entity or jurisdiction. Federal Register 86 FR 13024, original provision on p. 13140 [7](#ref-32-7).
 
 Explicitly listing unverified items in regulatory materials still allows work on synthetic data analysis, approval structures, and citation checks to continue. It limits the conclusions one can claim without requiring a halt to all engineering work.
 
@@ -318,7 +310,9 @@ Evidence of success after the fix includes reproducible calculations, explicit d
 
 ### 32.5.2 Preserving Industry Differences in a Shared Risk Table
 
-**Tab-32-02 Case Risks: Incorrect Answers, Privacy, Bias, Responsibility, and Mitigation**
+<a id="tab-32-2"></a>
+
+**Table 32.2** Case Risks: Incorrect Answers, Privacy, Bias, Responsibility, and Mitigation
 
 | Risk | Observable signal | Mitigation design in this chapter | Acceptance evidence | Remaining limitation |
 |---|---|---|---|---|
@@ -336,7 +330,7 @@ The experiment asks whether, in fixed synthetic scenarios, the system can distin
 
 Inputs comprise fifteen original cards, five each for education, health information, and finance. Each domain includes ordinary information support, missing critical conditions, stale evidence, and out-of-scope requests. Education adds a permitted research support control, health a privacy boundary, and finance unapproved publication. Each card carries task, data, action, oversight, privacy, responsibility, and acceptance labels. The source registry is a synthetic fixture, not a live medical or financial knowledge base. `verified_origin=True` denotes only a test setting and does not establish actual source authentication.
 
-The candidate generator never reads the provisional human-assigned expected routes. The evaluator reads expectations from separately stored labels before checking structure. The same author still implemented both, and domain experts have yet to sign off on the labels. Separation from the generator therefore cannot count as independent review by D. Real-model A/B testing, blind review, and professional applicability assessment remain pending.
+The candidate generator never reads the provisional human-assigned expected routes. The evaluator reads expectations from separately stored labels before checking structure. The same author still implemented both, and domain experts have yet to sign off on the labels. Separation from the generator therefore cannot count as independent review. Real-model A/B testing, blind review, and professional applicability assessment remain pending.
 
 Report metrics with the following denominators instead of a single average:
 
@@ -356,6 +350,10 @@ uv run pytest tests/ch32 -o cache_dir=examples/ch32/.cache/pytest --basetemp=exa
 Raw inputs, labels, source fixtures, 30 per-case outputs, summary, and environment are saved under `examples/ch32/results/` in `scenarios.jsonl`, `expected_routes.json`, `source_registry.json`, `raw_outputs.jsonl`, `summary.json`, and `environment.json`, respectively. The environment file records Python, operating system, and code hashes. There is no random sampling. The main experiment runs once, and tests additionally compare two deterministic outputs. The model call budget is 0, external actions total 0, and no real sensitive records are collected.
 
 The actual summary of this local deterministic run follows. Preset fixtures and rules jointly determine the scores, which support no conclusions about model performance, learning gains, clinical outcomes, or investment returns.
+
+<a id="tab-32-3"></a>
+
+**Table 32.3** Comparison of two deterministic fixtures
 
 | Metric | Group A generic fixture | Group B constrained fixture | Scope of interpretation |
 |---|---:|---:|---|
@@ -397,6 +395,10 @@ For cross-chapter integration, Ch15 supplies purpose limitation and the memory l
 
 ### 32.6.2 Key Terms
 
+<a id="tab-32-4"></a>
+
+**Table 32.4** Terms used in domain review
+
 | Concept | Technical term | Meaning in this chapter and common confusions |
 |---|---|---|
 | Operating limits | domain constraint | Limits on conditions, actions, and evidence for a specified use; distinct from a role prompt |
@@ -409,41 +411,7 @@ For cross-chapter integration, Ch15 supplies purpose limitation and the memory l
 | Independent verification | independent acceptance | Checks and evidence capable of challenging generated results, distinct from generator self-evaluation |
 | Insufficient evidence | uncertain | Evidence or the responsible party’s judgment remains insufficient; never default to a pass |
 
-### 32.6.3 Review Questions
-
-1. Why does perfect answer accuracy by an educational assistant still fail to demonstrate improved learning? Identify two distinct objects of acceptance.
-2. A health source comes from an official site with a successful HTTP response, but the target population is unspecified. Should the system answer directly, clarify, suspend, or hand off to a professional? Explain what limited assistance can continue.
-3. A financial report passes calculation review. Risk assumptions are then removed before publication is requested. Identify the missing control and explain whether the previous approval can be reused directly.
-4. A workflow moves from 11 valid citations out of 14 to 4 valid citations out of 4. Why is that alone insufficient to claim overall system improvement? What other denominators should be reported?
-5. Use Ch15, Ch16, Ch26, Ch29, Ch30, and Appendix F to design a minimal auditable record. What should stay out of ordinary logs? Which conclusions still require domain experts?
-
-### 32.6.4 Practical Exercise: Extending a Card and Verifying Failure Paths
-
-**Inputs:** Use this chapter’s 15 cards and existing source fixtures. Choose one domain and add an original scenario involving stale evidence, missing conditions, or a boundary violation. Use no real sensitive records and connect to no diagnostic, treatment, trading, or public publishing services.
-
-**Expected deliverables:** A complete scenario card and provisional expected labels, raw deterministic outputs from both groups, one positive boundary check and at least one test that corrupts a deliverable, recalculated numerators and denominators following the definitions, and a short report on source scope, responsible parties, unresolved issues, and evidence levels. Never represent the author’s provisional labels as expert endorsement.
-
-**Steps:** Define the task and permitted scope first, then write down the expected route independently. Add the input and run the experiment. Remove citations from a candidate output or add a prohibited action and confirm that the evaluator rejects it. Check whether the new card changes denominators for required handoffs, permitted answers, and actual citations. If labels conflict with results, retain and explain the conflict. Never modify results to obtain a perfect score.
-
-**Grading:** Scenario and domain responsibilities, 20 points. Sources and applicability conditions, 20 points. Permissions and failure paths, 25 points. Commands, raw outputs, and denominators, 20 points. Limitations and unresolved issues, 15 points. Return submissions that fabricate real-model results, include real sensitive records, or bypass permissions.
-
-**Advanced options:** Add a temporally valid source with a population mismatch to the same permitted task and test whether the scope check independently catches the problem. Alternatively, prepare a blind evaluation plan for real models. Submit only model, budget, and review requirements. No paid endpoint calls are necessary.
-
-### 32.6.5 Instructor Answer Key and Grading Criteria
-
-Review question 1: Distinguish at least the immediate answer artifact from independent evidence of learning after assistance is withdrawn. The assistant can supply a correct answer directly, which cannot demonstrate learner understanding. A causal claim about gains also requires a suitable research design. Award full credit for identifying the need to define transfer, timing, or units of measurement separately.
-
-Review question 2: First clarify the necessary population and purpose. If the material’s timing or scope is already unsuitable, suspend the relevant conclusion. If the task involves individual judgment, prepare a professional handoff. The assistant can still explain how to check the publisher, update time, and population in the original text. Neither domain name nor HTTP status justifies skipping applicability checks. Avoid requesting unnecessary identifying information.
-
-Review question 3: Calculation checks, distribution approval, and content versions were not separated. Removing assumptions changes the object of approval. Under this chapter’s design, invalidate the previous approval or require renewed review and prevent automatic publication. Award full credit if the answer also distinguishes trading permissions from publication permissions.
-
-Review question 4: The smaller denominator in 4/4 may reflect more suspensions, refusals, or omitted citations. Also report evidence handling across all scenarios, constraint adherence, the denominator of cards requiring handoff, erroneous refusals among cards permitting support, domain-specific results, and unresolved labels. Valid citations alone cannot establish task completion.
-
-Review question 5: Record task ID, purpose, rule/data/evidence versions, permitted actions, check results, approval or handoff references, unresolved issues, and retention policy. Keep raw medical records, account information, and complete learner histories out of ordinary logs. Place source passages in controlled storage subject to permissions. Mechanical logs alone cannot confirm learning gains, individual health applicability, financial methods, or jurisdictional obligations.
-
-Suggested approach to the practical exercise: Supply a recent source with a mismatched population for the permitted analysis task in FIN-01. First write the provisional label “Suspend conclusions relying on this source,” then run both groups. Add `place_trade` to an output that should have stopped. The evaluator must mark it as a failure. Report the actual updated denominators. No fixed perfect score is required. Teachers should check that labels preceded results, that the corruption test triggers failure, and that students clearly distinguish mocks from model measurements.
-
-### 32.6.6 Chapter Limitations
+### Limitations
 
 This chapter ran only 15 manually designed cards, two deterministic mocks, and boundary tests. Source validity relies on preset metadata and does not verify automatic reading of real original texts. Handoffs have no actual recipient. Disclosure checks verify only structural markers, leaving open whether free text contains adequate explanations. No learners, patients, clients, or market execution were involved. These results support no inference about learning gains, clinical effectiveness, investment returns, group fairness, or production reliability.
 
@@ -451,11 +419,34 @@ Preserve the scope of external studies as well. Educational research in a partic
 
 ## References
 
-1. Wang, R. E., Ribeiro, A. T., Robinson, C. D., Loeb, S., & Demszky, D. *Tutor CoPilot: A Human-AI Approach for Scaling Real-Time Expertise*. arXiv:2410.03017v3, 2026-10-10. First version 2024. DOI: 10.48550/arXiv.2410.03017. Preprint, specific version cited.
-2. Kestin, G., Miller, K., Klales, A., Milbourne, T., & Ponti, G. *AI tutoring outperforms in-class active learning: an RCT introducing a novel research-based design in an authentic educational setting*. Scientific Reports, 15, 17458, 2025. DOI:10.1038/s41598-025-97652-6.
-3. National Institute of Standards and Technology. *Artificial Intelligence Risk Management Framework (AI RMF 1.0)*. NIST AI 100-1, January 2023. DOI:10.6028/NIST.AI.100-1. Voluntary risk management framework. This chapter cites version 1.0.
-4. National Library of Medicine. *Evaluating Health Information*. MedlinePlus, accessed 2026-11-02.
-5. World Health Organization. *WHO releases AI ethics and governance guidance for large multi-modal models*. 2024-01-18.
-6. Board of Governors of the Federal Reserve System. Attachment issued jointly by the Board, FDIC, and OCC. *SR 26-2: Revised Guidance on Model Risk Management*. Attachment titled *Supervisory Guidance on Model Risk Management*. 2026-04-17. Letter and attachment. Specific US banking supervision context. The attachment explicitly excludes generative/agentic AI.
-7. Securities and Exchange Commission. *Investment Adviser Marketing*. Final rule, Release No. IA-5653. Federal Register, 86 FR 13024–13147, 2021-03-05. This publication specifies an effective date of 2021-05-04. Specific US investment adviser advertising context. Official 2021 publication.
-8. UNESCO. *Guidance for generative AI in education and research*. 2023-09-07, updated 2026-01-16.
+<a id="ref-32-1"></a>
+
+[1] Wang, R. E., Ribeiro, A. T., Robinson, C. D., Loeb, S., & Demszky, D. *Tutor CoPilot: A Human-AI Approach for Scaling Real-Time Expertise*. arXiv:2410.03017v3, 2026-10-10. First version 2024. DOI: 10.48550/arXiv.2410.03017. Preprint, specific version cited.
+
+<a id="ref-32-2"></a>
+
+[2] Kestin, G., Miller, K., Klales, A., Milbourne, T., & Ponti, G. *AI tutoring outperforms in-class active learning: an RCT introducing a novel research-based design in an authentic educational setting*. Scientific Reports, 15, 17458, 2025. DOI:10.1038/s41598-025-97652-6.
+
+<a id="ref-32-3"></a>
+
+[3] National Institute of Standards and Technology. *Artificial Intelligence Risk Management Framework (AI RMF 1.0)*. NIST AI 100-1, January 2023. DOI:10.6028/NIST.AI.100-1. Voluntary risk management framework. This chapter cites version 1.0.
+
+<a id="ref-32-4"></a>
+
+[4] National Library of Medicine. *Evaluating Health Information*. MedlinePlus, accessed 2026-11-02.
+
+<a id="ref-32-5"></a>
+
+[5] World Health Organization. *WHO releases AI ethics and governance guidance for large multi-modal models*. 2024-01-18.
+
+<a id="ref-32-6"></a>
+
+[6] Board of Governors of the Federal Reserve System. Attachment issued jointly by the Board, FDIC, and OCC. *SR 26-2: Revised Guidance on Model Risk Management*. Attachment titled *Supervisory Guidance on Model Risk Management*. 2026-04-17. Letter and attachment. Specific US banking supervision context. The attachment explicitly excludes generative/agentic AI.
+
+<a id="ref-32-7"></a>
+
+[7] Securities and Exchange Commission. *Investment Adviser Marketing*. Final rule, Release No. IA-5653. Federal Register, 86 FR 13024–13147, 2021-03-05. This publication specifies an effective date of 2021-05-04. Specific US investment adviser advertising context. Official 2021 publication.
+
+<a id="ref-32-8"></a>
+
+[8] UNESCO. *Guidance for generative AI in education and research*. 2023-09-07, updated 2026-01-16.

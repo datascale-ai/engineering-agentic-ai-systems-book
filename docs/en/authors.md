@@ -1,6 +1,10 @@
-# Author Information
+# Editors and Contributors
 
-## Author Affiliations and Contact Details
+## Editors listed in the proposal
+
+The proposal names Jun Yu (University of Science and Technology of China, Hefei, China) and Changwen Chen (The Hong Kong Polytechnic University, Hong Kong, China) as editors. The contributor records below describe individual contributions and affiliations.
+
+## Contributor affiliations and contact details
 
 | Author | Affiliation | Email | ORCID |
 | --- | --- | --- | --- |
@@ -9,7 +13,7 @@
 
 [Jun Yu's homepage](https://faculty.ustc.edu.cn/yujun_AI/zh_CN/index.htm)
 
-## Author Biographies
+## Contributor biographies
 
 ### Jun Yu
 
@@ -24,3 +28,7 @@ He teaches undergraduate foundational courses including *Data Structures and Alg
 ### Ye Yu
 
 Ye Yu, Hefei University of Technology, Hefei, China.
+
+## Chapter contributions
+
+Ke Wang drafted the Chinese text of Chapters 14–17 and 33–35 and coordinated Parts IV and VIII, the reading guide in Appendix H and shared materials. These contributions include illustrations, example data and reference projects.

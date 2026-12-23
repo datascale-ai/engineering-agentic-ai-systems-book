@@ -1,26 +1,12 @@
----
-title: "Chapter 10: Iterative Reasoning and Plan Revision"
-chapter: 10
-part: 3
-owner: "C"
-status: g1-draft
-version: "zh-g1-0.3"
-date: "2026-11-02"
----
-
 # Chapter 10: Iterative Reasoning and Plan Revision
 
-**Iterative Reasoning and Plan Revision**
+## Abstract
 
-Version zh-g1-0.3, 2026-11-02.
+Long-horizon agent tasks often encounter changing goals, unavailable tools, or environmental shifts during execution. Revision must respond to new observations while protecting actions already taken. A procurement example in which an inventory change leads to duplicate payment motivates checkpoints that bind progress evidence, waiting states, consecutive checks without progress, and resource budgets. The chapter explains when to revise locally, replan globally, terminate, or escalate to a human. Version differences and dependency recomputation preserve established facts. A comparison of three strategies on ten deterministic eleven-node task chains tests the control mechanisms. It measures neither model capability nor production performance. The resulting design supports bounded, traceable revision without automatically replaying side effects.
 
-**Abstract** Long-horizon agent tasks often encounter changing goals, unavailable tools, or environmental shifts during execution. Revision must respond to new observations while protecting actions already taken. A procurement example in which an inventory change leads to duplicate payment motivates checkpoints that bind progress evidence, waiting states, consecutive checks without progress, and resource budgets. The chapter explains when to revise locally, replan globally, terminate, or escalate to a human. Version differences and dependency recomputation preserve established facts. A comparison of three strategies on ten deterministic eleven-node task chains tests the control mechanisms. It measures neither model capability nor production performance. The resulting design supports bounded, traceable revision without automatically replaying side effects.
+## Keywords
 
-**Keywords** Iterative planning, checkpoint, plan revision, progress evidence, plan stability, long-horizon execution, side-effect protection.
-
-Prerequisites include task graphs, dependencies, and acceptance criteria from [Chapter 9: Task Decomposition and Planning](ch09_task_decomposition_planning.md), basic directed acyclic graphs (DAGs), topological sorting, and state machines. See [Ch12](ch12_action_execution.md) for controls on side effects, [Ch13](ch13_action_traces_recovery.md) for business acceptance and recovery evidence, and [Ch23](../part6/ch23_sessions_events_state.md) for persistent checkpoints. These are interfaces to integrate with. The chapter assumes no shared implementation is already available.
-
-Code and data are in `examples/ch10/revision.py`, `run_experiment.py`, `task_chains.jsonl`, `checkpoint_policy.yaml`, and `plan_revision_log.jsonl`. Tests start at `tests/ch10/test_revision.py`. All examples are original instructional material under the MIT license. They require Python 3.11+ and PyYAML. The experimental output `environment.json` records versions and hashes. The environment is a deterministic simulation. The figures are Fig-10-01 and Fig-10-02, and the tables are Tab-10-01 and Tab-10-02.
+Iterative planning, checkpoint, plan revision, progress evidence, plan stability, long-horizon execution, side-effect protection.
 
 ## 10.1 Duplicate Payment After an Inventory Change
 
@@ -40,7 +26,7 @@ This is the intended resolution of a constructed case. No live payment system wa
 
 ### From Generating a Plan to Maintaining It
 
-One-shot planning asks how to accomplish a task given what is known now. Revision during execution asks which commitments remain valid in light of a new observation and what must change next. Plan-and-Solve studies prompts that decompose problems before solving them, primarily in mathematics, commonsense reasoning, and symbolic reasoning. It helps distinguish plan representation from stepwise solution but offers no direct basis for conclusions about recovering external side effects. [9] This chapter begins once external state has changed and focuses on maintaining an executable, verifiable plan for the remaining work.
+One-shot planning asks how to accomplish a task given what is known now. Revision during execution asks which commitments remain valid in light of a new observation and what must change next. Plan-and-Solve studies prompts that decompose problems before solving them, primarily in mathematics, commonsense reasoning, and symbolic reasoning. It helps distinguish plan representation from stepwise solution but offers no direct basis for conclusions about recovering external side effects [9](#ref-10-9). This chapter begins once external state has changed and focuses on maintaining an executable, verifiable plan for the remaining work.
 
 More frequent revision is not necessarily better. Rephrasing a plan without new observations consumes budget, increases drift, and obscures which version governs execution. A practical loop must explain why a check is due, whether the observation is trustworthy, whether progress is real, whether changes are necessary, whether history survives, and when to stop. Its outputs include a new task graph, an auditable relationship between versions, and a reason for stopping.
 
@@ -50,9 +36,9 @@ More frequent revision is not necessarily better. Rephrasing a plan without new 
 
 At a checkpoint, the system pauses advancement of future intent to reconcile the current plan with observations and budget. At minimum, it reads the active plan version, goal version, execution facts, progress and completion evidence, external waiting state, and resource ledger. It chooses to continue, wait, revise, terminate, escalate, or declare completion. A checkpoint need not invoke a model every time, and a prompt to reflect cannot implement it alone.
 
-Receding-horizon control offers a design analogy. Solve a finite-horizon problem from the current state, apply the first control, then decide again from the new state. [2] A language agent can likewise keep distant plans coarse and commit only to verifiable near-term actions. Control-theoretic stability depends on assumptions about the system model, feasibility, and uncertainty. Taking one step and observing again does not establish agent convergence or safety. The analogy concerns feedback structure, without importing a stability theorem.
+Receding-horizon control offers a design analogy. Solve a finite-horizon problem from the current state, apply the first control, then decide again from the new state [2](#ref-10-2). A language agent can likewise keep distant plans coarse and commit only to verifiable near-term actions. Control-theoretic stability depends on assumptions about the system model, feasibility, and uncertainty. Taking one step and observing again does not establish agent convergence or safety. The analogy concerns feedback structure, without importing a stability theorem.
 
-ReAct interleaves reasoning, action, and environmental observations, illustrating how agents can track progress, obtain information, and adjust actions. Its error analysis also includes cases of agents trapped in repeated steps. [3] The design therefore allows models to use observations while requiring controllers to bound unproductive loops. A model may propose changes, but its self-assessment cannot override budget and side-effect controls.
+ReAct interleaves reasoning, action, and environmental observations, illustrating how agents can track progress, obtain information, and adjust actions. Its error analysis also includes cases of agents trapped in repeated steps [3](#ref-10-3). The design therefore allows models to use observations while requiring controllers to bound unproductive loops. A model may propose changes, but its self-assessment cannot override budget and side-effect controls.
 
 Three triggers are common. Events include goal version changes, explicit tool retirement, resource changes, and uncertain action outcomes. Milestones follow completion of a group of dependent business steps. Timers support long waits and observation refreshes. Cap the cost of scheduled checks to avoid rapid polling when a service has no new state. Coalesce simultaneous triggers into one check against the same state version instead of generating a plan for each event.
 
@@ -62,7 +48,7 @@ An observation describes what the system saw, such as zero inventory, a retired 
 
 Let `v` denote a node, `g_t` the current goal version, and `E_t` the valid evidence set. Mark the node complete only when its acceptance predicate `A_v(E_t,g_t)` passes and no required external outcome remains unknown. Business rules define `A_v`. A planner cannot relax it after execution fails. HTTP success describes protocol behavior. Ticket existence, approval, and content correctness each require verification. Evidence must be traceable to its source, verifier, time, and applicable goal. Ch13 and related shared contracts specify the formal representation.
 
-Inner Monologue distinguishes success detection, continuous scene descriptions, and actively solicited feedback, showing how multiple feedback channels enter closed-loop planning. Its limitations include false positives and negatives in success detection and failures introduced by assumptions about scene descriptions. [5] A message saying “success” thus needs interpretation in light of its source. When evidence conflicts, retain uncertainty and request verification. A model’s preference cannot justify overwriting another record.
+Inner Monologue distinguishes success detection, continuous scene descriptions, and actively solicited feedback, showing how multiple feedback channels enter closed-loop planning. Its limitations include false positives and negatives in success detection and failures introduced by assumptions about scene descriptions [5](#ref-10-5). A message saying “success” thus needs interpretation in light of its source. When evidence conflicts, retain uncertainty and request verification. A model’s preference cannot justify overwriting another record.
 
 Evidence also has scope. Yesterday’s inventory check at warehouse A cannot automatically justify switching to warehouse B today. Approval to buy 10 devices under an old goal may not authorize 20 under a new one. A payment record, however, still establishes that payment occurred. When goals change, reassess which current conditions each item of evidence supports instead of discarding everything. This distinction lets local revision preserve completed work.
 
@@ -123,11 +109,15 @@ Let `b_t` be the remaining ticks and `c_t>0` the charge for an action, waiting c
 
 ### State Machine and Triggers
 
-**Fig-10-01 Checkpoint and replanning state machine.** Bilingual labels appear in `docs/images/ch10/labels.tsv`. Execution leads to a checkpoint, then continuation or bounded waiting, revision, completion, or termination/escalation. Unknown side effects take priority for escalation and verification. Budget exhaustion leads to a terminal state. Completion requires external acceptance.
+<a id="fig-10-1"></a>
 
-![Fig-10-01 Checkpoint and plan revision state machine](../../images/ch10/figures/Fig-10-01.svg)
+![A checkpoint permits bounded waiting, revision, completion with evidence, or escalation when uncertainty or exhausted resources prevent progress.](../../images/ch10/figures/Fig-10-01-EN.svg)
 
-**Tab-10-01 Revision triggers, evidence, actions, and limits**
+**Fig. 10.1** Four decisions at a checkpoint
+
+<a id="tab-10-1"></a>
+
+**Table 10.1** Revision triggers, evidence, actions, and limits
 
 | Trigger | Minimum observations and evidence | Checkpoint action | Limits and responsibilities |
 |---|---|---|---|
@@ -147,7 +137,7 @@ A goal change and tool failure can coincide. Avoid automatically revising twice.
 
 Let the active plan be a directed acyclic graph `P_v=(V,E)`, where `v` denotes its version. Nodes specify dependencies, preconditions, postconditions, required capabilities, budgets, and acceptance criteria. The execution ledger records actions taken. The evidence ledger records which business assertions those actions support. Revision reads the current goal, new observations, and both ledgers. Future intentions from an earlier plan are not environmental facts, and model memory cannot substitute for an execution ledger.
 
-Fox and colleagues characterize dynamic planning in terms of the original state and goals, the original plan, and the changed state and goals. They examine plan stability when planning from scratch versus adapting an existing plan. Their formulation explicitly begins with the current state and remaining unexecuted plan because prior execution cannot be withdrawn. [1] Global replanning can discard the old future structure while retaining execution history. Local revision additionally seeks to preserve future structure that remains valid.
+Fox and colleagues characterize dynamic planning in terms of the original state and goals, the original plan, and the changed state and goals. They examine plan stability when planning from scratch versus adapting an existing plan. Their formulation explicitly begins with the current state and remaining unexecuted plan because prior execution cannot be withdrawn [1](#ref-10-1). Global replanning can discard the old future structure while retaining execution history. Local revision additionally seeks to preserve future structure that remains valid.
 
 The original study measures stability through differences between actions in plans and acknowledges the simplification. Engineering systems must also account for dependency changes, approval commitments, and business side effects. Changing the same number of nodes carries different risks for read-only retrieval and irreversible payments. The logs therefore capture nodes added or retired and edges added or removed, beyond counting changes in wording. These logs are a chapter proposal. No book-wide trace format has been finalized here.
 
@@ -157,7 +147,7 @@ Reflection can explain deviations and propose revisions given explicit inputs an
 
 For example, a tool explicitly reports that its old version has been retired. A proposal might read, “The capability required by `n6` is unavailable. Use the registered fallback. Replace `n6` and unexecuted successors that depend on its result. Preserve `n1—n5` and the ticket registration key. Escalate if the fallback cannot supply equivalent acceptance evidence.” Each clause can be checked. “Try a better plan” lacks an observation, change scope, and exit condition and cannot serve as an audit record.
 
-Reflexion separates actor, evaluator, and verbal reflection components, converting feedback into textual experience for later trials. The paper discusses local optima and testing limitations involving complex APIs, impure functions, and concurrency. [4] This chapter adopts only the idea of using feedback to propose improvements. Replacing a graph within a task differs from learning long-term experience. [Ch17](../part4/ch17_reflection_adaptation.md) covers how to distill, retain, and invalidate that experience. Persuasive reflection cannot justify success without adequate independent business evidence.
+Reflexion separates actor, evaluator, and verbal reflection components, converting feedback into textual experience for later trials. The paper discusses local optima and testing limitations involving complex APIs, impure functions, and concurrency [4](#ref-10-4). This chapter adopts only the idea of using feedback to propose improvements. Replacing a graph within a task differs from learning long-term experience. [Ch17](../part4/ch17_reflection_adaptation.md) covers how to distill, retain, and invalidate that experience. Persuasive reflection cannot justify success without adequate independent business evidence.
 
 ### Inputs, Outputs, and Invariants of Local Revision
 
@@ -179,9 +169,11 @@ A substitute tool with fully equivalent results could in principle preserve more
 
 ### Graph Differences and Dependency Recomputation
 
-**Fig-10-02 Differences between task graphs, showing completed nodes and invalidated dependencies.** Two four-node chains depict `v1: A→B→C→D` and `v2: A→B→C2→D2` one above the other. Completed nodes A/B remain. Unexecuted C/D are retired and C2/D2 added. Edges B→C and C→D disappear, replaced by B→C2 and C2→D2. Bilingual labels are maintained separately.
+<a id="fig-10-2"></a>
 
-![Fig-10-02 Task graphs before and after revision](../../images/ch10/figures/Fig-10-02.svg)
+![Completed nodes A and B remain in the history. The revised plan resumes at C₂ and proceeds to D₂ with the remaining budget.](../../images/ch10/figures/Fig-10-02-EN.svg)
+
+**Fig. 10.2** Preserving history across a plan revision
 
 The new version still contains more than two nodes. A and B remain in the active graph as evidence-backed historical prerequisites. C and D remain in the retirement record and never reenter the ready queue. Removing A/B from the active graph would leave C2’s reference to B dangling. Marking B unexecuted to resolve that reference would recreate the duplicate side effect from the opening example.
 
@@ -221,7 +213,7 @@ The example charges no model fees for rejected in-memory candidates because it i
 
 Global replanning solves for all unfinished goals from the current verifiable state without using the old future structure as the default solution. It can be clearer than continued patching when goal structure changes substantially, core constraints shift, local candidates repeatedly fail, or no valid fragment remains. The execution ledger and protected side effects remain binding even when replanning globally.
 
-Plan stability is not an absolute objective. Fundamental environmental changes can turn enforced preservation into a commitment to a poor or infeasible path. Fox and colleagues consider dynamic environments without extreme volatility and provide no guarantee that local revision is universally faster. [1] Compare the value of retaining structure with the cost of validating it and specify which changes invalidate old commitments.
+Plan stability is not an absolute objective. Fundamental environmental changes can turn enforced preservation into a commitment to a poor or infeasible path. Fox and colleagues consider dynamic environments without extreme volatility and provide no guarantee that local revision is universally faster [1](#ref-10-1). Compare the value of retaining structure with the cost of validating it and specify which changes invalidate old commitments.
 
 The global and local groups share the acceptance mechanism and side-effect protection. They differ only in how much unexecuted structure they preserve. The separate `unsafe_full` ablation deliberately clears the completed set and disables simulated deduplication to demonstrate the risk of losing history. It is an instructional counterexample. Its failure establishes neither a standard implementation of global replanning nor a general safety verdict on global methods.
 
@@ -254,7 +246,7 @@ The explanatory pseudocode uses `build_candidate`. The runnable file constructs 
 
 Affected-closure traversal, topological validation, and edge-set differences can each take `O(|V|+|E|)` time, with space of the same order for mappings and logs. Sorting nodes and edges for deterministic log order adds `O(|V| log |V| + |E| log |E|)` to serialization. The full implementation therefore exceeds linear time. Model generation, formal solving, semantic equivalence proofs, and remote evidence queries would each incur additional costs. Both global and local strategies use deterministic replacement templates without running an optimal planner.
 
-LLM+P translates natural language problems into the Planning Domain Definition Language (PDDL) for a classical planner. It assumes an expert supplies a correct domain description. Omitting preconditions from the problem file can still cause failure. [7] Graph validation here establishes structural consistency only. It cannot guarantee complete business semantics. ProgPrompt expresses situational constraints and recovery branches through actions, objects, and assertions. Generated assertions may miss failures, and feedback conditions differ between physical experiments and simulation. [8] Structural validation must therefore be followed by safeguards before execution and acceptance checks afterward.
+LLM+P translates natural language problems into the Planning Domain Definition Language (PDDL) for a classical planner. It assumes an expert supplies a correct domain description. Omitting preconditions from the problem file can still cause failure [7](#ref-10-7). Graph validation here establishes structural consistency only. It cannot guarantee complete business semantics. ProgPrompt expresses situational constraints and recovery branches through actions, objects, and assertions. Generated assertions may miss failures, and feedback conditions differ between physical experiments and simulation [8](#ref-10-8). Structural validation must therefore be followed by safeguards before execution and acceptance checks afterward.
 
 Installing a version at runtime requires an additional condition omitted here. The checkpoint’s version must still be current, since another executor may have advanced the state. Production integration requires an expected-version comparison, atomic checkpoints, and dispatch fencing under the Ch23/F runtime contracts. Validation followed by assignment in a single-threaded in-memory example provides no atomic commit guarantee under concurrency.
 
@@ -266,7 +258,7 @@ Retry when preconditions remain valid, reissuing the request is safe, and the fa
 
 Timeouts are especially easy to misclassify. The request may never have arrived, or the service may have applied the side effect and lost the response. Repeating the operation through another tool leaves the original uncertainty intact. Query business state first or rely on verified deduplication semantics. Escalate if the outcome remains unknown. Ch12 governs retries, compensation, and where authorization is enforced. A new plan grants no additional authority.
 
-SayCan combines an action’s relevance to a goal with the feasibility of the skill in the current state. Linguistic suitability and present feasibility both matter. [6] Service tools likewise require capability and precondition checks. A robot’s value function supplies neither service credentials nor ticket approval evidence. Alternatives must specify which semantics they preserve, which additional evidence they require, and which unknown outcomes they cannot resolve.
+SayCan combines an action’s relevance to a goal with the feasibility of the skill in the current state. Linguistic suitability and present feasibility both matter [6](#ref-10-6). Service tools likewise require capability and precondition checks. A robot’s value function supplies neither service credentials nor ticket approval evidence. Alternatives must specify which semantics they preserve, which additional evidence they require, and which unknown outcomes they cannot resolve.
 
 ### Case-10-02 A Human Changes the Goal
 
@@ -354,7 +346,9 @@ Each cell runs once, giving 30 main comparisons and 10 counterexamples for 40 ru
 
 ### Recorded Outputs and Recovery Ledger
 
-**Tab-10-02 Recovery ledger (deterministic mock, local run on 2026-11-02)**
+<a id="tab-10-2"></a>
+
+**Table 10.2** Recovery ledger (deterministic mock, local run on 2026-11-02)
 
 <style>
 @media screen {
@@ -412,6 +406,10 @@ New observations justify revision, current facts supply its starting point, rema
 
 ### Key Terms
 
+<a id="tab-10-3"></a>
+
+**Table 10.3** Terms used in plan revision
+
 | Concept | English term | Usage and distinctions |
 |---|---|---|
 | Decision point | checkpoint | Reconciles goal, plan, observations, execution facts, and budget. Persistence is a separate capability |
@@ -425,32 +423,6 @@ New observations justify revision, current facts supply its starting point, rema
 | Superseded instance | retired node | An old instance removed from future execution but still traceable |
 | Side-effect identity | business effect key | Stable identifier for one business operation. Changing node IDs does not change the operation |
 
-### Review Questions
-
-1. An approval node has remained open for two hours, but the service reports a new approval stage. Is this a long operation or a stall? What additional evidence is needed?
-2. How does local revision scope differ between a serial chain and a DAG with independent branches? Why do the global and local groups have identical results here?
-3. After a payment request times out, a replanner proposes paying again through another provider. What state information is missing, and what should the checkpoint safely do?
-4. The fixed group terminates after an average of 4.6 ticks following injection, versus 15.8 for local revision. Does this establish more efficient recovery for the fixed group? Explain the roles of denominators and terminal states.
-5. What inputs or protections are needed to integrate this implementation with Ch09, Ch12, Ch13, and Ch23? Why can model reflection alone never replace these interfaces?
-
-### Practical Exercise: A Second Change in a Branching Task
-
-Start with the ten task chains, strategy configuration, and source code. In a separate directory for this chapter, copy and modify one input to branch after step 5. One branch checks resources and seeks approval. The other compiles a read-only policy summary. Rejoin for final verification. Add a second fresh observation invalidating an unexecuted node in the resource branch. Use no live payment or remote write service.
-
-Deliver the extended input, the association between the second observation and the new version, retained, retired, and added nodes, edge differences, reproducible commands, normal and rejected cases, and results using consistent denominators. Demonstrate that local revision preserves the independent read-only branch, avoids replaying the registered effect, leaves the no-progress counter intact on the second revision, and stops at the budget limit. Recompute dependencies for any downstream node relying on the affected branch. Never delete an edge merely to shrink revision scope.
-
-The 100-point rubric awards 20 for input and goal semantics, 25 for affected closure and dependency recomputation, 25 for history and side-effect protection, 15 for budget and termination, and 15 for raw logs, commands, and limitations. Other points cannot offset missing side-effect protection, fabricated outputs, or bypassed core acceptance checks. An optional extension adds out-of-order observations and competition between two candidate versions. Specify runtime contract needs first, then implement a separate adapter. The extension carries no status as an approved shared interface.
-
-### Reference Answers and Assessment Criteria
-
-1. A new approval stage can count as progress when the service state is trusted, current, and correctly associated. Duration alone cannot establish a stall. Check actual advancement, duplicate events, the deadline, and the object of approval. A heartbeat alone need not indicate business progress. Weight the conceptual distinction and evidence conditions equally.
-2. Conservative local closure includes every unexecuted successor of the invalidated root. It spans all remaining nodes in a pure chain but can preserve unrelated nodes in independent branches. The key limitation is that these samples establish no average time or cost savings for local revision.
-3. Missing information includes the first request’s effect, the business key, the state verification method, and authority to use the alternative service. Pause new payments and verify. Escalate if the outcome remains unknown, without automatic replay. Classifying a timeout directly as payment failure is a fundamental error.
-4. No. The fixed group completes 0/10 and mostly stops early through safe failure. The local group completes 8/10. Its mean terminal cost of 15.8 includes a stall and an escalation, while each recoverable success costs 19 ticks. Average consumption alone cannot rank strategies with different outcomes.
-5. Ch09 supplies goal associations and plan structure. Ch12 handles authorization, idempotency, and unknown side effects. Ch13 supplies business acceptance evidence. Ch23 coordinates versions, events, and checkpoints. A model may propose changes but cannot create external facts, grant permissions, or guarantee atomic storage. Credit depends on distinguishing each responsibility and its limits.
-
-A reference implementation preserves branch I and the completed prefix, replacing the invalidated root and its successors, including affected joins. A normal trace should demonstrate that the second observation is consumed once. Cases with insufficient budget, reused observations, or unknown side effects should demonstrate rejection without partial installation. Alternative valid node names and graph constructions are acceptable if the source data, dependencies, metrics, and invariants can be checked. Exact line-by-line agreement with the example code is unnecessary.
-
 ### Limitations
 
 All ten experimental chains reuse an eleven-node skeleton with a disturbance at one fixed point. The study measures no real models, tool selection, network latency, sustained repeated disturbances, or production scale. The author supplied fallback capabilities and recoverability conditions, so the results cannot estimate real-world success probabilities. Conservative closure can replace excessive amounts of future work and does not solve for an optimal plan under arbitrary business semantics.
@@ -459,20 +431,38 @@ Side-effect protection relies on an in-memory ledger. Unknown outcomes trigger e
 
 ## References
 
-1. Fox, M., Gerevini, A., Long, D., & Serina, I. (2006). **Plan Stability: Replanning versus Plan Repair**. ICAPS, 193–202.
+<a id="ref-10-1"></a>
 
-2. Rawlings, J. B., Mayne, D. Q., & Diehl, M. M. (2017). **Model Predictive Control: Theory, Computation, and Design**, 2nd ed., first printing; electronic download 2018. Nob Hill Publishing. ISBN 978-0-9759377-3-0.
+[1] Fox, M., Gerevini, A., Long, D., & Serina, I. (2006). **Plan Stability: Replanning versus Plan Repair**. ICAPS, 193–202.
 
-3. Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., & Cao, Y. (2023). **ReAct: Synergizing Reasoning and Acting in Language Models**. ICLR 2023. arXiv:2210.03629v3 (first draft 2022). DOI: 10.48550/arXiv.2210.03629.
+<a id="ref-10-2"></a>
 
-4. Shinn, N., Cassano, F., Berman, E., Gopinath, A., Narasimhan, K., & Yao, S. (2023). **Reflexion: Language Agents with Verbal Reinforcement Learning**. arXiv:2303.11366v4. DOI: 10.48550/arXiv.2303.11366.
+[2] Rawlings, J. B., Mayne, D. Q., & Diehl, M. M. (2017). **Model Predictive Control: Theory, Computation, and Design**, 2nd ed., first printing; electronic download 2018. Nob Hill Publishing. ISBN 978-0-9759377-3-0.
 
-5. Huang, W., Xia, F., Xiao, T., et al. (2022). **Inner Monologue: Embodied Reasoning through Planning with Language Models**. arXiv:2207.05608v1. DOI: 10.48550/arXiv.2207.05608.
+<a id="ref-10-3"></a>
 
-6. Ahn, M., Brohan, A., Brown, N., et al. (2022). **Do As I Can, Not As I Say: Grounding Language in Robotic Affordances**. arXiv:2204.01691v2. DOI: 10.48550/arXiv.2204.01691.
+[3] Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., & Cao, Y. (2023). **ReAct: Synergizing Reasoning and Acting in Language Models**. ICLR 2023. arXiv:2210.03629v3 (first draft 2022). DOI: 10.48550/arXiv.2210.03629.
 
-7. Liu, B., Jiang, Y., Zhang, X., Liu, Q., Zhang, S., Biswas, J., & Stone, P. (2023). **LLM+P: Empowering Large Language Models with Optimal Planning Proficiency**. arXiv:2304.11477v3. DOI: 10.48550/arXiv.2304.11477.
+<a id="ref-10-4"></a>
 
-8. Singh, I., Blukis, V., Mousavian, A., Goyal, A., Xu, D., Tremblay, J., Fox, D., Thomason, J., & Garg, A. (2022). **ProgPrompt: Generating Situated Robot Task Plans using Large Language Models**. arXiv:2209.11302v1. DOI: 10.48550/arXiv.2209.11302.
+[4] Shinn, N., Cassano, F., Berman, E., Gopinath, A., Narasimhan, K., & Yao, S. (2023). **Reflexion: Language Agents with Verbal Reinforcement Learning**. arXiv:2303.11366v4. DOI: 10.48550/arXiv.2303.11366.
 
-9. Wang, L., Xu, W., Lan, Y., Hu, Z., Lan, Y., Lee, R. K.-W., & Lim, E.-P. (2023). **Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models**. arXiv:2305.04091v3. DOI: 10.48550/arXiv.2305.04091.
+<a id="ref-10-5"></a>
+
+[5] Huang, W., Xia, F., Xiao, T., et al. (2022). **Inner Monologue: Embodied Reasoning through Planning with Language Models**. arXiv:2207.05608v1. DOI: 10.48550/arXiv.2207.05608.
+
+<a id="ref-10-6"></a>
+
+[6] Ahn, M., Brohan, A., Brown, N., et al. (2022). **Do As I Can, Not As I Say: Grounding Language in Robotic Affordances**. arXiv:2204.01691v2. DOI: 10.48550/arXiv.2204.01691.
+
+<a id="ref-10-7"></a>
+
+[7] Liu, B., Jiang, Y., Zhang, X., Liu, Q., Zhang, S., Biswas, J., & Stone, P. (2023). **LLM+P: Empowering Large Language Models with Optimal Planning Proficiency**. arXiv:2304.11477v3. DOI: 10.48550/arXiv.2304.11477.
+
+<a id="ref-10-8"></a>
+
+[8] Singh, I., Blukis, V., Mousavian, A., Goyal, A., Xu, D., Tremblay, J., Fox, D., Thomason, J., & Garg, A. (2022). **ProgPrompt: Generating Situated Robot Task Plans using Large Language Models**. arXiv:2209.11302v1. DOI: 10.48550/arXiv.2209.11302.
+
+<a id="ref-10-9"></a>
+
+[9] Wang, L., Xu, W., Lan, Y., Hu, Z., Lan, Y., Lee, R. K.-W., & Lim, E.-P. (2023). **Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models**. arXiv:2305.04091v3. DOI: 10.48550/arXiv.2305.04091.

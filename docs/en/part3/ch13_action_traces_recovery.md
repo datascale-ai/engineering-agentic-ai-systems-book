@@ -1,34 +1,20 @@
----
-title: "Chapter 13: Action Traces, Verification, and Recovery"
-chapter: 13
-part: 3
-owner: "C"
-status: draft
----
-
 # Chapter 13: Action Traces, Verification, and Recovery
 
-**English title:** Action Traces, Verification, and Recovery<br>
-**Version/date:** zh-g1-draft-0.3 / 2026-11-02<br>
-**Author, affiliation, and contact details:** Unspecified. The internal contributor code C does not constitute publication credit. Conflicts of interest and funding are undisclosed.<br>
-**Prerequisites:** Plans and acceptance criteria in Ch09, plan revision in Ch10, tool contracts in Ch11, and authorization, idempotency, and side effects in Ch12.<br>
-**Code and data:** See `examples/ch13/` in the repository, `tests/ch13/` for tests, and `docs/images/ch13/` for figure sources and labels. The minimal experiment uses only the standard library, requires no model key, and performs no external writes.
+## Abstract
 
-**Abstract:** An agent may report a draft, partial submission, or unknown state as a completed task after a successful tool response. Starting with a ticket assistant’s false success report, this chapter connects goals, plans, actions, state changes, and acceptance evidence. It compares rule checks, independent business queries, and human review. Recovery paths include rechecking, retrying, revising, compensating, and escalating according to failure type, outcome certainty, budget, and risk. Twenty deterministic example traces show how missing logs, stale evidence, and conflicting states affect conclusions and yield a reproducible acceptance report. The central practices are preserving uncertainty, explaining evidentiary limits, and repeating acceptance checks after recovery.
+An agent may report a draft, partial submission, or unknown state as a completed task after a successful tool response. Starting with a ticket assistant’s false success report, this chapter connects goals, plans, actions, state changes, and acceptance evidence. It compares rule checks, independent business queries, and human review. Recovery paths include rechecking, retrying, revising, compensating, and escalating according to failure type, outcome certainty, budget, and risk. Twenty deterministic example traces show how missing logs, stale evidence, and conflicting states affect conclusions and yield a reproducible acceptance report. The central practices are preserving uncertainty, explaining evidentiary limits, and repeating acceptance checks after recovery.
 
-**Keywords:** Action traces, data provenance, outcome verification, acceptance evidence, compensation, human escalation, audit.
+## Keywords
 
-**Figures, tables, and source files:** All are original to this chapter and MIT-licensed. The directory `docs/images/ch13/` contains Fig-13-01, “From Goals to Acceptance Evidence” (§13.2), Fig-13-02, “Recovery Decision Tree” (§13.4), Tab-13-01, “Action Trace Fields” (§13.2, `Tab-13-01.csv`), and Tab-13-02, “Acceptance Rules” (§13.3, `Tab-13-02.csv`). Both figures use SVG, with bilingual labels in `labels.csv`. Code and data use the MIT license. The minimal experiment uses only the standard library and stores version hashes with its report.
-
-> The code uses a simplified local representation for illustration. Integration with real systems requires alignment with shared event and acceptance semantics. Results describe only control behavior in deterministic mocks.
+Action traces, data provenance, outcome verification, acceptance evidence, compensation, human escalation, audit.
 
 ## 13.1 HTTP Success Does Not Establish Task Completion
 
 ### Case-13-01: Why a Saved Ticket Was Never Submitted
 
-An enterprise policy research and ticketing assistant receives a task. “Use the existing policy interpretation to submit a ticket with supporting materials to the policy team.” It saves the title and body. The tool returns HTTP 200 and a ticket ID. The assistant immediately reports completion. The user opens the ticket and finds it still labeled “Draft,” with the submit button visible. This original teaching example describes no actual enterprise incident.
+An enterprise policy research and ticketing assistant receives a task. “Use the existing policy interpretation to submit a ticket with supporting materials to the policy team.” It saves the title and body. The tool returns HTTP 200 and a ticket ID. The assistant immediately reports completion. The user opens the ticket and finds it still labeled “Draft,” with the submit button visible. This original example describes no actual enterprise incident.
 
-The tool response may be entirely correct. If the endpoint saves drafts, 200 can accurately represent request success. The error occurs higher up, where the system treats evidence of one successful operation as proof of the entire goal, including submission, ownership, and materials. RFC 9110 defines 200 in terms of request semantics. It explicitly defines 202 as acceptance for processing before processing has finished.[R1] Mapping those protocol statuses to business completion requires additional goals and acceptance rules. This is a design inference in this chapter, beyond the business guarantees of HTTP.
+The tool response may be entirely correct. If the endpoint saves drafts, 200 can accurately represent request success. The error occurs higher up, where the system treats evidence of one successful operation as proof of the entire goal, including submission, ownership, and materials. RFC 9110 defines 200 in terms of request semantics. It explicitly defines 202 as acceptance for processing before processing has finished [1](#ref-13-1). Mapping those protocol statuses to business completion requires additional goals and acceptance rules. This is a design inference in this chapter, beyond the business guarantees of HTTP.
 
 Acceptance operates at three levels. At the request level, did the save succeed? At the object level, what is the ticket’s state, who owns it, and are the materials attached? At the task level, do all requested objects and constraints hold together? Even a submitted ticket may leave the task unsuccessful if it went to the wrong team, a second ticket was omitted, or a duplicate was created. Conversely, a client timeout cannot establish failure. The server may have submitted successfully while the response was lost. A status code can trigger verification but cannot decide acceptance alone.
 
@@ -38,7 +24,7 @@ Here, completed submission means a ticket reaches `submitted` and satisfies obje
 
 To repair the case, read the authoritative ticket state and establish that it remains a draft. Then inspect the original request for a submission action and its authorization. If one step is missing, return “submission condition unmet” and the ticket ID to the Ch10 plan revision process for a follow-up proposal. Ch12 still governs execution authority and individual action idempotency. Read the object again after execution before reporting completion. A second 200 on the repair request cannot end the loop by itself.
 
-Independent verification requires access to facts outside the generator’s control. For example, the executor reports “saved,” while the verifier reads ticket status through a separate read-only interface. Bind the result to the same ticket, goal, and version. Having the same model rephrase “completed” as “verified” adds no evidence. Using file transfer as an example, the end-to-end argument explains why reliable lower layers cannot fully replace application-level integrity checks. Applied to acceptance, it places verification at the end that understands the goal.[R8]
+Independent verification requires access to facts outside the generator’s control. For example, the executor reports “saved,” while the verifier reads ticket status through a separate read-only interface. Bind the result to the same ticket, goal, and version. Having the same model rephrase “completed” as “verified” adds no evidence. Using file transfer as an example, the end-to-end argument explains why reliable lower layers cannot fully replace application-level integrity checks. Applied to acceptance, it places verification at the end that understands the goal [8](#ref-13-8).
 
 Verification has costs. A remote query after each field entry can exhaust call and time budgets. Waiting until the end may allow erroneous side effects to accumulate. This chapter places checkpoints at goal-state changes, before and after irreversible actions, and before final reporting. Alongside pass and fail, checkpoints should return uncertain when evidence is insufficient. Preserving this state allows further evidence collection or escalation without disguising risk in optimistic language.
 
@@ -48,21 +34,23 @@ Verification has costs. A remote query after each field entry can exhaust call a
 
 A trace should identify the goal, plan version, and authorization behind an action, the object it changed, and the evidence used to judge its outcome. A plain log saying “call succeeded” may leave it unclear whether the call saved, submitted, or read status. Doubling log volume need not recover these relationships. Define the correlation structure before selecting telemetry and storage tools.
 
-W3C PROV-DM describes provenance through entities, activities, and responsible agents, distinguishing relations such as generation, usage, derivation, and revision.[R2] Policy versions, ticket versions, and evidence snapshots can serve as entities here. Submissions and queries are activities, while execution services and verifiers are responsible agents. A PROV agent need not be a large language model agent. Treating ticket versions as distinct entities prevents old submission evidence from being misapplied after cancellation or modification.
+W3C PROV-DM describes provenance through entities, activities, and responsible agents, distinguishing relations such as generation, usage, derivation, and revision [2](#ref-13-2). Policy versions, ticket versions, and evidence snapshots can serve as entities here. Submissions and queries are activities, while execution services and verifiers are responsible agents. A PROV agent need not be a large language model agent. Treating ticket versions as distinct entities prevents old submission evidence from being misapplied after cancellation or modification.
 
-PROV expresses how information was obtained. Its truth still depends on identity, access control, and collection boundaries. Even a formally coherent provenance graph may contain false information from a malicious source. PROV Constraints provides consistency and validity checks. This chapter draws on historical consistency checking without implementing full PROV inference or equating constraint satisfaction with business acceptance.[R3]
+PROV expresses how information was obtained. Its truth still depends on identity, access control, and collection boundaries. Even a formally coherent provenance graph may contain false information from a malicious source. PROV Constraints provides consistency and validity checks. This chapter draws on historical consistency checking without implementing full PROV inference or equating constraint satisfaction with business acceptance [3](#ref-13-3).
 
-**Fig-13-01 From Goals to Acceptance Evidence**
+<a id="fig-13-1"></a>
 
-![Fig-13-01 From Goals to Acceptance Evidence](../../images/ch13/figures/Fig-13-01.svg)
+![An independent read ties the action to the goal. Failed and uncertain conditions lead to recovery or escalation.](../../images/ch13/figures/Fig-13-01-EN.svg)
+
+**Fig. 13.1** From the user’s goal to independent verification
 
 The main path runs from goals/conditions → plan and authorized actions → state events → independent query → evidence → three-valued acceptance. Failure or uncertainty leads to recovery and renewed acceptance checks. Events and evidence both link to a minimal audit index.
 
-*Fig-13-01 From goals to acceptance evidence. Collect fresh evidence after recovery and retain only necessary audit links. Original design, MIT license.*
-
 ### Correlation IDs, Time, and State Versions
 
-**Tab-13-01 Action Trace Fields (Local Projection of the Chapter Proposal)**
+<a id="tab-13-1"></a>
+
+**Table 13.1** Action Trace Fields (Local Projection of the Chapter Proposal)
 
 | Field group | Examples / contents | Verification role and limits |
 | --- | --- | --- |
@@ -72,9 +60,9 @@ The main path runs from goals/conditions → plan and authorized actions → sta
 | Time | `occurred_at`, `observed_at` | Separates occurrence from observation. Wall-clock time alone cannot establish causality |
 | Evidence | `evidence_ref`, public reason code | Locates controlled evidence without copying sensitive text into logs |
 
-*Editable source: `docs/images/ch13/Tab-13-01.csv`. The table expresses consumer requirements for the shared contract and defines no second shared schema.*
+The table expresses consumer requirements for the shared contract and defines no second shared schema.
 
-OpenTelemetry uses trace IDs, span IDs, parent-child relationships, and span links to correlate work within a distributed request.[R4] This helps identify which execution triggered a read. Ending an HTTP span need not end a multistep business goal. Span status cannot replace business acceptance. Systems can reuse telemetry correlation IDs while expressing longer-lived business relationships through goal and condition IDs. Across asynchronous queues or human approvals, causal links are preferable to assuming a permanently complete parent-child tree.
+OpenTelemetry uses trace IDs, span IDs, parent-child relationships, and span links to correlate work within a distributed request [4](#ref-13-4). This helps identify which execution triggered a read. Ending an HTTP span need not end a multistep business goal. Span status cannot replace business acceptance. Systems can reuse telemetry correlation IDs while expressing longer-lived business relationships through goal and condition IDs. Across asynchronous queues or human approvals, causal links are preferable to assuming a permanently complete parent-child tree.
 
 Distinguish at least three events in state records. The executor issued an action, the server accepted the request, and the business object changed. Separate events capture success after timeout, late confirmation, and human changes. Include producer and version. An executor’s expectation that a ticket will become submitted cannot stand as an authoritative state change. Mock events here are illustrative projections. In real systems, F defines which services may issue authoritative events and whether the events are durable.
 
@@ -84,7 +72,7 @@ Timestamps help diagnosis but cannot establish true order alone. Service clocks 
 
 ### Missing Logs, Replay, and Evidence Retention
 
-Event sourcing records application state changes as an event sequence to support reconstruction and historical queries. Fowler also stresses preventing replay from sending modifying messages to external systems again and handling historical external queries specially.[R5] Trace replay here reads records, runs acceptance rules, and reconstructs decisions. It never resubmits, sends mail, or charges an account again. Resuming execution requires fresh executor checks of permission, idempotency, and budget.
+Event sourcing records application state changes as an event sequence to support reconstruction and historical queries. Fowler also stresses preventing replay from sending modifying messages to external systems again and handling historical external queries specially [5](#ref-13-5). Trace replay here reads records, runs acceptance rules, and reconstructs decisions. It never resubmits, sends mail, or charges an account again. Resuming execution requires fresh executor checks of permission, idempotency, and budget.
 
 Some traces are only sampled telemetry. Missing intermediate logs can reflect sampling policy or collection failure. A verifier must know which events acceptance requires. The fixtures require a linked action and authorization chain. A missing chain precludes an automatic pass for the entire task, but a missing debug line need not fail a real system. If an independent authorization service and business read supply equivalent evidence, define a supplementary path with explicit trust boundaries.
 
@@ -94,7 +82,7 @@ An allowlist offers more control than retrospectively redacting arbitrary model 
 
 ### Locating Breaks Across Steps with an Evidence Graph
 
-A chronological trace alone mainly reveals what appeared first. Explaining outcomes also requires dependencies. This chapter represents an acceptance check as a directed graph. Goal conditions point to plan versions, plan nodes to execution attempts, attempts to server objects, queries to observed snapshots of those objects, and snapshots to condition assessments. Edges indicate traceability without guaranteeing distributed transactions between adjacent nodes. PROV generation, usage, and derivation offer modeling guidance. Actual durable events still use shared event definitions.[R2]
+A chronological trace alone mainly reveals what appeared first. Explaining outcomes also requires dependencies. This chapter represents an acceptance check as a directed graph. Goal conditions point to plan versions, plan nodes to execution attempts, attempts to server objects, queries to observed snapshots of those objects, and snapshots to condition assessments. Edges indicate traceability without guaranteeing distributed transactions between adjacent nodes. PROV generation, usage, and derivation offer modeling guidance. Actual durable events still use shared event definitions [2](#ref-13-2).
 
 First distinguish logical actions from execution attempts. A request to submit one ticket represents one logical action. Resending after disconnection creates another attempt. Both attempts may reach the same object or produce two if deduplication fails. Attempt IDs alone make it difficult to distinguish retry confirmation from duplicate creation after two successful responses. A logical action ID alone cannot identify which request timed out. Retain both levels, with formats and mappings defined by execution and event contracts.
 
@@ -108,7 +96,7 @@ Suppose the executor emits “request sent,” the network fails, and the server
 
 Duplicate events also cannot prove a second business action. Deduplicate stable event IDs at the projection layer while recording duplicate receipt as a collection fact. Conflicting contents under one ID require source investigation. Distinct IDs referring to one logical action require server object identifiers to establish whether multiple side effects occurred. Record deduplication addresses repeated observation. Idempotent execution addresses repeated business effects. Neither replaces the other.
 
-Later arrival also need not mean newer state. After a ticket advances from version 7 to 8, a late version 7 event retains historical value but must not roll the current projection back. Never arbitrarily overwrite one of two contradictory authoritative records at the same version. PROV Constraints discusses historical constraints and event ordering, emphasizing that consistency checks require explicit relationships and constraints beyond readable timestamp order.[R3] This chapter specifies no global sequencer. Runtime contracts govern cross-object ordering and recovery.
+Later arrival also need not mean newer state. After a ticket advances from version 7 to 8, a late version 7 event retains historical value but must not roll the current projection back. Never arbitrarily overwrite one of two contradictory authoritative records at the same version. PROV Constraints discusses historical constraints and event ordering, emphasizing that consistency checks require explicit relationships and constraints beyond readable timestamp order [3](#ref-13-3). This chapter specifies no global sequencer. Runtime contracts govern cross-object ordering and recovery.
 
 Define gap detection according to acceptance obligations. A jump in an increasing per-object sequence suggests missed reads only if the service contract guarantees consecutive numbering. Sampled telemetry cannot support the same inference. A verifier should declare whether it relies on complete business events, sampled traces, or current-state queries. Otherwise “no event found” can easily become “no action occurred.” Absence of success evidence differs from evidence of nonexecution.
 
@@ -126,9 +114,11 @@ An acceptance checker needs versioned goal conditions, the set of objects to ins
 
 Establish conditions before acting. If the executor can change “submitted” to “saved” after acting, verification merely endorses its own interpretation. Permission to revise plans never permits weakening the user’s goal. Refer ambiguous conditions to the task owner, preserving original conditions, revision rationale, and versions. Stop at the appropriate boundary when new authorization is needed. Report satisfied, violated, and indeterminate conditions separately.
 
-WebArena evaluates functional correctness without requiring exact agreement with a reference action sequence. Different valid paths can therefore satisfy the same goal. However, some textual answers use model-based semantic matching, so evaluation is not universally deterministic.[R6] τ-bench compares final database state with annotated target state and, where required, checks necessary user-facing outputs. This illustrates outcome verification in a known business environment.[R7] These methods inform the example verifier. No benchmark or performance figures are reproduced. Correct final state alone cannot establish compliance throughout execution. Authorization and prohibited operations need their own evidence.
+WebArena evaluates functional correctness without requiring exact agreement with a reference action sequence. Different valid paths can therefore satisfy the same goal. However, some textual answers use model-based semantic matching, so evaluation is not universally deterministic [6](#ref-13-6). τ-bench compares final database state with annotated target state and, where required, checks necessary user-facing outputs. This illustrates outcome verification in a known business environment [7](#ref-13-7). These methods inform the example verifier. No benchmark or performance figures are reproduced. Correct final state alone cannot establish compliance throughout execution. Authorization and prohibited operations need their own evidence.
 
-**Tab-13-02 Acceptance Rules**
+<a id="tab-13-2"></a>
+
+**Table 13.2** Acceptance Rules
 
 | Condition ID | Business condition | Verifier | Evidence location | Missing evidence and counterexamples |
 | --- | --- | --- | --- | --- |
@@ -138,7 +128,7 @@ WebArena evaluates functional correctness without requiring exact agreement with
 | AC13-04 | Source, binding, freshness, and version are valid | Evidence gate | Source, correlation IDs, times, versions | Expiration, same-version conflicts, and missing required links yield uncertainty |
 | AC13-05 | Semantic disputes or high-risk matters receive valid review | Authorized human reviewer | Controlled review form and sign-off reference | Silence never implies a pass. No human review was conducted here |
 
-*Editable source: `docs/images/ch13/Tab-13-02.csv`. Rule IDs are local examples. Mock authorization flags cannot replace real authorization services.*
+Rule IDs are local examples. Mock authorization flags cannot replace real authorization services.
 
 ### Rule Checks, Independent Queries, and Human Review
 
@@ -196,7 +186,7 @@ Independent queries need not provide a simultaneous global snapshot. Suppose a v
 
 Ordinary read interfaces may support bounded rereading. Read a version containing status and ownership, check attachments, then verify that no incompatible version change occurred. If the version changed, reacquire evidence or preserve unknown. This depends on server version semantics and provides no general transactional substitute. If version numbers reflect body edits alone, rereading an unchanged version cannot establish that attachments stayed unchanged.
 
-Reports should explicitly scope possible changes after reads without claiming to eliminate every race. For one-time submission, a receipt at verification may suffice. A goal requiring continuous validity over an interval needs an observation window and follow-up checks. Final database comparisons support outcome judgments in known environments, but their scope depends on environmental and goal definitions. Benchmark conveniences provide no universal guarantee for online services.[R7]
+Reports should explicitly scope possible changes after reads without claiming to eliminate every race. For one-time submission, a receipt at verification may suffice. A goal requiring continuous validity over an interval needs an observation window and follow-up checks. Final database comparisons support outcome judgments in known environments, but their scope depends on environmental and goal definitions. Benchmark conveniences provide no universal guarantee for online services [7](#ref-13-7).
 
 Verification requests can themselves fail. Keep insufficient permission, object absence, read timeout, and changed response format distinct. Only explicit absence reported by an authoritative service within a known scope provides a counterexample to object existence. Failed authentication or routing cannot establish absence. Mapping all these cases to empty lists converts an unsuccessful lookup into confirmed absence and may trigger duplicate creation.
 
@@ -210,7 +200,7 @@ State whether a human decision includes execution authority. “The explanation 
 
 ### Reusing Evidence After Goal Changes
 
-Suppose the user first requests one ticket and later adds an explanation of policy exceptions. The old report may still prove submission at that time but cannot establish the new material requirement. Record the goal change, create a condition version, and identify reusable evidence. PROV’s distinction between revised entities helps represent this relationship. Reuse still depends on the specific condition and evidence scope.[R2]
+Suppose the user first requests one ticket and later adds an explanation of policy exceptions. The old report may still prove submission at that time but cannot establish the new material requirement. Record the goal change, create a condition version, and identify reusable evidence. PROV’s distinction between revised entities helps represent this relationship. Reuse still depends on the specific condition and evidence scope [2](#ref-13-2).
 
 Distinguish goal changes from material updates. Replacing an attachment while preserving the user’s requirements changes evidence for one condition. Adding a second ticket expands the target set. The former requires reassessing materials and the latter requires acceptance of the new object. Neither can simply inherit the overall pass. Both can preserve reliably established local facts.
 
@@ -220,7 +210,7 @@ A report might read, “The original goal passed at version 1. Version 2 adds a 
 
 Simple voting cannot resolve source conflicts. An executor summary, read-only business state, and human sign-off may answer different questions. Three summaries may also derive from one cache. First establish what each source is qualified to prove, then whether the records concern the same object, attribute, and time. More sources need not mean more independent evidence.
 
-For different versions, first determine whether a legitimate state transition explains the difference. For incompatible values at one version, preserve the conflict instead of selecting the later arrival. Provenance constraints and historical consistency checks reveal incoherence but cannot automatically identify the record corresponding to reality.[R3] Preserve conflicting material and investigation scope when checking authoritative records, read routing, or adapters.
+For different versions, first determine whether a legitimate state transition explains the difference. For incompatible values at one version, preserve the conflict instead of selecting the later arrival. Provenance constraints and historical consistency checks reveal incoherence but cannot automatically identify the record corresponding to reality [3](#ref-13-3). Preserve conflicting material and investigation scope when checking authoritative records, read routing, or adapters.
 
 Business owners can designate authoritative sources by attribute, such as the ticket service for current submission and the authorization service for execution rights. Establish precedence before acceptance and record its scope. Switching sources after failure merely to obtain a pass is unacceptable. If the authoritative source is unavailable, report the evidence gap. A fallback with weaker permissions or different semantics cannot be presumed equivalent.
 
@@ -240,15 +230,15 @@ After rule upgrades, examine old passes that become unknown, failures that becom
 
 The recovery tree takes failure type, outcome certainty, remaining budget, and risk. Failure type locates the problem, such as transient transport failure, an omitted plan step, an unmet business condition, or partial side effects. Certainty indicates whether the external outcome is known. Budgets separately constrain read-only queries, writes, and time. Risk determines whether automation can continue and when a human must take over. Their interaction precludes choosing every recovery action from an error code alone.
 
-For an uncertain outcome, seek read-only evidence first. Stop automatic actions and escalate if query authorization is absent, budget is exhausted, or risk is high. Consider retry, revision, or compensation only after establishing failure. A timeout cannot establish nonexecution and therefore cannot directly trigger a write retry. RFC 9110 explicitly limits automatic retries of non-idempotent requests. Idempotent semantics and execution deduplication also offer no inherent exactly-once guarantee for remote operations.[R1]
+For an uncertain outcome, seek read-only evidence first. Stop automatic actions and escalate if query authorization is absent, budget is exhausted, or risk is high. Consider retry, revision, or compensation only after establishing failure. A timeout cannot establish nonexecution and therefore cannot directly trigger a write retry. RFC 9110 explicitly limits automatic retries of non-idempotent requests. Idempotent semantics and execution deduplication also offer no inherent exactly-once guarantee for remote operations [1](#ref-13-1).
 
-**Fig-13-02 Recovery Decision Tree**
+<a id="fig-13-2"></a>
 
-![Fig-13-02 Recovery Decision Tree](../../images/ch13/figures/Fig-13-02.svg)
+![Pass ends execution. Missing evidence calls for a bounded read, while partial effects require separate authorization for compensation.](../../images/ch13/figures/Fig-13-02-EN.svg)
+
+**Fig. 13.2** Recovery decisions after verification
 
 The entry checks for a pass, risk, and remaining budget. Uncertain outcomes allow only a budgeted recheck or escalation. For definite failures, transient errors, faulty plans, and partial side effects lead to retry, revision, or compensation proposals respectively. Every actual action returns to independent acceptance.
-
-*Fig-13-02 Recovery decision tree. Seek evidence first for unknown outcomes, authorize compensation separately, and reassess after action. Original design, MIT license. Only read-only mock rechecks run in the experiment.*
 
 Retries suit transient faults when repeated effects are controlled. Beyond the idempotency key, check the server’s deduplication window, request consistency, continuing authorization, and visibility of the previous attempt’s outcome. If these prerequisites fail, refer to a human or revise the business process. A retry limit needs more support than “three attempts usually suffice.” Constrain it by remaining time, call cost, and duplicate-effect risk. Ch12 implements per-operation retries and idempotency. This chapter uses evidence across steps to decide whether to enter that mechanism.
 
@@ -256,7 +246,7 @@ Plan revision suits attainable goals with incomplete or unsuitable paths, such a
 
 ### The Limits of Compensation
 
-Partial execution may require business compensation, such as canceling duplicate tickets or releasing reserved resources. The original Sagas paper distinguishes semantic compensation from restoring original database values. Other transactions may have observed or changed intermediate state, so compensation need not restore the state preceding the action.[R9] Ordinary database rollback is an inadequate model for compensation, and external actions need not have exact inverses.
+Partial execution may require business compensation, such as canceling duplicate tickets or releasing reserved resources. The original Sagas paper distinguishes semantic compensation from restoring original database values. Other transactions may have observed or changed intermediate state, so compensation need not restore the state preceding the action [9](#ref-13-9). Ordinary database rollback is an inadequate model for compensation, and external actions need not have exact inverses.
 
 Compensation is a new external operation requiring its own authorization, budget, idempotency, and acceptance criteria. Deleting a ticket already handled by a human could destroy audit history. Cancellation with an explanation may be more appropriate. Successful compensation may still leave the original goal unmet. For example, the duplicate is canceled but the retained ticket remains unsubmitted. Report the original action outcome, compensation outcome, and final goal state separately. Refer uncompensatable consequences to humans. Finishing recovery does not imply business completion.
 
@@ -286,7 +276,7 @@ Recovery across steps should preserve at least goal, object, and authorization i
 
 For apparent ticket duplication, first distinguish duplicate responses, duplicate list entries, and multiple actual tickets. A duplicate response may need only projection cleanup. A duplicate list item calls for adapter inspection. Multiple real tickets may warrant business compensation. Invoking deletion on the word “duplicate” alone transforms an observation problem into a new side effect. Execution requires a known object set, identification of cancelable objects, and compensation authorization.
 
-Recheck the invariants after compensation. After canceling an extra ticket, the retained ticket must still belong to the correct team and include materials matching the current policy version. If compensation also changed the retained object, reassess earlier evidence of success. Beyond “cancellation succeeded,” record which evidence remains reusable and which conditions require new reads. The semantic compensation model in Sagas helps explain this business correction without defining the domain conditions themselves.[R9]
+Recheck the invariants after compensation. After canceling an extra ticket, the retained ticket must still belong to the correct team and include materials matching the current policy version. If compensation also changed the retained object, reassess earlier evidence of success. Beyond “cancellation succeeded,” record which evidence remains reusable and which conditions require new reads. The semantic compensation model in Sagas helps explain this business correction without defining the domain conditions themselves [9](#ref-13-9).
 
 ### Designing for Stopping and Handoff
 
@@ -321,6 +311,15 @@ The false-success group `Ch13-011`–`Ch13-015` returns 200 throughout, despite 
 Acceptance accuracy divides matching three-valued predictions and predefined labels by 20. False-success detection divides failures identified in the false-success group by 5. The false completion proportion divides predicted passes whose labels are non-pass by all predicted passes. With no predicted pass, report a zero denominator instead of forcing a zero proportion. Uncertainty retention uses the 5 predefined unknowns as its denominator. Query cost counts mock calls without converting them into unmeasured network milliseconds, tokens, or money.
 
 In the local run, the status-code baseline classified **4/20** correctly, versus **20/20** for business reads and rule checks. The baseline detected **0/5** false successes and evidence verification detected **5/5**. False completion proportions were **14/18** for the baseline and **0/5** for evidence verification. Of the predefined uncertain outcomes, the baseline retained **0/5** and evidence verification retained **5/5**. The file `acceptance_report.json` preserves all numerators and denominators with individual records behind the aggregates.
+
+<a id="tab-13-3"></a>
+
+**Table 13.3** Initial judgments and query costs by verification method
+
+| Method | Correct verdict | False successes detected | False claims of completion / all claims | Unknowns retained | Initial reads |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Status code alone | 4/20 | 0/5 | 14/18 | 0/5 | 0 |
+| Business state and rules | 20/20 | 5/5 | 0/5 | 5/5 | 20 |
 
 These figures do not show that “independent acceptance raised model success to 100%.” No model participated. One author wrote both fixtures and rules, and faults were designed for illustration. The 20/20 result shows that the current rules handled these known inputs as intended. It cannot establish generalization to new faults or real services. The baseline lacks both an unknown output and state checks, so its disadvantage on a three-valued task is expected. The experiment illustrates missing information and misclassification paths without ranking equally capable systems.
 
@@ -375,7 +374,7 @@ Evidence references here have limited granularity. The mock’s `evidence_ref` l
 
 This hypothetical continuation of the ticket example is outside the 20 executed traces. The goal requires retaining ticket A with a specified explanation, but investigation finds an extra ticket B. A human establishes that B may be canceled and authorizes compensation. The executor cancels B and a query confirms cancellation. Only the compensation condition, “extra object handled,” can now pass. The original goal still needs assessment.
 
-Reread A, verify submission, ownership, and attachment version, and check for any other extra objects. If A’s attachment changed during recovery, update the evidence. If A was accidentally canceled too, compensation succeeded while the original business goal acquired a new violation. Semantic compensation cannot make business history as though nothing happened. Assess the original and compensation goals separately.[R9]
+Reread A, verify submission, ownership, and attachment version, and check for any other extra objects. If A’s attachment changed during recovery, update the evidence. If A was accidentally canceled too, compensation succeeded while the original business goal acquired a new violation. Semantic compensation cannot make business history as though nothing happened. Assess the original and compensation goals separately [9](#ref-13-9).
 
 The user report should make two statements. “Ticket B was canceled. The materials for ticket A have not yet been verified.” Link compensation authorization, execution outcome, compensation acceptance, and original-goal reassessment in the audit trail. Close the original task only when reassessment covers all original conditions. Without permission or budget to finish reassessment, retain and hand off unresolved items. Compensation success alone cannot close the business task.
 
@@ -401,38 +400,44 @@ An action trace records goal-linked actions, events, and state changes. Provenan
 
 Return verdicts, unmet conditions, and safely reusable executed steps to [Ch10 Iterative Reasoning and Plan Revision](ch10_iterative_reasoning_revision.md). Provide correlation, versioning, gap detection, and replay requirements to [Ch23 Sessions, Events, and State Machines](../part6/ch23_sessions_events_state.md), and grouped traces, labels, predictions, and denominators to [Ch26 Agent Evaluation Methods](../part7/ch26_evaluation_methods.md). See [Ch12](ch12_action_execution.md) for per-operation idempotency and compensation execution and [Ch28](../part7/ch28_reliability_failure.md) for general failure engineering. These are local consumer requirements and imply no acceptance or freeze of cross-author interfaces.
 
-### Review Questions
-
-1. A draft-saving endpoint returns 200 and the specified ticket correctly displays draft. What follows at the request, object, and task levels? How does the conclusion change if the goal is to save a draft?
-2. Compare rule checks, independent queries, and human review. Choose verification methods for “the ticket was submitted” and “the policy interpretation adequately addresses exceptions.” Identify residual dependencies or biases.
-3. An event and a business read both report version 7, but one says submitted and the other draft. Why preserve uncertainty initially? Give two diagnostic directions and one automatic action to avoid.
-4. A verifier predicts 10 passes, of which 3 have non-pass labels. It retains only 3 of 4 predefined unknowns. Calculate the false completion proportion and uncertainty retention rate. Why are these distinct measures?
-5. After timeout, an object may already exist. Explain the respective roles of Ch13, Ch10, Ch12, and Ch23. Why must plan revision avoid simply replaying all actions?
-
-### Practical Exercise: Adding an Evidence Fault
-
-Use the 20 traces, read-only snapshots, oracle, and recovery tree in `examples/ch13/`. In a separate copy, introduce either incomplete pagination or a mismatched goal condition version. Construct at least one definite failure and one case of insufficient evidence. Preserve existing trace IDs, assign new Ch13 IDs to added cases, and update verification prerequisites without weakening the original business conditions.
-
-Deliver new samples with predefined labels, a rule change description, old and new reports, at least one behavioral test exposing a problem in the old implementation, and a user report explaining denominator changes and unknown outcomes. Use no real write service. An extension can implement a local read-only adapter with an explicit pagination completion flag and test complete results, missing pages, duplicate pages, and concurrent version changes separately. Report the strength of adapter evidence independently.
-
-### Solution Notes and Assessment Criteria
-
-Question 1. At the request level, saving succeeded under the endpoint semantics. At the object level, a draft was observed. The submission goal is incomplete. A draft-saving goal still requires checking identity, content, and other conditions. Question 2. Submission suits independent queries plus rules. Policy exceptions typically require scoped human review. Models can assist, but self-evaluation cannot replace independent evidence. Queries may rely on faulty sources or caches. Question 3. Same-version contradictions violate evidence consistency. Check caches and read routing, event collection, or version mapping. Avoid blind resubmission. Question 4. The false completion proportion is 3/10 and uncertainty retention is 3/4. The first measures erroneous completion claims and the second preservation of unknown outcomes. Question 5. Ch13 verifies evidence and selects recovery, Ch10 revises plans, Ch12 controls individual side effects and idempotency, and Ch23 maintains events and state recovery. Replay can duplicate successful external operations.
-
-Each review question carries 10 points, 6 for concepts and conclusions and 4 for conditions and limitations. The practical exercise totals 100 points, with 20 each for labels and counterexamples, evidence prerequisites and three-valued semantics, recovery/authorization/budget boundaries, and reproducible execution and behavioral tests, plus 10 each for metrics and denominators and for user results and limitations. Adding fields without checking their meaning earns no evidence-semantics credit. Treating unknown as success, fabricating results, or substituting real unauthorized writes for read-only experiments requires correction before acceptance.
-
 ### Limitations
 
 One author constructed all 20 deterministic samples and labels. The chapter excludes real network partitions, pagination, tenant isolation, event signatures, clock synchronization, concurrent read snapshots, full authorization services, and domain expert review. The 60-second window, mock source allowlist, and local fields are illustrative. Initial evidence gaps conservatively yield unknown for the whole package. Finer per-condition evidence logic is absent. Recovery experiments test only read-only evidence collection. Actual retry, revision, and compensation execution require separate validation. Of the four specified figures and tables, both figures use vector graphics with PDF and editable AI sources, and the tables retain CSV sources.
 
-### References
+## References
 
-- **[R1]** Fielding, R. T., Nottingham, M., Reschke, J. (eds.). 2022. HTTP Semantics, RFC 9110. DOI: 10.17487/RFC9110. See §§9.2.2, 15.3.1, 15.3.3.
-- **[R2]** Moreau, L., Missier, P. (eds.). 2013. PROV-DM: The PROV Data Model. W3C Recommendation, 30 April 2013. See §§5.1–5.3.
-- **[R3]** Cheney, J., Missier, P., Moreau, L. (eds.), De Nies, T. (author). 2013. Constraints of the PROV Data Model. W3C Recommendation, 30 April 2013. See §§2, 6–7.
-- **[R4]** OpenTelemetry Authors. Traces. Official documentation, accessed 2026-11-02. See Span Context, Span Links, and Span Status.
-- **[R5]** Fowler, M. 2005. Event Sourcing. 12 December 2005, marked as a draft by the author. See External Updates and External Queries.
-- **[R6]** Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., Neubig, G. 2024. WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024, arXiv:2307.13854v4 (first version 2023). See §3.2.
-- **[R7]** Yao, S., Shinn, N., Razavi, P., Narasimhan, K. 2024. τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. arXiv:2406.12045v1. See §§3, 4.2.
-- **[R8]** Saltzer, J. H., Reed, D. P., Clark, D. D. 1984. End-to-End Arguments in System Design. ACM Transactions on Computer Systems 2(4):277–288. DOI: 10.1145/357401.357402. See the authors’ reprint, pp. 2–4.
-- **[R9]** Garcia-Molina, H., Salem, K. 1987. Sagas. SIGMOD 1987:249–259. DOI: 10.1145/38713.38742. See p. 250 of the original paper.
+<a id="ref-13-1"></a>
+
+[1] Fielding, R. T., Nottingham, M., Reschke, J. (eds.). 2022. HTTP Semantics, RFC 9110. DOI: 10.17487/RFC9110. See §§9.2.2, 15.3.1, 15.3.3.
+
+<a id="ref-13-2"></a>
+
+[2] Moreau, L., Missier, P. (eds.). 2013. PROV-DM: The PROV Data Model. W3C Recommendation, 30 April 2013. See §§5.1–5.3.
+
+<a id="ref-13-3"></a>
+
+[3] Cheney, J., Missier, P., Moreau, L. (eds.), De Nies, T. (author). 2013. Constraints of the PROV Data Model. W3C Recommendation, 30 April 2013. See §§2, 6–7.
+
+<a id="ref-13-4"></a>
+
+[4] OpenTelemetry Authors. Traces. Official documentation, accessed 2026-11-02. See Span Context, Span Links, and Span Status.
+
+<a id="ref-13-5"></a>
+
+[5] Fowler, M. 2005. Event Sourcing. 12 December 2005, marked as a draft by the author. See External Updates and External Queries.
+
+<a id="ref-13-6"></a>
+
+[6] Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., Neubig, G. 2024. WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024, arXiv:2307.13854v4 (first version 2023). See §3.2.
+
+<a id="ref-13-7"></a>
+
+[7] Yao, S., Shinn, N., Razavi, P., Narasimhan, K. 2024. τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. arXiv:2406.12045v1. See §§3, 4.2.
+
+<a id="ref-13-8"></a>
+
+[8] Saltzer, J. H., Reed, D. P., Clark, D. D. 1984. End-to-End Arguments in System Design. ACM Transactions on Computer Systems 2(4):277–288. DOI: 10.1145/357401.357402. See the authors’ reprint, pp. 2–4.
+
+<a id="ref-13-9"></a>
+
+[9] Garcia-Molina, H., Salem, K. 1987. Sagas. SIGMOD 1987:249–259. DOI: 10.1145/38713.38742. See p. 250 of the original paper.

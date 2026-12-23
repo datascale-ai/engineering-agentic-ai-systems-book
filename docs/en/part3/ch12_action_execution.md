@@ -1,30 +1,12 @@
----
-title: "Chapter 12: Action Execution and Side-Effect Control"
-chapter: 12
-part: 3
-owner: "C"
-status: draft
-version: "zh-g1-0.2"
-date: "2026-11-02"
----
+# Chapter 12: Action Execution and External Operations
 
-# Chapter 12: Action Execution and Side-Effect Control
+## Abstract
 
-**Action Execution and Side-Effect Control**
+After an agent sends a write request to an external system, a timeout observed by the client does not prove business failure. Starting from a case in which a ticket is created twice, this chapter distinguishes read-only, reversible-write, and irreversible operations, and explains how authorization binds to business intent, parameters, and resource boundaries. It then uses a local ticket adapter, SQLite, a simulated quota ledger, and a file directory to explain idempotency keys, atomic commit, status queries, budgeted retries, and Saga compensation. Deterministic fault experiments show a lost response after commit, duplicate delivery, and failed compensation, with results checked by reading back business tables. An unresolved write remains explicitly marked as unknown until an independent check establishes its outcome.
 
-The source identifies C as the internal writer and gives no publication byline, affiliation, conflict-of-interest statement, or funding declaration. Version zh-g1-0.2, 2026-11-02. The designated independent reviewer D has not reviewed this draft. The budget of 33 equivalent publication pages is an estimate. Actual length depends on layout in the common template.
+## Keywords
 
-**Abstract**: After an agent sends a write request to an external system, a timeout observed by the client does not prove business failure. Starting from a teaching case in which a ticket is created twice, this chapter distinguishes read-only, reversible-write, and irreversible operations, and explains how authorization binds to business intent, parameters, and resource boundaries. It then uses a local ticket adapter, SQLite, a simulated quota ledger, and a file directory to explain idempotency keys, atomic commit, status queries, budgeted retries, and Saga compensation. Deterministic fault experiments show a lost response after commit, duplicate delivery, and failed compensation, with results checked by reading back business tables. Readers learn to preserve uncertainty when the result is unknown and to provide traceable evidence for later acceptance and human handling.
-
-**Keywords**: action execution; side effect; idempotency; status verification; transaction boundary; compensation; retry budget.
-
-**Prerequisites**: HTTP requests and responses, relational database transactions, Python fundamentals, and [tool selection and pre-call validation in Ch11](ch11_tool_discovery_calling.md). This chapter addresses controls during an operation. Cross-step business acceptance is handled in [Ch13](ch13_action_traces_recovery.md).
-
-**Code and data entry points**: `examples/ch12/action_executor.py`, `run_experiment.py`, `idempotency_cases.jsonl`, and `side_effect_register.md` in the repository. Tests are under `tests/ch12/`. The version is `ch12-proposal-v0.2`, implemented with the standard library and distributed under the repository MIT license. Inputs are original synthetic data and contain no enterprise, payment, or personal data. File hashes and the measured environment are recorded in this chapter's engineering evidence index. `Action` and `ActionResult` are isolated teaching proposals and are not yet public contracts for the whole book.
-
-**Figures and tables**: Fig-12-01 shows the timeout and server-side commit sequence. Fig-12-02 shows a Saga and its compensation-failure path. Tab-12-01 covers risk, Tab-12-02 retries, Tab-12-03 fault slices, Tab-12-04 boundary cases, and Tab-12-05 terminology. All are original to this chapter and use the repository license. The two figures are SVGs, the table sources are Markdown, and labels are TSV. First references appear in 12.1 and 12.4, followed by 12.2, 12.4, 12.5, 12.5, and 12.6.
-
-After completing this chapter, readers should be able to define side-effect boundaries for actions, distinguish a failed response from an unknown business result, design idempotency and query mechanisms for redelivery of the same intent, and choose retry, compensation, or human handling according to error semantics, authorization, and budget. They should also be able to verify these judgments by reading back business state instead of checking only whether the executor returned success.
+action execution; side effect; idempotency; status verification; transaction boundary; compensation; retry budget.
 
 ## 12.1 Duplicate Creation After a Timeout
 
@@ -32,13 +14,13 @@ After completing this chapter, readers should be able to define side-effect boun
 
 **Case-12-01: Policy research and ticket assistant, a teaching construction.** A user asks the assistant to create a ticket awaiting approval for an internal policy exception. The tool-selection module finds the correct creation tool, parameters pass schema validation, and pre-call authorization allows a draft to be created. After sending the request, the executor waits two seconds without receiving a response. It records “creation failed” and sends a second request. The second request returns a ticket number, so the assistant tells the user that the ticket was created. Later, an approver sees two identical tickets.
 
-The initial assumption is that a timeout means the server did not complete the operation. The client log records only the send time and timeout event, so it cannot support that assumption. The server business table shows that the first ticket was submitted earlier. What was lost was the response after submission. The second call used a new business-request identity, so the server had no reason to treat it as a duplicate. The fix must change both execution semantics and evidence. Keep an idempotency key for the original business intent, query the result with that key, and record the timeout as an uncertain observation instead of an immediate business failure. This is a typical problem addressed by idempotent APIs.[1], [2]
+The initial assumption is that a timeout means the server did not complete the operation. The client log records only the send time and timeout event, so it cannot support that assumption. The server business table shows that the first ticket was submitted earlier. What was lost was the response after submission. The second call used a new business-request identity, so the server had no reason to treat it as a duplicate. The fix must change both execution semantics and evidence. Keep an idempotency key for the original business intent, query the result with that key, and record the timeout as an uncertain observation instead of an immediate business failure. This is a typical problem addressed by idempotent APIs [1](#ref-12-1), [2](#ref-12-2).
 
-**Fig-12-01 design**: The client sends a keyed request → the server commits the ticket and key in one transaction → the response is lost → the client reports `UNKNOWN` → the client queries with the original key → the observation is committed.
+<a id="fig-12-1"></a>
 
-![Fig-12-01 timeout and server-side commit sequence](../../images/ch12/figures/Fig-12-01.svg)
+![Ticket 1 commits before its response is lost. A lookup by tenant and original key confirms creation without a second write.](../../images/ch12/figures/Fig-12-01-EN.svg)
 
-*Fig-12-01: Original teaching sequence for this chapter. The ticket and idempotency record are in one SQLite transaction. Fault step 4 loses only the response. Steps 5–7 remove the uncertainty by querying the original operation. These conditions are not a guarantee for every remote service.*
+**Fig. 12.1** A committed write with a lost response
 
 The problem must be understood on two timelines. The server's critical moment is transaction commit. The client's critical moment is obtaining enough evidence to judge the result. These moments often differ. A disconnect before commit, a disconnect after commit, and a client that stops waiting while the service is still processing can all appear as similar timeout exceptions. From the exception type alone, the executor cannot infer which moment the server reached.
 
@@ -46,9 +28,9 @@ For that reason, this chapter separates operation results into at least “obser
 
 ### Call Completion and Business Completion
 
-An HTTP status expresses the semantics of one protocol exchange. In particular, `202 Accepted` means that processing has been accepted. It does not promise that processing has completed, and the response should provide current status or a status-monitoring entry point.[1] Even when an endpoint returns `201 Created`, it states only that a resource was created within its contract. “Approval obtained,” “policy compliant,” and “the user's goal completed” are separate acceptance conditions. The executor must retain the resource reference and readback evidence for Ch13 to judge later business results.
+An HTTP status expresses the semantics of one protocol exchange. In particular, `202 Accepted` means that processing has been accepted. It does not promise that processing has completed, and the response should provide current status or a status-monitoring entry point [1](#ref-12-1). Even when an endpoint returns `201 Created`, it states only that a resource was created within its contract. “Approval obtained,” “policy compliant,” and “the user's goal completed” are separate acceptance conditions. The executor must retain the resource reference and readback evidence for Ch13 to judge later business results.
 
-Conversely, an error response cannot be interpreted as zero side effects in every case. Stripe's official documentation explicitly requires some `500` results to be treated as uncertain and reconciled through object state, request records, or events. Trying with a new idempotency key may create the business object again.[5] This chapter uses that material to explain the boundary of error semantics. It does not connect to Stripe or apply its behavior to other services.
+Conversely, an error response cannot be interpreted as zero side effects in every case. Stripe's official documentation explicitly requires some `500` results to be treated as uncertain and reconciled through object state, request records, or events. Trying with a new idempotency key may create the business object again [5](#ref-12-5). This chapter uses that material to explain the boundary of error semantics. It does not connect to Stripe or apply its behavior to other services.
 
 The fix in this case is not “add a retry loop.” The repaired executor must know which intent is being redelivered, which evidence is sufficient to stop writing, and which queries still cannot remove uncertainty. The local experiment later retains a sample in which querying is unavailable. A ticket really exists in the business table, yet the client must still report `unknown`. This shows that observation capability and the state of the real world can be separate.
 
@@ -56,11 +38,13 @@ The fix in this case is not “add a retry loop.” The repaired executor must k
 
 ### From Tool Names to Business Effects
 
-A side effect is a change to externally observable state. Creating a record, changing a file, reserving quota, and sending a notification are typical side effects. A read can also create an audit entry, incur billing, or leave an access trace. HTTP safe methods and idempotent methods are different concepts. A safe method is primarily expected to read, while idempotency compares the expected effect of one execution with multiple executions. A log entry may be added for every request without automatically making the requested business effect non-idempotent.[1]
+A side effect is a change to externally observable state. Creating a record, changing a file, reserving quota, and sending a notification are typical side effects. A read can also create an audit entry, incur billing, or leave an access trace. HTTP safe methods and idempotent methods are different concepts. A safe method is primarily expected to read, while idempotency compares the expected effect of one execution with multiple executions. A log entry may be added for every request without automatically making the requested business effect non-idempotent [1](#ref-12-1).
 
 Risk classification must follow the actual business object. Marking a tool `write=true` tells the executor that a write occurs, but does not decide authorization or recovery. Changing an unpublished draft and changing a published decision both modify a record, yet have different consequences. “Reversible” must name who can restore which state, within what period, and under which preconditions. Without those conditions, “supports undo” is not an executable description.
 
-**Tab-12-01: Operation risks and control gates.** This is an original teaching taxonomy. “Reversible” means conditional business recovery.
+<a id="tab-12-1"></a>
+
+**Table 12.1** Operation risks and control gates
 
 | Risk | Example | Authorization and preview | Execution condition | Remaining limits |
 |---|---|---|---|---|
@@ -92,7 +76,7 @@ Path normalization solves only part of the problem. If an untrusted process can 
 
 **Databases.** SQL parameter binding and database permissions have different jobs. Binding prevents data from becoming SQL syntax. Permissions limit which tables and rows the connection can operate on. The example fixes table and SQL statements, binds business values through placeholders, and isolates idempotency with a unique `(tenant, key)` constraint. SQLite is a local file database, and the experiment process owns that file. This does not prove permission isolation for a multi-tenant production database. A real database normally uses a dedicated account and endpoint and prevents a model from composing arbitrary administrative statements.
 
-**Code execution.** An executor can inherit files, network, environment variables, and child-process capabilities. Setting `cwd` to a temporary directory does not revoke those capabilities. The example starts only a fixed trusted Python program, reads a fixed export, and counts rows. It uses an argument list and `shell=False`, and runs no user code, batch file, or arbitrary command. Python documentation explains the escaping responsibility introduced by explicit shell invocation and the special behavior of Windows batch files. A Boolean flag alone cannot form a secure sandbox.[9]
+**Code execution.** An executor can inherit files, network, environment variables, and child-process capabilities. Setting `cwd` to a temporary directory does not revoke those capabilities. The example starts only a fixed trusted Python program, reads a fixed export, and counts rows. It uses an argument list and `shell=False`, and runs no user code, batch file, or arbitrary command. Python documentation explains the escaping responsibility introduced by explicit shell invocation and the special behavior of Windows batch files. A Boolean flag alone cannot form a secure sandbox [9](#ref-12-9).
 
 If untrusted code must run, the execution boundary also needs operating-system or container controls for identity, mounts, network, credentials, process count, memory, and time, together with verification of process-tree termination. This chapter does not implement that boundary. It demonstrates the narrower policy of allowing only fixed trusted tasks. A file written or request sent before a child process is terminated does not disappear automatically, which is the same issue raised by cancellation semantics later.
 
@@ -114,7 +98,7 @@ Quantity limits must be enforced at the actual execution boundary. “Create onl
 
 Authorization can bind the right parameters while execution still targets the wrong object state. Suppose an operator previews version v7 and approves changing title A to B. Another user then changes the title to C. An executor that checks only modification permission may overwrite C with B, even though the approver never saw C. This is stale preview state, not duplicate delivery. An idempotency key prevents one intent from producing two effects, but cannot by itself stop different intents from overwriting one another.
 
-The service should test the write precondition and perform the write together. A database can require resource ID, tenant, and expected version to match, then increment the version on success. Zero affected rows must not be interpreted as completion. HTTP can use `If-Match` when supported. RFC 9110 explains that it matches the entity tag of the current representation to prevent an accidental concurrent overwrite.[1] The version field here is a teaching description and does not claim that every API accepts the same field.
+The service should test the write precondition and perform the write together. A database can require resource ID, tenant, and expected version to match, then increment the version on success. Zero affected rows must not be interpreted as completion. HTTP can use `If-Match` when supported. RFC 9110 explains that it matches the entity tag of the current representation to prevent an accidental concurrent overwrite [1](#ref-12-1). The version field here is a teaching description and does not claim that every API accepts the same field.
 
 When a precondition fails, the executor should read the current state, form a new preview, and determine whether fresh approval is required. It must not update the expected version to the latest value and continue automatically. That would solve a technical conflict while bypassing the business condition bound to approval. Nor should it generate new keys repeatedly to evade a version check. A new key cannot turn stale authorization into new authorization.
 
@@ -142,7 +126,7 @@ For an irreversible step, design can reduce early exposure by producing a review
 
 File and code tools often restrict the input command while leaving output destinations broad. A task that can read arbitrary environment variables, send to any network destination, or write unlimited data still has a wide capability surface. Resource boundaries must cover readable material, writable locations, output size, process and network capability, and ownership of artifacts after execution.
 
-The example lets a fixed program read fixed JSON and return only a count on standard output. It does not expose ticket titles or a database path. This narrows the example’s permission surface but is not a general code sandbox. `shell=False` prevents one command-interpreter path. It does not stop the program from using file or network APIs, and Python isolation is not an operating-system security boundary.[9]
+The example lets a fixed program read fixed JSON and return only a count on standard output. It does not expose ticket titles or a database path. This narrows the example’s permission surface but is not a general code sandbox. `shell=False` prevents one command-interpreter path. It does not stop the program from using file or network APIs, and Python isolation is not an operating-system security boundary [9](#ref-12-9).
 
 File replacement also separates atomic visibility from recovery. A reader may see an old or new snapshot and still need to know which database read produced it. If export fails, recovery should regenerate a snapshot from confirmed business state rather than create another ticket. A downstream reader of the old snapshot will not have its later action undone by the new export. Registering the file artifact as a separate effect exposes this limit during design.
 
@@ -150,7 +134,7 @@ File replacement also separates atomic visibility from recovery. A reader may se
 
 ### Intent Identity and Delivery Identity
 
-Idempotency first answers which two requests should be treated as the same event. Identical content does not necessarily represent the same business intent. A user may legitimately create two tickets with the same title for different purposes. Conversely, after queue redelivery or runtime recovery, the same intent may arrive at a different time over a different connection, yet it should still create only one ticket. The deduplication key must therefore express the caller-confirmed business intent, rather than substituting a hash of the parameter contents. AWS engineering material likewise distinguishes caller-provided request identity from intent inferred from content.[2]
+Idempotency first answers which two requests should be treated as the same event. Identical content does not necessarily represent the same business intent. A user may legitimately create two tickets with the same title for different purposes. Conversely, after queue redelivery or runtime recovery, the same intent may arrive at a different time over a different connection, yet it should still create only one ticket. The deduplication key must therefore express the caller-confirmed business intent, rather than substituting a hash of the parameter contents. AWS engineering material likewise distinguishes caller-provided request identity from intent inferred from content [2](#ref-12-2).
 
 The local proposal uses `(tenant, key)` as the idempotency scope and a separate fingerprint that binds the task, tool identifier, tool version, and business parameters. The fingerprint is not the idempotency key. The key says “this is the same intent”, while the fingerprint checks whether that intent was silently changed. The same tenant, key, and fingerprint return the original resource. The same key with a different fingerprint returns a conflict. The same key under another tenant belongs to another scope. Every retry reuses the original key. Delivery counts are recorded separately from the original action identity so that one business effect can be explained as the result of multiple requests.
 
@@ -158,7 +142,7 @@ An idempotency key must not be generated randomly for every call, because a retr
 
 ### Key Records and Side Effects Must Commit Together
 
-A seemingly reasonable but dangerous implementation is “look up the key, create the ticket, then store the key”. If the process exits after creating the ticket, the business effect exists while the deduplication record is missing, so the next request creates another ticket. Reversing the order to “store the key first, then create” does not remove the gap. A failure can leave an occupied key without the business effect. AWS material treats the key record and the mutation as jointly subject to an atomic commit requirement.[2]
+A seemingly reasonable but dangerous implementation is “look up the key, create the ticket, then store the key”. If the process exits after creating the ticket, the business effect exists while the deduplication record is missing, so the next request creates another ticket. Reversing the order to “store the key first, then create” does not remove the gap. A failure can leave an occupied key without the business effect. AWS material treats the key record and the mutation as jointly subject to an atomic commit requirement [2](#ref-12-2).
 
 `TicketStore.create` checks the unique key, inserts the ticket, and records the operation in one SQLite transaction. The transaction acquires write access with `BEGIN IMMEDIATE`. The primary key prevents two rows for the same tenant and key in that database. The algorithm takes a validated Action and an optional idempotency key and returns a resource ID or an explicit conflict. The comparison group deliberately omits the key. The control group always supplies it.
 
@@ -176,7 +160,7 @@ else:
 COMMIT
 ```
 
-The guarantee depends on a single database, a unique constraint, a common key space, and consistent use of the transaction. SQLite’s account of atomic commit specifies underlying assumptions about locks, file systems, and disk writes.[8] An ordinary exception rollback test cannot validate every hardware failure. Here an exception after ticket insertion but before key insertion checks that neither commits. The test neither simulates sudden power loss nor establishes disk controller behavior.
+The guarantee depends on a single database, a unique constraint, a common key space, and consistent use of the transaction. SQLite’s account of atomic commit specifies underlying assumptions about locks, file systems, and disk writes [8](#ref-12-8). An ordinary exception rollback test cannot validate every hardware failure. Here an exception after ticket insertion but before key insertion checks that neither commits. The test neither simulates sudden power loss nor establishes disk controller behavior.
 
 A preliminary client lookup that finds no record cannot rule out races. Two calls may both observe an empty result. Enforce mutual exclusion and uniqueness at the service boundary that produces the effect. The test uses 4 threads to deliver 12 requests with one key, then reopens the database. All calls must return the same ticket ID and the business table must contain one row. This supports the local SQLite deduplication invariant without establishing equivalent guarantees for a multiregion remote service.
 
@@ -188,15 +172,15 @@ A query should locate the original operation identity whenever possible, rather 
 
 A query result must also state its authority. Failure to find a key in the local database can support the conclusion that the local atomic operation has not committed. In a remote system, replica lag, insufficient query permission, retention cleanup, and asynchronous acceptance can all prevent a `404` from supporting the same conclusion. The adapter must distinguish “authoritatively confirmed as not submitted” from “no record is visible to me yet”. The latter remains unknown and requires further read-only verification or escalation.
 
-A query confirming commitment establishes only that the operation had produced the associated resource at observation time. The resource may later change, and cross-step acceptance remains separate. If a retry returns a historical response after another legitimate operation has closed the resource, preserve the creation history and read the current state. AWS’s discussion of late arrivals illustrates why response semantics and resource lifecycles must be defined together.[2]
+A query confirming commitment establishes only that the operation had produced the associated resource at observation time. The resource may later change, and cross-step acceptance remains separate. If a retry returns a historical response after another legitimate operation has closed the resource, preserve the creation history and read the current state. AWS’s discussion of late arrivals illustrates why response semantics and resource lifecycles must be defined together [2](#ref-12-2).
 
-This chapter returns `resource_id`, query count, write-attempt count, the termination reason, and event excerpts. A production adapter should also provide observation time, state version, and evidence references. These fields still need alignment with the shared semantics in A/F. They must not be presented as book-wide standards merely because this chapter needs them.
+This chapter returns `resource_id`, query count, write-attempt count, the termination reason, and event excerpts. A production adapter should also provide observation time, state version, and evidence references. The adapter must map these fields to the runtime’s state and event definitions. They must not be presented as book-wide standards merely because this chapter needs them.
 
 ### Idempotency Is Not a Permanent Promise of Repeated Responses
 
-A service may cache the initial response, or it may guarantee only that the business effect is not duplicated. These choices produce different recovery experiences. Stripe API v1 documentation states that the same key can return the initial result during its retention period, including some `500` responses. Validation failures and concurrent conflicts that occur before endpoint execution have different retention behavior.[4] Therefore, “try again until a successful response arrives” cannot be an unconditional algorithm.
+A service may cache the initial response, or it may guarantee only that the business effect is not duplicated. These choices produce different recovery experiences. Stripe API v1 documentation states that the same key can return the initial result during its retention period, including some `500` responses. Validation failures and concurrent conflicts that occur before endpoint execution have different retention behavior [4](#ref-12-4). Therefore, “try again until a successful response arrives” cannot be an unconditional algorithm.
 
-When keys have a retention period, queue delay, offline clients, and backup recovery must also be considered. Stripe API v1 gives cleanup after at least 24 hours as a concrete example and states that reusing a key after cleanup creates a new request.[4] That number is a contract for a particular service, not a default for every idempotency implementation. The local example never cleans up keys. It demonstrates stable deduplication without claiming to solve storage governance for indefinite retention.
+When keys have a retention period, queue delay, offline clients, and backup recovery must also be considered. Stripe API v1 gives cleanup after at least 24 hours as a concrete example and states that reusing a key after cleanup creates a new request [4](#ref-12-4). That number is a contract for a particular service, not a default for every idempotency implementation. The local example never cleans up keys. It demonstrates stable deduplication without claiming to solve storage governance for indefinite retention.
 
 If recovery may redeliver a very old operation, it should first check the retention window or use a durable business uniqueness constraint, operation archive, and human reconciliation. A missing or expired key must not automatically mean that rebuilding the effect is safe. Likewise, a backup that restores the business table but omits the deduplication table can still break the original invariant. Disaster recovery must treat these records as associated assets.
 
@@ -204,7 +188,7 @@ If recovery may redeliver a very old operation, it should first check the retent
 
 The local transaction covers only tickets and operation records in the same SQLite database. Exporting a JSON file is a later independent action, and reading it from a child process is another action. Putting these steps in one Python function does not enlarge the database transaction. If export fails after the database commits, the correct record is “ticket created, export pending recovery”. Re-running the whole function without distinguishing the boundary turns a local file failure into a duplicate business write.
 
-Isolation levels address concurrent visibility, but they do not replace cross-system transactions. PostgreSQL documentation distinguishes Read Committed, Repeatable Read, and Serializable, and requires applications to handle serialization failures and retry the complete transaction from the beginning when necessary.[7] This does not mean that external notifications carried inside a transaction can be resent unconditionally. A database rollback cannot retract a message already received by another system.
+Isolation levels address concurrent visibility, but they do not replace cross-system transactions. PostgreSQL documentation distinguishes Read Committed, Repeatable Read, and Serializable, and requires applications to handle serialization failures and retry the complete transaction from the beginning when necessary [7](#ref-12-7). This does not mean that external notifications carried inside a transaction can be resent unconditionally. A database rollback cannot retract a message already received by another system.
 
 One design stores the business write and the intent to send in the local transaction, then lets a sender deliver it while the receiver deduplicates by stable identity. This requires a durable queue, send records, and a consumer protocol. This chapter does not implement a complete transactional outbox and does not present it as a validated feature. The design reminds readers to model “local commit” and “remote observation” separately. The next section uses Saga and compensation to explain the recovery boundary across services.
 
@@ -212,7 +196,7 @@ One design stores the business write and the intent to send in the local transac
 
 For a fixed tenant t, intent key k, and fingerprint f, let R be the set of ticket resources eventually associated with repeated deliveries. Local creation deduplication aims to maintain this invariant: while the original key record remains valid and the server has not bypassed the deduplication path, R contains at most one resource. The invariant constrains the business effect, not the number of requests, and does not require every delivery to receive a response. R may be empty if the business operation has not committed. If the client cannot obtain evidence, its observed state may remain `unknown`.
 
-A second invariant is also required. A key in the same scope must not be interpreted as two different fingerprints. Otherwise the first request creates A, while the second returns the original resource and silently swallows the caller’s belief that it was executing B. Returning “already processed” is insufficient. The server must reject the intent conflict and let the caller determine which approval and parameters should continue. AWS’s discussion of one request identity with different intents describes this boundary.[2]
+A second invariant is also required. A key in the same scope must not be interpreted as two different fingerprints. Otherwise the first request creates A, while the second returns the original resource and silently swallows the caller’s belief that it was executing B. Returning “already processed” is insufficient. The server must reject the intent conflict and let the caller determine which approval and parameters should continue. AWS’s discussion of one request identity with different intents describes this boundary [2](#ref-12-2).
 
 Two legitimate, different intents must not be forced together even when their titles and other parameters are identical. Experiment B12-02 uses two keys with the same title and obtains two tickets and two operation records. This is the correct result because the input explicitly expresses two intents. It rejects the simplification that a hash of identical parameters is automatically the business deduplication key. The rule for deciding duplication comes from the business identity contract and cannot be chosen by the executor from textual similarity.
 
@@ -230,7 +214,7 @@ This distinction is especially important during plan revision. Ch10 may change s
 
 Consider two workers delivering the same key at the same time. If both first cache an in-process “not found” result, create tickets independently, and write the key asynchronously, both effects may be produced. An in-process lock constrains only callers that share that lock. Another process, standby instance, or worker after restart may not be controlled by it. The constraint that prevents duplicate effects must therefore sit at the boundary where the service commits the effect, rather than only in the client retry loop.
 
-The example starts with `BEGIN IMMEDIATE`, then checks the primary key, inserts the ticket, and writes the operation record in one transaction. SQLite documentation states that IMMEDIATE immediately attempts to start a write transaction, and another active write transaction may cause `SQLITE_BUSY`. It is not a cost-free or conflict-free concurrency scheme.[10] The wait time configured on the local connection is an implementation setting, not a promise that every write completes under every load.
+The example starts with `BEGIN IMMEDIATE`, then checks the primary key, inserts the ticket, and writes the operation record in one transaction. SQLite documentation states that IMMEDIATE immediately attempts to start a write transaction, and another active write transaction may cause `SQLITE_BUSY`. It is not a cost-free or conflict-free concurrency scheme [10](#ref-12-10). The wait time configured on the local connection is an implementation setting, not a promise that every write completes under every load.
 
 A lock-wait failure must not be unconditionally converted into “the business operation did not happen”. The adapter must know which attempt and transaction phase failed, and whether an earlier delivery remains unresolved. A new connection’s inability to acquire the write lock supports only the conclusion that this connection has not performed a controlled write. It does not prove that another worker did not process the original key. When possible, the service should query the original operation instead of hiding hot-key contention by increasing the lock wait.
 
@@ -252,17 +236,17 @@ Trace four failure windows during creation. First, a failure before the database
 
 The existing rollback test covers the second window. The lost-response experiment covers the third. Persisting client task state is an integration requirement for Ch23. The runtime implementation is absent, so the fourth window remains unverified. Specifying coverage shows what the tests contribute and prevents a test count from being mistaken for coverage of every crash window.
 
-Python connection management also affects the reliability of this check. `with connection` commits or rolls back a transaction without automatically closing the connection. The official documentation recommends `contextlib.closing` when closure must be managed.[11] This revision explicitly closes connections in the store and simulated ledger to avoid relying on garbage collection. Releasing a connection does not undo a business operation. A committed ticket should survive closure.
+Python connection management also affects the reliability of this check. `with connection` commits or rolls back a transaction without automatically closing the connection. The official documentation recommends `contextlib.closing` when closure must be managed [11](#ref-12-11). This revision explicitly closes connections in the store and simulated ledger to avoid relying on garbage collection. Releasing a connection does not undo a business operation. A committed ticket should survive closure.
 
-Interpret database exceptions according to the interface. SQLite explains that some errors may undo the current statement or roll back the entire transaction. Applications need to determine whether the transaction remains active.[10] The example’s create method explicitly rolls back and rethrows exceptions without automatically marking them safe to retry. Any finer classification needs evidence specific to the adapter’s driver and transaction controls.
+Interpret database exceptions according to the interface. SQLite explains that some errors may undo the current statement or roll back the entire transaction. Applications need to determine whether the transaction remains active [10](#ref-12-10). The example’s create method explicitly rolls back and rethrows exceptions without automatically marking them safe to retry. Any finer classification needs evidence specific to the adapter’s driver and transaction controls.
 
 ### Cleanup and Backups Must Preserve Associations, Not Only Objects
 
 An idempotency record can look like a temporary cache, but it identifies redeliveries. Suppose ticket 1 survives cleanup while its operation record disappears. The current implementation treats a redelivery with the same key as unprocessed and creates ticket 2. B12-04 deliberately deletes the operation record from a fresh experimental database and observes the ticket count rise from 1 to 2. This boundary counterexample implements no legitimate time-to-live (TTL) cleanup feature.
 
-Retention must cover the longest possible redelivery window unless another stable business constraint prevents duplicates after cleanup. If deduplication is guaranteed only for a stated period, recovery needs that window and must route older requests to reconciliation. A system that erases verifiable identity history cannot promise every offline client that old keys will always be safe. Stripe’s retention guidance and AWS’s discussion of late arrivals illustrate this limit.[2], [4]
+Retention must cover the longest possible redelivery window unless another stable business constraint prevents duplicates after cleanup. If deduplication is guaranteed only for a stated period, recovery needs that window and must route older requests to reconciliation. A system that erases verifiable identity history cannot promise every offline client that old keys will always be safe. Stripe’s retention guidance and AWS’s discussion of late arrivals illustrate this limit [2](#ref-12-2), [4](#ref-12-4).
 
-Backup restoration poses the same risk. Restoring tickets without their matching operation records preserves business objects but changes how redelivery is interpreted. B12-05 uses Python’s Connection.backup to copy the local database, then deliberately removes operation records from one copy. After redelivery the paired copy still has one ticket and the mismatched copy has two.[11] This is a local counterexample involving record associations. It certifies neither production disaster recovery nor crash consistency.
+Backup restoration poses the same risk. Restoring tickets without their matching operation records preserves business objects but changes how redelivery is interpreted. B12-05 uses Python’s Connection.backup to copy the local database, then deliberately removes operation records from one copy. After redelivery the paired copy still has one ticket and the mismatched copy has two [11](#ref-12-11). This is a local counterexample involving record associations. It certifies neither production disaster recovery nor crash consistency.
 
 Treat business effects and deduplication evidence as linked recovery objects. Check snapshot times, schema versions, and event positions. Migrations must specify how to interpret old keys and fingerprints. A new normalization algorithm that cannot recognize historical fingerprints may report false conflicts. Ignoring every difference may swallow a genuinely new intent. Store the version explicitly and test migrations without relaxing comparisons ad hoc in exception handlers.
 
@@ -282,7 +266,9 @@ Acceptance should distinguish two failures. Two tickets under one key indicate f
 
 An error code answers only part of the question. The executor must assess outcome certainty, whether the fault may be transient, whether redelivery is safe, and whether authorization and budget remain valid. First determine what the evidence establishes about the original operation. Then decide whether the remaining resources permit another action. Never bypass an unknown outcome by generating a new intent.
 
-**Tab-12-02. Retry decisions.**
+<a id="tab-12-2"></a>
+
+**Table 12.2** Retry decisions
 
 | Signal | Certainty about the business outcome | Verification | Next action |
 |---|---|---|---|
@@ -294,7 +280,7 @@ An error code answers only part of the question. The executor must assess outcom
 | Service replays a cached 500 | Possibly committed | Reconcile the business object, request, or event | The same key may still return 500. Never gamble on a second attempt under a new key |
 | Cancellation arrives while the operation may be in flight | Unknown or committed | Perform necessary read-only checks | Halt further dispatches. Reversal requires a separately authorized action |
 
-Services may give specific instructions, such as Stripe’s `Stripe-Should-Retry` header. Let the adapter interpret them. A single hard-coded list of status codes cannot apply to all services.[5] Authentication failures, different arguments under one key, and program defects usually require a change in conditions. Repeating the same request cannot repair them automatically.
+Services may give specific instructions, such as Stripe’s `Stripe-Should-Retry` header. Let the adapter interpret them. A single hard-coded list of status codes cannot apply to all services [5](#ref-12-5). Authentication failures, different arguments under one key, and program defects usually require a change in conditions. Repeating the same request cannot repair them automatically.
 
 The local code catches only two defined transport faults. `NotSubmitted` means the adapter knows delivery did not occur. `AmbiguousTimeout` means the outcome is unknown. Treating general program exceptions as retryable could conceal missing fields or database corruption in a loop and amplify side effects when outcomes are uncertain.
 
@@ -304,21 +290,21 @@ Set separate limits on write attempts, queries, and total elapsed time. Count th
 
 Backoff increases the interval between attempts. Jitter prevents many clients from resending at once. The local executor illustrates full jitter with capped exponential backoff. After failure n, the delay ranges from 0 to `min(cap, base × 2^(n-1))`. Skip the next write if the wait would cross the deadline. For reproducibility the experiment sets base to 0 and uses a fixed logical clock. Results exclude real waits, network latency, and production retry performance.
 
-AWS engineering guidance explains that independent retries at several layers can multiply downstream requests. Combine backoff with local rate limits and budgets.[3] If the model’s tool layer, SDK, and queue retry independently, a three-attempt limit at one layer may not explain actual traffic. Specify which layer controls retries and which redeliveries share a business identity and total budget. An outer loop limit alone is insufficient.
+AWS engineering guidance explains that independent retries at several layers can multiply downstream requests. Combine backoff with local rate limits and budgets [3](#ref-12-3). If the model’s tool layer, SDK, and queue retry independently, a three-attempt limit at one layer may not explain actual traffic. Specify which layer controls retries and which redeliveries share a business identity and total budget. An outer loop limit alone is insufficient.
 
-Interpret `Retry-After` as a relative delay in seconds or an HTTP date according to the specification, then reconcile it with the local deadline.[1] Resending after that deadline violates the user’s time budget. The example neither parses HTTP headers nor implements real request timeouts. It cannot interrupt an arbitrary blocked low-level call. A real adapter must propagate the remaining time to connection and read timeouts and verify the outcome after a timeout.
+Interpret `Retry-After` as a relative delay in seconds or an HTTP date according to the specification, then reconcile it with the local deadline [1](#ref-12-1). Resending after that deadline violates the user’s time budget. The example neither parses HTTP headers nor implements real request timeouts. It cannot interrupt an arbitrary blocked low-level call. A real adapter must propagate the remaining time to connection and read timeouts and verify the outcome after a timeout.
 
 ### Saga Handles Partial Completion with Business Corrections
 
 **Case-12-02. Policy rejects ticket creation after a simulated quota reservation.** The example uses a local instructional ledger with no payment processing. T1 reserves 10 units and commits. T2 receives a definitive policy rejection before creating the ticket. T1 has ended, so its database transaction can no longer roll back. The system issues C1 to release the original reservation and restore a state in which work can proceed.
 
-The original Saga paper divides a long transaction into subtransactions that can interleave with other transactions and provides compensation for partial completion. Compensation corrects the original operation semantically. Other transactions may have observed or changed intermediate state, so the database need not return to its initial state.[6] Here releasing quota reduces the allocation from 10 to 0 while retaining ledger evidence of both reservation and release.
+The original Saga paper divides a long transaction into subtransactions that can interleave with other transactions and provides compensation for partial completion. Compensation corrects the original operation semantically. Other transactions may have observed or changed intermediate state, so the database need not return to its initial state [6](#ref-12-6). Here releasing quota reduces the allocation from 10 to 0 while retaining ledger evidence of both reservation and release.
 
-**Fig-12-02 design.** T1 commits the reservation → T2 confirms rejection → C1 releases it. Success leaves 0 units allocated. Failure leaves 10 allocated and records a need for human intervention.
+<a id="fig-12-2"></a>
 
-![Fig-12-02 Saga and compensation failure paths](../../images/ch12/figures/Fig-12-02.svg)
+![A confirmed failure permits an authorized release of the reservation. An unknown outcome requires a lookup before further writes.](../../images/ch12/figures/Fig-12-02-EN.svg)
 
-*Fig-12-02: Original teaching flow for this chapter. Because T2 is rejected before delivery, C1 may run immediately. If T2 is unknown, query first. A failed compensation leaves the reservation and audit record for human reconciliation.*
+**Fig. 12.2** Compensation after a reservation
 
 Compensation is itself an action with authorization, identity, timeout, query, and retry concerns. Releasing a reservation requires a stable compensation identity linked to the original step. Repeated releases must never drive the allocation below zero. The example links the reservation through saga_id and changes only `reserved` to `released` under a state condition. Subsequent calls report that release has already occurred. Recovery must use current ledger state. Sending a compensation request alone cannot establish completion.
 
@@ -328,7 +314,7 @@ Compensation in reverse order is common when steps have ordering dependencies, b
 
 Inject a failure into C1. The business still has 10 units allocated. The system must neither mark the Saga rolled back nor retry indefinitely until the logs look successful. The example retains the `reserved` record and writes `manual_review / C1_unavailable`. The operator receives the reservation identity, remaining quota, compensation error, and verification method and can resume under the original compensation identity once conditions recover. Here manual_review is a local proposal, outside the book’s shared enumerations.
 
-Compensation could fail long before modern APIs existed. In “Other Errors,” the original Saga paper discusses errors in compensation code that prevent further progress and suggests alternative code or human intervention.[6] This limitation rules out any promise of automatic recovery for every cross-service transaction. A production coordinator also needs durable progress records, ownership of recovery, and concurrency control. The function here illustrates one known failed step and its compensation branch. It implements none of those coordinator features.
+Compensation could fail long before modern APIs existed. In “Other Errors,” the original Saga paper discusses errors in compensation code that prevent further progress and suggests alternative code or human intervention [6](#ref-12-6). This limitation rules out any promise of automatic recovery for every cross-service transaction. A production coordinator also needs durable progress records, ownership of recovery, and concurrency control. The function here illustrates one known failed step and its compensation branch. It implements none of those coordinator features.
 
 If T2 times out instead of definitively rejecting the operation, releasing T1 immediately may leave a created ticket without its required reservation. Verify the original step before triggering compensation. For an unknown T2 outcome, retain the original reservation and association and query the ticket operation. Proceed only when a known state and the business rules permit compensation. An unresolved record reflects the business facts more faithfully than an apparently tidy ending unsupported by evidence.
 
@@ -350,15 +336,15 @@ Time limits also have different scopes. The user task deadline, authorization ex
 
 A successful compensation response does not necessarily show that the business state has recovered. For the quota mock, acceptance requires the original reservation to reach `released` with zero occupancy. If compensation was only accepted by a queue, state verification must still wait. Likewise, adding a “cancelled” note to a ticket may not change its current state. Compensation acceptance must read the affected business object, rather than relying on a function name or log wording.
 
-Multistep compensation may have dependencies. If T2 consumed T1’s reservation, releasing T1 before checking T2 could invalidate a completed step’s precondition. Identify these dependencies before choosing an order when outcomes are unknown. Saga permits compensation to interleave with other transactions. The original paper offers no guarantee that other observers cannot see intermediate states.[6] Designers therefore need to examine what other operations saw during recovery as well as whether the final total returned to its original value.
+Multistep compensation may have dependencies. If T2 consumed T1’s reservation, releasing T1 before checking T2 could invalidate a completed step’s precondition. Identify these dependencies before choosing an order when outcomes are unknown. Saga permits compensation to interleave with other transactions. The original paper offers no guarantee that other observers cannot see intermediate states [6](#ref-12-6). Designers therefore need to examine what other operations saw during recovery as well as whether the final total returned to its original value.
 
 ### Choose Between Query-First and Direct Redelivery
 
-The control group queries first after a timeout to make the relationship between observation evidence and side effects explicit. It does not claim that every unknown result must be handled through a query. If an endpoint guarantees that replaying the same key will not add the intended effect, the key remains valid, and parameters and authorization are unchanged, a client may replay the original key within budget. RFC retry semantics for idempotent methods and AWS guidance on caller request identity support this conditional approach.[1], [2]
+The control group queries first after a timeout to make the relationship between observation evidence and side effects explicit. It does not claim that every unknown result must be handled through a query. If an endpoint guarantees that replaying the same key will not add the intended effect, the key remains valid, and parameters and authorization are unchanged, a client may replay the original key within budget. RFC retry semantics for idempotent methods and AWS guidance on caller request identity support this conditional approach [1](#ref-12-1), [2](#ref-12-2).
 
 The choice depends on the service’s actual capabilities. A query endpoint may be independently available, cheaper, and able to return a clear terminal state, making it useful for avoiding another write. A service may instead provide reliable same-key replay while queries are temporarily unavailable, in which case waiting for a query is not the only way to make progress. Both paths depend on the original intent identity. “Direct redelivery” must not be replaced with “try again with a new key.”
 
-If the service replays a cached 500, another call with the same key may add neither side effects nor business evidence. Further spending of the write budget may be pointless. Reconcile objects or events instead.[4], [5] Once the key falls outside its retention window, the earlier safety assumption also lapses. Past support for idempotency cannot justify continued replay. Assess safety and the ability to make progress separately.
+If the service replays a cached 500, another call with the same key may add neither side effects nor business evidence. Further spending of the write budget may be pointless. Reconcile objects or events instead [4](#ref-12-4), [5](#ref-12-5). Once the key falls outside its retention window, the earlier safety assumption also lapses. Past support for idempotency cannot justify continued replay. Assess safety and the ability to make progress separately.
 
 Accordingly, this chapter’s implementation uses the conservative query-first strategy and stops when the query remains unknown. It is a narrowly defined execution strategy. An extension that replays the same key after a query failure must state the endpoint guarantee and key-retention conditions, add budget and cached-error tests, and report observations separately. An unexecuted local path cannot be used to explain existing experimental output.
 
@@ -397,7 +383,9 @@ uv run --no-sync pytest tests/ch12 -q -o cache_dir=editorial/author-c/Ch12/pytes
 
 The table reports observed local output. Ticket counts were read back separately for each of the 5 business intents.
 
-**Tab-12-03. Business effects by fault scenario.**
+<a id="tab-12-3"></a>
+
+**Table 12.3** Business effects by fault scenario
 
 |Task scenario|Blind-retry tickets|Tickets with idempotency and queries|Control group observation|Explanation|
 |---|---:|---:|---|---|
@@ -447,7 +435,9 @@ The fifth input checks whether restored data remain paired. The program makes tw
 
 The sixth input calls the executor four times, each time failing before dispatch. Raw output shows 12 write attempts, 0 service receipts, and 0 business effects. The reset exposes a scope problem. Every call respects its three-attempt cap while the task as a whole exceeds three attempts. This counterexample informs the contract requirement for a runtime-defined budget across deliveries. Changing the reporting denominator to “per call” would conceal the cumulative cost.
 
-**Tab-12-04. Boundary cases and the limits of the evidence.**
+<a id="tab-12-4"></a>
+
+**Table 12.4** Boundary cases and the limits of the evidence
 
 |Boundary input|Observed business outcome|Supported conclusion|Unsupported conclusion|
 |---|---|---|---|
@@ -486,7 +476,9 @@ Give [Ch13](ch13_action_traces_recovery.md) the original action, tool version, b
 
 ### Key Terms
 
-**Tab-12-05. Key terms and common distinctions.**
+<a id="tab-12-5"></a>
+
+**Table 12.5** Key terms and common distinctions
 
 |Concept|Technical term|Meaning and common pitfalls|
 |---|---|---|
@@ -500,63 +492,55 @@ Give [Ch13](ch13_action_traces_recovery.md) the original action, tool version, b
 |Resource allowance|retry budget|Explicit limits on writes, queries, time, and other resources|
 |Stop request|cancellation|A request to halt subsequent work. Historical side effects remain|
 
-### Five Review Questions
+### Limitations
 
-1. Why might an idempotent `DELETE` still count as irreversible? Discuss repeated effects and recoverability separately.
-2. An endpoint supports idempotency keys but replays the first `500` for the same key. How should the executor respond? Why is switching keys unsafe?
-3. A response is lost after commitment and a replica subsequently returns `404`. The designer proposes creating another ticket immediately. Identify the missing evidence and recommend the next step.
-4. The control group achieved a unique effect for 5/5 intents, yet only 6/7 deliveries had known outcomes. What do the denominators measure? Can either result support a model success rate?
-5. A user cancels a task while a request is in flight. What should Ch11, Ch12, Ch13, and the runtime each preserve or handle? When is compensation permissible?
+The fault-injecting transport is a deterministic mock. Persistent business writes, files, and fixed programs use local reference adapters. There are no actual model measurements or external production data. Input size and fault coverage cannot support inferences about production reliability. The experiments excluded real HTTP faults, process crashes or power loss, multiregion concurrency, actual TTL cleanup and production disaster recovery, a full Saga coordinator, and an untrusted-code sandbox. Key loss and mismatched backups were local injections only. A fixed logical clock cannot establish real latency bounds, and ordinary file replacement cannot establish cross-resource transactions.
 
-### Practical Exercise: A Ticket Executor That Preserves Unknown Results
+The local proposal references the current Ch11 draft identifier `ticket.create@1.0 / ch11-v1`. Consumers have not validated the business outcome schema or key-based lookup capability.
 
-Start with the chapter’s 5 JSONL tasks and existing implementation. Keep the same business identity across attempts. Add a task in which the first query after a timeout returns unknown and the second finds a committed operation. Limit one confirmed nondelivery case to a single write attempt. Supply the revised inputs, execution commands, raw results, SQL acceptance script, and changes to the side-effect register. Retain a sample that remains unknown after budget exhaustion. Direct access to the test database must never be presented as query evidence available to the client.
+## References
 
-Distinguish client returns from independent observations. The sample resolved by the second query should have exactly one ticket. The single-attempt sample whose first write was never sent should have none. A sample with persistent query failures may have one ticket while the client still reports unknown. Extensions include a third group using only idempotency keys without queries, or a test of concurrent conflicts under one key. Real HTTP and a sandbox for untrusted code are outside the basic exercise.
-
-The 100 points cover stable intent and argument conflicts (20), authorization and input boundaries (15), queries and budgets (25), independent SQL evidence and raw results (25), and failures and limitations (15). Fabricated results, omitted unknown states, or a new key used to evade the original outcome invalidate the submission regardless of other scores.
-
-### Instructor Reference Answers and Scoring Notes
-
-Question 1. Idempotency concerns the intended effect of repeated requests. Deleting the same object twice adds no further deletion but cannot recover the data lost on the first call. Full credit requires separating the concepts without mapping HTTP methods directly to risk levels.
-
-Question 2. Retain the original key and reconcile the business object, original request record, or trusted events. The same key may keep returning a cached error. Consider a new intent only once the original outcome is clear and fresh business authorization exists. Switching keys without verification can duplicate effects.[4], [5]
-
-Question 3. Evidence is missing about query authority, the visibility window, and operation identity. A replica’s 404 cannot establish noncommitment. Preserve unknown and verify authoritatively under the original key or query again within budget. If the result remains unresolved, escalate to a human without immediately recreating the object.
-
-Question 4. The 5 counts business intents and the 7 counts deliveries. The former tests effect uniqueness and the latter tests the certainty of client observations. These are local mechanism results for fixed fault inputs with no model calls. They cannot establish model capability or production probabilities.
-
-Question 5. Ch11 supplies the versioned tool, arguments, and trusted authorization context. Ch12 stops further dispatches and verifies in-flight effects. Ch13 preserves acceptance criteria and recovery evidence. The runtime persists cancellation and event order. Compensation requires a business justification and authorization. Cancellation alone grants no general right to reverse actions.
-
-Suggested implementation. Use `after_commit` and `query_failures=1` for the new task. Within two queries the executor should obtain unknown followed by committed. Set `Budget(max_writes=1)` for the single-write case, which ends as not_committed after `before_send`. Count business rows separately with SQL and retain the original JSON and command exit codes. Review the inputs and raw outputs alongside the submitted summary table. These are reference assertions, with no claim that anyone has completed the new exercise.
-
-### Chapter Limitations
-
-The Chinese source is an instructional draft. The fault-injecting transport is a deterministic mock. Persistent business writes, files, and fixed programs use local reference adapters. There are no actual model measurements or external production data. Input size and fault coverage cannot support inferences about production reliability. The experiments excluded real HTTP faults, process crashes or power loss, multiregion concurrency, actual TTL cleanup and production disaster recovery, a full Saga coordinator, and an untrusted-code sandbox. Key loss and mismatched backups were local injections only. A fixed logical clock cannot establish real latency bounds, and ordinary file replacement cannot establish cross-resource transactions.
-
-The local proposal references the current Ch11 draft identifier `ticket.create@1.0 / ch11-v1`. Consumers have not validated the business outcome schema or key-based lookup capability. The A/F state, event, and cancellation semantics remain provisional. The draft lacks publication author details, uniform length calibration, independent review by D, and reproduction in a clean environment. Both figures use SVG. The chapter review log records these limitations. File presence and passing self-tests alone cannot establish G2 acceptance.
-
-### References
+<a id="ref-12-1"></a>
 
 [1] Fielding R T, Nottingham M, Reschke J. **HTTP Semantics**. RFC 9110, 2022. DOI: 10.17487/RFC9110. See §9.2.1–2, §10.2.3, and §15.3.3.
 
+<a id="ref-12-2"></a>
+
 [2] Featonby M. **Making retries safe with idempotent APIs**. Amazon Builders’ Library. See caller request identity, ACID, semantic equivalence, late arrivals, and differing intents.
+
+<a id="ref-12-3"></a>
 
 [3] Brooker M. **Timeouts, retries, and backoff with jitter**. AWS. The official redirect page gives 2019-12-05. See multilayer retries, local budgets, and jitter in the official documentation.
 
+<a id="ref-12-4"></a>
+
 [4] Stripe. **Idempotent requests**. API Reference, continuously updated. See the official API v1 discussion of caching, parameter comparison, retention, and when execution begins.
+
+<a id="ref-12-5"></a>
 
 [5] Stripe. **Advanced error handling**. Continuously updated official English documentation. See Network errors, Server errors, Idempotency, and Stripe-Should-Retry.
 
+<a id="ref-12-6"></a>
+
 [6] Garcia-Molina H, Salem K. **Sagas**. Proceedings of ACM SIGMOD, 1987:249–259. DOI: 10.1145/38713.38742. See compensation and intermediate visibility on printed page 250 and Other Errors on pages 254–255. Sources include the DOI and a publicly available university scan.
+
+<a id="ref-12-7"></a>
 
 [7] PostgreSQL Global Development Group. **PostgreSQL 18 Documentation: 13.2. Transaction Isolation**. See isolation levels and transaction retries after serialization failures in the official documentation.
 
+<a id="ref-12-8"></a>
+
 [8] SQLite. **Atomic Commit In SQLite**. Continuously updated official documentation. See §1, §2, §3, and §9. The explanation here concerns rollback mode and cannot be read as WAL implementation details.
+
+<a id="ref-12-9"></a>
 
 [9] Python Software Foundation. **subprocess — Subprocess management**. Official Python 3.11 documentation. The retrieved page displayed 3.11.18. See the run timeout and Security Considerations.
 
+<a id="ref-12-10"></a>
+
 [10] SQLite. **Transaction**. See read and write transactions and IMMEDIATE in §2.1–2.2 and error handling within transactions in §3 of the official documentation.
+
+<a id="ref-12-11"></a>
 
 [11] Python Software Foundation. **sqlite3 — DB-API 2.0 interface for SQLite databases**. Official Python 3.11 documentation. See Connection.backup, the connection context manager, and transaction control.
 

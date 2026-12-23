@@ -16,7 +16,7 @@
 
 Large language models give software new ways to interact, but an agentic system that perceives its environment, calls tools, maintains state, verifies outcomes, and completes tasks is much more than a model API. This book follows the path from model interaction through planning, memory, collaboration, runtimes, evaluation, governance, and engineering practice to explain how to build reliable, observable, testable, and deployable agents for the real world.
 
-The book is planned as a Springer Handbook for researchers, graduate students, AI engineers, system architects, and technical leaders. Its proposed outline covers Parts I–VIII and Chapters 1–35. The manuscript also includes Part IX (Chapters 36–39) as an engineering-practice extension with a reference implementation, runnable code, testing, and deployment exercises. The Chinese draft covers all 39 chapters in nine parts. English translation and review are pending.
+The book is planned as a Springer Handbook for researchers, graduate students, AI engineers, system architects, and technical leaders. Its proposed outline covers Parts I–VIII and Chapters 1–35. The manuscript also includes Part IX (Chapters 36–39) as an engineering-practice extension with a reference implementation, runnable code, testing, and deployment exercises. The Chinese draft covers all 39 chapters in nine parts. The [English edition](https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/) is being translated and reviewed chapter by chapter.
 
 The book covers:
 
@@ -116,6 +116,8 @@ uv run --python 3.12 --extra test pytest
 uv run --python 3.12 python scripts/book_catalog.py --check
 uv run --python 3.12 mkdocs build --clean --strict
 ```
+
+After revising chapter keywords, captions or references, rebuild the English indexes with `python scripts/english_indexes.py --write`. Use `python scripts/english_indexes.py --check` to check for stale entries.
 
 ## Who this book is for
 

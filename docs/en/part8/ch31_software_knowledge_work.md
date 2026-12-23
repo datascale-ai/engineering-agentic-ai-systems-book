@@ -1,42 +1,24 @@
----
-title: "Chapter 31: Agentic AI for Software Engineering and Knowledge Work"
-chapter: 31
-part: 8
-owner: "C"
-status: draft
-version: "zh-g1-draft-0.6"
-updated: "2026-11-16"
----
-
 # Chapter 31: Agentic AI for Software Engineering and Knowledge Work
 
-**Agentic AI for Software Engineering and Knowledge Work**
+## Abstract
 
-Version: zh-g1-draft-0.6, 2026-11-16.
+Software and research assistants can generate patches, retrieve materials, and draft reports, but delivery quality depends on requirement boundaries, independent evidence, and human acceptance. This chapter uses two cases, patch regression and fabricated citations, to build acceptance pipelines from requirements to merge and from sources to research reports. It shows how context, tests, evidence cards, claim verification, and review connect. Deterministic exercises with ten original defects and five research questions expose the limits of visible tests, regression checks, and source-existence checks, and show how to include review, rework, and total cost when comparing workflows.
 
-**Abstract:** Software and research assistants can generate patches, retrieve materials, and draft reports, but delivery quality depends on requirement boundaries, independent evidence, and human acceptance. This chapter uses two teaching cases, patch regression and fabricated citations, to build acceptance pipelines from requirements to merge and from sources to research reports. It shows how context, tests, evidence cards, claim verification, and review connect. Deterministic exercises with ten original defects and five research questions expose the limits of visible tests, regression checks, and source-existence checks, and show how to include review, rework, and total cost when comparing workflows. Readers will learn to select suitable tasks, distinguish candidate artifacts from acceptance evidence and owner approval, and identify adoption boundaries.
+## Keywords
 
-**Keywords:** software engineering; knowledge work; patch acceptance; evidence provenance; citation verification; human review; total cost.
-
-**Prerequisites:** [Ch09 Task Planning](../part3/ch09_task_decomposition_planning.md), [Ch10 Plan Revision](../part3/ch10_iterative_reasoning_revision.md), [Ch11 Tool Calling](../part3/ch11_tool_discovery_calling.md), [Ch12 Action Execution](../part3/ch12_action_execution.md), [Ch13 Traces and Acceptance](../part3/ch13_action_traces_recovery.md), [Ch14 Context and State](../part4/ch14_state_working_memory_context.md) through [Ch17 Reflection](../part4/ch17_reflection_adaptation.md), [Ch26 Evaluation](../part7/ch26_evaluation_methods.md), and [Ch29 Safety Boundaries](../part7/ch29_security_safety_alignment.md). This chapter applies these capabilities and does not redefine public interfaces.
-
-**Code and data entry points:** The repository contains `examples/ch31/README.md`, `cases.py`, `acceptance.py`, and `run_experiment.py`; tests are under `tests/ch31/`. Original code, teaching data, and figures use the repository MIT license. The baseline uses only the Python standard library and no model account. Pytest follows the repository test dependencies. Runtime versions and source-file SHA-256 hashes are in `examples/ch31/results/run_manifest.json`. The examples use chapter-local interfaces to demonstrate acceptance of software patches and research reports.
-
-**Figure and table list:** Fig-31-01 is the patch pipeline and Fig-31-02 the research-evidence pipeline. Tab-31-01 covers patch acceptance, Tab-31-02 research claims, Tab-31-03 task handoff, Tab-31-04 paginated-patch walkthrough, Tab-31-05 software candidates, and Tab-31-06 key terms. These are original teaching designs under MIT. The two SVG figures are in `docs/images/ch31/figures/`; table CSV files and design materials are in the parent directory.
-
-After completing this chapter, readers should be able to turn software problems into scoped, tested, reviewable patch tasks, and research questions into report tasks with sources and support conditions; explain why green tests and citation counts do not prove completion; design comparison experiments that include review and rework; and decide when human takeover is required.
+software engineering; knowledge work; patch acceptance; evidence provenance; citation verification; human review; total cost.
 
 ## 31.1 Passing the Example While Damaging the System
 
 ### 31.1.1 A Boundary Fix That Leaves a Regression
 
-Case-31-01 is an original teaching case. An enterprise policy and ticket assistant has a rule that amounts reaching 100 require approval. The old implementation uses `amount > 100`, so a ticket for exactly 100 bypasses approval. The requirement supplies 100 as a failing input. The assistant changes the condition to `amount == 100`, runs that single example successfully, and reports that the issue is fixed.
+Case-31-01 is an original case. An enterprise policy and ticket assistant has a rule that amounts reaching 100 require approval. The old implementation uses `amount > 100`, so a ticket for exactly 100 bypasses approval. The requirement supplies 100 as a failing input. The assistant changes the condition to `amount == 100`, runs that single example successfully, and reports that the issue is fixed.
 
 The patch satisfies the immediate example but removes approval for 101 and larger amounts. The original bug omitted the equality case, while the new patch collapses an interval into one point. Diagnosis requires no speculation about the assistant’s reasoning. Compare the requirement, the conditions before and after the change, and inputs 99, 100, and 101. The correct candidate is `amount >= 100`. In this chapter’s runnable materials, D31-01 retains the original defect, an overfit candidate, and the correct reference candidate. Regression checks come from outside the candidate code. The exercise rejects the overfit candidate. Its remaining limitation is that three inputs cannot cover real amount types, currency precision, permissions, or ticket states.
 
 This case separates three conclusions that are easy to conflate: candidate code has been produced; a particular test has passed; and the responsible owner has accepted a change that satisfies all conditions. The first is a generation fact, the second is execution evidence within a limited scope, and the third also requires interpreting requirements, reviewing scope, and assigning responsibility. Treating the first two as the third turns tool feedback into an unverified completion claim.
 
-The original SWE-bench paper defines a repository-level task as an issue and code snapshot, a patch that can be applied, and execution of the associated tests. The original release contains 2,294 tasks from 12 Python repositories. This moves evaluation beyond isolated function completion. The paper also states that executing tests alone does not guarantee the reliability of generated code. This chapter cites the ICLR 2024 original definition, not another subset, later version, or current leaderboard. [1]
+The original SWE-bench paper defines a repository-level task as an issue and code snapshot, a patch that can be applied, and execution of the associated tests. The original release contains 2,294 tasks from 12 Python repositories. This moves evaluation beyond isolated function completion. The paper also states that executing tests alone does not guarantee the reliability of generated code. This chapter cites the ICLR 2024 original definition, not another subset, later version, or current leaderboard [1](#ref-31-1).
 
 ### 31.1.2 A Report That Looks Complete
 
@@ -56,7 +38,9 @@ Context does not mean placing the whole repository into a prompt. The useful con
 
 A patch deliverable should let a reviewer see why the change was made, where it was made, how it is proved, and what remains undone. It needs an actual diff, a mapping from requirements to evidence, and checks that could not run. “Should pass” remains a hypothesis and must not be mixed with execution results. Abnormal exits, timeouts, zero collected tests, and installation failures should be listed separately. They are not automatically product defects and cannot be counted as acceptance.
 
-**Tab-31-01 Patch acceptance: scope, tests, regression, and review.** This table is the chapter’s proposed acceptance checklist and does not claim that the repository has enabled a corresponding remote policy. Editable source: `docs/images/ch31/tab31_01.csv`.
+<a id="tab-31-1"></a>
+
+**Table 31.1** Patch acceptance: scope, tests, regression, and review
 
 |Gate|Acceptance condition|Evidence to preserve|Handling when unmet|
 |---|---|---|---|
@@ -75,9 +59,9 @@ A research task first needs a bounded question. Is the object individual writing
 
 A reviewable evidence card should record the source authors, title, year, identifier, original URL, local version, and access date. It should also identify the supporting page or section, study population, method, result range, and limitations, and record what the source cannot support. A writing score from one study cannot directly answer whether a software patch is mergeable, and a coding benchmark cannot prove that organizational adoption lowers total cost. These fields support evidence checking without prescribing a public field name.
 
-A claim is the smallest verifiable reasoning unit in a report. “The system is faster, more accurate, and lowers review cost” contains at least three judgments that need separate checks. FActScore represents information in long text as atomic facts and evaluates whether each is supported by a given knowledge source. The original study mainly used biographies and Wikipedia and distinguished factual precision from information coverage. This method motivates splitting compound claims in this chapter, while conflicting studies, disputed conclusions, and inferential synthesis still require human judgment. [4]
+A claim is the smallest verifiable reasoning unit in a report. “The system is faster, more accurate, and lowers review cost” contains at least three judgments that need separate checks. FActScore represents information in long text as atomic facts and evaluates whether each is supported by a given knowledge source. The original study mainly used biographies and Wikipedia and distinguished factual precision from information coverage. This method motivates splitting compound claims in this chapter, while conflicting studies, disputed conclusions, and inferential synthesis still require human judgment [4](#ref-31-4).
 
-Citation checks also have levels. Source existence means that the publication exists. Metadata correctness means that the citation points to the version that was read. Content support means that the source can support the claim. Sufficient coverage means that no claim requiring evidence has been omitted. ALCE measures answer, language, and citation quality. Its citation recall and precision concern support relations between statements and materials and cannot be replaced by URL accessibility. Automated entailment also has errors, especially for partial support. [3]
+Citation checks also have levels. Source existence means that the publication exists. Metadata correctness means that the citation points to the version that was read. Content support means that the source can support the claim. Sufficient coverage means that no claim requiring evidence has been omitted. ALCE measures answer, language, and citation quality. Its citation recall and precision concern support relations between statements and materials and cannot be replaced by URL accessibility. Automated entailment also has errors, especially for partial support [3](#ref-31-3).
 
 A knowledge-synthesis deliverable should explain relationships among sources instead of concatenating summaries. Results pointing in the same direction may come from different tasks, and opposing results may both be valid. If one study finds improved short-form writing while another finds longer completion times for developers familiar with large repositories, first check tasks, tools, participants, and metrics before deciding whether the results can be combined. When conditions are not comparable, write that the evidence comes from different settings instead of forcing one average improvement.
 
@@ -85,7 +69,7 @@ A knowledge-synthesis deliverable should explain relationships among sources ins
 
 A recommendation assistant receives materials and proposes a plan. A person carries context, runs commands, and checks results. This narrows direct writes but may leave substantial hidden labor to the user. A controlled-execution assistant reads, edits, and runs tools within an authorized scope. It can return errors to the next candidate earlier, but adds tool-permission, workspace-conflict, and acceptance-integrity problems. The two modes must be compared across the full workflow, not only by the latency of the first answer.
 
-SWE-agent organizes browsing, search, editing, and execution feedback as an agent-computer interface and studies how its design affects repository-task performance. It supports this chapter’s emphasis on tool feedback and context organization. This chapter does not reproduce its model experiment and does not treat its benchmark improvement as current team productivity. [2]
+SWE-agent organizes browsing, search, editing, and execution feedback as an agent-computer interface and studies how its design affects repository-task performance. It supports this chapter’s emphasis on tool feedback and context organization. This chapter does not reproduce its model experiment and does not treat its benchmark improvement as current team productivity [2](#ref-31-2).
 
 Humans make at least three decisions. The requirements owner interprets goals and exceptions. A maintainer or research reviewer judges the candidate and evidence. An authorization owner decides whether to merge or publish. One person may hold several roles in a small team, but records should still distinguish when each decision was made. A review assistant can identify risks or propose counterexamples. Approval responsibility does not disappear after another model call.
 
@@ -99,7 +83,9 @@ For pagination defect D31-05, the requirement cannot say only “the second page
 
 An input package can be represented by a completed handoff table. The entries below are local teaching tasks and do not replace the book’s public task definition.
 
-**Tab-31-03 Task handoff: input materials for patch and research tasks.** Editable source: `docs/images/ch31/tab31_03.csv`.
+<a id="tab-31-2"></a>
+
+**Table 31.2** Task handoff: input materials for patch and research tasks
 
 |Material|Pagination patch task D31-05|Research task R31-05|
 |---|---|---|
@@ -127,9 +113,11 @@ Finally, check whether the materials explain the result in another environment. 
 
 ### 31.3.1 From Requirements to a Reviewable Patch
 
-**Fig-31-01 Pipeline from code requirements to review approval.** The flow is “requirements and baseline → scope and permissions → reproduction and localization → candidate patch → visible tests → independent regression and integrity → human review and approval → post-merge state check.” Failure returns to localization and missing evidence leaves the candidate pending. The figure shows gates and does not claim that a demonstration received human approval or performed a merge.
+<a id="fig-31-1"></a>
 
-![Fig-31-01 Software engineering task loop](../../images/ch31/figures/Fig-31-01.svg)
+![A reproducible failure leads to a scoped patch, regression checks and review of the exact revision, followed by verification on the target branch.](../../images/ch31/figures/Fig-31-01-EN.svg)
+
+**Fig. 31.1** From defect reproduction to post-merge checks
 
 **Establish the task contract.** Coding starts with a reviewable task description. Case-31-01 can state: “On the given baseline, fix the approval boundary and modify only the rule function. 100 must require approval, 99 must not, and 101 must still require it. Do not modify tests, CI, or permission configuration. Deliver the patch and run record. A maintainer must approve the merge.” This separates goal, scope, preserved behavior, and authorization. Complex tasks can reference Ch09 plan nodes to organize reproduction, editing, and acceptance as dependencies.
 
@@ -147,15 +135,17 @@ Execution output should include the command, working directory, environment vers
 
 A review assistant can summarize risks, check requirement coverage, and suggest tests. It is especially useful for turning “there may be a problem here” into “for this input, what was expected and what occurred?” Summaries can omit key differences, so the owner must inspect the original diff and output. A model reply saying “no problem” cannot replace a reviewable acceptance process.
 
-**Merge after approval and verify state.** A merge is a separate write action constrained by task permissions and repository rules. GitHub documentation describes required pull-request approvals, status checks, and bypass restrictions. Whether rules apply to administrators or specific roles depends on configuration. This chapter does not inspect or modify remote branch protection and does not claim that these controls are enabled here. [9]
+**Merge after approval and verify state.** A merge is a separate write action constrained by task permissions and repository rules. GitHub documentation describes required pull-request approvals, status checks, and bypass restrictions. Whether rules apply to administrators or specific roles depends on configuration. This chapter does not inspect or modify remote branch protection and does not claim that these controls are enabled here [9](#ref-31-9).
 
 A successful merge HTTP response does not prove that the target branch has the expected version. Query the post-operation version and check state and link them to the approved candidate. If the client times out, inspect the remote result before replaying a write. Remote calls do not inherently provide exactly-once behavior. Following Ch12–13, this chapter ends at eligibility for human review and all recorded `merged` values are false.
 
 ### 31.3.2 From Original Sources to a Bounded Research Report
 
-**Fig-31-02 Pipeline from literature evidence to research report.** The flow is “research question and scope → retrieve original sources → archive version and license → evidence card and location → claim support and conflict → synthesis and outline → writing and claim-level citations → human verification and report.” When evidence is missing, continue retrieval, narrow the conclusion, or state uncertainty. Formatting alone cannot make a draft complete.
+<a id="fig-31-2"></a>
 
-![Fig-31-02 From literature evidence to a research report](../../images/ch31/figures/Fig-31-02.svg)
+![Each claim links to a versioned source. Gaps send the writer back to retrieval before synthesis and human review.](../../images/ch31/figures/Fig-31-02-EN.svg)
+
+**Fig. 31.2** From a research question to a substantiated report
 
 **Split broad questions into verifiable questions.** “Does AI improve knowledge-work efficiency?” is too broad. An executable task can compare two original evaluations, register participants, tasks, tool era, quality requirements, and timing method, and explain why results may differ. This preserves the synthesis goal without forcing a positive or negative answer. Five teaching questions, R31-01 through R31-05, expand from definitions and citation support to cross-study synthesis.
 
@@ -167,7 +157,9 @@ Working papers, preprints, and formal versions may have different authors, page 
 
 **Complete evidence cards before generating claims.** A SWE-bench card can record the ICLR 2024 original, PDF pages 1–3 and §2.2, issue and repository snapshot as input, an applied patch and associated tests as output, scale 2,294/12, and the limitation that it does not support a production merge guarantee. This supports a bounded definition. An efficiency study also needs objective timing, subjective experience, and participant population. Building claims from cards exposes evidence gaps earlier than generating strong claims first.
 
-**Tab-31-02 Research claims: sources, support, conflicts, and citation status.** The last row deliberately retains a rejected claim to show that a real source cannot support every generalization. Editable source: `docs/images/ch31/tab31_02.csv`.
+<a id="tab-31-3"></a>
+
+**Table 31.3** Research claims: sources, support, conflicts, and citation status
 
 |Claim ID|Proposed claim|Source location|Support and conflict|Citation status|
 |---|---|---|---|---|
@@ -176,7 +168,7 @@ Working papers, preprints, and formal versions may have different authors, page 
 |C31-07|Developers’ subjective estimates of speedup can differ from measured time|Becker et al., official 50-page PDF pp. 1–2, §3|Supports a specific sample observation; does not show that every tool slows work|Verified and bounded|
 |C31-09|Every knowledge task becomes faster with AI|No source supports this universal claim|Results differ by setting and cannot be flattened|Rejected|
 
-**Build a synthesis outline.** STORM organizes prewriting around retrieval, multi-perspective questions, and outline construction. Its Wikipedia-style evaluation also found source bias transfer and unsupported associations, so a good outline cannot replace content verification. [5] This chapter uses the principle of researching before organizing: group evidence by object and conditions, write each group’s evidence and boundaries, and state the assumptions needed for cross-group inference.
+**Build a synthesis outline.** STORM organizes prewriting around retrieval, multi-perspective questions, and outline construction. Its Wikipedia-style evaluation also found source bias transfer and unsupported associations, so a good outline cannot replace content verification [5](#ref-31-5). This chapter uses the principle of researching before organizing: group evidence by object and conditions, write each group’s evidence and boundaries, and state the assumptions needed for cross-group inference.
 
 Mark three kinds of sentences in synthesis. Fact sentences trace directly to the source. Explanation sentences state how the writer interprets relationships among sources. Recommendation sentences propose action for the current setting. “Pilot before rollout” is a chapter recommendation, not a conclusion validated for this organization by a paper. When sources conflict, check whether they studied the same object, then preserve both results and their evidence.
 
@@ -192,7 +184,9 @@ Debugging first distinguishes an error in the slicing rule from an error in one 
 
 The chapter's raw log records the following results. These outputs come from Exp-31-01, a deterministic exercise. The page numbers, expected values, and actual values can be traced in `worklog.jsonl` using D31-05.
 
-**Tab-31-04 Pagination patch walkthrough: visible examples and regression counterexamples.** Editable source: `docs/images/ch31/tab31_04.csv`.
+<a id="tab-31-4"></a>
+
+**Table 31.4** Pagination patch walkthrough: visible examples and regression counterexamples
 
 |Candidate|Page index|Expected result|Actual result|Local check|
 |---|---:|---|---|---|
@@ -250,7 +244,7 @@ Research can fail at several points. When a source cannot be found, check its au
 
 The faulty R31-02 candidate uses a genuine ALCE source but adds the label “an accessible citation necessarily supports the sentence.” The registry confirms the source exists while the support check rejects the label. R31-04 deliberately assigns the wrong version to the METR source. The paper is real but fails the version check. R31-05 synthesizes studies from different settings into a “universal speedup.” Every source is genuine, yet the synthesis remains unsupported.
 
-Automated verification should produce reviewable reasons alongside any score. The local demonstration uses manually registered support labels to exercise these branches deterministically. It neither interprets arbitrary natural language nor reads PDFs automatically to infer support. A real research assistant would need to use D’s evidence cards, retain source locations, and refer disputed judgments to reviewers. FActScore also stresses that precision alone cannot capture every dimension of factuality. Coverage and source conflicts matter.[4]
+Automated verification should produce reviewable reasons alongside any score. The local demonstration uses manually registered support labels to exercise these branches deterministically. It neither interprets arbitrary natural language nor reads PDFs automatically to infer support. A real research assistant would need to use D’s evidence cards, retain source locations, and refer disputed judgments to reviewers. FActScore also stresses that precision alone cannot capture every dimension of factuality. Coverage and source conflicts matter [4](#ref-31-4).
 
 ### 31.4.3 Human takeover, review, rework, and coordination costs
 
@@ -258,7 +252,7 @@ Define explicit triggers for human takeover. Examples include repeated revisions
 
 Review time includes reading outputs, reconstructing context, reproducing failures, finding references, and repeatedly checking scope. An advisory assistant may respond quickly while leaving all execution to the user. A controlled-execution assistant may add delay and resource costs by repeatedly running irrelevant checks. Record active human labor and elapsed task time separately. Parallel work can make them differ.
 
-METR studied developers familiar with mature open-source projects. With the early 2025 tools in that study, allowing AI increased measured completion time, and participants’ estimates differed from the timings. This underscores the need for direct measurement without establishing that all assistance is ineffective.[6] Neither a participant’s sense of working faster nor a model’s estimate in minutes counts here as productivity data. Record actual review and rework time. Missing observations cannot be treated as zero hours.
+METR studied developers familiar with mature open-source projects. With the early 2025 tools in that study, allowing AI increased measured completion time, and participants’ estimates differed from the timings. This underscores the need for direct measurement without establishing that all assistance is ineffective [6](#ref-31-6). Neither a participant’s sense of working faster nor a model’s estimate in minutes counts here as productivity data. Record actual review and rework time. Missing observations cannot be treated as zero hours.
 
 Taking over need not discard all prior work. A failed candidate can still lower diagnostic costs by leaving a valid minimal counterexample, a precise diagnosis, and traceable sources. Evaluate that contribution separately as intermediate artifact quality. Helpfulness cannot count toward task completion. Completion, acceptance, intermediate value, and violations are distinct measures. Use the definitions finalized in Ch26 when integrating the manuscript.
 
@@ -299,7 +293,9 @@ uv run pytest tests/ch31 -q -o cache_dir=editorial/author-c/Ch31/.pytest_cache
 
 The program writes raw records to `examples/ch31/results/worklog.jsonl` and `research_results.json` and generates `summary.json` and a run manifest. The run on 2026-11-02 exited with code 0 and all 19 chapter tests passed. The following counts use candidates as denominators. No models or independent human participants were evaluated.
 
-**Tab-31-05. Deterministic checks on software candidates.** Editable source at `docs/images/ch31/tab31_05.csv`.
+<a id="tab-31-5"></a>
+
+**Table 31.5** Deterministic checks on software candidates
 
 |Software candidates|Count|Passed all visible cases|Passed all regression cases|Eligible for human review|
 |---|---:|---:|---:|---:|
@@ -318,7 +314,7 @@ Apply the same quality criteria across modes of assistance. For software, check 
 
 Total cost includes tools and computing as well as actual labor for preparation, processing, review, rework, and delivery. Record active human effort separately from elapsed task time. Two parallel reviewers may shorten elapsed time, but both contribute labor. For monetary comparisons use consistent rates, currencies, and allocation rules. Count each review expense once.
 
-Noy and Zhang used random assignment and blinded quality ratings in their study of professional writing. METR recorded developer task times in real repositories.[7][6] The studies differ in tasks, populations, and tools. Effects from one cannot be applied directly to the other. Dell’Acqua and colleagues also found that the benefits of assistance may vary across tasks within a workflow.[8]
+Noy and Zhang used random assignment and blinded quality ratings in their study of professional writing. METR recorded developer task times in real repositories [7](#ref-31-7)[6](#ref-31-6). The studies differ in tasks, populations, and tools. Effects from one cannot be applied directly to the other. Dell’Acqua and colleagues also found that the benefits of assistance may vary across tasks within a workflow [8](#ref-31-8).
 
 ### 31.5.3 Generating an Explainable Comparison from Raw Records
 
@@ -348,7 +344,9 @@ Both pipelines share a core requirement. Generation may propose a candidate, and
 
 ### 31.6.2 Key Terms
 
-**Tab-31-06. Key terms and common distinctions.** Editable source at `docs/images/ch31/tab31_06.csv`.
+<a id="tab-31-6"></a>
+
+**Table 31.6** Key terms and common distinctions
 
 |Concept|Technical term|Meaning and common pitfalls|
 |---|---|---|
@@ -361,23 +359,7 @@ Both pipelines share a core requirement. Generation may propose a candidate, and
 |Integration of sources|knowledge synthesis|Explains relationships, differences, and conditions for inference across sources|
 |Accountable decision|human acceptance|An explicit decision by the responsible person on an exact version, distinct from passing automated checks|
 
-### 31.6.3 Review questions
-
-1. A patch passes every test generated by the assistant. Does this establish completion of the business task? Distinguish the candidate, execution evidence, and human acceptance. Identify two further pieces of evidence.
-2. Choose between advisory assistance and controlled execution for a policy ticket fix. Specify the necessary context, minimum permissions, and stopping conditions for automated execution.
-3. A target test passes, but review finds that a CI file now skips regression tests. How should the team diagnose the problem, handle this candidate, and allow legitimate test revisions?
-4. A report has 6 citations. Five lead to real sources, yet none supports its claim. Calculate the source existence rate and claim support separately. Why does the former differ from ALCE citation precision?
-5. When converting PRJ-1 research results into a ticket requiring approval, how should the plan, sources, tool calls, and acceptance be linked? Explain the roles of Ch09–17, Ch26, and Ch29 and identify decisions that cannot be left to model self-assessment.
-
-### 31.6.4 Practical exercise and assessment criteria
-
-Start with the 10 defects and 5 research questions in `examples/ch31/cases.py`. Run Exp-31-01 and inspect the raw results item by item. Choose one overfitted candidate and one faulty research candidate. For each, describe the context, hypothesis, symptoms, diagnosis, fix, and limitations. Add a counterexample outside the original coverage without altering trusted acceptance cases to make a faulty candidate pass. Summarize passes, rejections, and uncertain outcomes separately by task and candidate. Explain how the denominator affects the conclusion.
-
-Deliver a patch acceptance report, a research evidence report, and a work log linking back to raw results. As an extension, construct a candidate with two simultaneous rejection reasons. Report each reason’s frequency and the task-level rejection rate, and explain why the measures are not interchangeable.
-
-The 100 points cover reproduction and version records (20), counterexamples and independent acceptance (25), source and claim verification (20), counts and denominator interpretation (20), and failure analysis and limitations (15). Deleting trusted tests, presenting fabricated sources as real publications, or claiming machine runtime as human labor invalidates the work regardless of other scores. Reference answers and detailed scoring guidance in `examples/ch31/teacher_guide.md` are distributed separately from the exercise inputs in instructional use.
-
-### 31.6.5 Limitations
+### Limitations
 
 Ten miniature defects and five research questions illustrate the methods. They cannot represent real repositories, all knowledge work, or overall model performance. “Hidden” regression cases refer only to their role as independent criteria. The published cases cannot serve as confidential blind tests. In-memory snapshots cannot replace operating system isolation or remote access controls. A registry of support labels cannot assess arbitrary prose semantically. Local checks cannot substitute for maintainer approval.
 
@@ -387,20 +369,38 @@ This deterministic exercise tests fixed acceptance conditions only. It cannot es
 
 The following entries identify original papers or official documentation. Online materials were accessed on 2026-11-02.
 
+<a id="ref-31-1"></a>
+
 [1] Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, Karthik Narasimhan. 2024. SWE-bench: Can Language Models Resolve Real-World GitHub Issues?. ICLR 2024. arXiv:2310.06770. The original conference version, §2.2 and §7.
+
+<a id="ref-31-2"></a>
 
 [2] John Yang, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan, Ofir Press. 2024. SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering. NeurIPS 37. DOI:10.52202/079017-1601; arXiv:2405.15793. Methods in §2–3.
 
+<a id="ref-31-3"></a>
+
 [3] Tianyu Gao, Howard Yen, Jiatong Yu, Danqi Chen. 2023. Enabling Large Language Models to Generate Text with Citations. EMNLP, 6465—6488. DOI:10.18653/v1/2023.emnlp-main.398. Citation metrics in §3.3 and Limitations.
+
+<a id="ref-31-4"></a>
 
 [4] Sewon Min, Kalpesh Krishna, Xinxi Lyu, Mike Lewis, Wen-tau Yih, Pang Wei Koh, Mohit Iyyer, Luke Zettlemoyer, Hannaneh Hajishirzi. 2023. FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation. EMNLP, 12076—12100. DOI:10.18653/v1/2023.emnlp-main.741. Definition in §3.1. Limitations spans PDF pp. 9–10.
 
+<a id="ref-31-5"></a>
+
 [5] Yijia Shao, Yucheng Jiang, Theodore A. Kanell, Peter Xu, Omar Khattab, Monica S. Lam. 2024. Assisting in Writing Wikipedia-like Articles From Scratch with Large Language Models. NAACL-HLT, 6252—6278. DOI:10.18653/v1/2024.naacl-long.347. Methods in §3. Human evaluation and failure analysis in §5–6.
+
+<a id="ref-31-6"></a>
 
 [6] Joel Becker, Nate Rush, Beth Barnes, David Rein. 2025. Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity. METR research report, 50-page PDF snapshot from the official website. Related arXiv:2507.09089. The 51-page arXiv v2 has different pagination. Methods in §2, results in §3, discussion in §4.
 
+<a id="ref-31-7"></a>
+
 [7] Shakked Noy, Whitney Zhang. 2023. Experimental Evidence on the Productivity Effects of Generative Artificial Intelligence. MIT working paper, 2023-03-10. The cover explicitly states that the paper was not peer reviewed. Design on PDF p. 3, §1. Results in §2. The local copy differs from the final Science publication.
 
+<a id="ref-31-8"></a>
+
 [8] Fabrizio Dell’Acqua, Edward McFowland III, Ethan Mollick, Hila Lifshitz, Katherine C. Kellogg, Saran Rajendran, Lisa Krayer, François Candelon, Karim R. Lakhani. 2026. Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of Artificial Intelligence on Knowledge Worker Productivity and Quality. Organization Science, Articles in Advance, 2026-03-11. DOI:10.1287/orsc.2025.21838. Official open-access version, §3–4 and discussion, distinct from the 2023 working paper.
+
+<a id="ref-31-9"></a>
 
 [9] GitHub. About protected branches. See Require pull request reviews, Require status checks, and the sections on bypass restrictions.

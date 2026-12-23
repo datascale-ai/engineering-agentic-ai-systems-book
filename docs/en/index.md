@@ -1,27 +1,38 @@
 # Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
 
-## Book Overview
+An agent can propose an action, receive a successful response and still leave the user’s goal unmet. This handbook examines how engineers specify the goal, control the action and verify its effects across model, service and organizational boundaries.
 
-This Handbook presents a systems-engineering framework for designing, evaluating, deploying, and governing agentic AI systems. The Springer proposal outline covers Parts I–VIII and Chapters 1–35. The team manuscript plan retains Part IX (Chapters 36–39) as an engineering-practice extension covering a reference implementation, runnable code, testing, and deployment drills. The Chinese manuscript therefore contains nine parts and 39 chapters.
+[Preface](preface.md) · [Introduction and reading paths](reader_guide.md) · [Editors and contributors](authors.md) · [Abbreviations and symbols](abbreviations.md)
 
-The Chinese edition's full-book architecture is available in the [Chinese overview](../index.md).
+## Contents
 
-> The Chinese draft covers all 39 chapters. [Chapter 1](part1/ch01_agentic_ai_overview.md), [Chapter 16](part4/ch16_retrieval_knowledge_agents.md), and [Chapter 22](part6/ch22_orchestration_runtime.md) have complete English drafts for review. The other English chapter pages are outlines.
-
-## Reading paths
-
-- **Foundations:** Parts I–III for concepts, model interaction, planning, and action.
-- **Systems:** Parts IV–VI for state, memory, multi-agent systems, and runtimes.
-- **Production:** Parts VII–IX for evaluation, safety, governance, testing, and deployment.
-- **Projects:** Compare the architectures in Chapter 34 with the separate implementation and recovery tests in Part IX.
-
-## Manuscript status
-
-| Item | Status |
+| Part | Chapters |
 | --- | --- |
-| Proposal format | Handbook |
-| Proposal outline | Parts I–VIII, Chapters 1–35 |
-| Team manuscript plan | Nine parts, 39 chapters; Part IX (Chapters 36–39) retained as an engineering-practice extension |
-| Chinese manuscript | All 39 chapters drafted and under cross-chapter review |
-| English manuscript | Three pilot chapters translated, with technical and language review pending |
-| Original proposal target | December 30, 2026, subject to editorial confirmation |
+| [I. Agentic AI Systems Foundations](part1/index.md) | 1–4 |
+| [II. Model Interaction and Reasoning Foundations](part2/index.md) | 5–8 |
+| [III. Core Agent Capabilities](part3/index.md) | 9–13 |
+| [IV. Memory, Knowledge, and Agent Learning](part4/index.md) | 14–17 |
+| [V. Multi-Agent and Environment Interaction Systems](part5/index.md) | 18–21 |
+| [VI. Runtime Engineering and Interaction Infrastructure](part6/index.md) | 22–25 |
+| [VII. Evaluation, Trustworthiness, and Production Governance](part7/index.md) | 26–30 |
+| [VIII. Applications, Capstone Projects, and Future Directions](part8/index.md) | 31–35 |
+| [IX. Engineering Practice, Runnable Code, and Testing](part9/index.md) | 36–39 |
+
+## Appendices
+
+- [Appendix A: Terms and Abbreviations](appendix_a_terms.md)
+- [Appendix B: Agent Evaluation Metrics and Measurement](appendix_b_metrics.md)
+- [Appendix C: Interfaces, Schemas, and Event Traces](appendix_c_schemas.md)
+- [Appendix D: Deployment Tiers and Acceptance Templates](appendix_d_deployment.md)
+- [Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records](appendix_e_config.md)
+- [Appendix F: Security, Privacy, and Governance Checklist](appendix_f_security.md)
+- [Appendix G: Fault Diagnosis and Recovery Handbook](appendix_g_failures.md)
+- [Appendix H: References and Further Reading](appendix_h_reading.md)
+
+## Indexes
+
+[Figures and tables](figures_tables.md) · [References](reference_index.md) · [Subjects](topic_index.md) · [Names and organizations](name_index.md) · [Afterword and version notes](afterword.md)
+
+## Edition note
+
+The original proposal covered Chapters 1–35 and listed December 30, 2026 as the manuscript target. The current edition includes Part IX (Chapters 36–39) on implementation, testing and deployment. The indexes cover chapters with English text and numbered references. Outline pages remain in the contents for navigation.

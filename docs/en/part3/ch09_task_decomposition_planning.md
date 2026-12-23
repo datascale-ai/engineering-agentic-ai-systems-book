@@ -1,26 +1,12 @@
----
-title: "Chapter 9: Task Decomposition and Planning"
-chapter: 9
-part: 3
-owner: "C"
-status: g1-draft
-version: "ch09-zh-0.2"
-date: "2026-11-02"
----
-
 # Chapter 9: Task Decomposition and Planning
 
-**Task Decomposition and Planning**
+## Abstract
 
-Author C is the internal designation for the lead writer. The manuscript supplies no publication name or affiliation, and the code does not establish authorship. D has conducted no independent review. Version ch09-zh-0.2, 2026-11-02. Target length is 29 equivalent publication pages. The manuscript includes no author declarations on conflicts of interest, funding, or contributions.
+The difficulty of task planning is turning a natural-language objective into a checkable object with dependencies, constraints, budgets, and acceptance criteria. Starting from a case involving omitted approval, this chapter defines goals, subtasks, preconditions, postconditions, resources, and acceptance evidence. It compares linear plans, directed acyclic graphs (DAGs), and hierarchical decomposition, and presents a plan proposal separated from trusted tool capabilities together with a static validator. Three deterministic experimental groups covering 20 synthetic goals distinguish an invalid candidate, infeasibility within the goal model, unknown verification, and execution failure. Even a structurally valid plan can fail when tools change or evidence is missing.
 
-**Abstract**: The difficulty of task planning is turning a natural-language objective into a checkable object with dependencies, constraints, budgets, and acceptance criteria. Starting from a teaching incident involving omitted approval, this chapter defines goals, subtasks, preconditions, postconditions, resources, and acceptance evidence. It compares linear plans, directed acyclic graphs (DAGs), and hierarchical decomposition, and presents a plan proposal separated from trusted tool capabilities together with a static validator. Three deterministic experimental groups covering 20 synthetic goals distinguish an invalid candidate, infeasibility within the goal model, unknown verification, and execution failure. Even a structurally valid plan can fail when tools change or evidence is missing. Readers will learn to deliver plans that later revision and execution systems can inspect, while understanding the boundary between local simulation and measurements on real models.
+## Keywords
 
-**Keywords**: task decomposition; planning; directed acyclic graph; hierarchical task network (HTN); precondition; plan validation; acceptance evidence.
-
-Prerequisites: [Ch03 Architecture and Goal Semantics](../part1/ch03_agent_architecture.md), [Ch08 Model Reasoning](../part2/ch08_foundation_model_reasoning.md), plus sets, graphs, and basic Python. Code and data are under `examples/ch09/`, and behavioral tests are under `tests/ch09/`. The chapter code requires only the Python 3.11+ standard library. Running the repository tests also requires the pinned `pytest`. Original code and synthetic data use the repository MIT license and contain no third-party business data. SHA-256 hashes for the data and source are recorded in `examples/ch09/results/exp09-01/summary.json`.
-
-The two figures in this chapter are SVG files. Editable CSV sources for the two specified tables are under `docs/images/ch09/`. Every Plan field is a **teaching proposal for this chapter and has not been frozen as a public interface**. The scope is offline planning. Plan revision after execution belongs to Ch10, actual external operations to Ch12, and scheduling to Ch22.
+task decomposition; planning; directed acyclic graph; hierarchical task network (HTN); precondition; plan validation; acceptance evidence.
 
 ## 9.1 A Planning Incident Caused by a Missing Dependency
 
@@ -34,9 +20,11 @@ This incident exposes three gaps. First, the constraints in the goal never enter
 
 Diagnosis should trace each goal condition backward instead of first asking the model to explain why it considers the plan correct. Map “verify eligibility” to a trusted eligibility-check result, map “approval” to evidence with an actor, object, validity period, and authorization scope, and then inspect every predecessor of the submission node. If no step produces those conditions, the gap is established. There is no need to perform a real write and wait for an error.
 
-> **Fig-09-01 Task DAG with an approval dependency.** Policy lookup → eligibility verification. Eligibility verification and material preparation converge on approval. Approval → submission → status verification. Edges represent predecessor completion and evidence dependencies. At submission time, the trusted execution boundary must still verify approval, authority, and budget. Source: original teaching construction in this chapter.
+<a id="fig-9-1"></a>
 
-![Fig-09-01 Task graph with approval dependency](../../images/ch09/figures/Fig-09-01.svg)
+![Policy lookup precedes eligibility checks. Eligibility and documents must both be ready before approval. A failed final check blocks submission.](../../images/ch09/figures/Fig-09-01-EN.svg)
+
+**Fig. 9.1** Dependencies in a request workflow
 
 ### 9.1.2 What the Fix Must Change
 
@@ -44,7 +32,7 @@ The repaired candidate should contain at least six nodes: policy lookup, eligibi
 
 The accompanying mock deliberately retains runtime preconditions and the approval guard in every group. A candidate that omits approval is rejected by the static validator. If static gating is bypassed and the candidate is sent directly to the mock, it is still blocked before submission. This tests whether the two control layers can identify the gap. It does not reproduce a real privilege incident and does not submit an application to a real enterprise system. The opening claim that an executor checking only parameters would cross the boundary is a teaching assumption. The later data are not production measurements under that assumption.
 
-Residual risks must also remain visible. Approval being valid during planning does not mean it will remain valid during execution. Policy versions can change, approvals can be revoked, and user identity can change, making a plan stale. The original Stanford Research Institute Problem Solver (STRIPS) paper already distinguishes planning-stage operators from actual action routines [R1]. Following that distinction, this chapter uses an engineering split: the plan constrains the candidate structure, the trusted execution boundary decides whether the current operation may occur, and independent business evidence decides whether the task is complete.
+Residual risks must also remain visible. Approval being valid during planning does not mean it will remain valid during execution. Policy versions can change, approvals can be revoked, and user identity can change, making a plan stale. The original Stanford Research Institute Problem Solver (STRIPS) paper already distinguishes planning-stage operators from actual action routines [1](#ref-9-1). Following that distinction, this chapter uses an engineering split: the plan constrains the candidate structure, the trusted execution boundary decides whether the current operation may occur, and independent business evidence decides whether the task is complete.
 
 ## 9.2 Modeling Goals and Constraints
 
@@ -60,9 +48,9 @@ This chapter uses a finite propositional model to make these distinctions. Let t
 S' = (S - Del(a)) ∪ Add(a), provided that Pre(a) ⊆ S
 ```
 
-Here S is a checkable model state. The symbols do not directly denote the real external world. For a sequential plan, simulate every action and then check whether G belongs to the final state. The original STRIPS model includes a world model, operators, and a goal description [R1]. We use a smaller propositional set so readers can inspect the code end to end, and do not implement the first-order theorem-proving process from the original work.
+Here S is a checkable model state. The symbols do not directly denote the real external world. For a sequential plan, simulate every action and then check whether G belongs to the final state. The original STRIPS model includes a world model, operators, and a goal description [1](#ref-9-1). We use a smaller propositional set so readers can inspect the code end to end, and do not implement the first-order theorem-proving process from the original work.
 
-The business meaning of a goal and the shared state semantics are still defined by A. The experiments in this chapter reference a goal with `goal_ref` and carry sandbox predicates in `goal_conditions`. Local positive propositions and a closed-world assumption are not promoted to a book-wide fact standard. In production, “no approval was found” should usually remain unknown or unsatisfied. It must not be inferred that approval never occurred.
+A planner needs a task definition that specifies the business goal and the meaning of each state transition. The experiments in this chapter reference a goal with `goal_ref` and carry sandbox predicates in `goal_conditions`. Local positive propositions and a closed-world assumption are not promoted to a book-wide fact standard. In production, “no approval was found” should usually remain unknown or unsatisfied. It must not be inferred that approval never occurred.
 
 ### 9.2.2 Preconditions, Postconditions, and Evidence
 
@@ -84,13 +72,15 @@ For a serial budget, add the trusted tool costs and compare the sum with the cap
 
 Time and money cannot be treated as the same resource. Total resource use across parallel branches usually still adds up. If resource conflicts are ignored, the critical-path length provides a lower bound on completion time. Waiting for human approval is not latency a model can remove. If a plan requires two people to use a single device at the same time, an acyclic DAG does not remove the capacity conflict. This chapter’s serial mock does not model that scheduling problem. Capacity allocation belongs to Ch22.
 
-SayCan connects skill selection from language instructions with a robot’s ability to execute a skill in a particular state [R7]. The transferable principle for enterprise tool planning is that a semantically reasonable next step must also connect to a currently available capability. This chapter expresses that connection through a trusted tool catalog and snapshot. It does not port the robot value function or the paper’s success rates.
+SayCan connects skill selection from language instructions with a robot’s ability to execute a skill in a particular state [7](#ref-9-7). The transferable principle for enterprise tool planning is that a semantically reasonable next step must also connect to a currently available capability. This chapter expresses that connection through a trusted tool catalog and snapshot. It does not port the robot value function or the paper’s success rates.
 
 ### 9.2.4 A Subtask Schema Proposal
 
-A structured plan puts dependencies, preconditions, and acceptance criteria into checkable fields, but structure alone does not make a plan correct. JSON Schema keywords such as `type`, `required`, `minimum`, and `uniqueItems` express types, required fields, lower bounds, and array uniqueness [R9]. Rules such as unique node IDs, acyclic dependencies, and approval before submission still require semantic checks. Treating successful JSON parsing as completed planning replaces omissions in natural language with omissions hidden behind complete fields.
+A structured plan puts dependencies, preconditions, and acceptance criteria into checkable fields, but structure alone does not make a plan correct. JSON Schema keywords such as `type`, `required`, `minimum`, and `uniqueItems` express types, required fields, lower bounds, and array uniqueness [9](#ref-9-9). Rules such as unique node IDs, acyclic dependencies, and approval before submission still require semantic checks. Treating successful JSON parsing as completed planning replaces omissions in natural language with omissions hidden behind complete fields.
 
-**Tab-09-01 Subtask Schema (chapter proposal).** Editable source: [CSV](../../images/ch09/Tab-09-01.csv). The authoritative experiment schema is `examples/ch09/proposals/plan_schema.json`. The table explains the fields only and is not a second public definition.
+<a id="tab-9-1"></a>
+
+**Table 9.1** Subtask Schema (chapter proposal)
 
 |Field | Type/example | Chapter semantics and checks | Limitations |
 |---|---|---|---|
@@ -147,19 +137,19 @@ A task DAG represents tasks as nodes and dependencies as directed edges. Acyclic
 
 An acyclic graph only answers whether an order exists. It does not show that every permitted order succeeds. Suppose approval requires eligibility and materials, but the graph keeps only material preparation → approval. One run may verify eligibility first and pass. Another scheduler may finish materials and start approval while eligibility is absent. Checking one fortunate topological order does not prove that the graph constrains execution sufficiently.
 
-Partial-order planning also tracks causal links. If action u produces condition p and action v uses p, the plan must protect p from being deleted between u and v. UCPOP treats unsupported preconditions and threats to causal links as problems to resolve [R2]. A small counterexample here has approval produce `approved`, a revocation action delete it, and submission require it. If revocation and submission both depend only on approval, the failing order approval → revocation → submission is allowed. Placing revocation after submission removes the threat.
+Partial-order planning also tracks causal links. If action u produces condition p and action v uses p, the plan must protect p from being deleted between u and v. UCPOP treats unsupported preconditions and threats to causal links as problems to resolve [2](#ref-9-2). A small counterexample here has approval produce `approved`, a revocation action delete it, and submission require it. If revocation and submission both depend only on approval, the failing order approval → revocation → submission is allowed. Placing revocation after submission removes the threat.
 
 A task DAG is a representation. Partial-order planning is a family of methods for establishing and protecting ordering constraints. They are not the same algorithm merely because both use arrows. The accompanying validator does not implement UCPOP’s full ADL search. It enumerates serial topological orders in a small discrete model and requires every permitted serialization to be legal, which is more conservative than finding one executable order.
 
 ### 9.3.3 Hierarchical Decomposition: Encoding Domain Methods in Planning
 
-Hierarchical decomposition starts from a compound task. “Process an application” can be decomposed into eligibility preparation, material preparation, approval and submission, and status verification, then into executable actions. HTNs usually use methods to describe how a compound task can be completed by a subtask network. Method selection must also satisfy conditions and constraints [R3]. When a domain already has maintainable processes, hierarchical methods can reuse that knowledge.
+Hierarchical decomposition starts from a compound task. “Process an application” can be decomposed into eligibility preparation, material preparation, approval and submission, and status verification, then into executable actions. HTNs usually use methods to describe how a compound task can be completed by a subtask network. Method selection must also satisfy conditions and constraints [3](#ref-9-3). When a domain already has maintainable processes, hierarchical methods can reuse that knowledge.
 
-In an HTN, “process an application” differs from the final state “have an accepted ticket.” The latter describes the desired state, while the former may require a specified process. Creating an accepted state by bypassing approval does not satisfy that process. Erol and colleagues use the distinction between compound and goal tasks to explain the expressiveness issue [R3]. Acceptance can target an outcome or a required process condition.
+In an HTN, “process an application” differs from the final state “have an accepted ticket.” The latter describes the desired state, while the former may require a specified process. Creating an accepted state by bypassing approval does not satisfy that process. Erol and colleagues use the distinction between compound and goal tasks to explain the expressiveness issue [3](#ref-9-3). Acceptance can target an outcome or a required process condition.
 
 An HTN problem needs at least an initial task network, primitive actions, and decomposition methods. Solving repeatedly selects a compound task and an applicable method, replaces the task with its subnetwork, and combines constraints until only primitive actions remain with a legal execution order. Missing methods can make decomposition fail. Cyclic methods can expand forever. Resource and state effects from branches can conflict. Maintaining a neat decomposition tree does not solve these problems automatically.
 
-Hierarchical methods add domain structure and knowledge-maintenance responsibility. Original HTN complexity analyses depend on whether variables are allowed, whether tasks are totally ordered, and how nonprimitive tasks are restricted [R3]. It cannot be summarized as “hierarchy is faster.” The experiments here implement only flat task graphs. HTN is a comparison of methods, and a nested JSON array is not presented as an HTN solver.
+Hierarchical methods add domain structure and knowledge-maintenance responsibility. Original HTN complexity analyses depend on whether variables are allowed, whether tasks are totally ordered, and how nonprimitive tasks are restricted [3](#ref-9-3). It cannot be summarized as “hierarchy is faster.” The experiments here implement only flat task graphs. HTN is a comparison of methods, and a nested JSON array is not presented as an HTN solver.
 
 The three representations can be combined. Domain methods can first expand compound tasks into a DAG with causal constraints, after which the runtime selects an order that satisfies them. The choice should reflect maintainable domain knowledge, parallelism needs, and validation cost. Use a linear plan for a short serial task, a DAG when independent branches are clear, and hierarchical methods when many stable process families justify their maintenance.
 
@@ -181,11 +171,13 @@ The shape checker in the code supports only the subset of keywords actually used
 
 The checking budget is also an algorithmic boundary. A topological check using adjacency lists and an in-degree queue can run in O(V+E). This chapter’s small implementation repeatedly scans ready nodes and has a higher worst-case bound, so it makes no performance promise. Enumerating all topological orders can take up to V! cases, with action simulation for each. The code budgets 1,000 complete serializations and reports UNKNOWN when the limit is exceeded. For large task graphs, use targeted threat analysis, constraint solving, or model checking instead of reusing the teaching enumerator directly.
 
-VAL grounds plan validation in explicit PDDL semantics and covers richer temporal and numeric effects than this chapter [R4]. The engineering lesson adopted here is to state the validation semantics clearly. This serialized checker does not support action overlap, continuous quantities, stochastic effects, or concurrent writes to external systems. A separate analysis of resources, locks, and external-system consistency is still required before labeling a tool “parallel.”
+VAL grounds plan validation in explicit PDDL semantics and covers richer temporal and numeric effects than this chapter [4](#ref-9-4). The engineering lesson adopted here is to state the validation semantics clearly. This serialized checker does not support action overlap, continuous quantities, stochastic effects, or concurrent writes to external systems. A separate analysis of resources, locks, and external-system consistency is still required before labeling a tool “parallel.”
 
-> **Fig-09-02 Interface between planning, static checks, and the executor.** Trusted inputs → candidate → layered checks → pre-execution revalidation → executor → independent acceptance. INVALID and UNKNOWN enter the diagnostic path. Chapter 10 covers revision after observation. Source: original design for this chapter. The architecture has not been finalized for the book as a whole.
+<a id="fig-9-2"></a>
 
-![Fig-09-02 Interface among planning, static checks, and the executor](../../images/ch09/figures/Fig-09-02.svg)
+![A plan passes through static validation and a separate check of current permissions and budget before execution and an independent outcome query.](../../images/ch09/figures/Fig-09-02-EN.svg)
+
+**Fig. 9.2** From a proposed plan to permission to act
 
 ### 9.3.5 Candidate Validation and Goal Feasibility Are Different Questions
 
@@ -197,7 +189,7 @@ This path is not a complete real-world feasibility decision. It assumes that act
 
 With at most F propositions and discrete resource and duration budgets B and T, the rough state bound can reach 2^F × (B+1) × (T+1), before action expansion multiplies the search space. The code controls duplicate exploration by deduplicating and skipping actions that do not change facts, but it does not provide an optimality guarantee. The number of explored states is retained as a cost, so additional solving work cannot be hidden behind a claim that validation was cheap.
 
-LLM-Modulo proposes a framework in which models generate candidates and external critics check hard constraints [R6]. This chapter likewise separates candidate generation from trusted checking, but does not treat the paper title as a theorem that models can never plan. Whether a candidate comes from an LLM, a person, or a template, the basis and scope of hard-constraint checks must be stated independently.
+LLM-Modulo proposes a framework in which models generate candidates and external critics check hard constraints [6](#ref-9-6). This chapter likewise separates candidate generation from trusted checking, but does not treat the paper title as a theorem that models can never plan. Whether a candidate comes from an LLM, a person, or a template, the basis and scope of hard-constraint checks must be stated independently.
 
 ### 9.3.6 Static Validity Can Still End in Execution Failure
 
@@ -209,7 +201,7 @@ In the local experiments, CH09-SYN-14 takes submit offline after the snapshot, w
 
 ### 9.3.7 Trace Backward from the Goal, Then Check State Forward
 
-A decomposition that is easy to inspect manually works backward from the goal to its preconditions, then verifies the result forward from the initial state. Selecting the only `verify` action that produces `verified` creates a requirement for `submitted`. Selecting `submit` introduces `eligible`, `drafted`, and `approved`. Expand until every leaf condition is supported by an initial fact or an existing action. This follows the action-precondition/effect model [R1]. The selection rules below are a teaching derivation for this small tool domain.
+A decomposition that is easy to inspect manually works backward from the goal to its preconditions, then verifies the result forward from the initial state. Selecting the only `verify` action that produces `verified` creates a requirement for `submitted`. Selecting `submit` introduces `eligible`, `drafted`, and `approved`. Expand until every leaf condition is supported by an initial fact or an existing action. This follows the action-precondition/effect model [1](#ref-9-1). The selection rules below are a teaching derivation for this small tool domain.
 
 Backward tracing should maintain at least three objects: unsupported conditions, selected actions, and support relations. A plain to-do list can cause the same condition to be expanded repeatedly on different branches. For example, both `submit` and `approve` require `eligible`. In this chapter’s single-request, no-revocation model, one `qualify` action can support both consumers without verifying eligibility twice.
 
@@ -219,7 +211,7 @@ When multiple actions can establish a condition, keep the alternatives open. A p
 
 After backward expansion, run a forward simulation. Backward tracing shows only that each requirement appears to have a producer. Producers may still conflict in one execution. Two actions can each produce a required fact while deleting the other’s result, leaving no final state that satisfies all goals. The two passes answer support provenance and state evolution respectively, so neither can be omitted.
 
-Cycles in decomposition graphs have different meanings. An executable candidate in which A depends on B and B on A must be rejected because neither can finish first. A domain method that calls itself poses a different problem. Termination may require a decreasing size measure or a depth limit. HTN methods can express repetitive structures [R3], but the finite candidate ultimately passed to this validator must still obey the task graph rules.
+Cycles in decomposition graphs have different meanings. An executable candidate in which A depends on B and B on A must be rejected because neither can finish first. A domain method that calls itself poses a different problem. Termination may require a decreasing size measure or a depth limit. HTN methods can express repetitive structures [3](#ref-9-3), but the finite candidate ultimately passed to this validator must still obey the task graph rules.
 
 ### 9.3.8 How a Complete Candidate Is Checked Layer by Layer
 
@@ -243,7 +235,7 @@ CH09-SYN-06 illustrates a different chain of events. The candidate retains the a
 
 For a finite task graph, successive state updates explain the verdict. If the initial state is correct, each step’s preconditions hold at that point, and action effects describe transitions accurately, simulation yields the same states as executing those steps in the model. Checking invariants at every step and the goal at the end determines whether the ordering meets the model requirements. Only checking every permitted ordering supports the graph-level admission decision defined here.
 
-This argument rests on specific assumptions. If a tool can fail randomly, its effects are no longer guaranteed facts. If external actors delete facts, graph actions alone cannot determine the next state. If operations overlap, serial transitions may miss actual interleavings. Restricting the model keeps the checks complete and readable within their scope. These broader problems remain open in this implementation. VAL’s treatment of time and continuous effects illustrates how richer semantics demand corresponding validation mechanisms [R4].
+This argument rests on specific assumptions. If a tool can fail randomly, its effects are no longer guaranteed facts. If external actors delete facts, graph actions alone cannot determine the next state. If operations overlap, serial transitions may miss actual interleavings. Restricting the model keeps the checks complete and readable within their scope. These broader problems remain open in this implementation. VAL’s treatment of time and continuous effects illustrates how richer semantics demand corresponding validation mechanisms [4](#ref-9-4).
 
 Goal feasibility search also depends on retaining the information needed for decisions. Deduplicating on facts alone can hide resource differences. Two paths reaching identical facts at costs of 2 and 5 credits may allow different continuations. The deduplication key therefore includes facts, cumulative credit, and cumulative duration. Seeing a fact set once does not eliminate all other resource combinations.
 
@@ -259,7 +251,9 @@ Incomplete plans, infeasible goals, and currently undecidable cases require diff
 
 “Approval status is unknown” differs from “no approval path is available.” The former can be addressed with a read query, while the latter may be `UNSAT` in a fixed tool domain. If the user has not specified an application object, the planner must not invent one. It can prepare object-independent policy materials while keeping the write branch unready. Read-only work that can proceed independently should be separated from actions that require clarification.
 
-**Tab-09-02 Plan Defect Matrix.** Editable source: [CSV](../../images/ch09/Tab-09-02.csv). Error codes are proposals for this chapter and have not been confirmed by consumers.
+<a id="tab-9-2"></a>
+
+**Table 9.2** Plan Defect Matrix
 
 | Defect | Observable signal | Detection point | Handling and evidence |
 |---|---|---|---|
@@ -290,7 +284,7 @@ A tool-capability snapshot needs at least a stable ID, version, availability, in
 
 The timing of tool withdrawal matters. If a tool is already offline at planning time, exclude it and look for an alternative. If it goes offline after validation, a pre-execution check must catch the change. Even a reachable tool may return a different data version. If policy v1 allowed an application but v2 governs at execution time, the system must recheck eligibility and the applicability of approval. Opening the URL alone proves little.
 
-A static inventory limits the capabilities a candidate can cite and reduces the scope for inventing tools. The world can still change. SayCan distinguishes linguistic suitability from the feasibility of a skill in the current state of a particular robotic environment [R7], illustrating the need to ground capabilities. The enterprise case is an analogy. Each domain must define its own permissions and policy validity.
+A static inventory limits the capabilities a candidate can cite and reduces the scope for inventing tools. The world can still change. SayCan distinguishes linguistic suitability from the feasibility of a skill in the current state of a particular robotic environment [7](#ref-9-7), illustrating the need to ground capabilities. The enterprise case is an analogy. Each domain must define its own permissions and policy validity.
 
 ### 9.4.4 What to Preserve When Resources Are Insufficient
 
@@ -342,7 +336,7 @@ Report partial progress in terms of evidence. “The policy source and materials
 
 Plan quality spans at least parseability, dependency validity, causal executability, goal feasibility classification, budget compliance, and evidence sufficiency. Each can fail independently. Complete, acyclic JSON may omit eligibility. A feasible goal may receive a bad candidate. A statically valid candidate may fail at runtime after a tool change. A single success rate obscures these differences unless it identifies the denominator and decision point.
 
-Valmeekam and colleagues specify an action domain, problem descriptions, extraction rules, and external validation procedures, distinguishing autonomous generation from assisted planning [R5]. This chapter adopts their verifiable evaluation design without extrapolating findings on 2023 models to all current models. All inputs, candidates, and faults here are original synthetic examples. Model calls totaled 0.
+Valmeekam and colleagues specify an action domain, problem descriptions, extraction rules, and external validation procedures, distinguishing autonomous generation from assisted planning [5](#ref-9-5). This chapter adopts their verifiable evaluation design without extrapolating findings on 2023 models to all current models. All inputs, candidates, and faults here are original synthetic examples. Model calls totaled 0.
 
 **Exp-09-01, a deterministic mock experiment.** The input contains 20 business-goal instances with stable IDs and 6 shared tools. Of these goals, 15 are solvable under the given model and budget, and 5 are intentionally unsolvable. Instances include a complete plan, missing approval, missing eligibility, a dependency cycle, a precondition without an ordering constraint, underreported resources, execution-time drift, and missing evidence. This controlled demonstration uses data drawn largely from a single source. They cannot estimate failure probabilities in real business systems.
 
@@ -374,7 +368,9 @@ The initial run used Windows and Python 3.11.11 with fixed data, no random seed,
 
 ### 9.5.4 How to Interpret the Results
 
-**Tab-09-03 Deterministic experiment results for three plan-processing configurations.** The table reports counts from a local deterministic mock, not a measurement of model capability. All unknown decisions are 0/20. The over-budget UNKNOWN path is covered separately by tests.
+<a id="tab-9-3"></a>
+
+**Table 9.3** Deterministic experiment results for three plan-processing configurations
 
 |Metric|Adapted text chain|Structured DAG|DAG with validation/search|
 |---|---:|---:|---:|
@@ -398,7 +394,7 @@ The three group totals are 2,149, 33,401, and 33,401 bytes. The third group expl
 
 CH09-SYN-14 and CH09-SYN-15 provide evidence that a statically valid plan can still fail at execution. In 14, submit becomes unavailable at runtime and new actions stop. In 15, an HTTP 200 event appears without a `submitted` business effect or acceptance evidence, so the system cannot fabricate `verified`. The rejected record and empty evidence array are classified as failure or unknown.
 
-These records show that the chapter’s controls behave as specified under the injected faults. They cannot establish real model planning ability, human approval efficiency, or production reliability. The data, action model, and ground truth share the same authorship. Tests cover several independent logical paths but remain susceptible to common design bias. Entry into G2 requires D to reproduce the results in a clean environment and review action semantics and denominators.
+These records show that the chapter’s controls behave as specified under the injected faults. They cannot establish real model planning ability, human approval efficiency, or production reliability. The data, action model, and ground truth share the same authorship. Tests cover several independent logical paths but remain susceptible to common design bias.
 
 Any later real-model evaluation should keep the goal, tool domain, budget, and acceptance conditions aligned, and report separate costs for candidate generation, parsing, validation, search, repair, and execution. A general text extractor needs fixed and tested rejection rules, and unparseable responses belong in the denominator. Repetitions should be fixed before execution, with model and endpoint versions, request settings, raw outputs, and failures retained.
 
@@ -422,13 +418,15 @@ A plan intended for downstream systems should deliver a goal reference, immutabl
 
 Ch10 consumes the candidate and diagnosis, revises the plan after new observations, and preserves the boundary around actions already taken. Ch11 supplies tool capabilities and authorization data before calls. Ch12 owns external operations and side effects. Ch13 owns cross-step evidence and business acceptance. Ch22 owns scheduling and runtime. These are chapter-level proposals, not frozen public contracts.
 
-Offline planning is one execution mode. ReAct interleaves actions and environmental observations with generation of subsequent steps [R8], illustrating how plans adapt during interaction. It provides no automatic guarantee of full plan validation, access control, or independent acceptance. This chapter delivers a candidate that can be checked before the first execution. For decisions to continue, revise, stop, or escalate after an observation, see [Ch10](ch10_iterative_reasoning_revision.md). See [Ch11](ch11_tool_discovery_calling.md) for tool semantics, [Ch12](ch12_action_execution.md) for operations, [Ch13](ch13_action_traces_recovery.md) for outcome evidence, and [Ch22](../part6/ch22_orchestration_runtime.md) for scheduling.
+Offline planning is one execution mode. ReAct interleaves actions and environmental observations with generation of subsequent steps [8](#ref-9-8), illustrating how plans adapt during interaction. It provides no automatic guarantee of full plan validation, access control, or independent acceptance. This chapter delivers a candidate that can be checked before the first execution. For decisions to continue, revise, stop, or escalate after an observation, see [Ch10](ch10_iterative_reasoning_revision.md). See [Ch11](ch11_tool_discovery_calling.md) for tool semantics, [Ch12](ch12_action_execution.md) for operations, [Ch13](ch13_action_traces_recovery.md) for outcome evidence, and [Ch22](../part6/ch22_orchestration_runtime.md) for scheduling.
 
 The core judgment is whether the goal is measurable, tasks have explicit conditions, dependencies protect those conditions, resources have a cost trace, conclusions stay within the model, and completion claims have independent evidence. Linear, DAG, and hierarchical representations can all support these judgments, and all can produce unusable candidates.
 
 ### 9.6.2 Key Terms
 
-**Tab-09-04 Key Terms and Common Confusions.**
+<a id="tab-9-4"></a>
+
+**Table 9.4** Key Terms and Common Confusions
 
 |Term|Use in this chapter|Common confusion|
 |---|---|---|
@@ -441,40 +439,46 @@ The core judgment is whether the goal is measurable, tasks have explicit conditi
 | valid under model | Passes the specified checks relative to a given model | It does not mean real-world completion |
 | acceptance evidence | An independent observation supporting an acceptance condition | Model self-report is not independent acceptance |
 
-### 9.6.3 Review Questions
-
-1. Distinguish a goal, subtask, postcondition, and acceptance evidence. Why does `submitted` in a plan fail to prove completion?
-2. Policy verification and material preparation can proceed independently, while approval waits for both. Compare the information added, maintenance cost, and applicability of linear, DAG, and HTN representations.
-3. In an acyclic graph, approval depends only on materials, but its action preconditions also require eligibility. If one test completes eligibility first and succeeds, is that enough to accept the graph? Give a counterexample ordering and a fix.
-4. Group 3 admits 10 candidates and succeeds on 8. There are 20 total tasks, 15 solvable within the model. Compute the three success rates and explain why they are not interchangeable.
-5. After static checks pass, the submission endpoint returns 200 but there is no business-state evidence. Explain the responsibility boundary of Ch09, Ch10, Ch12, Ch13, and Ch22, and why submission cannot simply be replayed.
-
-### 9.6.4 Practical Exercise and Assessment Criteria
-
-Practical exercise. Extend the 20 synthetic inputs with a case in which approval is revoked before submission. Add a trusted `revoke` action that requires approved, adds revoked, and deletes approved. First make both revoke and submit depend on approve. Then change the dependencies to remove the causal threat. Retain the approval precondition and the ground truth. HTTP events cannot substitute for evidence.
-
-Deliver the additional JSONL instance, a description of changes to actions and dependencies, two validation reports and a counterexample ordering, at least one failing and one successful mock trace, reproduction commands, and a statement of limits. Preserve the original 20 records and report the new case separately to keep the denominator unchanged. An optional extension models approval scope or expiry and explains why a global Boolean cannot fully capture either. No live approval service is required.
-
-The 100-point rubric allocates 25 points to action semantics and conditions, 25 to identifying the unordered threat and retaining a failure witness, 20 to a valid repair and independent mock evidence, 20 to reproducible data versions and commands, and 10 to limitations. Work requires revision if it removes the approval boundary, fabricates evidence, or fails to reproduce the core failure path.
-
-Review answers. (1) Distinguish business states, work units, model expectations, and actual observations. (2) Linear plans are easy to execute, DAGs make branching and joins explicit, and HTNs add domain methods and maintenance obligations. No unconditional performance ranking follows. (3) Materials → approval → eligibility exposes the missing precondition. Add a dependency from eligibility to approval. (4) The rates are 8/20 = 40% overall, 8/15 ≈ 53.3% for feasible goals, and 8/10 = 80% for admitted candidates. (5) Preserve uncertainty and first use a trusted state check to locate the effect. A return code or timeout alone cannot justify replaying an operation that may already have produced side effects.
-
-A reference repair makes revoke depend on submit so it cannot delete approved before submission. This guarantees only the modeled precondition for this submission. It provides no guarantee of approval for later operations. The accompanying `test_delete_effect_threat_requires_ordering` contains minimal reference assertions. Assessment should also check whether the solution explains the distinction between all permitted orderings and a single particular ordering.
-
-### Chapter Limitations
+### Limitations
 
 The validator covers only the finite discrete propositions and serialization rules in this chapter. It does not implement full PDDL, HTN planning, or production scheduling. Shape checks cover only a local schema subset. Real resource uncertainty, scoped approvals, concurrency, and distributed consistency require additional system support.
 
 The experiment consists of one deterministic mock run over 20 synthetic instances from the same source, with 0 model calls. It includes no measurements of real models or validation against external systems. Adapter and search differences preclude comparisons of format superiority or model capability. UNSAT is relative to the model and budget. UNKNOWN differs from failure, and static validity cannot replace independent business acceptance. Future revisions should prioritize real inputs and independent reproduction evidence without filling in speculative performance figures.
 
-### References
+## References
 
-- **[R1]** Fikes, R. E., & Nilsson, N. J. (1971). STRIPS: A New Approach to the Application of Theorem Proving to Problem Solving. *IJCAI*, 608–619.
-- **[R2]** Penberthy, J. S., & Weld, D. S. (1992). UCPOP: A Sound, Complete, Partial Order Planner for ADL. *KR*, 103–114.
-- **[R3]** Erol, K., Hendler, J., & Nau, D. S. (1994). HTN Planning: Complexity and Expressivity. *AAAI*, 1123–1128.
-- **[R4]** Howey, R., Long, D., & Fox, M. (2004). VAL: Automatic Plan Validation, Continuous Effects and Mixed Initiative Planning Using PDDL. *ICTAI*, 294–301. DOI: 10.1109/ICTAI.2004.120.
-- **[R5]** Valmeekam, K., Marquez, M., Sreedharan, S., & Kambhampati, S. (2023). On the Planning Abilities of Large Language Models: A Critical Investigation. *NeurIPS*, 36. DOI: 10.52202/075280-3320.
-- **[R6]** Kambhampati, S., et al. (2024). Position: LLMs Can't Plan, But Can Help Planning in LLM-Modulo Frameworks. arXiv:2402.01817v3, 2024-06-12.
-- **[R7]** Ahn, M., et al. (2022). Do As I Can, Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691v2, 2022-08-16.
-- **[R8]** Yao, S., et al. (2023). ReAct: Synergizing Reasoning and Acting in Language Models. arXiv:2210.03629v3, 2023-03-10, ICLR 2023.
-- **[R9]** Wright, A., Andrews, H., & Hutton, B. (2022). JSON Schema Validation: A Vocabulary for Structural Validation of JSON. Draft 2020-12 validation, draft-bhutton-json-schema-validation-01, 2022-06-16. Work in progress, not an RFC.
+<a id="ref-9-1"></a>
+
+[1] Fikes, R. E., & Nilsson, N. J. (1971). STRIPS: A New Approach to the Application of Theorem Proving to Problem Solving. *IJCAI*, 608–619.
+
+<a id="ref-9-2"></a>
+
+[2] Penberthy, J. S., & Weld, D. S. (1992). UCPOP: A Sound, Complete, Partial Order Planner for ADL. *KR*, 103–114.
+
+<a id="ref-9-3"></a>
+
+[3] Erol, K., Hendler, J., & Nau, D. S. (1994). HTN Planning: Complexity and Expressivity. *AAAI*, 1123–1128.
+
+<a id="ref-9-4"></a>
+
+[4] Howey, R., Long, D., & Fox, M. (2004). VAL: Automatic Plan Validation, Continuous Effects and Mixed Initiative Planning Using PDDL. *ICTAI*, 294–301. DOI: 10.1109/ICTAI.2004.120.
+
+<a id="ref-9-5"></a>
+
+[5] Valmeekam, K., Marquez, M., Sreedharan, S., & Kambhampati, S. (2023). On the Planning Abilities of Large Language Models: A Critical Investigation. *NeurIPS*, 36. DOI: 10.52202/075280-3320.
+
+<a id="ref-9-6"></a>
+
+[6] Kambhampati, S., et al. (2024). Position: LLMs Can't Plan, But Can Help Planning in LLM-Modulo Frameworks. arXiv:2402.01817v3, 2024-06-12.
+
+<a id="ref-9-7"></a>
+
+[7] Ahn, M., et al. (2022). Do As I Can, Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691v2, 2022-08-16.
+
+<a id="ref-9-8"></a>
+
+[8] Yao, S., et al. (2023). ReAct: Synergizing Reasoning and Acting in Language Models. arXiv:2210.03629v3, 2023-03-10, ICLR 2023.
+
+<a id="ref-9-9"></a>
+
+[9] Wright, A., Andrews, H., & Hutton, B. (2022). JSON Schema Validation: A Vocabulary for Structural Validation of JSON. Draft 2020-12 validation, draft-bhutton-json-schema-validation-01, 2022-06-16. Work in progress, not an RFC.
