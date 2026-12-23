@@ -1,22 +1,14 @@
-# 编者与贡献者信息
+# 作者信息
 
-本页区分提案所列编者与书稿已登记贡献者。两者承担的角色不同；现有贡献记录予以保留，出版署名、作者顺序与机构信息以最终确认稿为准。
+## 作者、机构与联系方式
 
-## 提案所列编者
-
-| 编者 | English name | 单位 | 联系邮箱 |
+| 作者 | English name | 单位 | 联系邮箱 |
 | --- | --- | --- | --- |
 | 於俊 | Jun Yu | 中国科学技术大学，合肥，中国 | [harryjun@ustc.edu.cn](mailto:harryjun@ustc.edu.cn) |
 | 陈长汶 | Changwen Chen | 香港理工大学，香港，中国 | [changwen.chen@polyu.edu.hk](mailto:changwen.chen@polyu.edu.hk) |
+| 余烨 | Ye Yu | 合肥工业大学，合肥，中国 | [yuye@hfut.edu.cn](mailto:yuye@hfut.edu.cn) |
 
-根据本书提案，陈长汶为香港理工大学视觉计算讲座教授，曾任 IEEE Transactions on Multimedia 和 IEEE Transactions on Circuits and Systems for Video Technology 主编，为 IEEE Fellow、SPIE Fellow、欧洲科学院院士。本页未登记其 ORCID；出版前应由本人确认个人简介与联系方式。
-
-## 已登记贡献者的机构与联系方式
-
-| 作者 | 单位 | 邮箱 | ORCID |
-| --- | --- | --- | --- |
-| 於俊 | 中国科学技术大学，合肥，中国 | [harryjun@ustc.edu.cn](mailto:harryjun@ustc.edu.cn) | [0000-0002-3197-8103](https://orcid.org/0000-0002-3197-8103) |
-| 余烨 | 合肥工业大学，合肥，中国 | [yuye@hfut.edu.cn](mailto:yuye@hfut.edu.cn) | [0000-0002-8646-8426](https://orcid.org/0000-0002-8646-8426) |
+ORCID：於俊 [0000-0002-3197-8103](https://orcid.org/0000-0002-3197-8103)；余烨 [0000-0002-8646-8426](https://orcid.org/0000-0002-8646-8426)。
 
 [於俊个人主页](https://faculty.ustc.edu.cn/yujun_AI/zh_CN/index.htm)
 
@@ -30,6 +22,6 @@
 
 余烨，合肥工业大学，合肥，中国。
 
-## 章节贡献
+### 陈长汶
 
-**王柯**负责第四篇 Ch14—17 和第八篇 Ch33—35 的中文执笔，并承担两篇的篇级整合、附录 H 文献导航与公共材料整理。相关贡献包括原创 SVG、教学数据和参考项目。
+陈长汶，香港理工大学视觉计算讲座教授，曾任 *IEEE Transactions on Multimedia* 和 *IEEE Transactions on Circuits and Systems for Video Technology* 主编，为 IEEE Fellow、SPIE Fellow、欧洲科学院院士。

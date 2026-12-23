@@ -2,7 +2,7 @@
 
 An agent can propose an action, receive a successful response and still leave the user’s goal unmet. This handbook examines how engineers specify the goal, control the action and verify its effects across model, service and organizational boundaries.
 
-[Preface](preface.md) · [Introduction and reading paths](reader_guide.md) · [Editors and contributors](authors.md) · [Abbreviations and symbols](abbreviations.md)
+[Preface](preface.md) · [Introduction and reading paths](reader_guide.md) · [Authors](authors.md) · [Abbreviations and symbols](abbreviations.md)
 
 ## Contents
 

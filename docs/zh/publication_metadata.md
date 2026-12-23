@@ -4,7 +4,7 @@
 
 **英文题名**　Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
 
-**提案所列编者**　於俊（Jun Yu）、陈长汶（Changwen Chen）。机构信息及已登记贡献见[编者与贡献者信息](authors.md)。
+**作者**　於俊（Jun Yu）、陈长汶（Changwen Chen）、余烨（Ye Yu）。机构、联系方式及简介见[作者信息](authors.md)。
 
 **书稿范围**　九篇 39 章及附录 A–H。中文稿处于交叉检视与修订阶段，以仓库提交号标识可引用版本。章节与卷前卷末材料的入口见[全书导览](index.md)。
 
