@@ -34,6 +34,17 @@ The accompanying mock deliberately retains runtime preconditions and the approva
 
 Residual risks must also remain visible. Approval being valid during planning does not mean it will remain valid during execution. Policy versions can change, approvals can be revoked, and user identity can change, making a plan stale. The original Stanford Research Institute Problem Solver (STRIPS) paper already distinguishes planning-stage operators from actual action routines [1](#ref-9-1). Following that distinction, this chapter uses an engineering split: the plan constrains the candidate structure, the trusted execution boundary decides whether the current operation may occur, and independent business evidence decides whether the task is complete.
 
+### 9.1.3 The systematic scope of this chapter
+
+The opening incident is a motivating case, not the definition of planning. This chapter treats planning as the construction and validation of a candidate sequence or graph that connects a goal to observable acceptance conditions under constraints. The discussion is organized around four questions:
+
+1. **Representation.** How are goals, subtasks, preconditions, postconditions, dependencies, resources, and acceptance evidence represented?
+2. **Generation.** How do linear plans, directed acyclic graphs, and hierarchical decomposition differ in expressiveness and cost?
+3. **Validation.** Which checks are structural, which depend on a trusted capability model, and which require an observation from the external world?
+4. **Selection and limits.** How should a system compare feasible plans, report infeasibility or unknown verification, and prevent a candidate from expanding its authority?
+
+The policy-submission case provides one running example because it exposes missing dependencies and acceptance evidence. The same framework applies to software changes, data pipelines, research workflows, and other tasks with dependencies and bounded actions. The later sections therefore introduce the representation before comparing algorithms, then separate static validation from execution-time checks and business acceptance. The experiment is a deterministic test of these distinctions. It is not a survey of all planning algorithms or evidence that one planner is generally superior.
+
 ## 9.2 Modeling Goals and Constraints
 
 ### 9.2.1 From Intent to Measurable Goals

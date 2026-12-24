@@ -42,6 +42,19 @@ Reproducibility itself has several levels. Rerunning published code, independent
 
 “Memory helps” becomes testable when the claim specifies a dataset, a retrieval configuration, and an increase in correctness on temporal questions. A claim about autonomous learning similarly needs a defined feedback source, a denominator for gains on unseen tasks, and a limit on degradation of prior tasks.
 
+### 35.1.3 The systematic map of the open problems
+
+The opening scenario is a longitudinal stress case. It does not define the field by one enterprise workflow. This chapter organizes open problems along four independent axes:
+
+1. **Capability scope.** Can a mechanism transfer across tasks, tools, domains, users, or physical environments?
+2. **Time and change.** Can it preserve obligations, identity, permissions, and prior capabilities as tasks, policies, and environments change?
+3. **Evidence strength.** Is the claim a hypothesis, a local result, a publicly reproducible result, or a result repeatedly validated across settings?
+4. **Institutional boundary.** Who is authorized to act, who reviews the result, who can revoke an effect, and who is responsible when evidence is insufficient?
+
+The sections first examine generality and controlled learning, then long-horizon state and identity, social coordination, embodied transfer, evaluation, and institutional constraints. Each problem is stated with a minimal experiment, measurements, and counterevidence that would weaken the claim. References to earlier chapters identify reusable mechanisms. They do not imply that an earlier mechanism has solved the open problem.
+
+This organization keeps the chapter from treating a single benchmark, model, or deployment story as evidence of general autonomy. A proposed experiment is clearly separated from an established result, and a local engineering invariant is not promoted to a claim about general intelligence.
+
 ## 35.2 Generality and controlled continual learning
 
 ### 35.2.1 Preserving capabilities as conditions change

@@ -30,6 +30,19 @@ A minority view can uncover a critical exception or misread a clause. Preserve i
 
 Before accepting a judgment, check source applicability, the handling of material counterevidence, and whether further review fits the remaining budget.
 
+### 20.1.3 The systematic scope of this chapter
+
+The outdated-policy case motivates a broader question about collective reasoning: when several agents produce or revise a judgment, what process makes the final result more reliable and more accountable? The chapter separates four objects that are often conflated:
+
+- **Candidate generation**, which produces initial judgments and uncertainty;
+- **Evidence exchange and challenge**, which makes claims, sources, conditions, and counterevidence inspectable;
+- **Decision aggregation**, which uses voting, adjudication, disagreement retention, or negotiation under an explicit rule;
+- **Termination and authority**, which determines whether the evidence is sufficient, the budget is exhausted, and the resulting judgment may be delivered or acted upon.
+
+Voting and self-consistency are useful baselines when the answer space is defined. Evidence-based adjudication is appropriate when claims and sources can be checked. Retaining disagreement is appropriate when the available evidence does not identify one conclusion. Negotiation addresses resources and objectives, but it cannot grant a participant authority or turn an unsupported claim into a fact.
+
+The policy case remains a running example for version applicability and approval. It does not define collective reasoning as policy review. The same framework is later applied to open questions, resource allocation, and decisions with incomplete information. The deterministic comparison checks protocol properties and cost accounting. It does not establish the performance of real language-model teams.
+
 ## 20.2 A framework for debate and negotiation
 
 ### 20.2.1 The five stages
