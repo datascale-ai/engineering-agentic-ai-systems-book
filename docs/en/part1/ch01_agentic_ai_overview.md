@@ -14,9 +14,9 @@ Agentic AI · Feedback control · Task state · Partial observability · Autonom
 
 The concept of an agent predates large language models (LLMs). Classical artificial intelligence (AI) treats an agent as an entity that perceives its environment and acts on it [5](#ref-1-5). Research on software agents has examined autonomy, reactivity, proactiveness, and social ability [6](#ref-1-6) and proposed criteria for distinguishing agents from other programs [2](#ref-1-2). Under a broad definition, some deterministic controllers qualify as agents.
 
-For the engineering problems in this book, we use a narrower working definition. **An agentic AI system maintains task state, selects actions in response to observations, and uses feedback to decide whether to continue, change course, hand off the task, or stop, subject to a given goal and constraints.** An LLM may interpret a request, plan, or propose actions. The system as a whole is responsible for enforcing permissions, storing state, executing actions, and verifying results.
+For the engineering problems in this book, we use a narrower working definition. **An agentic AI system maintains task state, selects actions in response to observations, and uses feedback to decide whether to continue, change course, hand off the task, or stop, subject to a given goal and constraints.** An LLM may interpret a request, plan, or propose actions. The system as a whole is responsible for enforcing permissions, storing state, executing actions, and verifying results. This working definition provides a basis for organizing the engineering problems discussed in the book; it is not the only classification across all research fields.
 
-The mapping from percepts to actions can depend on the entire interaction history [5](#ref-1-5). Two searches may return the same empty result. On a first attempt the system may broaden the search. Once it has exhausted all authorized sources, it may have to report a gap in the evidence. A useful representation of history preserves the distinction between these situations.
+The mapping from percepts to actions can depend on the entire interaction history [5](#ref-1-5). Even when two observations are identical, different prior actions can make different next steps appropriate. Two searches may return the same empty result. On a first attempt the system may broaden the search. Once it has exhausted all authorized sources, it may have to report a gap in the evidence. A useful representation of history preserves the distinction between these situations.
 
 Classical agent designs differ in the information they use to choose an action [5](#ref-1-5). A simple reflex agent maps the current percept directly to an action. A model-based reflex agent also maintains an estimate of the current situation using knowledge of how the environment evolves and how actions affect it. A model in this sense describes the environment. Rules or a transition table can serve this purpose. A language model can generate a fluent prediction, but its accuracy has to be assessed against observed changes.
 
@@ -30,7 +30,7 @@ Figure 1.1 shows how the system checks a proposed action before execution and in
 
 **Fig. 1.1** A minimal feedback loop. Waiting and stopping are valid outcomes. Each proposed action must pass a pre-execution check. The components are independent of any particular framework's classes or functions
 
-The order operations in Fig. 1.1 illustrate a control structure that also applies to research tools and code execution environments. Let $s_t$ denote internal task state at time $t$, $o_t$ the new observation, $a_{t-1}$ the action actually issued at the preceding step, and $g$ the goal. The update function $U$ combines the previous state, action, and feedback. The policy $\pi$ then proposes an action $\widetilde a_t$.
+Figure 1.1 illustrates the control components through an order-processing example. The same structure also applies to research tools and code execution environments. Let $s_t$ denote internal task state at time $t$, $o_t$ the new observation, $a_{t-1}$ the action actually issued at the preceding step, and $g$ the goal. The update function $U$ combines the previous state, action, and feedback. The policy $\pi$ then proposes an action $\widetilde a_t$.
 
 $$
 s_t=U(s_{t-1},a_{t-1},o_t),\qquad
@@ -78,7 +78,7 @@ Product descriptions often use several labels for the same system. Each answers 
 | --- | --- | --- | --- |
 | Assistant | How does the system work with a person? | Explains rules and drafts an application | The internal design may or may not include a planning loop |
 | Fixed workflow | How are steps and transitions specified? | Routes an application through predefined approval states | Even a complex process can be reliable without open-ended decisions |
-| Automation | Which repetitive actions can run without human intervention? | Scheduled reconciliation or routine alert handling | Unattended execution can involve very little discretion |
+| Automation | Which repetitive actions can run without human intervention? | Scheduled reconciliation or routine alert handling | Unattended execution does not imply broad discretion |
 | Agent under explicit controls | How do goals and feedback determine the next step? | Checks conflicting order records and decides whether to seek clarification or escalate | Tool access does not imply unrestricted authority |
 | System with greater autonomy | For how long and over what scope can it act independently? | Maintains resources over time within a budget | Duration alone establishes neither the validity of the goal nor the reliability of the outcome |
 
@@ -98,7 +98,7 @@ How useful are the proposals? How does the system choose its next step? Which de
 
 Taking the initiative in a conversation is also a design choice. An assistant may notice that a date supplied by the user conflicts with a policy and ask for clarification. Whether it may amend the business record automatically depends on the authorization for that task. A write interface provides a technical means of making the change. The organization must specify the states in which the system may use it.
 
-We use five levels to compare the discretion a system has over an action. At L0 the system supplies information. At L1 it recommends an action. At L2 it acts after the user confirms the specific action. At L3 it acts automatically within explicit limits and escalates exceptions. At L4 it pursues a broader goal over time under supervision. These levels are an analytical convention for this book. They carry no industry-wide standing and imply no prescribed path of progression. A single system might look up orders automatically, require separate confirmation for each refund, and exclude changes to the receiving account from the task altogether.
+We use five levels to compare the discretion a system has over an action. At L0 the system supplies information. At L1 it recommends an action. At L2 it acts after the user confirms the specific action. At L3 it acts automatically within explicit limits and escalates exceptions. At L4 it pursues a broader goal over time under supervision. These levels are an analytical convention for this book, not an industry-wide standard, and they do not imply that systems should progress through them in order. A single system might look up orders automatically, require separate confirmation for each refund, and exclude changes to the receiving account from the task altogether.
 
 Dynamic decisions can coexist with deterministic procedures. A model may choose which source to search next while a workflow counts calls and stops the search when the budget runs out. A model may interpret test failures while the executor confines testing and file writes to designated locations. The division of responsibilities gives subsequent components clear interfaces for handling open-ended language within fixed constraints.
 
@@ -108,7 +108,7 @@ ReAct interleaves reasoning and action, using observations from the environment 
 
 ### 1.2.1 Environment states, observations, and beliefs
 
-A rational agent selects the action expected to perform best under the specified performance measure, given the information available at decision time [5](#ref-1-5). Chance can defeat a well-founded decision or reward a poorly founded one. Assessing the decision requires reconstructing what the agent knew before acting. Facts learned later help assess the outcome.
+A rational agent selects the action expected to perform best under the specified performance measure, given the information available at decision time [5](#ref-1-5). Chance can defeat a well-founded decision or reward a poorly founded one. Assessing decision quality requires reconstructing what the agent knew before acting. Facts learned later can be used only to evaluate the outcome, not the quality of the decision.
 
 In a finite-horizon Markov decision process (MDP), the state has a predictive property. Given the current state and action, the earlier history supplies no further information about the distribution of the next state. A transition model describes possible changes, a reward function evaluates individual steps, and a policy specifies how to select actions. If the time remaining matters, the policy also needs the stage of the decision process. A database containing every business field may still omit the remaining budget needed to choose an action.
 
@@ -166,7 +166,7 @@ Belief-state updates require the same discipline with evidence. A new observatio
 
 ## 1.3 From model output to task execution
 
-### 1.3.1 From drafting a review to conducting research
+### 1.3.1 From drafting a literature review to conducting research
 
 A researcher asks, “Compare three retrieval methods for Chinese-language enterprise documents and recommend one on the strength of the evidence.” A language model can draft a well-structured report and use the terminology correctly while leaving the central questions open. Has anyone compared the three methods on the same data? Did the published experiments use Chinese documents or an English-language encyclopedia? Can the proposed methods accommodate the project's access controls and update schedule?
 
@@ -183,12 +183,12 @@ The difficulty lies in anticipating what information the task will require. Only
 | Step | Observation | Updated task state | Next action and rationale |
 | --- | --- | --- | --- |
 | 1 | The researcher asks for a comparison of retrieval methods for Chinese enterprise documents | The goal is clear, but the corpus and evaluation criteria are underspecified | Ask about document types, update frequency, and common queries |
-| 2 | Most documents are policies, and users ask questions in everyday business language | The comparison must cover terminology, paraphrases, and version changes | Search for relevant methods and experimental evidence |
+| 2 | The researcher says that most documents are policies and that users ask questions in everyday business language | The comparison must cover terminology, paraphrases, and version changes | Search for relevant methods and experimental evidence |
 | 3 | A study reports a question-answering experiment in English | Evidence is available for one method. Transfer to Chinese remains unverified | Seek evidence on Chinese retrieval and record the scope of the original study |
 | 4 | A Chinese report uses different data and metrics | Each study sheds light on a method, but the results do not support a ranking | Look for a common setting or propose a small local comparison |
 | 5 | The search budget runs out without a common experiment | The differences between methods can be explained. Their relative performance remains unresolved | Report qualified findings, cite the sources, and propose further tests |
 
-The system can fulfill this research agreement without naming a winner. It has established which conclusions the evidence supports and which require an experiment. If the task contract requires a ranking, the time to check whether the necessary data and computing resources are available is when the system accepts the task. An unsupported ranking would conceal the gap.
+The system can fulfill the task contract without naming a winner. It has established which conclusions the evidence supports and which require an experiment. If the task contract requires a ranking, the time to check whether the necessary data and computing resources are available is when the system accepts the task. An unsupported ranking would conceal the gap.
 
 ### 1.3.2 How external feedback changes the next action
 
@@ -204,11 +204,11 @@ Model capability is one contributor to system performance. The quality of the mo
 
 ### 1.4.1 Task uncertainty and choice of approach
 
-Consider a task that can change business state. In a hypothetical course platform, a purchase is eligible for a refund within seven days if the learner has watched less than 20% of the course. A user asks, “The course won't open. Can I still get a refund?” The system finds a purchase three days old and a viewing progress of 8%. That result establishes eligibility. The user has yet to decide whether to apply. Submitting the application and revoking course access would exceed the request.
+Consider a task that can change business state. In a hypothetical course platform, a purchase made within the last seven days is eligible for a refund if the learner has watched less than 20% of the course. A user asks, “The course won't open. Can I still get a refund?” The system finds that the purchase was made three days ago and that the learner has watched 8% of the course. That result establishes eligibility. The user has yet to decide whether to apply. Submitting the application and revoking course access would exceed the request.
 
 Design begins by identifying the difficulty. Is the policy hard to find? Is a form field missing? Do two systems disagree about the state of the request? Does an exception require a judgment? These problems call for policy retrieval, a form workflow, state reconciliation, and dynamic decisions, respectively. A useful comparison of control mechanisms begins with a clear account of the task.
 
-Suppose the refund rules are fully codified and the order record contains every required field. A fixed workflow can look up the order, calculate eligibility, show a preview, wait for confirmation, submit, and verify. Having a model replan these steps adds inference costs and behavioral variation, with no assurance of a better outcome. Dynamic choice has a clearer role when the user describes the order ambiguously, several orders could match, or the result of one lookup determines which service to consult next.
+Suppose the refund rules are fully codified and the order record contains every required field. A fixed workflow can look up the order, calculate eligibility, show a preview, wait for confirmation, submit, and verify. Having a model replan these steps may add inference costs and behavioral variation without necessarily improving the user outcome. Dynamic choice has a clearer role when the user describes the order ambiguously, several orders could match, or the result of one lookup determines which service to consult next.
 
 Table 1.5 compares three implementations for the refund case.
 
@@ -218,7 +218,7 @@ Table 1.5 compares three implementations for the refund case.
 
 | Approach | Suitable problem | What can remain deterministic | Main added costs | Outcomes to compare |
 | --- | --- | --- | --- | --- |
-| Question-answering assistant | The rules are hard to understand and users need guidance | Policy version and scope of accessible data | Retrieval and answer verification | Correct explanations, appropriate abstention, and whether users can find the application |
+| Question-answering assistant | The rules are hard to understand and users need guidance | Policy version and scope of accessible data | Retrieval and answer verification | Correct explanations, appropriate refusal, and whether users can find the application |
 | Fixed workflow | Conditions are clear and the sequence is stable | State transitions for identity, eligibility, confirmation, and submission | Maintaining branches and integrating interfaces | Completion rate, erroneous submissions, duplicates, and processing time |
 | Agent under explicit controls with a workflow | Sources are incomplete and clarification and lookup must respond to new information | Authorization, amounts, writes, and termination boundaries | Inference, trace evaluation, budgeting, and exception handling | Manual steps saved and risks introduced relative to the fixed baseline |
 
@@ -272,7 +272,7 @@ Table 1.7 shows how such needs translate into a task contract.
 | Deliverable and acceptance milestone | Sourced comparison with open issues | Acceptance of the application, with receipt of funds outside scope |
 | Inputs and authoritative sources | Specified collections, original papers, and project requirements | Authenticated identity, business interfaces, and effective rules |
 | Permitted actions | Search, read, and organize without external publication | Look up the user's own records and perform the specified operation after confirmation |
-| Invariants | Preserve actual experimental results and cite genuine sources | Preserve confirmed parameters and prevent duplicate effects |
+| Invariants | Do not fabricate experimental data or citations | Preserve confirmed parameters and prevent duplicate effects |
 | Budget and termination | Limit searches and report qualified findings if evidence is missing | Bound calls, time, and retries and escalate exceptions |
 | Verification and responsibility | Source locations, comparison conditions, and report owner | Authorization, operation ID, external outcome, and designated person for handoff |
 
@@ -284,7 +284,7 @@ Counterexamples show whether the contract has force. Remove an essential source,
 
 ### 1.4.4 Evaluating the benefit of dynamic control
 
-Consider two research assistants with the same model, sources, and read-only tools. The first searches once, reads the top three papers, and produces a comparison. The second checks for missing comparison conditions after reading, makes at most two additional searches, and reports unresolved issues if it still lacks evidence. Both require the researcher to confirm publication.
+Consider two research assistants with the same model, sources, and read-only tools. The first searches once, reads the top three papers, and produces a comparison. The second checks for missing comparison conditions after reading, makes at most two additional searches, and reports unresolved issues if it still lacks evidence. Both require the researcher's confirmation before the report is released.
 
 The two systems have identical publication rights. Their internal control differs. The second can search again in response to an evidence gap, while the first follows a predetermined path. For extraction of fixed fields from specified sources, one search may suffice and extra searches can introduce irrelevant material. For a comparison in an unfamiliar area, further searches may find evidence missed initially, although the budget may still run out before comparable material is found.
 
@@ -300,7 +300,7 @@ In research, the system can gather and organize material, leaving the decision t
 
 People need evidence they can assess. A code reviewer needs the patch, relevant tests, and a description of behavior the tests do not cover. A refund applicant needs the order, the amount, and the effects of submitting. A researcher needs sources and comparison conditions. A display that says only “the model recommends approval” gives an approver little basis for independent judgment. The guidelines of Amershi et al. [1](#ref-1-1) likewise emphasize communicating capabilities, providing feedback, and supporting correction.
 
-While waiting for a person, the system should preserve progress and release any execution resources it can. When the person returns, verify whether relevant facts have changed. A new order version may require fresh confirmation of the proposed refund. A new code baseline may require retesting a patch. Human involvement can introduce a lengthy pause during which state continues to change.
+While waiting for a person, the system should preserve progress and release any execution resources it can. When the person returns, verify whether relevant facts have changed. A new order version may require fresh confirmation of the proposed refund. A new code baseline may require retesting a patch. Human involvement does not eliminate the state-update problem; it introduces a potentially lengthy pause during which state continues to change.
 
 ### 1.5.2 Handoff, responsibility, and failure attribution
 
@@ -322,7 +322,7 @@ Table 1.8 illustrates how to investigate a symptom and identify a component to r
 | A timeout led to duplicate applications | Did both calls use the same business operation ID? | Idempotency protocol or outcome verification |
 | Work stopped after a human handoff | Did the handoff identify who should act and where to do so? | Handoff procedure or operational assignment |
 
-Verify each possible cause against the trace. Several components can produce the same symptom. Finding the last state backed by evidence and examining the next transition narrows the diagnosis more effectively than immediately replacing the model. The National Institute of Standards and Technology (NIST) AI Risk Management Framework (AI RMF) treats governance and measurement as lifecycle concerns [3](#ref-1-3). Records of state and responsibility support such management. Legal obligations depend on the application and jurisdiction.
+Verify each possible cause against the trace. Several components can produce the same symptom. Finding the last state backed by evidence and examining the next transition narrows the diagnosis more effectively than immediately replacing the model. The National Institute of Standards and Technology (NIST) AI Risk Management Framework (AI RMF) treats governance and measurement as lifecycle concerns [3](#ref-1-3). Records of state and responsibility support such management. Legal obligations depend on the intended use and jurisdiction.
 
 ## 1.6 Design implications across application environments
 
@@ -332,13 +332,13 @@ Information services advance tasks by reading, organizing, and interpreting mate
 
 Software environments supply executable feedback. A coding assistant can compile a patch, run tests, and revise it in response to failures. A simulation agent can compare policies in a resettable environment. Repeated trials before a real submission make write scope, test isolation, and acceptance criteria important interfaces. Passing tests supports only the behavior they cover. Removing tests or changing their expected results changes the objective and cannot establish a fix.
 
-Both environments allow stable procedures to coexist with dynamic decisions. A workflow can extract fixed fields from specified material. Exploration of unfamiliar sources calls for adjusting queries in response to results. A known build procedure suits deterministic execution, whereas diagnosing a defect may require several rounds of investigation. The degree of uncertainty in the task determines which control mechanism is appropriate.
+Both environments allow stable procedures to coexist with dynamic decisions. A workflow can extract fixed fields from specified material. Exploration of unfamiliar sources calls for adjusting queries in response to results. A known build procedure suits deterministic execution, whereas diagnosing a defect may require several rounds of investigation. The appropriate control mechanism depends on the degree of uncertainty in the task, not on whether the task is labeled research or programming.
 
 ### 1.6.2 Organizational workflows and multi-agent collaboration
 
-Organizational workflows tie the system to identities, policies, approvals, and external records. Sources may disagree, rules may have exceptions, and decisions may remain with a person for a long time. A language model can interpret unusual requests and choose which information to collect. Explicit interfaces should continue to enforce stable business rules. Service requests, financial processes, and resource allocation therefore require a connection between task state and organizational responsibility.
+Organizational workflows tie the system to identities, policies, approvals, and external records. Records from different sources may disagree, rules may have exceptions, and decisions may remain with a person for a long time. A language model can interpret unusual requests and choose which information to collect. Explicit interfaces should continue to enforce stable business rules. Service requests, financial processes, and enterprise resource coordination therefore require a connection between task state and organizational responsibility.
 
-Several agents can share work when it requires different sources, tools, or duties. One role might search technical sources while another runs tests and a coordinator integrates the findings. This can parallelize specialized work while introducing communication costs, conflicting results, and questions of responsibility. Voting adds little evidentiary value when every role relied on the same faulty source. Each role still needs an interface for its deliverable and someone accountable for accepting it.
+Several agents can share work when it requires different sources, tools, or duties. One role might search technical sources while another runs tests and a coordinator integrates the findings. This can parallelize specialized work while introducing communication costs, conflicting results, and questions of responsibility. Voting does not automatically provide independent evidence when every role relies on the same faulty source. Each role still needs an interface for its deliverable and someone accountable for accepting it.
 
 Compare a single agent, a deterministic parallel workflow, and multi-agent collaboration against the same goal. The coordination cost is justified when the division of work improves capabilities, isolation, or parallel throughput. Chapters 18–20 address organization, communication, and collective decisions. Chapter 33 examines their use in organizations.
 
@@ -385,7 +385,7 @@ Table 1.10 explains how the engineering capabilities introduced in each part sup
 | V. Multi-Agent and Environment Interaction Systems | 18–21 | Roles, communication, collective reasoning, and perception | Coordination of multiple agents |
 | VI. Runtime Engineering and Interaction Infrastructure | 22–25 | Orchestration, sessions, events, streaming interruption, and real-time multimodality | Infrastructure that can execute, interrupt, and recover work |
 | VII. Evaluation, Trustworthiness, and Production Governance | 26–30 | Evaluation, capacity, reliability, security, and governance evidence | Release gates, risk controls, and operational evidence |
-| VIII. Applications, Integrated Projects, and Future Directions | 31–35 | Applying capabilities to software, industry, and enterprises | Integrated designs and open questions |
+| VIII. Applications, Capstone Projects, and Future Directions | 31–35 | Applying capabilities to software, industry, and enterprises | Integrated designs and open questions |
 | IX. Engineering Practice, Runnable Code, and Testing | 36–39 | Reference implementation, testing, fault injection, and continuous delivery | Reproducible engineering baseline |
 
 Figure 1.3 shows how these parts depend on one another. Results from engineering verification can change earlier design decisions.
@@ -396,9 +396,9 @@ Figure 1.3 shows how these parts depend on one another. Results from engineering
 
 **Fig. 1.3** Relationship among the nine parts. Tests and observations from engineering practice inform architectural choices
 
-Suppose a refund assistant queries the order after a timeout, discovers a posted refund and stops retrying. Feedback has changed its next decision. If the assistant can only pass the finding to a human approver, the feedback loop remains while delegated authority narrows. Table 1.10 locates the first question in observation and recovery, the second in authorization and responsibility.
+Suppose a refund assistant queries the order after a timeout, discovers a posted refund and stops retrying. Feedback has changed its next decision. If the assistant can only pass the finding to a human approver, the feedback loop remains while delegated authority narrows. Table 1.10 places the feedback-driven change under observation and recovery, and the narrowed authority under authorization and responsibility.
 
-The dependencies run both ways. Task contracts constrain models, tools, and state. Runtime capacity and recovery in turn limit what behavior the system can promise. Evaluation and governance establish whether the evidence supports these promises. Each part examines a different aspect of the same system. Architectural choices need to account for functional benefits, resource costs, and added risks together.
+The dependencies run both ways. Task contracts constrain models, tools, and state. Runtime capacity and recovery in turn limit what behavior the system can promise. Evaluation and governance establish whether the evidence supports these promises. The nine parts therefore form different levels of analysis of the same system, not a ladder of capabilities to be added one level at a time. Architectural choices need to account for functional benefits, resource costs, and added risks together.
 
 ## Chapter summary
 

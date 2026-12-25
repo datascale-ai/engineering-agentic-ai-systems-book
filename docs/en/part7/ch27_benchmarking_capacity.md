@@ -138,7 +138,7 @@ A load model describes arrival pattern, concurrency, task types, duration, user 
 
 Production logs can supply arrival rates and task proportions, but accident retries, bots, and anomalous traffic must be removed. When a new system lacks logs, business events can be used for estimates, with the assumptions written into the capacity model. The load model is then refined with pilot data.
 
-### 27.3.2 Five or more load levels locate the performance knee
+### 27.3.2 At least seven load levels locate the performance knee
 
 Experiments set at least seven levels: an idle baseline and six ratio levels relative to the expected peak R (0.1R, 0.3R, 0.6R, 1.0R, 1.3R, and 1.6R), corresponding to low load, normal load, elevated load, expected peak, over-peak load, and limit load. Specific ratios are adjusted to system cost and risk.
 
@@ -220,7 +220,7 @@ Feasible optimizations include reducing unnecessary calls, compressing context, 
 
 Tool bottlenecks appear as rising waiting or service time for a specific tool, connection occupancy, 429 rate limiting, timeouts, and more retries. Even a fast external service may have strict concurrency or rate limits that impose the capacity ceiling for the entire system.
 
-Caching suits stable queries that may be reused and must not be applied to write operations that require real-time consistency. Batching can reduce round trips but increases per-batch waiting and the scope of failure. Every optimization must preserve permission, validity, and idempotency semantics.
+Caching suits stable queries that may be reused and must not be applied to write operations that require real-time consistency. Batching can reduce round trips but increases per-batch waiting and the scope of failure. Every optimization must preserve permission, freshness, and idempotency semantics.
 
 ### 27.4.3 Queue, worker, and connection pool bottlenecks
 
@@ -392,7 +392,7 @@ The three files are obtained through the [companion resources](../asset_contract
 
 `profiling_report.md` registers the existing local example entry point and the collection conventions for the procurement load test. After formal runs, the report should link versions, time breakdown, load curves, bottleneck evidence, quality results, cost, and capacity boundaries.
 
-The local load generator in the [companion resources](../asset_contract.md) records scheduled dispatch, receipt, service start, and completion separately. A task that joins the queue during warm-up and succeeds inside the measurement window contributes to successful throughput but falls outside the latency cohort defined by arrivals in that window. Conversely, tasks arriving near the end of the window must be followed to completion to retain long waits. The simulated quote service uses timed waits, so measurements include local scheduling overhead.
+The local load generator in the [companion resources](../asset_contract.md) records scheduled dispatch, receipt, service start, and completion separately. A task that joins the queue during warm-up and succeeds inside the measurement window contributes to successful throughput but falls outside the latency cohort defined by arrivals in that window. Conversely, tasks arriving near the end of the window must be followed to completion to avoid missing the longest waits. The simulated quote service uses timed waits, so measurements include local scheduling overhead.
 
 ### 27.6.3 Performance reports use a unified structure
 
@@ -425,7 +425,7 @@ Replaying peak traffic with its original interarrival intervals and comparing it
 
 ## Chapter summary
 
-Agent performance is determined jointly by models, retrieval, tools, scheduling, transport, rendering, and queueing. Average latency is insufficient to describe the tail; reports need time to first meaningful response, end-to-end task latency, P50, P95, P99, timeouts, and task slices. Decomposing service time and waiting time locates the critical path, while concurrency, throughput, and arrival rate describe different aspects of system behavior under load. Reproducible experiments include at least five load levels, short, medium, and long tasks, and step, burst, mixed, and cold-start tests, with quality checked continuously under fixed configuration and windows. Bottlenecks may lie in models, tools, queues, connection pools, external quotas, or the load generator, and only joint curves and verification experiments can confirm them. Cost per successful task brings failures and retries into economic evaluation, and the capacity model connects business load, performance budgets, external constraints, and resource options. Together, the load profile, capacity model, and profiling report form the performance evidence that carries experiments into production governance.
+Agent performance is determined jointly by models, retrieval, tools, scheduling, transport, rendering, and queueing. Average latency is insufficient to describe the tail; reports need time to first meaningful response, end-to-end task latency, P50, P95, P99, timeouts, and task slices. Decomposing service time and waiting time locates the critical path, while concurrency, throughput, and arrival rate describe different aspects of system behavior under load. Reproducible experiments include at least seven load levels, short, medium, and long tasks, and step, burst, mixed, and cold-start tests, with quality checked continuously under fixed configuration and windows. Bottlenecks may lie in models, tools, queues, connection pools, external quotas, or the load generator, and only joint curves and verification experiments can confirm them. Cost per successful task brings failures and retries into economic evaluation, and the capacity model connects business load, performance budgets, external constraints, and resource options. Together, the load profile, capacity model, and profiling report form the performance evidence that carries experiments into production governance.
 
 ## References
 

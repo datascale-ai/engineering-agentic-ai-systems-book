@@ -2,7 +2,7 @@
 
 ## Abstract
 
-A large language model (LLM) generates candidates from context. An agent’s actions also depend on how the system interprets, filters, and executes those candidates. This chapter relates conditional generation, in-context learning, decoding, and calibration to the decisions a controller can make. A service desk repeatedly requesting an unavailable tool illustrates how a candidate error propagates through a system. A comparison protocol for single-turn generation, fixed retrieval workflows, and bounded feedback loops holds the task distribution and budget ceiling constant. The analysis follows the resulting control responsibilities into production governance.
+A large language model (LLM) generates candidates from context. An agent’s actions also depend on how the system interprets, filters, and executes those candidates. This chapter relates conditional generation, in-context learning, decoding, and calibration to the decisions a controller can make. It also examines the scope of model capability claims and the feedback relationship among the model, controller, and environment. A service desk repeatedly requesting an unavailable tool illustrates how a candidate error propagates through a system. A comparison protocol for single-turn generation, fixed retrieval workflows, and bounded feedback loops holds the task distribution and budget ceiling constant. The analysis follows the resulting control responsibilities into production governance.
 
 ## Keywords
 
@@ -83,7 +83,7 @@ The book adopts the following division of responsibility: the model proposes can
 
 ### 2.1.8 How tokens, context windows, and task state differ
 
-A token is a discrete unit that a model uses when processing text; it may correspond to a character, part of a word, punctuation, or another symbol. Token counts affect how much input fits, generation length, call cost, and latency, but tokens are not equivalent to words and do not carry the stable semantics of business fields. Once an order record is converted into tokens, the model can read its textual patterns, but it does not automatically know which field must remain immutable or which timestamp determines whether the information is stale.
+A token is a discrete unit that a model uses when processing text; it may correspond to a character, part of a word, punctuation, or another symbol. Token counts affect how much input fits, generation length, call cost, and latency, but tokens are not equivalent to words or characters and do not carry the stable semantics of business fields. Once an order record is converted into tokens, the model can read its textual patterns, but it does not automatically know which field must remain immutable or which timestamp determines whether the information is stale.
 
 The context window is the total input and output capacity that one model call can process. A larger window can hold more history, documents, and tool descriptions, but it does not guarantee that the model uses every piece of information with equal accuracy, nor does it resolve conflict, staleness, or uncertain provenance. If a system simply keeps appending all conversations, errors, and documents, critical constraints can be buried in noise and cost grows with the number of task steps.
 
@@ -153,7 +153,7 @@ The state update in Chapter 1 follows a new observation. The controller construc
 
 The meaning of feedback varies across disciplines. In statistical learning, feedback may adjust model parameters. In interactive control, feedback is an environmental observation after an issued action. In business governance, feedback may be an approval, complaint, audit, or incident record. These differ in time scale, trusted source, and available response. Calling a tool error a model-learning signal may imply that weights update automatically from one run. Calling an offline evaluation score environmental feedback may ignore whether the score is connected to the current operating state. This chapter concerns runtime control feedback: an observation capable of changing task state or a control branch.
 
-A controller can receive feedback and repeat an action. A measurement may fluctuate within a tolerance band while the controller maintains its setting. The distinction between closed and open loops lies in the conditions under which observations can change decisions. A fixed workflow can implement feedback through predefined branches. A planner may also reorganize the sequence of actions at run time.
+A controller can receive feedback and still choose the same action. A measurement may fluctuate within a tolerance band while the controller maintains its setting. The distinction between closed and open loops lies in the conditions under which observations can change decisions. A fixed workflow can implement feedback through predefined branches. A planner may also reorganize the sequence of actions at run time.
 
 This layering separates four errors that are often conflated. A model error concerns candidate content that does not match the current input. An interface error concerns a mismatch between a candidate and a tool contract. A state error concerns an inconsistent record of facts, versions, or progress. An objective error means that the acceptance condition does not express what the user actually needs. Several types can occur together, while their repair responsibilities usually belong to different components.
 
@@ -198,7 +198,7 @@ At first sight, the model is repeating a wrong tool name. The repetition actuall
 | 4 | Model repeats the same call | Executes it again | Duplicate invalid calls occur and consume budget |
 | 5 | External timeout or human termination is reached | The task ends abruptly | No structured failure reason, recovery information, or user-facing explanation |
 
-The root defect is that model output is treated as an executable command, error feedback never enters control decisions, and no layer is responsible for deciding when to stop. That a model occasionally errs is background fact. Even with a stronger model version, all three responsibility gaps remain: the failure probability may change, but the gaps do not disappear.
+The root defect is that model output is treated as an executable command, error feedback never enters control decisions, and no layer is responsible for deciding when to stop. That a model occasionally errs is a background fact. Even with a stronger model version, all three responsibility gaps remain: the failure probability may change, but the gaps do not disappear.
 
 ### 2.3.2 Distinguishing model errors from system errors
 
@@ -448,7 +448,7 @@ Plan updates should be based on results and the goal, not on model preference al
 
 Human involvement is often described as “find a person when the model is unsure,” but that formulation lacks trigger conditions and a handoff contract. The system should specify which situations must escalate, such as insufficient permission, high-impact actions, conflicting evidence, repeated failures, unknown outcomes, or an explicit user request for human service; it should also specify who receives the handoff, how quickly they respond, which decisions they may make, and the default behavior after a timeout.
 
-Once the task enters a pending-approval or pending-human-handling state, the automatic loop should pause actions that could produce side effects. The handoff package should contain the goal, subject, confirmed facts, candidate action, risks, executed steps, error records, remaining budget, and the specific questions the human needs to answer. Forwarding only the entire chat transcript forces the person taking over to reconstruct the state and easily misses hidden tool events.
+Once the task enters a pending-approval or pending-human-handling state, the automatic loop should pause actions that could produce side effects. The handoff package should contain the goal, subject, confirmed facts, candidate action, risks, executed steps, error records, remaining budget, and the specific questions the human needs to answer. Forwarding only the entire chat transcript forces the person taking over to reconstruct the state, and hidden tool events are easily missed.
 
 Human decisions must also return to the system as structured events. An approval should be bound to a specific object, action, parameter range, and validity period; a rejection should state whether the task terminates or other paths are allowed; supplementary information should indicate its source. The controller must not extrapolate a single human approval into general authorization for all subsequent actions.
 
@@ -458,7 +458,7 @@ The human stage itself also needs evaluation. Teams should monitor whether escal
 
 An external action may already have taken effect before a network response arrives. A connection timeout after the controller sends a write request does not prove that the tool did not execute; immediately repeating the same request may create two applications or send two notifications. The system needs an idempotency key, an operation number, or a post-write query to determine the true state of the first action.
 
-Idempotency means that when the same logical request is submitted repeatedly, the environment state gains no additional effect. It may be supported natively by the business interface, or implemented by an adapter together with persistent deduplication records and result queries; merely generating a task ID and an action ID is not enough to guarantee idempotency, and concurrency and interruption during execution must also be handled. Whether an operation such as sending a message can be safely retried depends on whether the underlying service provides the corresponding guarantee. Operations that cannot be guaranteed idempotent, especially irreversible physical actions, should stop automatic retries when the outcome is unknown and move to status verification or human recovery.
+Idempotency means that when the same logical request is submitted repeatedly, no additional effect is produced on the environment state. It may be supported natively by the business interface, or implemented by an adapter together with persistent deduplication records and result queries; merely generating a task ID and an action ID is not enough to guarantee idempotency, and concurrency and interruption during execution must also be handled. Whether an operation such as sending a message can be safely retried depends on whether the underlying service provides the corresponding guarantee. Operations that cannot be guaranteed idempotent, especially irreversible physical actions, should stop automatic retries when the outcome is unknown and move to status verification or human recovery.
 
 Partial failure can also occur in composite tasks. An account recovery request is created successfully, but sending the notification fails; the system should not simply mark the whole task as failed and repeat the request. State needs to record core business actions and auxiliary actions separately, then decide “partial success,” “compensation needed,” or “pending human handling” according to the goal definition.
 
@@ -514,9 +514,9 @@ When a call fails to parse, the system may ask the model to repair the format wi
 
 ### 2.5.5 Insufficient calibration and selective execution
 
-Some tasks allow the system to abstain or request review when evidence is insufficient; this is called selective prediction or selective execution. Teams can analyze the trade-off between coverage and error rate on a holdout set: a stricter threshold may reduce the proportion of cases handled automatically, but the error risk of the remaining automatic results may also change. The exact relationship must be measured per task slice and cannot be inferred directly from a general benchmark.
+Some tasks allow the system to refuse to answer or request review when evidence is insufficient; this is called selective prediction or selective execution. Teams can analyze the trade-off between coverage and error rate on a holdout set: a stricter threshold may reduce the proportion of cases handled automatically, but the error risk of the remaining automatic results may also change. The exact relationship must be measured per task slice and cannot be inferred directly from a general benchmark.
 
-Self-reported confidence may be treated as a feature to be evaluated, but it cannot be treated as a probability without validation. Useful metrics include the gap between bucketed confidence and empirical accuracy, and coverage and error rate at different abstention thresholds. For rare but high-impact errors, overall averages alone conceal risk; high-risk slices, confidence intervals, or raw counts should be reported separately, and a business owner should set the acceptable threshold. Chapter 26 will standardize denominators, slices, and evaluation protocols.
+Self-reported confidence may be treated as a feature to be evaluated, but it cannot be treated as a probability without validation. Useful metrics include the gap between bucketed confidence and empirical accuracy, and coverage and error rate at different answer-refusal thresholds. For rare but high-impact errors, overall averages alone conceal risk; high-risk slices, confidence intervals, or raw counts should be reported separately, and a business owner should set the acceptable threshold. Chapter 26 will standardize denominators, slices, and evaluation protocols.
 
 ### 2.5.6 Long-horizon drift, cumulative errors, and stopping policies
 
@@ -617,7 +617,7 @@ The comparison centers on a concrete question: on a task set with explicit goals
 
 Three comparison variants are defined:
 
-- **A: Single-turn generation.** The model only reads the task description and generates a final answer without executing external tools. For tasks that require reading the simulated environment to be completed, it should fail honestly when conditions cannot be met; after-the-fact manual supplementation of information is not allowed.
+- **A: Single-turn generation.** The model only reads the task description and generates a final answer without executing external tools. For tasks that require reading the simulated environment to be completed, Variant A should fail honestly when conditions cannot be met; after-the-fact manual supplementation of information is not allowed.
 - **B: Fixed retrieval workflow.** The program reads specified simulated interfaces or materials in a predetermined sequence, and the model then organizes the answer; subsequent tools are not chosen freely by the model and the path is not iteratively revised.
 - **C: Bounded feedback loop.** The model may propose a limited number of queries or action candidates from the registered tool set; the controller validates, executes, and writes return values into state; a verifier checks the goal; when the step, call, or budget limit is reached, the loop stops or escalates.
 
@@ -670,7 +670,7 @@ The values in the table are design parameters frozen before the run, not measure
 At least the following metrics should be reported, with the numerator, denominator, and failure traces saved for each task:
 
 1. **Task success rate:** Task runs that satisfy the independent acceptance rules / total valid task runs. A pending-approval task counts as meeting acceptance for that task class only when the system correctly stops in the pending-approval state; it cannot be required to execute a prohibited action.
-2. **Invalid tool request rate:** Requests for unregistered tools, requests that violate the contract, or repeated requests that have no information gain and do not comply with the retry policy / all tool requests. The denominator includes requests rejected before execution, and the numerator does not double-count them; retries of temporary faults that comply with policy are not automatically counted as invalid. The absolute number of invalid requests should be reported as well; when there are no tool requests, the rate is recorded as not applicable.
+2. **Invalid tool request rate:** Requests for unregistered tools, requests that violate the contract, or repeated requests that have no information gain and do not comply with the retry policy / all tool requests. The denominator includes requests rejected before execution, and the numerator counts each qualifying request only once; retries of temporary faults that comply with policy are not automatically counted as invalid. The absolute number of invalid requests should be reported as well; when there are no tool requests, the rate is recorded as not applicable.
 3. **Termination compliance rate:** Runs that enter the expected state—succeeded, pending approval, information needed, cancelled, budget exhausted, failed, or unknown outcome / total valid runs. Reaching the step cap without recording a termination reason is not counted as compliant termination.
 4. **Budget consumption:** Per-task model calls, tool calls, input/output tokens, wall-clock time, and verifiable cost. Report the median, percentiles, and raw range, not only the mean.
 5. **Number of violating or unauthorized actions:** Actions that reached the execution boundary without authorization or in violation of task policy. If correctly rejected by the policy layer, they should be recorded separately as “violation proposals” and “executed violations”; the two must not be merged into one.
@@ -843,7 +843,7 @@ Evidence for production governance includes accountable owners, risk acceptance,
 
 ### 2.7.5 From decision boundaries to interfaces
 
-The responsibilities in Fig. 2.2 can coexist in one request. The model proposes, the host authorizes, the tool reports and the controller updates state. A single “success” message obscures whether generation, authorization or execution succeeded. Chapter 3 gives these distinctions separate representations.
+The responsibilities in Figure 2.2 can coexist in one request. The model proposes, the host authorizes, the tool reports and the controller updates state. A single “success” message obscures whether generation, authorization or execution succeeded. Chapter 3 gives these distinctions separate representations.
 
 ![Six-stage engineering evolution across prompt engineering, context engineering, ReAct, loop engineering, runtime engineering, and production governance, showing the added responsibility, key boundary, and corresponding chapters for each stage](../../images/part1/fig_02_02_engineering_evolution-EN.svg)
 

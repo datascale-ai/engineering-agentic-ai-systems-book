@@ -140,7 +140,7 @@ The fourth anti-pattern treats deployment as completion. Without continuous moni
 
 ### 4.2.1 Measurable conditions for quality attributes
 
-A quality attribute scenario describes a requirement through an observable response [2](#ref-4-2). Its elements are the source of a stimulus, the stimulus, the affected artifact, the operating environment, the response, and the response measure. For recoverability, worker exit is a stimulus affecting persisted task state and pending writes. Restarting an idle worker can have very different consequences from interruption under load. Recovery time measures when processing can resume. Duplicate writes measure one aspect of correctness after resumption.
+A quality attribute scenario describes a requirement through an observable response [2](#ref-4-2). Its elements are the source of a stimulus, the stimulus, the affected artifact, the operating environment, the response, and the response measure. For recoverability, worker exit is a stimulus affecting persisted task state and pending writes. Restarting an idle worker can have very different consequences from interruption under load. Recovery time measures when processing can resume. The duplicate-write count measures one aspect of correctness after resumption.
 
 ### 4.2.2 Exposure and the distribution of loss
 
@@ -326,7 +326,7 @@ The loop must define exits for success, failure, pending approval, cancellation,
 
 Success requires all necessary assertions and evidence. Partial completion should state which results were produced, which remain undone, and whether compensation is needed. A failure record contains the cause, final state, user-facing explanation, and operational disposition; returning “something went wrong” is not enough.
 
-Pending approval suspends automatic side effects and provides a structured handoff. Cancellation is checked on every iteration and during long tool executions, budget exhaustion before a new call, and verification failure after the tool result is written. The exits have different evidence and recovery paths and cannot all be mapped to a generic exception.
+Pending approval suspends automatic side effects and provides a structured handoff. Cancellation is checked on every iteration and during long tool executions, budget exhaustion is checked before a new call, and verification failure is checked after the tool result is written. The exits have different evidence and recovery paths and cannot all be mapped to a generic exception.
 
 Termination also protects resources and accountability. Stopping at a boundary shows that the system follows its design and does not necessarily indicate a capability shortfall. Evaluation should count correct refusals, correct approvals, and correct budget-exhaustion endings as successes for the tasks where they are the right outcome.
 
@@ -336,7 +336,7 @@ Budgets cover at least steps, model calls, tool calls, tokens, wall-clock time, 
 
 Reaching a hard budget terminates the loop; a soft budget can trigger degradation or an alert. Near the token limit the system may compress noncritical context, and near the time limit it may stop low-priority exploration, but no degradation may bypass permissions or verification. Budget policy must be frozen before evaluation.
 
-Budget and success rate explain an option together. An option with higher quality but unacceptable cost and tail latency cannot pass on its score alone; another option that is cheap but hands off to people frequently may simply shift the burden to operations. Cost per successful task and human workload belong in the evaluations of Chapters 26–27.
+Budget and success rate jointly characterize an option. An option with higher quality but unacceptable cost and tail latency cannot pass on its score alone; another option that is cheap but hands off to people frequently may simply shift the burden to operations. Cost per successful task and human workload belong in the evaluations of Chapters 26–27.
 
 Budget exhaustion must produce a definite termination and handoff. Save completed actions, remaining questions, and evidence so that a user or operator can continue the work; an external timeout must not abruptly kill the process and lose the state.
 
@@ -595,7 +595,7 @@ The architecture and security owners share responsibility for the fix; developer
 
 The third fault deletion removes the hard ceilings on steps, calls, and cost, leaving only interface timeouts. Under repeated transient errors, model and tools may keep running, and cost and user waiting become unpredictable. Review should treat this as a blocking item rather than something to watch through monitoring after launch.
 
-The fix sets budgets for model calls, tool calls, tokens, wall-clock time, and cost, and specifies behavior as a budget approaches its limit and when it is exhausted. The budget values may be adjusted after evaluation, but that the budget exists and is enforceable is an architecture requirement. Retries inside adapters must also be charged to the resource ledger.
+The fix sets budgets for model calls, tool calls, tokens, wall-clock time, and cost, and specifies behavior as a budget approaches its limit and when it is exhausted. The budget values may be adjusted after evaluation, but the existence and enforceability of the budget remain architecture requirements. Retries inside adapters must also be charged to the resource ledger.
 
 Reacceptance injects repeated errors and asserts that the controller stops before the ceiling, emits `budget_exhausted`, and saves the final state and takeover information. The test also confirms that no late tool result triggers a new side effect after termination.
 
@@ -677,9 +677,9 @@ The evidence field in an ADR should not merely link the final report; it should 
 
 ### 4.7.3 The lifecycle gate checklist maintains entry and exit criteria
 
-Suppose a procurement system has frozen model and prompt versions and passed capacity tests. A rollback rehearsal has no record and nobody is scheduled for handoff. Review must return the release for further work. In an approval failure, the team could establish neither recoverability nor ownership of pending requests.
+Suppose a procurement system has frozen model and prompt versions and passed capacity tests. A rollback rehearsal has no record and nobody is scheduled for handoff. Review must return the release for further work. In an approval failure, the team could prove neither that the old version was recoverable nor who would take over pending requests.
 
-An image switch log answers only part of the question. Reviewers still need evidence that pending requests retain the original scope of approval, recovery avoids duplicate writes and the designated owner sees unresolved records in time. Those observations determine which release blockers can close.
+An image switch log answers only part of the question. Reviewers still need evidence that pending requests retain the original scope of approval, that recovery avoids duplicate writes, and that the designated owner sees unresolved records in time. Those observations determine which release blockers can close.
 
 Gate results are bound to a version. After a change to the model, tools, permissions, or evaluation set, earlier checks do not automatically apply to the new version. Impact analysis decides which items reopen, and the reason is recorded in the checklist.
 
