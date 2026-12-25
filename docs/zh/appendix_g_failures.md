@@ -158,7 +158,7 @@
 ### AG-R05 补偿失败且原目标未完成 · [第12章](part3/ch12_action_execution.md)、[第13章](part3/ch13_action_traces_recovery.md)
 
 - **症状**　T1预留10，T2已知拒绝，C1不可用。
-- **证据/诊断**　SQL reserved=10、manual_review；补偿成功分支released=0占用，也没有完成原工单目标。
+- **证据/诊断**　SQL reserved=10、manual_review；补偿成功分支状态为 released、占用为 0，也没有完成原工单目标。
 - **修复/缓解**　记录补偿独立授权/幂等键；仅在已知T2未提交时修复C1并重试释放。
 - **恢复验收**　本地补偿后占用0、重复释放不再扣减；原目标单列未完成，未知T2需先查询。
 

@@ -136,9 +136,9 @@
 | [Fig. 9.1](part3/ch09_task_decomposition_planning.md#fig-9-1) | Dependencies in a request workflow |
 | [Table 9.1](part3/ch09_task_decomposition_planning.md#tab-9-1) | Example subtask schema |
 | [Fig. 9.2](part3/ch09_task_decomposition_planning.md#fig-9-2) | From a proposed plan to permission to act |
-| [Table 9.2](part3/ch09_task_decomposition_planning.md#tab-9-2) | Plan Defect Matrix |
+| [Table 9.2](part3/ch09_task_decomposition_planning.md#tab-9-2) | Plan defect matrix |
 | [Table 9.3](part3/ch09_task_decomposition_planning.md#tab-9-3) | Deterministic experiment results for three plan-processing configurations |
-| [Table 9.4](part3/ch09_task_decomposition_planning.md#tab-9-4) | Key Terms and Common Confusions |
+| [Table 9.4](part3/ch09_task_decomposition_planning.md#tab-9-4) | Key terms and common confusions |
 
 ## [Chapter 10: Iterative Reasoning and Plan Revision](part3/ch10_iterative_reasoning_revision.md)
 
@@ -423,10 +423,10 @@
 
 | Item | Caption |
 | --- | --- |
-| [Table 32.1](part8/ch32_education_healthcare_finance.md#tab-32-1) | Industry Boundaries: Scenarios, Data, Actions, Oversight, and Evidence |
+| [Table 32.1](part8/ch32_education_healthcare_finance.md#tab-32-1) | Industry boundaries: scenarios, data, actions, oversight, and evidence |
 | [Fig. 32.1](part8/ch32_education_healthcare_finance.md#fig-32-1) | Oversight and handoff across domains |
 | [Fig. 32.2](part8/ch32_education_healthcare_finance.md#fig-32-2) | From inputs to domain-specific acceptance |
-| [Table 32.2](part8/ch32_education_healthcare_finance.md#tab-32-2) | Case Risks: Incorrect Answers, Privacy, Bias, Responsibility, and Mitigation |
+| [Table 32.2](part8/ch32_education_healthcare_finance.md#tab-32-2) | Case risks: incorrect answers, privacy, bias, responsibility, and mitigation |
 | [Table 32.3](part8/ch32_education_healthcare_finance.md#tab-32-3) | Performance of two routing policies on 15 synthetic scenarios |
 | [Table 32.4](part8/ch32_education_healthcare_finance.md#tab-32-4) | Terms used in domain review |
 

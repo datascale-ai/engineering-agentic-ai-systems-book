@@ -6,7 +6,7 @@ Planning translates goals into actions that change state under specified conditi
 
 ## Keywords
 
-Task decomposition · Planning · Directed acyclic graph · Hierarchical task network (HTN) · Precondition · Plan validation · Acceptance evidence
+Task decomposition · Directed acyclic graph · Hierarchical task network (HTN) · Precondition · Plan validation · Acceptance evidence
 
 ## 9.1 Planning Problems and State Spaces
 
@@ -43,9 +43,11 @@ This incident exposes three gaps. First, the constraints in the goal never enter
 
 Diagnosis should trace each goal condition backward instead of first asking the model to explain why it considers the plan correct. Map “verify eligibility” to a trusted eligibility-check result, map “approval” to evidence with an actor, object, validity period, and authorization scope, and then inspect every predecessor of the submission node. If no step produces those conditions, the gap is established. There is no need to perform a real write and wait for an error.
 
+In Fig. 9.1, approval must wait until both the eligibility check and document preparation paths complete. Before submission, the executor must also recheck the approval scope, validity period, and remaining budget.
+
 <a id="fig-9-1"></a>
 
-![Policy lookup precedes eligibility checks. Eligibility and documents must both be ready before approval. A failed final check blocks submission.](../../images/ch09/figures/Fig-09-01-EN.svg)
+![Policy lookup precedes eligibility checks. Eligibility and documents must both be ready before approval. Permissions, approval, and budget are rechecked before submission, a failed check blocks submission, and the business outcome is verified independently after submission.](../../images/ch09/figures/Fig-09-01-EN.svg)
 
 **Fig. 9.1** Dependencies in a request workflow
 
@@ -93,7 +95,7 @@ A precondition is a condition that must hold before an action is allowed or can 
 
 Acceptance evidence is a record that an independent observer uses to determine whether an acceptance condition holds. It should link the goal, task, object, and condition, and state the source, time, and version. Writing `postconditions: [submitted]` in a plan expresses an expectation. It is not evidence that submission succeeded. The conclusion requires reading external state, validating a receipt, or observing the result through an independent test. Chapter 13 examines how to verify the source and freshness of this evidence.
 
-“Independent” also needs a concrete meaning. The mock observer in this chapter does not trust a completion flag inserted into the candidate. It generates evidence from the state actually updated by the trusted action model, separate from the plan-generation path. The same authors designed the generator, simulator and tests, so the separation applies only to the logical paths. It cannot replace independent human review and reproduction in a clean environment.
+“Independent” also needs a concrete meaning. The mock observer in this chapter does not trust a completion flag inserted into the candidate. It reads evidence from the state actually updated by the trusted action model, separate from the plan-generation path. However, both paths still share the same action model: if the model omits a necessary condition, planning and acceptance can both miss it. Moreover, the same authors designed the generator, simulator, and tests, so the separation applies only to the logical paths and cannot replace independent human review and reproduction in a clean environment.
 
 Acceptance granularity should match task granularity. Policy lookup can accept a source identifier and version. Eligibility verification can accept the computed condition result. Submission can accept that a ticket exists. Final status verification can accept that the ticket reached the specified state. If one node simultaneously “looks up, decides, approves, writes, and confirms”, failure makes it almost impossible to know which conditions hold, and repeated writes become hard to avoid. Splitting every word into a task adds meaningless dependency and tracking costs. A boundary that can be observed, fail, and be accepted independently is usually a better starting point.
 
@@ -112,6 +114,8 @@ SayCan connects skill selection from language instructions with a robot’s abil
 ### 9.2.4 Subtask Fields and Constraints
 
 A structured plan puts dependencies, preconditions, and acceptance criteria into checkable fields, but structure alone does not make a plan correct. JSON Schema keywords such as `type`, `required`, `minimum`, and `uniqueItems` express types, required fields, lower bounds, and array uniqueness [9](#ref-9-9). Rules such as unique node IDs, acyclic dependencies, and approval before submission still require semantic checks. Treating successful JSON parsing as completed planning replaces omissions in natural language with omissions hidden behind complete fields.
+
+Table 9.1 lists the dependency, resource, and acceptance fields of a subtask.
 
 <a id="tab-9-1"></a>
 
@@ -207,13 +211,19 @@ The checking budget is also an algorithmic boundary. A topological check using a
 
 VAL grounds plan validation in explicit PDDL semantics and covers richer temporal and numeric effects than this chapter [4](#ref-9-4). The engineering lesson adopted here is to state the validation semantics clearly. This serialized checker does not support action overlap, continuous quantities, stochastic effects, or concurrent writes to external systems. A separate analysis of resources, locks, and external-system consistency is still required before labeling a tool “parallel.”
 
+Fig. 9.2 shows two distinct return paths: an explicit conflict returns the candidate to the planner for revision, whereas missing grounds require gathering evidence first. Only candidates that pass static checks proceed to preflight review.
+
 <a id="fig-9-2"></a>
 
-![A plan passes through static validation and a separate check of current permissions and budget before execution and an independent outcome query.](../../images/ch09/figures/Fig-09-02-EN.svg)
+![A candidate plan undergoes static validation, where invalid plans return for revision and unknown cases gather more evidence. Valid plans proceed to a separate preflight check of versions, permissions, and budget that blocks on failure, followed by logged execution and an independent outcome query.](../../images/ch09/figures/Fig-09-02-EN.svg)
 
 **Fig. 9.2** From a proposed plan to permission to act
 
 ### 9.3.5 Candidate Validation and Goal Feasibility Are Different Questions
+
+Let $L(P)$ be the set of all topological orderings of an acyclic candidate graph $P$, and let $V(\pi)$ indicate that the sequence $\pi$ satisfies every step's preconditions and reaches the goal under the given initial state and budget. If the scheduler may choose any ready node, candidate acceptance requires $\forall \pi \in L(P), V(\pi)$. Goal feasibility requires only that there exists ($\exists$) at least one valid sequence $\pi$ permitted by the action domain such that $V(\pi)$ holds, and that path need not even belong to $L(P)$.
+
+For example, suppose both approval and submission depend on material preparation, with no edge between approval and submission. An ordering that runs approval first can succeed, whereas an ordering that runs submission first violates a precondition. One successful trace is enough to prove that the goal is feasible, yet one failing ordering is enough to refute an arbitrary-order execution guarantee for that graph. The resource scheduling discussed in Chapter 22 must also constrain concurrency separately, because serialization checking alone does not verify isolation for concurrent writes.
 
 A validator result of INVALID proves only that the current candidate cannot be used under the stated rules. A plan that omits approval is invalid, yet another valid plan may exist as long as the environment still has an approval capability. If the system reports every candidate failure as “your goal cannot be completed,” it wrongly attributes a generator shortcoming to the user’s requirement.
 
@@ -281,9 +291,11 @@ Incomplete plans, infeasible goals, and currently undecidable cases require diff
 
 “Approval status is unknown” differs from “no approval path is available.” The former can be addressed with a read query, while the latter may be `UNSAT` in a fixed tool domain. If the user has not specified an application object, the planner must not invent one. It can prepare object-independent policy materials while keeping the write branch unready. Read-only work that can proceed independently should be separated from actions that require clarification.
 
+Table 9.2 distinguishes revisable candidate defects from environmental limits by where each failure is detected.
+
 <a id="tab-9-2"></a>
 
-**Table 9.2** Plan Defect Matrix
+**Table 9.2** Plan defect matrix
 
 | Defect | Observable signal | Detection point | Handling and evidence |
 |---|---|---|---|
@@ -372,7 +384,7 @@ The deterministic simulation input contains 20 business-goal instances with stab
 
 ### 9.5.2 How the Three Groups Run
 
-The free-text group uses the candidate’s list of tool names. Its adapter accepts only the exact phrase `- 使用 tool。`, constructs a serial chain in list order, and fills in preconditions, postconditions, and resources from the trusted catalog. It is neither a general natural language parser nor a model. The structured group uses the original candidate DAG and scores it offline without gating execution on the static report. The structured group with validation admits only VALID_UNDER_MODEL candidates and additionally runs bounded state-space search to diagnose goal feasibility in the model.
+The free-text group uses the candidate’s list of tool names. Its adapter accepts only the exact phrase `- 使用 tool。` (Chinese for "use <tool>.", retained to match the accompanying script), constructs a serial chain in list order, and fills in preconditions, postconditions, and resources from the trusted catalog. It is neither a general natural language parser nor a model. The structured group uses the original candidate DAG and scores it offline without gating execution on the static report. The structured group with validation admits only VALID_UNDER_MODEL candidates and additionally runs bounded state-space search to diagnose goal feasibility in the model.
 
 All three groups retain the same runtime approval, precondition, and budget guards. The experiment keeps write controls active throughout. All groups run offline validation for scoring. Only the third uses it for admission. That group neither repairs rejected candidates nor calls a model or drops failures. Measuring real models would require fixed model versions, prompts, budgets, extractors, and repetition protocols. This run includes no such measurements.
 
@@ -389,6 +401,8 @@ Planning cost comprises UTF-8 payload bytes, local adaptation, validation and se
 In the deterministic simulation, each of the 20 fixed inputs ran once in each of three configurations, yielding 60 records.
 
 ### 9.5.4 How to Interpret the Results
+
+Table 9.3 reports results across all goals, feasible goals, and admitted candidates so outcomes before and after gating can be compared directly.
 
 <a id="tab-9-3"></a>
 
@@ -414,7 +428,7 @@ The three group totals are 2,149, 33,401, and 33,401 bytes. The third group expl
 
 ### 9.5.5 Failures, Non-execution, and Limits on Extrapolation
 
-CH09-SYN-14 and CH09-SYN-15 provide evidence that a statically valid plan can still fail at execution. In 14, submit becomes unavailable at runtime and new actions stop. In 15, an HTTP 200 event appears without a `submitted` business effect or acceptance evidence, so the system cannot fabricate `verified`. The rejected record and empty evidence array are classified as failure or unknown.
+CH09-SYN-14 and CH09-SYN-15 provide evidence that a statically valid plan can still fail at execution. In 14, submit becomes unavailable at runtime and new actions stop. In 15, an HTTP 200 event appears without a `submitted` business effect or acceptance evidence, so the system cannot fabricate `verified`. Records rejected by static gating have empty event and evidence arrays, and failed or unexecuted steps are never recorded as completed.
 
 These records show that the chapter’s controls behave as specified under the injected faults. They cannot establish real model planning ability, human approval efficiency, or production reliability. The data, action model, and ground truth share the same authorship. Tests cover several independent logical paths but remain susceptible to common design bias.
 
@@ -448,9 +462,11 @@ The core judgment is whether the goal is measurable, tasks have explicit conditi
 
 ### 9.6.2 Key Terms
 
+Table 9.4 distinguishes conditions in the action model from evidence obtained after execution.
+
 <a id="tab-9-4"></a>
 
-**Table 9.4** Key Terms and Common Confusions
+**Table 9.4** Key terms and common confusions
 
 |Term|Use in this chapter|Common confusion|
 |---|---|---|
@@ -473,36 +489,36 @@ One deterministic simulation covered 20 synthetic instances from a common source
 
 <a id="ref-9-1"></a>
 
-[1] Fikes, R. E., & Nilsson, N. J. (1971). STRIPS: A New Approach to the Application of Theorem Proving to Problem Solving. *IJCAI*, 608–619.
+[1] Fikes RE, Nilsson NJ (1971) STRIPS: A new approach to the application of theorem proving to problem solving. In: *Proceedings of IJCAI*, pp 608–619.
 
 <a id="ref-9-2"></a>
 
-[2] Penberthy, J. S., & Weld, D. S. (1992). UCPOP: A Sound, Complete, Partial Order Planner for ADL. *KR*, 103–114.
+[2] Penberthy JS, Weld DS (1992) UCPOP: A sound, complete, partial order planner for ADL. In: *Proceedings of KR*, pp 103–114.
 
 <a id="ref-9-3"></a>
 
-[3] Erol, K., Hendler, J., & Nau, D. S. (1994). HTN Planning: Complexity and Expressivity. *AAAI*, 1123–1128.
+[3] Erol K, Hendler J, Nau DS (1994) HTN planning: Complexity and expressivity. In: *Proceedings of AAAI*, pp 1123–1128.
 
 <a id="ref-9-4"></a>
 
-[4] Howey, R., Long, D., & Fox, M. (2004). VAL: Automatic Plan Validation, Continuous Effects and Mixed Initiative Planning Using PDDL. *ICTAI*, 294–301. DOI: 10.1109/ICTAI.2004.120.
+[4] Howey R, Long D, Fox M (2004) VAL: Automatic plan validation, continuous effects and mixed initiative planning using PDDL. In: *Proceedings of ICTAI*, pp 294–301. https://doi.org/10.1109/ICTAI.2004.120
 
 <a id="ref-9-5"></a>
 
-[5] Valmeekam, K., Marquez, M., Sreedharan, S., & Kambhampati, S. (2023). On the Planning Abilities of Large Language Models: A Critical Investigation. *NeurIPS*, 36. DOI: 10.52202/075280-3320.
+[5] Valmeekam K, Marquez M, Sreedharan S, Kambhampati S (2023) On the planning abilities of large language models: A critical investigation. *Advances in Neural Information Processing Systems (NeurIPS)* 36. https://doi.org/10.52202/075280-3320
 
 <a id="ref-9-6"></a>
 
-[6] Kambhampati, S., et al. (2024). Position: LLMs Can't Plan, But Can Help Planning in LLM-Modulo Frameworks. arXiv:2402.01817v3, 2024-06-12.
+[6] Kambhampati S et al (2024) Position: LLMs can't plan, but can help planning in LLM-Modulo frameworks. arXiv:2402.01817v3, 2024-06-12.
 
 <a id="ref-9-7"></a>
 
-[7] Ahn, M., et al. (2022). Do As I Can, Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691v2, 2022-08-16.
+[7] Ahn M et al (2022) Do as I can, not as I say: Grounding language in robotic affordances. arXiv:2204.01691v2, 2022-08-16.
 
 <a id="ref-9-8"></a>
 
-[8] Yao, S., et al. (2023). ReAct: Synergizing Reasoning and Acting in Language Models. arXiv:2210.03629v3, 2023-03-10, ICLR 2023.
+[8] Yao S et al (2023) ReAct: Synergizing reasoning and acting in language models. *ICLR 2023*. arXiv:2210.03629v3, 2023-03-10.
 
 <a id="ref-9-9"></a>
 
-[9] Wright, A., Andrews, H., & Hutton, B. (2022). JSON Schema Validation: A Vocabulary for Structural Validation of JSON. Draft 2020-12 validation, draft-bhutton-json-schema-validation-01, 2022-06-16. Work in progress, not an RFC.
+[9] Wright A, Andrews H, Hutton B (2022) JSON Schema Validation: A vocabulary for structural validation of JSON. Draft 2020-12 validation, draft-bhutton-json-schema-validation-01, 2022-06-16 (work in progress, not an RFC).

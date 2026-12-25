@@ -23,7 +23,6 @@ Chapter keywords link to the corresponding discussions.
 | Architecture design | [4](part1/ch04_system_lifecycle_design.md) |
 | Assignment epoch | [19](part5/ch19_multi_agent_communication.md) |
 | Asynchronous runtime | [22](part6/ch22_orchestration_runtime.md) |
-| Audit | [13](part3/ch13_action_traces_recovery.md) |
 | Auditing | [30](part7/ch30_production_governance.md) |
 | Authorization filtering | [16](part4/ch16_retrieval_knowledge_agents.md) |
 | Autonomy | [1](part1/ch01_agentic_ai_overview.md) |
@@ -43,7 +42,6 @@ Chapter keywords link to the corresponding discussions.
 | Capability negotiation | [11](part3/ch11_tool_discovery_calling.md) |
 | Capacity planning | [27](part7/ch27_benchmarking_capacity.md) |
 | Cascading failures | [28](part7/ch28_reliability_failure.md) |
-| Catalog versioning | [11](part3/ch11_tool_discovery_calling.md) |
 | Change management | [33](part8/ch33_enterprise_adoption.md) |
 | Checkpoint | [10](part3/ch10_iterative_reasoning_revision.md) |
 | Circuit breakers | [28](part7/ch28_reliability_failure.md) |
@@ -138,13 +136,11 @@ Chapter keywords link to the corresponding discussions.
 | Judge calibration | [26](part7/ch26_evaluation_methods.md) |
 | Knowledge work | [31](part8/ch31_software_knowledge_work.md) |
 | Large language model | [2](part1/ch02_from_llms_to_agents.md) |
-| Learning assessment | [32](part8/ch32_education_healthcare_finance.md) |
 | Learning from experience | [17](part4/ch17_reflection_adaptation.md) |
 | Lease | [19](part5/ch19_multi_agent_communication.md) |
 | Least privilege | [11](part3/ch11_tool_discovery_calling.md), [29](part7/ch29_security_safety_alignment.md) |
 | Load testing | [27](part7/ch27_benchmarking_capacity.md) |
 | Long-horizon autonomy | [35](part8/ch35_open_problems.md) |
-| Long-horizon execution | [10](part3/ch10_iterative_reasoning_revision.md) |
 | Long-term memory | [15](part4/ch15_long_term_memory.md) |
 | Memory correction | [15](part4/ch15_long_term_memory.md) |
 | Model cascades | [7](part2/ch07_model_routing_contracts.md) |
@@ -171,7 +167,6 @@ Chapter keywords link to the corresponding discussions.
 | Plan revision | [10](part3/ch10_iterative_reasoning_revision.md) |
 | Plan stability | [10](part3/ch10_iterative_reasoning_revision.md) |
 | Plan validation | [9](part3/ch09_task_decomposition_planning.md) |
-| Planning | [9](part3/ch09_task_decomposition_planning.md) |
 | Positive and negative smoke checks | [39](part9/ch39_deployment_continuous_delivery.md) |
 | Postcondition | [21](part5/ch21_perception_environment.md) |
 | Precondition | [9](part3/ch09_task_decomposition_planning.md) |
@@ -204,7 +199,6 @@ Chapter keywords link to the corresponding discussions.
 | Reproducible environment | [36](part9/ch36_reference_implementation.md) |
 | Retrieval evaluation | [16](part4/ch16_retrieval_knowledge_agents.md) |
 | Retrieval-augmented generation | [16](part4/ch16_retrieval_knowledge_agents.md) |
-| Retry budget | [12](part3/ch12_action_execution.md) |
 | Retry storms | [28](part7/ch28_reliability_failure.md) |
 | Risk slice | [26](part7/ch26_evaluation_methods.md) |
 | Risk slicing | [38](part9/ch38_regression_fault_injection.md) |
@@ -253,7 +247,7 @@ Chapter keywords link to the corresponding discussions.
 | Tool calling | [2](part1/ch02_from_llms_to_agents.md) |
 | Tool catalog | [11](part3/ch11_tool_discovery_calling.md) |
 | Tool discovery | [11](part3/ch11_tool_discovery_calling.md) |
-| Total cost | [7](part2/ch07_model_routing_contracts.md), [31](part8/ch31_software_knowledge_work.md) |
+| Total cost | [7](part2/ch07_model_routing_contracts.md) |
 | Total cost of ownership | [33](part8/ch33_enterprise_adoption.md) |
 | Trajectory evaluation | [26](part7/ch26_evaluation_methods.md) |
 | Trajectory projection and diff | [38](part9/ch38_regression_fault_injection.md) |

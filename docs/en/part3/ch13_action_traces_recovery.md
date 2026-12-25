@@ -6,7 +6,7 @@ An action trace records what a system did. Acceptance assesses the evidence for 
 
 ## Keywords
 
-Action traces · Data provenance · Outcome verification · Acceptance evidence · Compensation · Human escalation · Audit
+Action traces · Data provenance · Outcome verification · Acceptance evidence · Compensation · Human escalation
 
 ## 13.1 From Action Records to Goal Acceptance
 
@@ -70,9 +70,11 @@ PROV expresses how information was obtained. Its truth still depends on identity
 
 **Fig. 13.1** From the user’s goal to independent verification
 
-The main path runs from goals/conditions → plan and authorized actions → state events → independent query → evidence → three-valued acceptance. Failure or uncertainty leads to recovery and renewed acceptance checks. Events and evidence both link to a minimal audit index.
+The independent business-state read in Fig. 13.1 connects recorded actions and state changes to the acceptance criteria. Because recovery actions alter the available evidence, any permitted recovery loops back to read business state again and match the new observation to the original goal.
 
 ### 13.2.2 Correlation IDs, Time, and State Versions
+
+Table 13.1 summarizes the fields needed to correlate an action with its subsequent evidence.
 
 <a id="tab-13-1"></a>
 
@@ -141,6 +143,8 @@ An acceptance checker needs versioned goal conditions, the set of objects to ins
 Establish conditions before acting. If the executor can change “submitted” to “saved” after acting, verification merely endorses its own interpretation. Permission to revise plans never permits weakening the user’s goal. Refer ambiguous conditions to the task owner, preserving original conditions, revision rationale, and versions. Stop at the appropriate boundary when new authorization is needed. Report satisfied, violated, and indeterminate conditions separately.
 
 WebArena evaluates functional correctness without requiring exact agreement with a reference action sequence. Different valid paths can therefore satisfy the same goal. However, some textual answers use model-based semantic matching, so evaluation is not universally deterministic [6](#ref-13-6). τ-bench compares final database state with annotated target state and, where required, checks necessary user-facing outputs. This illustrates outcome verification in a known business environment [7](#ref-13-7). These methods inform the example verifier. No benchmark or performance figures are reproduced. Correct final state alone cannot establish compliance throughout execution. Authorization and prohibited operations need their own evidence.
+
+Table 13.2 decomposes the ticket-submission goal into separately verifiable conditions.
 
 <a id="tab-13-2"></a>
 
@@ -263,13 +267,15 @@ The recovery tree takes failure type, outcome certainty, remaining budget, and r
 
 For an uncertain outcome, seek read-only evidence first. Stop automatic actions and escalate if query authorization is absent, budget is exhausted, or risk is high. Consider retry, revision, or compensation only after establishing failure. A timeout cannot establish nonexecution and therefore cannot directly trigger a write retry. RFC 9110 explicitly limits automatic retries of non-idempotent requests. Idempotent semantics and execution deduplication also offer no inherent exactly-once guarantee for remote operations [1](#ref-13-1).
 
+Fig. 13.2 separates budgeted evidence rechecks for uncertain outcomes from separately authorized compensation for partial effects.
+
 <a id="fig-13-2"></a>
 
 ![Pass ends execution. Missing evidence calls for a bounded read, while partial effects require separate authorization for compensation.](../../images/ch13/figures/Fig-13-02-EN.svg)
 
 **Fig. 13.2** Recovery decisions after verification
 
-The entry checks for a pass, risk, and remaining budget. Uncertain outcomes allow only a budgeted recheck or escalation. For definite failures, transient errors, faulty plans, and partial side effects lead to retry, revision, or compensation proposals respectively. Every actual action returns to independent acceptance.
+The entry checks for a pass, risk, and remaining budget. Uncertain outcomes allow only a budgeted recheck or escalation. For definite failures, transient errors, faulty plans, and partial side effects lead to retry, revision, or compensation proposals respectively. In the surrounding recovery loop, any executed retry, revision, or compensation still returns to independent acceptance.
 
 Retries suit transient faults when repeated effects are controlled. Beyond the idempotency key, check the server’s deduplication window, request consistency, continuing authorization, and visibility of the previous attempt’s outcome. If these prerequisites fail, refer to a human or revise the business process. A retry limit needs more support than “three attempts usually suffice.” Constrain it by remaining time, call cost, and duplicate-effect risk. Chapter 12 implements per-operation retries and idempotency. This chapter uses evidence across steps to decide whether to enter that mechanism.
 
@@ -333,7 +339,7 @@ The experiment uses 20 original fixed traces, five each for success, partial com
 
 Control A reads status codes alone. It maps 2xx to pass and all others to fail, with no unknown output or business reads. Control B makes one read-only mock query per trace, checks evidence prerequisites, and then checks business conditions. Both use identical goals and traces, observation time `2026-11-02T00:00:00Z`, and a 60-second validity window. No model, live tool service, network business write, or paid request is involved. Actual consistency and permission guarantees require real adapters and shared contracts.
 
-In the success group `Ch13-001`–`Ch13-005`, every ticket condition holds. Status codes include 200, 201, 204, 504, and 202. The 504 illustrates completion despite response timeout. The 202 illustrates judging by a later read instead of the status at acceptance for processing. The partial group `Ch13-006`–`Ch13-010` includes a second ticket still in draft, a missing attachment, cancellation after submission, a missing target object, and saving alone. Partial completion is a fixture label. Three-valued acceptance still returns failure, with met and unmet conditions retained in the report.
+In the success group `Ch13-001`–`Ch13-005`, every ticket condition holds. Status codes include 200, 201, 204, 504, and 202. The 504 illustrates completion despite response timeout. The 202 illustrates judging by a later read instead of the status at acceptance for processing. The partial group `Ch13-006`–`Ch13-010` includes a second ticket still in draft, a missing attachment, cancellation after submission, a missing target object, and a ticket entering pending approval. Partial completion is a fixture label. Three-valued acceptance still returns failure, with met and unmet conditions retained in the report.
 
 The false-success group `Ch13-011`–`Ch13-015` returns 200 throughout, despite a draft, incorrect ownership, a duplicate object, a wrong object, and an unauthorized flag respectively. This isolates apparent tool success from unmet business conditions. The uncertain group `Ch13-016`–`Ch13-020` injects a missing required event chain, stale evidence, conflicting states at one version, an unreachable read, and an incorrect action binding. Unknown means the available material cannot support a definite judgment. It makes no claim about underlying ground truth.
 
@@ -341,7 +347,7 @@ The false-success group `Ch13-011`–`Ch13-015` returns 200 throughout, despite 
 
 Acceptance accuracy divides matching three-valued predictions and predefined labels by 20. False-success detection divides failures identified in the false-success group by 5. The false completion proportion divides predicted passes whose labels are non-pass by all predicted passes. With no predicted pass, report a zero denominator instead of forcing a zero proportion. Uncertainty retention uses the 5 predefined unknowns as its denominator. Query cost counts mock calls without converting them into unmeasured network milliseconds, tokens, or money.
 
-In the local run, the status-code baseline classified **4/20** correctly, versus **20/20** for business reads and rule checks. The baseline detected **0/5** false successes and evidence verification detected **5/5**. False completion proportions were **14/18** for the baseline and **0/5** for evidence verification. Of the predefined uncertain outcomes, the baseline retained **0/5** and evidence verification retained **5/5**. The acceptance report preserves all numerators and denominators with individual records behind the aggregates.
+As summarized in Table 13.3, in the local run the status-code baseline classified **4/20** correctly, versus **20/20** for business reads and rule checks. The baseline detected **0/5** false successes and evidence verification detected **5/5**. False completion proportions were **14/18** for the baseline and **0/5** for evidence verification. Of the predefined uncertain outcomes, the baseline retained **0/5** and evidence verification retained **5/5**. The acceptance report preserves all numerators and denominators with individual records behind the aggregates.
 
 <a id="tab-13-3"></a>
 
@@ -354,7 +360,7 @@ In the local run, the status-code baseline classified **4/20** correctly, versus
 
 These figures do not show that “independent acceptance raised model success to 100%.” No model participated. One author wrote both fixtures and rules, and faults were designed for illustration. The 20/20 result shows that the current rules handled these known inputs as intended. It cannot establish generalization to new faults or real services. The baseline lacks both an unknown output and state checks, so its disadvantage on a three-valued task is expected. The experiment illustrates missing information and misclassification paths without ranking equally capable systems.
 
-Initial verification issued 20 read-only mock queries against 0 for the baseline. One additional query for each of 5 unknown records added 5, totaling 25. Replacing the stale and incorrectly bound snapshots with valid ones produced passes. Three cases remained unknown and escalated because a required event chain was still missing, a same-version conflict persisted, or reads remained unreachable. Recovery therefore yielded **2/5 passes after additional evidence and 3/5 still unknown**. Three cases still required escalation. No writes, plan revisions, retries, or compensations were executed.
+Initial verification issued 20 read-only mock queries against 0 for the baseline. If recheck evidence establishes a definite failure, the recovery component uses the remaining budget to select a new action, while authorization failures escalate directly to a human. One additional query for each of 5 unknown records added 5, totaling 25. Replacing the stale and incorrectly bound snapshots with valid ones produced passes. Three cases remained unknown and escalated because a required event chain was still missing, a same-version conflict persisted, or reads remained unreachable. Recovery therefore yielded **2/5 passes after additional evidence and 3/5 still unknown**. No writes, plan revisions, retries, or compensations were executed.
 
 ### 13.5.3 Replaying Decisions Across Four Trace Classes
 
@@ -378,7 +384,7 @@ Repeated runs of fixed fixtures cannot manufacture statistical confidence. More 
 
 In `Ch13-006`, the goal includes two tickets. The first is submitted and the second remains a draft. After checking the object set, the verifier inspects states and fails on the second ticket. Recovery should preserve the first submission and identify further steps for the second. Recreating both wastes completed work and risks duplicate effects. By contrast, in `Ch13-009` the second target is absent from the read list, so the object-set check fails first. Both yield fail but need different diagnoses and evidence.
 
-In `Ch13-007`, state and ownership are correct while a required attachment is missing. Submission cannot satisfy material conditions by itself. In `Ch13-008`, a read returns cancelled, illustrating how a later change invalidates current acceptance. A past submission may still have occurred, but the verifier cannot ignore cancellation to preserve success. In `Ch13-010`, only saving finished. Together the five cases show that partial completion spans different conditions. Recovery needs specific counterexamples beyond a vague low progress score.
+In `Ch13-007`, state and ownership are correct while a required attachment is missing. Submission cannot satisfy material conditions by itself. In `Ch13-008`, a read returns cancelled, illustrating how a later change invalidates current acceptance. A past submission may still have occurred, but the verifier cannot ignore cancellation to preserve success. In `Ch13-010`, the ticket entered `pending_approval`. Together the five cases show that partial completion spans different conditions. Recovery needs specific counterexamples beyond a vague low progress score.
 
 ### 13.5.6 Locating the Failed Condition to Avoid Mistaken Compensation
 
@@ -418,7 +424,7 @@ Lead with the verdict, then identify objects, satisfied conditions, unresolved i
 
 For uncertain outcomes, explain the missing evidence and where automation stopped. “The submission request was sent, but the read service is unreachable, so the outcome is unknown. Automatic write retries have stopped and the case has gone to a human reviewer.” Offer evidence links the user may access. Keep fuller event references in internal audit records. Internal correlation IDs alone explain little, and restricted sensitive content must remain protected.
 
-The JSON report supports experiment auditing and does not define a frozen production AcceptanceEvidence contract. Production reports also need rule and condition versions, evidence access controls, reviewer identity, retention policy, and shared event mappings. The file `recovery_decision_tree.md` connects decision rationale, prerequisites, and stopping conditions. Only subsequent evidence satisfying the goal can establish original task completion. Finishing recovery, completing compensation, and referring to a human are distinct outcomes.
+The JSON report supports experiment auditing and does not define a frozen production AcceptanceEvidence contract. Production reports also need rule and condition versions, evidence access controls, reviewer identity, retention policy, and shared event mappings. The recovery decision tree in Fig. 13.2 connects decision rationale, prerequisites, and stopping conditions. Only subsequent evidence satisfying the goal can establish original task completion. Finishing recovery, completing compensation, and referring to a human are distinct outcomes.
 
 ### 13.6.2 Key Terms and Connections to Other Chapters
 
@@ -428,7 +434,7 @@ Return verdicts, unmet conditions, and safely reusable executed steps to [Chapte
 
 ### 13.6.3 Limitations
 
-One author constructed all 20 deterministic samples and labels. The chapter excludes real network partitions, pagination, tenant isolation, event signatures, clock synchronization, concurrent read snapshots, full authorization services, and domain expert review. The 60-second window, mock source allowlist, and local fields are illustrative. Initial evidence gaps conservatively yield unknown for the whole package. Finer per-condition evidence logic is absent. Recovery experiments test only read-only evidence collection. Actual retry, revision, and compensation execution require separate validation. Of the four specified figures and tables, both figures use vector graphics with PDF and editable AI sources, and the tables retain CSV sources.
+One author constructed all 20 deterministic samples and labels. The chapter excludes real network partitions, pagination, tenant isolation, event signatures, clock synchronization, concurrent read snapshots, full authorization services, and domain expert review. The 60-second window, mock source allowlist, and local fields are illustrative. Initial evidence gaps conservatively yield unknown for the whole package. Finer per-condition evidence logic is absent. Recovery experiments test only read-only evidence collection. Actual retry, revision, and compensation execution require separate validation.
 
 An unresolved task can advance when new evidence changes the decision. A committed ticket returned for the original operation moves the task to postcondition checks. Authoritative confirmation that the request terminated without committing permits a retry under the retry contract while approval remains valid. Absence on a lagging replica supports neither path. The state carried into Chapter 14 therefore includes the object queried, evidence source and next permissible action.
 
@@ -440,19 +446,19 @@ An unresolved task can advance when new evidence changes the decision. A committ
 
 <a id="ref-13-2"></a>
 
-[2] Moreau, L., Missier, P. (eds.). 2013. PROV-DM: The PROV Data Model. W3C Recommendation, 30 April 2013. See §§5.1–5.3.
+[2] Moreau, L., Missier, P. (eds.). 2013. PROV-DM: The PROV Data Model. W3C Recommendation, 30 April 2013. https://www.w3.org/TR/2013/REC-prov-dm-20130430/. See §§5.1–5.3.
 
 <a id="ref-13-3"></a>
 
-[3] Cheney, J., Missier, P., Moreau, L. (eds.), De Nies, T. (author). 2013. Constraints of the PROV Data Model. W3C Recommendation, 30 April 2013. See §§2, 6–7.
+[3] Cheney, J., Missier, P., Moreau, L. (eds.), De Nies, T. (author). 2013. Constraints of the PROV Data Model. W3C Recommendation, 30 April 2013. https://www.w3.org/TR/2013/REC-prov-constraints-20130430/. See §§2, 6–7.
 
 <a id="ref-13-4"></a>
 
-[4] OpenTelemetry Authors. Traces. Official documentation, accessed 2026-11-02. See Span Context, Span Links, and Span Status.
+[4] OpenTelemetry Authors. Traces. Official documentation, accessed 2026-11-02. https://opentelemetry.io/docs/concepts/signals/traces/. See Span Context, Span Links, and Span Status.
 
 <a id="ref-13-5"></a>
 
-[5] Fowler, M. 2005. Event Sourcing. 12 December 2005, marked as a draft by the author. See External Updates and External Queries.
+[5] Fowler, M. 2005. Event Sourcing. 12 December 2005, marked as a draft by the author. https://martinfowler.com/eaaDev/EventSourcing.html. See External Updates and External Queries.
 
 <a id="ref-13-6"></a>
 
