@@ -232,7 +232,7 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图17.1](part4/ch17_reflection_adaptation.md#fig-17-1) | 修好一处，也要检查其他地方。候选修复被放到工作台上，同时检查原任务和保留任务；未通过的候选留下可追踪记录 |
+| [图17.1](part4/ch17_reflection_adaptation.md#fig-17-1) | 修好一处，也要检查其他地方。候选修复被放到工作台上，同时检查原任务和回归用例，未通过的候选留下可追踪记录 |
 | [图17.2](part4/ch17_reflection_adaptation.md#fig-17-2) | 反馈到更新的批准闭环。验证结果与接受决定分开保存；发布后仍可回滚 |
 | [图17.3](part4/ch17_reflection_adaptation.md#fig-17-3) | 计划修订、经验更新与参数学习。三条路径具有不同影响范围与验收周期 |
 | [表17.1](part4/ch17_reflection_adaptation.md#tab-17-1) | 候选修复与评估数据的用途 |

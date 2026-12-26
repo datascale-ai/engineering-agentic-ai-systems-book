@@ -38,7 +38,7 @@ This constructed case brings together stale state from Chapter 14, memory scope 
 
 A longer context window gives the model more room to read. The system still has to track which facts remain valid, which experience applies, who has authority, who can take over unfinished work, and what evidence shows progress toward the overall goal.
 
-![Researchers and an assistant follow a winding mountain path past checkpoints and an unfinished bridge toward an observation station. Each landmark represents a capability that needs validation.](../../images/ch35/fig-35-01-long-horizon-expedition-en.svg)
+![A researcher and an assistant follow a winding mountain trail past gaps and a checkpoint flag toward an observation station. The labels call for new evidence at each stage on time, transfer, and responsibility.](../../images/ch35/fig-35-01-long-horizon-expedition-en.svg)
 
 <a id="fig-35-1"></a>
 
@@ -50,7 +50,7 @@ The chapter distinguishes four evidence states. E0 is a hypothesis awaiting a te
 
 Reproducibility itself has several levels. Rerunning published code, independently reconstructing a method, and reproducing a conclusion in a different environment answer different questions. A local test may directly establish a transaction invariant for a single machine while leaving distributed behavior untested. Production observations cover real work, where task allocation and organizational differences can still affect the result.
 
-![An evidence map positions claims by reproducibility and environmental coverage, separating evidence for a local mechanism from evidence for a general capability.](../../images/ch35/fig-35-02-evidence-map-en.svg)
+![The map places E0 hypotheses, E1 local results, E2 repeatable runs, and E3 sustained validation across settings along axes of reproducibility and environmental coverage. Single-machine results alone cannot establish general autonomy.](../../images/ch35/fig-35-02-evidence-map-en.svg)
 
 <a id="fig-35-2"></a>
 
@@ -127,7 +127,7 @@ Record the overlap in information and models across roles. Giving roles differen
 
 A system that asks for help less often may still make worse decisions. Measure progress alongside necessary handoffs. Identify when the system recognizes insufficient evidence, respects responsibility boundaries, and passes enough information to the person who can act.
 
-![Long-horizon autonomy ties goals and obligations to state. Evidence constrains experience updates, and identity, permission, and responsibility apply to action and handoff.](../../images/ch35/fig-35-03-long-horizon-relations-en.svg)
+![Goals and open obligations shape the state used for verified action. Experience updates feed back into state after validation. Changes in authorization and human handoff constrain what the system may do.](../../images/ch35/fig-35-03-long-horizon-relations-en.svg)
 
 <a id="fig-35-3"></a>
 

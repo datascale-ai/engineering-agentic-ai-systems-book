@@ -230,7 +230,7 @@
 
 | Item | Caption |
 | --- | --- |
-| [Fig. 17.1](part4/ch17_reflection_adaptation.md#fig-17-1) | Verifying the repair and checking for regressions. The original task and retained tasks are examined together, with failed candidates recorded. |
+| [Fig. 17.1](part4/ch17_reflection_adaptation.md#fig-17-1) | Verifying the repair and checking for regressions. The original task and regression cases are examined together, with failed candidates recorded |
 | [Table 17.1](part4/ch17_reflection_adaptation.md#tab-17-1) | Datasets for repairing and evaluating candidates |
 | [Table 17.2](part4/ch17_reflection_adaptation.md#tab-17-2) | Uses and costs of feedback |
 | [Table 17.3](part4/ch17_reflection_adaptation.md#tab-17-3) | Example experience update record |

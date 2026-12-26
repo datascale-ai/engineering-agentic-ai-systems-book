@@ -39,8 +39,8 @@ uv run python examples/ch14/export_results.py
 | `representation_experiment.py` | 表示保留与序列化开销测量 |
 | `export_results.py` | 固定容量对照与 CSV 汇总 |
 | `results/representation_report.json` | 主实验逐检查点原始结果 |
-| `results/representation_summary.csv` | 正文表14-03对应数据 |
-| `results/summary_capacity.csv` | 正文表14-04对应数据 |
+| `results/representation_summary.csv` | 正文表14.4对应数据 |
+| `results/summary_capacity.csv` | 正文表14.5对应数据 |
 | `experiment_card.md` | 输入、对照、指标、命令和结果解释范围 |
 | `claim_sources.md` | 主张、公开来源、定位和核验记录 |
 | `references.bib` | 本章参考文献元数据 |

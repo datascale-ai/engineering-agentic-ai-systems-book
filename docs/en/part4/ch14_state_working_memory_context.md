@@ -48,7 +48,7 @@ With only the summary at hand, an investigator has to reread the source conversa
 
 Figure 14.1 places the summary on a note beside the approval state on the application.
 
-![On a work desk, a note omits the approval condition while the application on a clipboard still says pending. Luggage and documents show that this is a travel request.](../../images/ch14/fig-14-01-task-desk-scene-en.svg)
+![An assistant faces a note asking “Approved?” while the clipboard marks the ¥499 travel request as pending and on hold.](../../images/ch14/fig-14-01-task-desk-scene-en.svg)
 
 <a id="fig-14-1"></a>
 
@@ -120,7 +120,7 @@ Passing the entire history leaves a retrieval problem for the model. Lost in the
 
 Figure 14.2 distinguishes the model's information path from the tool's authorization path.
 
-![Task state is selected into working memory and assembled into model context. The execution gate reads current state directly.](../../images/ch14/fig-14-02-state-memory-context-en.svg)
+![Task state supplies selected facts to working memory, which is assembled into model context. Before acting on a proposal, the execution gate rereads current state to check authorization, revision, expiry, and amount.](../../images/ch14/fig-14-02-state-memory-context-en.svg)
 
 <a id="fig-14-2"></a>
 
@@ -265,7 +265,7 @@ A summary about one policy may not need recalculation after an unrelated display
 
 Figure 14.3 shows a fact update that commits while the previous summary is still being computed.
 
-![A trusted event passes validation and a conditional write. A new fact commits while a summary is being generated, so the old summary is rejected.](../../images/ch14/fig-14-03-state-summary-sequence-en.svg)
+![A summary worker reads state v8 and fact revision r4. New facts commit as v9 and r5 before publication, so the state service rejects the summary and asks the worker to reread.](../../images/ch14/fig-14-03-state-summary-sequence-en.svg)
 
 <a id="fig-14-3"></a>
 

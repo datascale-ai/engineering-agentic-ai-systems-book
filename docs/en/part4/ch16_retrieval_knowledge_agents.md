@@ -42,7 +42,7 @@ If the date is missing, ask for it. If the date is known but the retrieved polic
 
 Figure 16.1 shows why time and authorization matter even when all candidate documents concern lodging.
 
-![A lodging query can retrieve an old policy, the current provision, and a restricted addendum. The system checks version, effective date, and access before using any of them as evidence.](../../images/ch16/fig-16-01-evidence-reading-scene-en.svg)
+![The old lodging policy is marked superseded. The current version shows a ¥500 nightly limit under a magnifier, and a lock marks the Department A addendum as restricted.](../../images/ch16/fig-16-01-evidence-reading-scene-en.svg)
 
 <a id="fig-16-1"></a>
 
@@ -224,7 +224,7 @@ The implementation can enforce the same authorization constraints through tenant
 
 Figure 16.2 follows the authorized candidates through retrieval and evidence validation. The same authorization check applies when returning cached evidence.
 
-![The pipeline restricts candidates by principal and business time, ranks them, assembles versioned evidence, and verifies each claim. It rechecks current authorization before returning cached material.](../../images/ch16/fig-16-02-permission-pipeline-en.svg)
+![Identity and business time limit eligible document versions before retrieval and ranking. The pipeline verifies claims against versioned evidence and rechecks scope, snapshot, and revocation on cache hits.](../../images/ch16/fig-16-02-permission-pipeline-en.svg)
 
 <a id="fig-16-2"></a>
 
@@ -376,7 +376,7 @@ Self-RAG studies learning when to retrieve and how to critique generations. Corr
 
 Figure 16.3 compares fixed and on-demand paths. Another retrieval round depends on the evidence gap and the remaining budget.
 
-![The fixed path retrieves and generates. The adaptive path checks for missing evidence and can search again, ask the user, or query the appropriate business service before stopping.](../../images/ch16/fig-16-03-retrieval-loop-en.svg)
+![Fixed retrieval searches once, then verifies the evidence before answering or abstaining. On-demand retrieval answers when the evidence is sufficient. Otherwise, it gathers more evidence within the original access scope and remaining budget. If no feasible path remains to close the gap, it abstains or hands off.](../../images/ch16/fig-16-03-retrieval-loop-en.svg)
 
 <a id="fig-16-3"></a>
 
