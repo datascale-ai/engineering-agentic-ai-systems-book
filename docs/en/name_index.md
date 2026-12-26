@@ -15,6 +15,7 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 | Barroso L A | [27.1](part7/ch27_benchmarking_capacity.md#ref-27-1) |
 | Basiri A | [28.1](part7/ch28_reliability_failure.md#ref-28-1) |
 | Bass L | [4.2](part1/ch04_system_lifecycle_design.md#ref-4-2) |
+| Becker J | [31.6](part8/ch31_software_knowledge_work.md#ref-31-6) |
 | Beijing Academy of Artificial Intelligence | [16.2](part4/ch16_retrieval_knowledge_agents.md#ref-16-2) |
 | Beyer B | [4.3](part1/ch04_system_lifecycle_design.md#ref-4-3), [30.2](part7/ch30_production_governance.md#ref-30-2), [38.6](part9/ch38_regression_fault_injection.md#ref-38-6), [39.5](part9/ch39_deployment_continuous_delivery.md#ref-39-5) |
 | Board of Governors of the Federal Reserve System | [32.6](part8/ch32_education_healthcare_finance.md#ref-32-6) |
@@ -35,6 +36,7 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 | Dean J | [7.9](part2/ch07_model_routing_contracts.md#ref-7-9), [27.2](part7/ch27_benchmarking_capacity.md#ref-27-2) |
 | DeepSeek | [5.8](part2/ch05_prompt_instruction_hierarchies.md#ref-5-8), [6.8](part2/ch06_context_structured_outputs.md#ref-6-8), [8.6](part2/ch08_foundation_model_reasoning.md#ref-8-6), [24.2](part6/ch24_streaming_interrupts.md#ref-24-2) |
 | DeepSeek-AI | [23.5](part6/ch23_sessions_events_state.md#ref-23-5), [24.1](part6/ch24_streaming_interrupts.md#ref-24-1), [38.3](part9/ch38_regression_fault_injection.md#ref-38-3), [39.2](part9/ch39_deployment_continuous_delivery.md#ref-39-2) |
+| Dell’Acqua F | [31.8](part8/ch31_software_knowledge_work.md#ref-31-8) |
 | Dietterich T G | [20.4](part5/ch20_collective_reasoning.md#ref-20-4) |
 | Ding D | [7.5](part2/ch07_model_routing_contracts.md#ref-7-5) |
 | DORA | [4.4](part1/ch04_system_lifecycle_design.md#ref-4-4) |
@@ -44,7 +46,6 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 | Erol K | [9.3](part3/ch09_task_decomposition_planning.md#ref-9-3) |
 | etcd | [19.7](part5/ch19_multi_agent_communication.md#ref-19-7), [19.8](part5/ch19_multi_agent_communication.md#ref-19-8) |
 | European Union | [30.6](part7/ch30_production_governance.md#ref-30-6) |
-| Fabrizio Dell’Acqua | [31.8](part8/ch31_software_knowledge_work.md#ref-31-8) |
 | Farama Foundation | [21.2](part5/ch21_perception_environment.md#ref-21-2) |
 | Featonby M | [12.2](part3/ch12_action_execution.md#ref-12-2), [28.4](part7/ch28_reliability_failure.md#ref-28-4), [37.1](part9/ch37_agent_testing.md#ref-37-1) |
 | Fielding R | [14.5](part4/ch14_state_working_memory_context.md#ref-14-5), [21.5](part5/ch21_perception_environment.md#ref-21-5) |
@@ -55,6 +56,7 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 | Fowler M | [3.4](part1/ch03_agent_architecture.md#ref-3-4), [13.5](part3/ch13_action_traces_recovery.md#ref-13-5), [23.1](part6/ch23_sessions_events_state.md#ref-23-1), [38.7](part9/ch38_regression_fault_injection.md#ref-38-7) |
 | Fox M | [10.1](part3/ch10_iterative_reasoning_revision.md#ref-10-1) |
 | Franklin S | [1.2](part1/ch01_agentic_ai_overview.md#ref-1-2) |
+| Gao T | [31.3](part8/ch31_software_knowledge_work.md#ref-31-3) |
 | Garcia-Molina H | [12.6](part3/ch12_action_execution.md#ref-12-6), [13.9](part3/ch13_action_traces_recovery.md#ref-13-9), [28.5](part7/ch28_reliability_failure.md#ref-28-5) |
 | Git | [36.7](part9/ch36_reference_implementation.md#ref-36-7) |
 | GitHub | [31.9](part8/ch31_software_knowledge_work.md#ref-31-9) |
@@ -79,8 +81,6 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 | Jiang H | [6.10](part2/ch06_context_structured_outputs.md#ref-6-10) |
 | Jiang Z | [8.5](part2/ch08_foundation_model_reasoning.md#ref-8-5) |
 | Jimenez C E | [26.3](part7/ch26_evaluation_methods.md#ref-26-3), [31.1](part8/ch31_software_knowledge_work.md#ref-31-1), [35.2](part8/ch35_open_problems.md#ref-35-2) |
-| Joel Becker | [31.6](part8/ch31_software_knowledge_work.md#ref-31-6) |
-| John Yang | [31.2](part8/ch31_software_knowledge_work.md#ref-31-2) |
 | Jones C | [30.1](part7/ch30_production_governance.md#ref-30-1) |
 | JSON Schema | [3.6](part1/ch03_agent_architecture.md#ref-3-6), [14.8](part4/ch14_state_working_memory_context.md#ref-14-8), [23.7](part6/ch23_sessions_events_state.md#ref-23-7), [25.8](part6/ch25_multimodal_realtime.md#ref-25-8) |
 | Kadavath S | [8.1](part2/ch08_foundation_model_reasoning.md#ref-8-1) |
@@ -111,7 +111,8 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 | Maharana A | [15.4](part4/ch15_long_term_memory.md#ref-15-4), [35.8](part8/ch35_open_problems.md#ref-35-8) |
 | Malone T W | [18.4](part5/ch18_multi_agent_roles.md#ref-18-4) |
 | Menasce D A | [27.9](part7/ch27_benchmarking_capacity.md#ref-27-9) |
-| Microsoft | [18.9](part5/ch18_multi_agent_roles.md#ref-18-9), [23.8](part6/ch23_sessions_events_state.md#ref-23-8) |
+| Microsoft | [11.7](part3/ch11_tool_discovery_calling.md#ref-11-7), [18.9](part5/ch18_multi_agent_roles.md#ref-18-9), [23.8](part6/ch23_sessions_events_state.md#ref-23-8) |
+| Min S | [31.4](part8/ch31_software_knowledge_work.md#ref-31-4) |
 | Mitchell M | [30.10](part7/ch30_production_governance.md#ref-30-10) |
 | MITRE | [29.2](part7/ch29_security_safety_alignment.md#ref-29-2) |
 | Model Context Protocol contributors | [11.4](part3/ch11_tool_discovery_calling.md#ref-11-4), [11.5](part3/ch11_tool_discovery_calling.md#ref-11-5), [11.6](part3/ch11_tool_discovery_calling.md#ref-11-6) |
@@ -125,7 +126,7 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 | Noy S | [31.7](part8/ch31_software_knowledge_work.md#ref-31-7) |
 | Ong I | [7.2](part2/ch07_model_routing_contracts.md#ref-7-2) |
 | Open X-Embodiment Collaboration | [35.6](part8/ch35_open_problems.md#ref-35-6) |
-| OpenAI | [5.4](part2/ch05_prompt_instruction_hierarchies.md#ref-5-4), [5.5](part2/ch05_prompt_instruction_hierarchies.md#ref-5-5), [6.3](part2/ch06_context_structured_outputs.md#ref-6-3), [11.7](part3/ch11_tool_discovery_calling.md#ref-11-7), [38.2](part9/ch38_regression_fault_injection.md#ref-38-2), [39.1](part9/ch39_deployment_continuous_delivery.md#ref-39-1) |
+| OpenAI | [5.4](part2/ch05_prompt_instruction_hierarchies.md#ref-5-4), [5.5](part2/ch05_prompt_instruction_hierarchies.md#ref-5-5), [6.3](part2/ch06_context_structured_outputs.md#ref-6-3), [38.2](part9/ch38_regression_fault_injection.md#ref-38-2), [39.1](part9/ch39_deployment_continuous_delivery.md#ref-39-1) |
 | OpenTelemetry | [27.7](part7/ch27_benchmarking_capacity.md#ref-27-7), [30.5](part7/ch30_production_governance.md#ref-30-5), [38.4](part9/ch38_regression_fault_injection.md#ref-38-4), [39.8](part9/ch39_deployment_continuous_delivery.md#ref-39-8) |
 | OpenTelemetry Authors | [13.4](part3/ch13_action_traces_recovery.md#ref-13-4) |
 | Oviatt S | [25.6](part6/ch25_multimodal_realtime.md#ref-25-6) |
@@ -160,8 +161,7 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 | Schulzrinne H | [25.4](part6/ch25_multimodal_realtime.md#ref-25-4) |
 | Sclar M | [5.10](part2/ch05_prompt_instruction_hierarchies.md#ref-5-10) |
 | Sculley D | [4.10](part1/ch04_system_lifecycle_design.md#ref-4-10), [7.8](part2/ch07_model_routing_contracts.md#ref-7-8), [30.9](part7/ch30_production_governance.md#ref-30-9) |
-| Securities and Exchange Commission | [32.7](part8/ch32_education_healthcare_finance.md#ref-32-7) |
-| Sewon Min | [31.4](part8/ch31_software_knowledge_work.md#ref-31-4) |
+| Shao Y | [31.5](part8/ch31_software_knowledge_work.md#ref-31-5) |
 | Sharma M | [20.8](part5/ch20_collective_reasoning.md#ref-20-8) |
 | Shinn N | [10.4](part3/ch10_iterative_reasoning_revision.md#ref-10-4), [17.2](part4/ch17_reflection_adaptation.md#ref-17-2) |
 | Shnitzer T | [7.6](part2/ch07_model_routing_contracts.md#ref-7-6) |
@@ -176,9 +176,9 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 | Stripe | [12.4](part3/ch12_action_execution.md#ref-12-4), [12.5](part3/ch12_action_execution.md#ref-12-5) |
 | Sumers T R | [14.2](part4/ch14_state_working_memory_context.md#ref-14-2), [15.6](part4/ch15_long_term_memory.md#ref-15-6) |
 | Temporal Technologies | [23.2](part6/ch23_sessions_events_state.md#ref-23-2) |
-| Tianyu Gao | [31.3](part8/ch31_software_knowledge_work.md#ref-31-3) |
 | Tobin J | [21.9](part5/ch21_perception_environment.md#ref-21-9) |
 | Turpin M | [8.9](part2/ch08_foundation_model_reasoning.md#ref-8-9) |
+| U.S. Securities and Exchange Commission | [32.7](part8/ch32_education_healthcare_finance.md#ref-32-7) |
 | Ulrich M | [7.3](part2/ch07_model_routing_contracts.md#ref-7-3), [28.2](part7/ch28_reliability_failure.md#ref-28-2) |
 | UNESCO | [32.8](part8/ch32_education_healthcare_finance.md#ref-32-8) |
 | Valmeekam K | [9.5](part3/ch09_task_decomposition_planning.md#ref-9-5) |
@@ -198,9 +198,9 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 | Wu Q | [18.5](part5/ch18_multi_agent_roles.md#ref-18-5) |
 | Xie T | [21.4](part5/ch21_perception_environment.md#ref-21-4), [35.3](part8/ch35_open_problems.md#ref-35-3) |
 | Yan S-Q | [16.10](part4/ch16_retrieval_knowledge_agents.md#ref-16-10) |
+| Yang J | [31.2](part8/ch31_software_knowledge_work.md#ref-31-2) |
 | Yao S | [1.7](part1/ch01_agentic_ai_overview.md#ref-1-7), [2.7](part1/ch02_from_llms_to_agents.md#ref-2-7), [3.11](part1/ch03_agent_architecture.md#ref-3-11), [8.3](part2/ch08_foundation_model_reasoning.md#ref-8-3), [8.4](part2/ch08_foundation_model_reasoning.md#ref-8-4), [9.8](part3/ch09_task_decomposition_planning.md#ref-9-8), [10.3](part3/ch10_iterative_reasoning_revision.md#ref-10-3), [11.2](part3/ch11_tool_discovery_calling.md#ref-11-2), [13.7](part3/ch13_action_traces_recovery.md#ref-13-7) |
 | Yao Y | [2.8](part1/ch02_from_llms_to_agents.md#ref-2-8) |
-| Yijia Shao | [31.5](part8/ch31_software_knowledge_work.md#ref-31-5) |
 | Zheng L | [20.7](part5/ch20_collective_reasoning.md#ref-20-7), [26.10](part7/ch26_evaluation_methods.md#ref-26-10) |
 | Zhong W | [15.3](part4/ch15_long_term_memory.md#ref-15-3) |
 | Zhou S | [13.6](part3/ch13_action_traces_recovery.md#ref-13-6), [21.3](part5/ch21_perception_environment.md#ref-21-3), [26.11](part7/ch26_evaluation_methods.md#ref-26-11), [35.7](part8/ch35_open_problems.md#ref-35-7) |

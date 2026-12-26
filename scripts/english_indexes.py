@@ -17,8 +17,14 @@ def lead_author(entry):
         return "Jimenez C E"
     match = re.match(r"^([\w’'-]+), ((?:[A-Z]\. *)+)", text)
     if match:
-        return match[1] + " " + match[2].replace(".", "").strip()
-    return re.split(r", | \(|\. | & | \*| \[", text, 1)[0].strip(" .*")
+        return match[1] + " " + " ".join(re.findall(r"[A-Z]", match[2]))
+    # A period inside a dotted abbreviation such as U.S. does not end the name.
+    name = re.split(r", | \(|(?<!\b[A-Z]\.[A-Z])\. | & | \*| \[", text, 1)[0].strip(" .*")
+    name = re.sub(r" et al$", "", name)
+    compact = re.fullmatch(r"([\w’'-]+) ([A-Z]{2,3})", name)
+    if compact:
+        return compact[1] + " " + " ".join(compact[2])
+    return name
 
 
 def generate():

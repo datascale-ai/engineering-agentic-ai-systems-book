@@ -172,99 +172,99 @@ Numbers follow each chapter’s bibliography. Select a number to return to the e
 
 ## [Chapter 9: Task Decomposition and Planning](part3/ch09_task_decomposition_planning.md)
 
-[[1](part3/ch09_task_decomposition_planning.md#ref-9-1)] Fikes, R. E., & Nilsson, N. J. (1971). STRIPS: A New Approach to the Application of Theorem Proving to Problem Solving. *IJCAI*, 608–619.
+[[1](part3/ch09_task_decomposition_planning.md#ref-9-1)] Fikes RE, Nilsson NJ (1971) STRIPS: A new approach to the application of theorem proving to problem solving. In: *Proceedings of IJCAI*, pp 608–619.
 
-[[2](part3/ch09_task_decomposition_planning.md#ref-9-2)] Penberthy, J. S., & Weld, D. S. (1992). UCPOP: A Sound, Complete, Partial Order Planner for ADL. *KR*, 103–114.
+[[2](part3/ch09_task_decomposition_planning.md#ref-9-2)] Penberthy JS, Weld DS (1992) UCPOP: A sound, complete, partial order planner for ADL. In: *Proceedings of KR*, pp 103–114.
 
-[[3](part3/ch09_task_decomposition_planning.md#ref-9-3)] Erol, K., Hendler, J., & Nau, D. S. (1994). HTN Planning: Complexity and Expressivity. *AAAI*, 1123–1128.
+[[3](part3/ch09_task_decomposition_planning.md#ref-9-3)] Erol K, Hendler J, Nau DS (1994) HTN planning: Complexity and expressivity. In: *Proceedings of AAAI*, pp 1123–1128.
 
-[[4](part3/ch09_task_decomposition_planning.md#ref-9-4)] Howey, R., Long, D., & Fox, M. (2004). VAL: Automatic Plan Validation, Continuous Effects and Mixed Initiative Planning Using PDDL. *ICTAI*, 294–301. DOI: 10.1109/ICTAI.2004.120.
+[[4](part3/ch09_task_decomposition_planning.md#ref-9-4)] Howey R, Long D, Fox M (2004) VAL: Automatic plan validation, continuous effects and mixed initiative planning using PDDL. In: *Proceedings of ICTAI*, pp 294–301. <https://doi.org/10.1109/ICTAI.2004.120>
 
-[[5](part3/ch09_task_decomposition_planning.md#ref-9-5)] Valmeekam, K., Marquez, M., Sreedharan, S., & Kambhampati, S. (2023). On the Planning Abilities of Large Language Models: A Critical Investigation. *NeurIPS*, 36. DOI: 10.52202/075280-3320.
+[[5](part3/ch09_task_decomposition_planning.md#ref-9-5)] Valmeekam K, Marquez M, Sreedharan S, Kambhampati S (2023) On the planning abilities of large language models: A critical investigation. *Advances in Neural Information Processing Systems (NeurIPS)* 36. <https://doi.org/10.52202/075280-3320>
 
-[[6](part3/ch09_task_decomposition_planning.md#ref-9-6)] Kambhampati, S., et al. (2024). Position: LLMs Can't Plan, But Can Help Planning in LLM-Modulo Frameworks. arXiv:2402.01817v3, 2024-06-12.
+[[6](part3/ch09_task_decomposition_planning.md#ref-9-6)] Kambhampati S et al (2024) Position: LLMs can't plan, but can help planning in LLM-Modulo frameworks. arXiv:2402.01817v3, 2024-06-12.
 
-[[7](part3/ch09_task_decomposition_planning.md#ref-9-7)] Ahn, M., et al. (2022). Do As I Can, Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691v2, 2022-08-16.
+[[7](part3/ch09_task_decomposition_planning.md#ref-9-7)] Ahn M et al (2022) Do as I can, not as I say: Grounding language in robotic affordances. arXiv:2204.01691v2, 2022-08-16.
 
-[[8](part3/ch09_task_decomposition_planning.md#ref-9-8)] Yao, S., et al. (2023). ReAct: Synergizing Reasoning and Acting in Language Models. arXiv:2210.03629v3, 2023-03-10, ICLR 2023.
+[[8](part3/ch09_task_decomposition_planning.md#ref-9-8)] Yao S et al (2023) ReAct: Synergizing reasoning and acting in language models. *ICLR 2023*. arXiv:2210.03629v3, 2023-03-10.
 
-[[9](part3/ch09_task_decomposition_planning.md#ref-9-9)] Wright, A., Andrews, H., & Hutton, B. (2022). JSON Schema Validation: A Vocabulary for Structural Validation of JSON. Draft 2020-12 validation, draft-bhutton-json-schema-validation-01, 2022-06-16. Work in progress, not an RFC.
+[[9](part3/ch09_task_decomposition_planning.md#ref-9-9)] Wright A, Andrews H, Hutton B (2022) JSON Schema Validation: A vocabulary for structural validation of JSON. Draft 2020-12 validation, draft-bhutton-json-schema-validation-01, 2022-06-16 (work in progress, not an RFC).
 
 ## [Chapter 10: Iterative Reasoning and Plan Revision](part3/ch10_iterative_reasoning_revision.md)
 
-[[1](part3/ch10_iterative_reasoning_revision.md#ref-10-1)] Fox, M., Gerevini, A., Long, D., & Serina, I. (2006). **Plan Stability: Replanning versus Plan Repair**. ICAPS, 193–202.
+[[1](part3/ch10_iterative_reasoning_revision.md#ref-10-1)] Fox M, Gerevini A, Long D, Serina I (2006) Plan Stability: Replanning versus Plan Repair. In: Proceedings of the Sixteenth International Conference on Automated Planning and Scheduling (ICAPS), pp 193–202. <https://strathprints.strath.ac.uk/2776/1/strathprints002776.pdf>.
 
-[[2](part3/ch10_iterative_reasoning_revision.md#ref-10-2)] Rawlings, J. B., Mayne, D. Q., & Diehl, M. M. (2017). **Model Predictive Control: Theory, Computation, and Design**, 2nd ed., first printing; electronic download 2018. Nob Hill Publishing. ISBN 978-0-9759377-3-0.
+[[2](part3/ch10_iterative_reasoning_revision.md#ref-10-2)] Rawlings J B, Mayne D Q, Diehl M M (2017) Model Predictive Control: Theory, Computation, and Design, 2nd edn, first printing (electronic download 2018). Nob Hill Publishing. ISBN 978-0-9759377-3-0. <https://sites.chemengr.ucsb.edu/~jbraw/mpc/MPC-book-2nd-edition-1st-printing.pdf>.
 
-[[3](part3/ch10_iterative_reasoning_revision.md#ref-10-3)] Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., & Cao, Y. (2023). **ReAct: Synergizing Reasoning and Acting in Language Models**. ICLR 2023. arXiv:2210.03629v3 (first draft 2022). DOI: 10.48550/arXiv.2210.03629.
+[[3](part3/ch10_iterative_reasoning_revision.md#ref-10-3)] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. In: International Conference on Learning Representations (ICLR 2023). arXiv:2210.03629v3 (first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>.
 
-[[4](part3/ch10_iterative_reasoning_revision.md#ref-10-4)] Shinn, N., Cassano, F., Berman, E., Gopinath, A., Narasimhan, K., & Yao, S. (2023). **Reflexion: Language Agents with Verbal Reinforcement Learning**. arXiv:2303.11366v4. DOI: 10.48550/arXiv.2303.11366.
+[[4](part3/ch10_iterative_reasoning_revision.md#ref-10-4)] Shinn N, Cassano F, Berman E, Gopinath A, Narasimhan K, Yao S (2023) Reflexion: Language Agents with Verbal Reinforcement Learning. arXiv:2303.11366v4. <https://doi.org/10.48550/arXiv.2303.11366>.
 
-[[5](part3/ch10_iterative_reasoning_revision.md#ref-10-5)] Huang, W., Xia, F., Xiao, T., et al. (2022). **Inner Monologue: Embodied Reasoning through Planning with Language Models**. arXiv:2207.05608v1. DOI: 10.48550/arXiv.2207.05608.
+[[5](part3/ch10_iterative_reasoning_revision.md#ref-10-5)] Huang W, Xia F, Xiao T, et al. (2022) Inner Monologue: Embodied Reasoning through Planning with Language Models. arXiv:2207.05608v1. <https://doi.org/10.48550/arXiv.2207.05608>.
 
-[[6](part3/ch10_iterative_reasoning_revision.md#ref-10-6)] Ahn, M., Brohan, A., Brown, N., et al. (2022). **Do As I Can, Not As I Say: Grounding Language in Robotic Affordances**. arXiv:2204.01691v2. DOI: 10.48550/arXiv.2204.01691.
+[[6](part3/ch10_iterative_reasoning_revision.md#ref-10-6)] Ahn M, Brohan A, Brown N, et al. (2022) Do As I Can, Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691v2. <https://doi.org/10.48550/arXiv.2204.01691>.
 
-[[7](part3/ch10_iterative_reasoning_revision.md#ref-10-7)] Liu, B., Jiang, Y., Zhang, X., Liu, Q., Zhang, S., Biswas, J., & Stone, P. (2023). **LLM+P: Empowering Large Language Models with Optimal Planning Proficiency**. arXiv:2304.11477v3. DOI: 10.48550/arXiv.2304.11477.
+[[7](part3/ch10_iterative_reasoning_revision.md#ref-10-7)] Liu B, Jiang Y, Zhang X, Liu Q, Zhang S, Biswas J, Stone P (2023) LLM+P: Empowering Large Language Models with Optimal Planning Proficiency. arXiv:2304.11477v3. <https://doi.org/10.48550/arXiv.2304.11477>.
 
-[[8](part3/ch10_iterative_reasoning_revision.md#ref-10-8)] Singh, I., Blukis, V., Mousavian, A., Goyal, A., Xu, D., Tremblay, J., Fox, D., Thomason, J., & Garg, A. (2022). **ProgPrompt: Generating Situated Robot Task Plans using Large Language Models**. arXiv:2209.11302v1. DOI: 10.48550/arXiv.2209.11302.
+[[8](part3/ch10_iterative_reasoning_revision.md#ref-10-8)] Singh I, Blukis V, Mousavian A, Goyal A, Xu D, Tremblay J, Fox D, Thomason J, Garg A (2022) ProgPrompt: Generating Situated Robot Task Plans using Large Language Models. arXiv:2209.11302v1. <https://doi.org/10.48550/arXiv.2209.11302>.
 
-[[9](part3/ch10_iterative_reasoning_revision.md#ref-10-9)] Wang, L., Xu, W., Lan, Y., Hu, Z., Lan, Y., Lee, R. K.-W., & Lim, E.-P. (2023). **Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models**. arXiv:2305.04091v3. DOI: 10.48550/arXiv.2305.04091.
+[[9](part3/ch10_iterative_reasoning_revision.md#ref-10-9)] Wang L, Xu W, Lan Y, Hu Z, Lan Y, Lee R K-W, Lim E-P (2023) Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models. arXiv:2305.04091v3. <https://doi.org/10.48550/arXiv.2305.04091>.
 
 ## [Chapter 11: Tool Discovery, Selection, and Calling](part3/ch11_tool_discovery_calling.md)
 
-[[1](part3/ch11_tool_discovery_calling.md#ref-11-1)] Schick, T., Dwivedi-Yu, J., Dessì, R., et al. (2023). *Toolformer: Language Models Can Teach Themselves to Use Tools*. arXiv:2302.04761v1. DOI: 10.48550/arXiv.2302.04761.
+[[1](part3/ch11_tool_discovery_calling.md#ref-11-1)] Schick, T., Dwivedi-Yu, J., Dessì, R., et al. (2023) Toolformer: Language models can teach themselves to use tools. arXiv:2302.04761v1. <https://doi.org/10.48550/arXiv.2302.04761>
 
-[[2](part3/ch11_tool_discovery_calling.md#ref-11-2)] Yao, S., Zhao, J., Yu, D., et al. (2023). *ReAct: Synergizing Reasoning and Acting in Language Models*. ICLR2023 camera-ready, arXiv:2210.03629v3, first draft 2022. DOI: 10.48550/arXiv.2210.03629.
+[[2](part3/ch11_tool_discovery_calling.md#ref-11-2)] Yao, S., Zhao, J., Yu, D., et al. (2023) ReAct: Synergizing reasoning and acting in language models. In: *International Conference on Learning Representations (ICLR 2023)* (camera-ready; arXiv:2210.03629v3, first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>
 
-[[3](part3/ch11_tool_discovery_calling.md#ref-11-3)] Qin, Y., Liang, S., Ye, Y., et al. (2023). *ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs*. arXiv:2307.16789v2. DOI: 10.48550/arXiv.2307.16789.
+[[3](part3/ch11_tool_discovery_calling.md#ref-11-3)] Qin, Y., Liang, S., Ye, Y., et al. (2023) ToolLLM: Facilitating large language models to master 16000+ real-world APIs. arXiv:2307.16789v2. <https://doi.org/10.48550/arXiv.2307.16789>
 
-[[4](part3/ch11_tool_discovery_calling.md#ref-11-4)] Model Context Protocol contributors. (2025). *Tools*, specification 2025-06-18.
+[[4](part3/ch11_tool_discovery_calling.md#ref-11-4)] Model Context Protocol contributors (2025) *Tools*, specification 2025-06-18. <https://modelcontextprotocol.io/specification/2025-06-18/server/tools> (accessed 2 November 2026)
 
-[[5](part3/ch11_tool_discovery_calling.md#ref-11-5)] Model Context Protocol contributors. (2025). *Lifecycle*, specification 2025-06-18.
+[[5](part3/ch11_tool_discovery_calling.md#ref-11-5)] Model Context Protocol contributors (2025) *Lifecycle*, specification 2025-06-18. <https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle> (accessed 2 November 2026)
 
-[[6](part3/ch11_tool_discovery_calling.md#ref-11-6)] Model Context Protocol contributors. (2025). *Authorization*, specification 2025-06-18.
+[[6](part3/ch11_tool_discovery_calling.md#ref-11-6)] Model Context Protocol contributors (2025) *Authorization*, specification 2025-06-18. <https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization> (accessed 2 November 2026)
 
-[[7](part3/ch11_tool_discovery_calling.md#ref-11-7)] OpenAI. *Function calling*. Accessed 2026-11-02.
+[[7](part3/ch11_tool_discovery_calling.md#ref-11-7)] Microsoft (n.d.) *Structured outputs*. Azure OpenAI documentation, JSON Schema support and limitations. <https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/structured-outputs> (accessed 2 November 2026)
 
-[[8](part3/ch11_tool_discovery_calling.md#ref-11-8)] Wright, A., Andrews, H., & Hutton, B. (2022). *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. draft-bhutton-json-schema-validation-01, 2022-06-16, draft in the 2020-12 family.
+[[8](part3/ch11_tool_discovery_calling.md#ref-11-8)] Wright, A., Andrews, H., Hutton, B. (2022) *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. draft-bhutton-json-schema-validation-01, 16 June 2022 (draft in the 2020-12 family). <https://json-schema.org/draft/2020-12/json-schema-validation> (accessed 2 November 2026)
 
-[[9](part3/ch11_tool_discovery_calling.md#ref-11-9)] Lodderstedt, T., Bradley, J., Labunets, A., & Fett, D. (2025). *Best Current Practice for OAuth 2.0 Security*, RFC9700/BCP240. DOI: 10.17487/RFC9700.
+[[9](part3/ch11_tool_discovery_calling.md#ref-11-9)] Lodderstedt, T., Bradley, J., Labunets, A., Fett, D. (2025) *Best Current Practice for OAuth 2.0 Security*, RFC 9700 / BCP 240. <https://doi.org/10.17487/RFC9700>
 
 ## [Chapter 12: Action Execution and External Operations](part3/ch12_action_execution.md)
 
-[[1](part3/ch12_action_execution.md#ref-12-1)] Fielding R T, Nottingham M, Reschke J. **HTTP Semantics**. RFC 9110, 2022. DOI: 10.17487/RFC9110. See §9.2.1–2, §10.2.3, and §15.3.3.
+[[1](part3/ch12_action_execution.md#ref-12-1)] Fielding R T, Nottingham M, Reschke J. *HTTP Semantics*. RFC 9110, 2022. DOI: 10.17487/RFC9110. See §9.2.1–2, §10.2.3, §13.1.1, and §15.3.2–3.
 
-[[2](part3/ch12_action_execution.md#ref-12-2)] Featonby M. **Making retries safe with idempotent APIs**. Amazon Builders’ Library. See caller request identity, ACID, semantic equivalence, late arrivals, and differing intents.
+[[2](part3/ch12_action_execution.md#ref-12-2)] Featonby M. *Making retries safe with idempotent APIs*. Amazon Builders’ Library. See caller request identity, ACID, semantic equivalence, late arrivals, and differing intents.
 
-[[3](part3/ch12_action_execution.md#ref-12-3)] Brooker M. **Timeouts, retries, and backoff with jitter**. AWS. The official redirect page gives 2019-12-05. See multilayer retries, local budgets, and jitter in the official documentation.
+[[3](part3/ch12_action_execution.md#ref-12-3)] Brooker M. *Timeouts, retries, and backoff with jitter*. AWS. The official redirect page gives 2019-12-05. See multilayer retries, local budgets, and jitter in the official documentation.
 
-[[4](part3/ch12_action_execution.md#ref-12-4)] Stripe. **Idempotent requests**. API Reference, continuously updated. See the official API v1 discussion of caching, parameter comparison, retention, and when execution begins.
+[[4](part3/ch12_action_execution.md#ref-12-4)] Stripe. *Idempotent requests*. API Reference, continuously updated. See the official API v1 discussion of caching, parameter comparison, retention, and when execution begins.
 
-[[5](part3/ch12_action_execution.md#ref-12-5)] Stripe. **Advanced error handling**. Continuously updated official English documentation. See Network errors, Server errors, Idempotency, and Stripe-Should-Retry.
+[[5](part3/ch12_action_execution.md#ref-12-5)] Stripe. *Advanced error handling*. Continuously updated official English documentation. See Network errors, Server errors, Idempotency, and Stripe-Should-Retry.
 
-[[6](part3/ch12_action_execution.md#ref-12-6)] Garcia-Molina H, Salem K. **Sagas**. Proceedings of ACM SIGMOD, 1987:249–259. DOI: 10.1145/38713.38742. See compensation and intermediate visibility on printed page 250 and Other Errors on pages 254–255. Sources include the DOI and a publicly available university scan.
+[[6](part3/ch12_action_execution.md#ref-12-6)] Garcia-Molina H, Salem K. *Sagas*. Proceedings of ACM SIGMOD, 1987:249–259. DOI: 10.1145/38713.38742. See compensation and intermediate visibility on printed page 250 and Other Errors on pages 254–255. Sources include the DOI and a publicly available university scan.
 
-[[7](part3/ch12_action_execution.md#ref-12-7)] PostgreSQL Global Development Group. **PostgreSQL 18 Documentation: 13.2. Transaction Isolation**. See isolation levels and transaction retries after serialization failures in the official documentation.
+[[7](part3/ch12_action_execution.md#ref-12-7)] PostgreSQL Global Development Group. *PostgreSQL 18 Documentation: 13.2. Transaction Isolation*. See isolation levels and transaction retries after serialization failures in the official documentation.
 
-[[8](part3/ch12_action_execution.md#ref-12-8)] SQLite. **Atomic Commit In SQLite**. Continuously updated official documentation. See §1, §2, §3, and §9. The explanation here concerns rollback mode and cannot be read as WAL implementation details.
+[[8](part3/ch12_action_execution.md#ref-12-8)] SQLite. *Atomic Commit In SQLite*. Continuously updated official documentation. See §1, §2, §3, and §9. The explanation here concerns rollback mode and cannot be read as WAL implementation details.
 
-[[9](part3/ch12_action_execution.md#ref-12-9)] Python Software Foundation. **subprocess — Subprocess management**. Official Python 3.11 documentation. The retrieved page displayed 3.11.18. See the run timeout and Security Considerations.
+[[9](part3/ch12_action_execution.md#ref-12-9)] Python Software Foundation. *subprocess — Subprocess management*. Official Python 3.11 documentation. The retrieved page displayed 3.11.18. See the run timeout and Security Considerations.
 
-[[10](part3/ch12_action_execution.md#ref-12-10)] SQLite. **Transaction**. See read and write transactions and IMMEDIATE in §2.1–2.2 and error handling within transactions in §3 of the official documentation.
+[[10](part3/ch12_action_execution.md#ref-12-10)] SQLite. *Transaction*. See read and write transactions and IMMEDIATE in §2.1–2.2 and error handling within transactions in §3 of the official documentation.
 
-[[11](part3/ch12_action_execution.md#ref-12-11)] Python Software Foundation. **sqlite3 — DB-API 2.0 interface for SQLite databases**. Official Python 3.11 documentation. See Connection.backup, the connection context manager, and transaction control.
+[[11](part3/ch12_action_execution.md#ref-12-11)] Python Software Foundation. *sqlite3 — DB-API 2.0 interface for SQLite databases*. Official Python 3.11 documentation. See Connection.backup, the connection context manager, and transaction control.
 
 ## [Chapter 13: Action Traces, Verification, and Recovery](part3/ch13_action_traces_recovery.md)
 
 [[1](part3/ch13_action_traces_recovery.md#ref-13-1)] Fielding, R. T., Nottingham, M., Reschke, J. (eds.). 2022. HTTP Semantics, RFC 9110. DOI: 10.17487/RFC9110. See §§9.2.2, 15.3.1, 15.3.3.
 
-[[2](part3/ch13_action_traces_recovery.md#ref-13-2)] Moreau, L., Missier, P. (eds.). 2013. PROV-DM: The PROV Data Model. W3C Recommendation, 30 April 2013. See §§5.1–5.3.
+[[2](part3/ch13_action_traces_recovery.md#ref-13-2)] Moreau, L., Missier, P. (eds.). 2013. PROV-DM: The PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-dm-20130430/>. See §§5.1–5.3.
 
-[[3](part3/ch13_action_traces_recovery.md#ref-13-3)] Cheney, J., Missier, P., Moreau, L. (eds.), De Nies, T. (author). 2013. Constraints of the PROV Data Model. W3C Recommendation, 30 April 2013. See §§2, 6–7.
+[[3](part3/ch13_action_traces_recovery.md#ref-13-3)] Cheney, J., Missier, P., Moreau, L. (eds.), De Nies, T. (author). 2013. Constraints of the PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-constraints-20130430/>. See §§2, 6–7.
 
-[[4](part3/ch13_action_traces_recovery.md#ref-13-4)] OpenTelemetry Authors. Traces. Official documentation, accessed 2026-11-02. See Span Context, Span Links, and Span Status.
+[[4](part3/ch13_action_traces_recovery.md#ref-13-4)] OpenTelemetry Authors. Traces. Official documentation, accessed 2026-11-02. <https://opentelemetry.io/docs/concepts/signals/traces/>. See Span Context, Span Links, and Span Status.
 
-[[5](part3/ch13_action_traces_recovery.md#ref-13-5)] Fowler, M. 2005. Event Sourcing. 12 December 2005, marked as a draft by the author. See External Updates and External Queries.
+[[5](part3/ch13_action_traces_recovery.md#ref-13-5)] Fowler, M. 2005. Event Sourcing. 12 December 2005, marked as a draft by the author. <https://martinfowler.com/eaaDev/EventSourcing.html>. See External Updates and External Queries.
 
 [[6](part3/ch13_action_traces_recovery.md#ref-13-6)] Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., Neubig, G. 2024. WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024, arXiv:2307.13854v4 (first version 2023). See §3.2.
 
@@ -610,41 +610,41 @@ Numbers follow each chapter’s bibliography. Select a number to return to the e
 
 ## [Chapter 31: Agentic AI for Software Engineering and Knowledge Work](part8/ch31_software_knowledge_work.md)
 
-[[1](part8/ch31_software_knowledge_work.md#ref-31-1)] Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, Karthik Narasimhan. 2024. SWE-bench: Can Language Models Resolve Real-World GitHub Issues?. ICLR 2024. arXiv:2310.06770. The original conference version, §2.2 and §7.
+[[1](part8/ch31_software_knowledge_work.md#ref-31-1)] Jimenez CE, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can language models resolve real-world GitHub issues? In: *Proceedings of the International Conference on Learning Representations (ICLR 2024)*. arXiv:2310.06770. Original conference version, §2.2 and §7.
 
-[[2](part8/ch31_software_knowledge_work.md#ref-31-2)] John Yang, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan, Ofir Press. 2024. SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering. NeurIPS 37. DOI:10.52202/079017-1601; arXiv:2405.15793. Methods in §2–3.
+[[2](part8/ch31_software_knowledge_work.md#ref-31-2)] Yang J, Jimenez CE, Wettig A, Lieret K, Yao S, Narasimhan K, Press O (2024) SWE-agent: Agent-computer interfaces enable automated software engineering. *Advances in Neural Information Processing Systems (NeurIPS)* 37. <https://doi.org/10.52202/079017-1601>; arXiv:2405.15793. Methods in §2–3.
 
-[[3](part8/ch31_software_knowledge_work.md#ref-31-3)] Tianyu Gao, Howard Yen, Jiatong Yu, Danqi Chen. 2023. Enabling Large Language Models to Generate Text with Citations. EMNLP, 6465—6488. DOI:10.18653/v1/2023.emnlp-main.398. Citation metrics in §3.3 and Limitations.
+[[3](part8/ch31_software_knowledge_work.md#ref-31-3)] Gao T, Yen H, Yu J, Chen D (2023) Enabling large language models to generate text with citations. In: *Proceedings of EMNLP*, pp 6465–6488. <https://doi.org/10.18653/v1/2023.emnlp-main.398>. Citation metrics in §3.3 and Limitations.
 
-[[4](part8/ch31_software_knowledge_work.md#ref-31-4)] Sewon Min, Kalpesh Krishna, Xinxi Lyu, Mike Lewis, Wen-tau Yih, Pang Wei Koh, Mohit Iyyer, Luke Zettlemoyer, Hannaneh Hajishirzi. 2023. FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation. EMNLP, 12076—12100. DOI:10.18653/v1/2023.emnlp-main.741. Definition in §3.1. Limitations spans PDF pp. 9–10.
+[[4](part8/ch31_software_knowledge_work.md#ref-31-4)] Min S, Krishna K, Lyu X, Lewis M, Yih W, Koh PW, Iyyer M, Zettlemoyer L, Hajishirzi H (2023) FActScore: Fine-grained atomic evaluation of factual precision in long form text generation. In: *Proceedings of EMNLP*, pp 12076–12100. <https://doi.org/10.18653/v1/2023.emnlp-main.741>. Definition in §3.1; Limitations spans PDF pp. 9–10.
 
-[[5](part8/ch31_software_knowledge_work.md#ref-31-5)] Yijia Shao, Yucheng Jiang, Theodore A. Kanell, Peter Xu, Omar Khattab, Monica S. Lam. 2024. Assisting in Writing Wikipedia-like Articles From Scratch with Large Language Models. NAACL-HLT, 6252—6278. DOI:10.18653/v1/2024.naacl-long.347. Methods in §3. Human evaluation and failure analysis in §5–6.
+[[5](part8/ch31_software_knowledge_work.md#ref-31-5)] Shao Y, Jiang Y, Kanell TA, Xu P, Khattab O, Lam MS (2024) Assisting in writing Wikipedia-like articles from scratch with large language models. In: *Proceedings of NAACL-HLT*, pp 6252–6278. <https://doi.org/10.18653/v1/2024.naacl-long.347>. Methods in §3; human evaluation and failure analysis in §5–6.
 
-[[6](part8/ch31_software_knowledge_work.md#ref-31-6)] Joel Becker, Nate Rush, Beth Barnes, David Rein. 2025. Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity. METR research report, 50-page PDF snapshot from the official website. Related arXiv:2507.09089. The 51-page arXiv v2 has different pagination. Methods in §2, results in §3, discussion in §4.
+[[6](part8/ch31_software_knowledge_work.md#ref-31-6)] Becker J, Rush N, Barnes B, Rein D (2025) Measuring the impact of early-2025 AI on experienced open-source developer productivity. METR research report, 50-page PDF snapshot from the official website. Related arXiv:2507.09089 (the 51-page arXiv v2 has different pagination). Methods in §2, results in §3, discussion in §4.
 
-[[7](part8/ch31_software_knowledge_work.md#ref-31-7)] Noy, S., & Zhang, W. (2023). *Experimental evidence on the productivity effects of generative artificial intelligence*. Science, 381(6654), 187–192. [DOI: 10.1126/science.adh2586](https://doi.org/10.1126/science.adh2586).
+[[7](part8/ch31_software_knowledge_work.md#ref-31-7)] Noy S, Zhang W (2023) Experimental evidence on the productivity effects of generative artificial intelligence. *Science* 381(6654):187–192. <https://doi.org/10.1126/science.adh2586>
 
-[[8](part8/ch31_software_knowledge_work.md#ref-31-8)] Fabrizio Dell’Acqua, Edward McFowland III, Ethan Mollick, Hila Lifshitz, Katherine C. Kellogg, Saran Rajendran, Lisa Krayer, François Candelon, Karim R. Lakhani. 2026. Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of Artificial Intelligence on Knowledge Worker Productivity and Quality. Organization Science, 37(2), 403–423. DOI:10.1287/orsc.2025.21838. Official open-access version, §3–4 and discussion, distinct from the 2023 working paper.
+[[8](part8/ch31_software_knowledge_work.md#ref-31-8)] Dell’Acqua F, McFowland E III, Mollick E, Lifshitz H, Kellogg KC, Rajendran S, Krayer L, Candelon F, Lakhani KR (2026) Navigating the jagged technological frontier: Field experimental evidence of the effects of artificial intelligence on knowledge worker productivity and quality. *Organization Science* 37(2):403–423. <https://doi.org/10.1287/orsc.2025.21838>. Official open-access version, §3–4 and discussion, distinct from the 2023 working paper.
 
-[[9](part8/ch31_software_knowledge_work.md#ref-31-9)] GitHub. About protected branches. See Require pull request reviews, Require status checks, and the sections on bypass restrictions.
+[[9](part8/ch31_software_knowledge_work.md#ref-31-9)] GitHub (2026) About protected branches. <https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches>. Accessed 2 November 2026. See Require pull request reviews, Require status checks, and the sections on bypass restrictions.
 
 ## [Chapter 32: Agentic AI in Education, Healthcare, and Finance](part8/ch32_education_healthcare_finance.md)
 
-[[1](part8/ch32_education_healthcare_finance.md#ref-32-1)] Wang, R. E., Ribeiro, A. T., Robinson, C. D., Loeb, S., & Demszky, D. *Tutor CoPilot: A Human-AI Approach for Scaling Real-Time Expertise*. arXiv:2410.03017v3, 2026-10-10. First version 2024. DOI: 10.48550/arXiv.2410.03017. Preprint, specific version cited.
+[[1](part8/ch32_education_healthcare_finance.md#ref-32-1)] Wang RE, Ribeiro AT, Robinson CD, Loeb S, Demszky D (2026) Tutor CoPilot: A human-AI approach for scaling real-time expertise. arXiv preprint arXiv:2410.03017v3 (first version 2024). <https://doi.org/10.48550/arXiv.2410.03017>
 
-[[2](part8/ch32_education_healthcare_finance.md#ref-32-2)] Kestin, G., Miller, K., Klales, A., Milbourne, T., & Ponti, G. *AI tutoring outperforms in-class active learning: an RCT introducing a novel research-based design in an authentic educational setting*. Scientific Reports, 15, 17458, 2025. DOI:10.1038/s41598-025-97652-6.
+[[2](part8/ch32_education_healthcare_finance.md#ref-32-2)] Kestin G, Miller K, Klales A, Milbourne T, Ponti G (2025) AI tutoring outperforms in-class active learning: an RCT introducing a novel research-based design in an authentic educational setting. Scientific Reports 15:17458. <https://doi.org/10.1038/s41598-025-97652-6>
 
-[[3](part8/ch32_education_healthcare_finance.md#ref-32-3)] National Institute of Standards and Technology. *Artificial Intelligence Risk Management Framework (AI RMF 1.0)*. NIST AI 100-1, January 2023. DOI:10.6028/NIST.AI.100-1. Voluntary risk management framework. This chapter cites version 1.0.
+[[3](part8/ch32_education_healthcare_finance.md#ref-32-3)] National Institute of Standards and Technology (2023) Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1. <https://doi.org/10.6028/NIST.AI.100-1>
 
-[[4](part8/ch32_education_healthcare_finance.md#ref-32-4)] National Library of Medicine. *Evaluating Health Information*. MedlinePlus, accessed 2026-11-02.
+[[4](part8/ch32_education_healthcare_finance.md#ref-32-4)] National Library of Medicine (n.d.) Evaluating health information. MedlinePlus. <https://medlineplus.gov/evaluatinghealthinformation.html>. Accessed 2 Nov 2026
 
-[[5](part8/ch32_education_healthcare_finance.md#ref-32-5)] World Health Organization. *WHO releases AI ethics and governance guidance for large multi-modal models*. 2024-01-18.
+[[5](part8/ch32_education_healthcare_finance.md#ref-32-5)] World Health Organization (2024) WHO releases AI ethics and governance guidance for large multi-modal models. 18 Jan 2024. <https://www.who.int/news/item/18-01-2024-who-releases-ai-ethics-and-governance-guidance-for-large-multi-modal-models>. Accessed 2 Nov 2026
 
-[[6](part8/ch32_education_healthcare_finance.md#ref-32-6)] Board of Governors of the Federal Reserve System. Attachment issued jointly by the Board, FDIC, and OCC. *SR 26-2: Revised Guidance on Model Risk Management*. Attachment titled *Supervisory Guidance on Model Risk Management*. 2026-04-17. Letter and attachment. Specific US banking supervision context. The attachment explicitly excludes generative/agentic AI.
+[[6](part8/ch32_education_healthcare_finance.md#ref-32-6)] Board of Governors of the Federal Reserve System, Federal Deposit Insurance Corporation, Office of the Comptroller of the Currency (2026) SR 26-2: Revised guidance on model risk management (with attachment: Supervisory guidance on model risk management). 17 Apr 2026. <https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm>; attachment: <https://www.federalreserve.gov/supervisionreg/srletters/SR2602a1.pdf>. Accessed 2 Nov 2026
 
-[[7](part8/ch32_education_healthcare_finance.md#ref-32-7)] Securities and Exchange Commission. *Investment Adviser Marketing*. Final rule, Release No. IA-5653. Federal Register, 86 FR 13024–13147, 2021-03-05. This publication specifies an effective date of 2021-05-04. Specific US investment adviser advertising context. Official 2021 publication.
+[[7](part8/ch32_education_healthcare_finance.md#ref-32-7)] U.S. Securities and Exchange Commission (2021) Investment adviser marketing. Final rule, Release No. IA-5653, 86 FR 13024–13147 (5 Mar 2021; effective 4 May 2021). <https://www.govinfo.gov/content/pkg/FR-2021-03-05/pdf/2020-28868.pdf>. Accessed 2 Nov 2026
 
-[[8](part8/ch32_education_healthcare_finance.md#ref-32-8)] UNESCO. *Guidance for generative AI in education and research*. 2023-09-07, updated 2026-01-16.
+[[8](part8/ch32_education_healthcare_finance.md#ref-32-8)] UNESCO (2023) Guidance for generative AI in education and research (published 7 Sep 2023; updated 16 Jan 2026). <https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research>. Accessed 2 Nov 2026
 
 ## [Chapter 33: Enterprise Agent Systems and Practice Adoption](part8/ch33_enterprise_adoption.md)
 

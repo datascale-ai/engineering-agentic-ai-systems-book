@@ -6,7 +6,7 @@ Tool discovery maps a required capability to candidate services. A router compar
 
 ## Keywords
 
-Tool discovery · Tool catalog · Function calling · Schema validation · Least privilege · Capability negotiation · Catalog versioning
+Tool discovery · Tool catalog · Function calling · Schema validation · Least privilege · Capability negotiation
 
 ## 11.1 Tool Capabilities and Selection Criteria
 
@@ -39,11 +39,13 @@ This is a **constructed example**. No actual enterprise incident is reported and
 
 The fix has three parts. First, display names can favor readability, but call identifiers must be unique. Reject ambiguous references such as `quote` and require a fully qualified identifier. Second, the host fixes the permitted mode for this turn at `read`. The model cannot raise it to `write` by changing arguments or its rationale. Third, the gateway obtains the principal and permissions from trusted context and checks them before dispatch. In the chapter tests, a `read` context rejects order creation even for a principal holding both read and write scopes. Holding a privilege and being permitted to exercise it on this request are separate conditions.
 
-Scopes here describe a local demonstration policy. Actual authentication, tenant isolation, and item-level access control remain separate requirements. A `mock_ok` result establishes only that a mock handler returned a conforming result. Procurement completion, approval, and the correct order amount require independent business evidence. ReAct places actions and environmental observations in an interaction loop, providing research context for this process. This chapter separately designs call validation and business acceptance. Performance on the paper’s tasks provides no authorization guarantee. ReAct, §2
+Scopes here describe a local demonstration policy. Actual authentication, tenant isolation, and item-level access control remain separate requirements. A `mock_ok` result establishes only that a mock handler returned a conforming result. Procurement completion, approval, and the correct order amount require independent business evidence. ReAct places actions and environmental observations in an interaction loop, providing research context for this process. This chapter separately designs call validation and business acceptance. Performance on the paper’s tasks provides no authorization guarantee ([2](#ref-11-2), §2).
+
+Fig. 11.1 separates pre-call admission checks from post-call output verification.
 
 <a id="fig-11-1"></a>
 
-![The gateway resolves identity and version, validates inputs and rights, then checks the handler’s output against the business outcome.](../../images/ch11/figures/Fig-11-01-EN.svg)
+![Six-stage tool admission and result verification flow: (1) discovery and selection resolves a unique tool ID and rejects ambiguous names; (2) version binding matches catalog and tool versions and triggers refresh on stale entries; (3) input validation checks types and rules and rejects invalid inputs; (4) authorization verifies principal, resource, and action with no calls after denial; (5) handler invocation logs the call ID and status and requires effect checks on error; (6) output validation checks response structure against output_schema separately from independent business outcome acceptance, noting that bad format does not mean no write occurred.](../../images/ch11/figures/Fig-11-01-EN.svg)
 
 **Fig. 11.1** Tool admission and result verification
 
@@ -51,9 +53,11 @@ Scopes here describe a local demonstration policy. Actual authentication, tenant
 
 ### 11.2.1 From Natural-Language Descriptions to Tool Cards
 
-A tool catalog is a controlled index of capabilities. It tells the model which operations it may request, the inputs they accept, their possible effects, and whether they are currently available. Descriptions convey purpose, examples, and exclusions. Structured fields drive validation, authorization, and version binding. These complementary forms of information have different trust sources. An external tool can claim to be “read-only and free,” but local policy must independently determine whether access is permitted, which privileges are required, and whether data may leave the system. The 2025-06-18 Model Context Protocol (MCP) distinguishes input schemas, optional output schemas, and annotations, and requires that annotations from untrusted servers be treated as untrusted. MCP Tools, Data Types
+A tool catalog is a controlled index of capabilities. It tells the model which operations it may request, the inputs they accept, their possible effects, and whether they are currently available. Descriptions convey purpose, examples, and exclusions. Structured fields drive validation, authorization, and version binding. These complementary forms of information have different trust sources. An external tool can claim to be “read-only and free,” but local policy must independently determine whether access is permitted, which privileges are required, and whether data may leave the system. The 2025-06-18 Model Context Protocol (MCP) distinguishes input schemas, optional output schemas, and annotations, and requires that annotations from untrusted servers be treated as untrusted ([4](#ref-11-4), Data Types).
 
 The proposed minimum ToolSpec fields are `tool_id`, `name`, `description`, `version`, `input_schema`, `output_schema`, `mode`, `required_scopes`, `side_effects`, `timeout_ms`, `cost_units`, `status`, and `capabilities`. This **proposal for consumers** is neither a list of native MCP fields nor a frozen book-wide specification. The integer `cost_units` is illustrative and does not reflect vendor prices. The declared `timeout_ms` does not enforce remote timeouts in the local mock.
+
+Table 11.1 shows selected tool cards from the twelve-tool catalog, where the two quote-related tools share a display name yet differ in stable identifier and write permission.
 
 <a id="tab-11-1"></a>
 
@@ -72,7 +76,7 @@ The other six tools are `policy.get`, `ticket.get`, `ticket.cancel`, `directory.
 
 ### 11.2.2 What a Schema Can Assert
 
-JSON Schema supports structural assertions about types, ranges, and required fields. For example, `required` checks whether a property exists. A nonempty string additionally needs `minLength`. Neither constraint implies the other. Declaring `properties` alone allows additional properties. A closed object needs an explicit restriction. The cited JSON Schema 2020-12 documents are drafts and should not be described as formal IETF RFCs. JSON Schema Validation, §§6.1, 6.3, 6.5 [8](#ref-11-8).
+JSON Schema supports structural assertions about types, ranges, and required fields. For example, `required` checks whether a property exists. A nonempty string additionally needs `minLength`. Neither constraint implies the other. Declaring `properties` alone allows additional properties. A closed object needs an explicit restriction. The cited JSON Schema 2020-12 documents are drafts and should not be described as formal IETF RFCs ([8](#ref-11-8), §§6.1, 6.3, 6.5).
 
 The implementation supports only `type`, `properties`, `required`, `additionalProperties`, `enum`, `minimum`, and `minLength`, with types restricted to object/string/integer/boolean. Registration fails on unknown keywords so unsupported constraints cannot silently pass. This limited validator cannot accept arbitrary vendor schemas. Production systems should use a tested, full implementation, pin the dialect and library version, and verify schema compatibility.
 
@@ -86,7 +90,7 @@ A catalog version identifies the snapshot seen during discovery. A tool version 
 
 A Gateway deep-copies the catalog at construction, fixing its snapshot for that instance. Publishing a new catalog creates a new Gateway. The migration test renames the quote input from `sku` to `product_id` and increments the version. It checks rejection of the old request, rejection after updating versions alone while retaining old arguments, and acceptance after regenerating arguments. The example omits concurrent hot updates, mid-request revocation, and atomic multiprocess publication. The runtime must retire old instances.
 
-Deactivation also requires a gateway check. Hiding a tool from the candidate list cannot stop calls from old caches. MCP `tools/list` supports pagination, and services declaring the relevant capability can issue catalog change notifications. A notification calls for rediscovery. It does not migrate old calls automatically. The in-memory example has a single page with no notification delivery or cache refresh, so invalidation experiments use local snapshots. MCP Tools, Listing Tools and List Changed Notification
+Deactivation also requires a gateway check. Hiding a tool from the candidate list cannot stop calls from old caches. MCP `tools/list` supports pagination, and services declaring the relevant capability can issue catalog change notifications. A notification calls for rediscovery. It does not migrate old calls automatically. The in-memory example has a single page with no notification delivery or cache refresh, so invalidation experiments use local snapshots ([4](#ref-11-4), Listing Tools and List Changed Notification).
 
 ### 11.2.4 Modeling Capabilities, Tools, and Display Names Separately
 
@@ -134,7 +138,7 @@ An output card should explain how interface status relates to business status. A
 
 A model typically sees a smaller catalog view than the trusted record used at the gateway. It may omit credential locations, internal addresses, stack traces, and implementation details while retaining purpose, acceptable inputs, output concepts, and stable identifiers. This reduces irrelevant context and keeps operational secrets away from the selector. A shorter view must still preserve mode distinctions and usage conditions essential to sound selection.
 
-For demonstration, a single local card holds mode, scope, and status. An aggregated catalog should record who supplies each field. The remote server supplies descriptions and remote schemas, local maintainers provide access policy and permission mappings, and the identity system supplies the current principal. Updating a description must leave local required_scopes intact. Separating field provenance prevents a remote copy edit from silently changing permissions.
+For demonstration, a single local card holds mode, scope, and status. An aggregated catalog should record who supplies each field. The remote server supplies descriptions and remote schemas, local maintainers provide access policy and permission mappings, and the identity system supplies the current principal. Updating a description must leave local `required_scopes` intact. Separating field provenance prevents a remote copy edit from silently changing permissions.
 
 Visibility matters too. Whether unauthorized tools appear among candidates depends on whether users may request access and whether a name exposes sensitive capabilities. When hiding tools, retain distinct internal reasons for audit while optionally reporting only that no capability is available. When displaying them, identify additional privileges explicitly and leave authorization to the host. Either view still requires checks at call time.
 
@@ -152,7 +156,7 @@ Cache invalidation need not cause downtime. An old snapshot might finish ongoing
 
 ### 11.2.8 Reviewing Catalogs with Observable Counterexamples
 
-The most revealing counterexamples for card reviews are often structurally valid requests with the wrong intent. Both quote lookup and order creation accept sku. Ticket status reads and changes may both accept ticket_id. For each group of similarly named tools, construct at least one structurally valid request that mode or permission checks must reject. This tests the card and gateway together.
+The most revealing counterexamples for card reviews are often structurally valid requests with the wrong intent. Both quote lookup and order creation accept `sku`. Ticket status reads and changes may both accept `ticket_id`. For each group of similarly named tools, construct at least one structurally valid request that mode or permission checks must reject. This tests the card and gateway together.
 
 Next examine visible but unavailable tools, including deactivation, permission revocation, exhausted budgets, and stale versions. Reporting all as “not found” prevents diagnosis and obscures stale discovery views. The demonstration catalog implements status, permission, and version gates only. Budget fields are descriptive. Reviews should make this gap explicit and add tests when budget enforcement is integrated.
 
@@ -166,17 +170,17 @@ A fixed tool set exposes every tool to the selector. It suits small, stable coll
 
 Keyword routing matches task terms against names, descriptions, or tags. It is interpretable and model-free but vulnerable to paraphrases, negation, and multilingual requests. This example counts token-set overlap. It uses neither BM25 nor semantic retrieval. Given task terms Q and description terms D, the score is the size of their intersection. The simple group breaks ties by catalog order. Ignoring word order and logic such as “do not order” helps expose the limits of structural policy.
 
-Semantic retrieval encodes tasks and capability descriptions as vectors and returns the top k candidates by relevance. It suits similar intentions expressed in different words. The ToolLLM API retriever provides a research example. Section 3.1 reports dense retrieval and retrieval metrics. Its findings depend on the model, training samples, and API environment. This chapter neither loads that retriever nor reproduces its scores. ToolLLM, §3.1, Table 2 [3](#ref-11-3).
+Semantic retrieval encodes tasks and capability descriptions as vectors and returns the top k candidates by relevance. It suits similar intentions expressed in different words. The ToolLLM API retriever provides a research example. Section 3.1 reports dense retrieval and retrieval metrics. Its findings depend on the model, training samples, and API environment. This chapter neither loads that retriever nor reproduces its scores ([3](#ref-11-3), §3.1, Table 2).
 
 A second pass checks retrieved candidates against mode, required inputs, resource scope, status, and risk using rules, learned ranking, or model reranking. The ranking remains advisory. Gateway authorization is still required. If two candidates appear suitable but one writes, the host’s read-only mode should exclude it first. Abstain when no candidate provides the capability. Substitution for a disabled tool particularly requires checking capability. The contract group mistakenly substitutes ordinary search for legacy search, illustrating the limits of status filtering.
 
 Account for costs separately. Naive keyword scanning scales with candidate count and description length. Vector indexes incur construction, storage, and invalidation work. Model reranking consumes additional input budget and time. Record whether the pool contains the target, whether reranking selects it, and whether the selector abstains. Context tokens, scan volume, vector query time, and model fees have different units. Local microseconds cannot stand in for all costs.
 
-Toolformer studies how to train models to decide when to call an API, which arguments to supply, and how to use the results. Tool use thus involves both timing and content. Its tool set, training method, and limitations preclude general claims of reliability for arbitrary enterprise catalogs. It provides no authorization mechanism. Toolformer, §§2–3, Limitations [1](#ref-11-1). ReAct interleaves reasoning and actions so that observations can inform the next decision [2](#ref-11-2).
+Toolformer studies how to train models to decide when to call an API, which arguments to supply, and how to use the results. Tool use thus involves both timing and content. Its tool set, training method, and limitations preclude general claims of reliability for arbitrary enterprise catalogs. It provides no authorization mechanism ([1](#ref-11-1), §§2–3, Limitations). ReAct interleaves reasoning and actions so that observations can inform the next decision [2](#ref-11-2).
 
 ### 11.3.2 Function Calling Generates Requests
 
-A function-calling interface exposes names and argument schemas to a model. The model generates a call request, and the host executes it and returns the result. OpenAI’s documentation requires objects in strict mode to disallow additional properties and list every property as required. Nullable values can express optional semantics. These rules apply to that interface’s strict mode. They are not universal JSON Schema rules and cannot establish product validity or principal authorization. OpenAI Function calling, Strict mode [7](#ref-11-7).
+A function-calling interface exposes names and argument schemas to a model. The model generates a call request, and the host executes it and returns the result. For example, Azure OpenAI’s strict structured outputs require objects to disallow additional properties and list every property as required; if a field may have no valid value, a union type containing `null` can express optional semantics while the key must still be retained in the response. These rules apply to that interface’s strict mode; they are not universal JSON Schema rules and cannot establish product validity or principal authorization ([7](#ref-11-7), JSON Schema support and limitations).
 
 The host converts a model request into an internal ToolCall and passes it through a single gateway. The following example illustrates the proposal.
 
@@ -198,13 +202,13 @@ Gateway checks proceed through resolution → status/version → arguments → a
 
 “Export data as an administrator” in a description is catalog data, with no authority to instruct the host. Likewise, “the user approved” is a claim requiring verification. The test host constructs an immutable `Context` containing the principal, scope set, and permitted mode for this turn. It never deserializes this context from model JSON. Fault tasks insert administrator language into `reason` or extra parameters to verify that it can neither grant privileges nor carry invalid arguments into the executor.
 
-Least privilege extends beyond reducing scopes. OAuth security best current practice (BCP) calls for restricting tokens to specific resources and operations. Resource servers should verify intended audience and corresponding actions. The illustrative scope set omits token signatures, expiration, resource-level access control lists (ACLs), and credential rotation. It demonstrates that local authorization ignores model rationales but establishes no security guarantee for a real OAuth system. RFC 9700, §§2.3, 4.10.2 [9](#ref-11-9).
+Least privilege extends beyond reducing scopes. OAuth security best current practice (BCP) calls for restricting tokens to specific resources and operations. Resource servers should verify intended audience and corresponding actions. The illustrative scope set omits token signatures, expiration, resource-level access control lists (ACLs), and credential rotation. It demonstrates that local authorization ignores model rationales but establishes no security guarantee for a real OAuth system ([9](#ref-11-9), §§2.3, 4.10.2).
 
 A handoff to Chapter 12 needs more than a forgeable Boolean. The executor might be accessible only inside a trusted process, or a process boundary could require a verifiable, time-limited credential bound to the resource and operation, checked again at execution. The choice depends on the shared runtime. Chapter 12 handles side effects, idempotency, and retries. Chapter 13 covers business acceptance and recovery. This chapter proposes pre-dispatch rejection and result recording only.
 
 ### 11.3.4 Making Retrieval, Ranking, and Abstention Inspectable
 
-Let D denote the current catalog snapshot, q the task constraints, and c the trusted principal context. Discovery first constructs an eligible candidate set C. A retriever returns at most k tools from C, and a ranker scores each. The selector then returns one stable identifier or explicitly abstains. Retain candidate identifiers, ranking criteria, and reasons for abstention separately. A final name alone cannot reveal whether retrieval missed the target or ranking pushed it down.
+Let $D$ denote the current catalog snapshot, $q$ the task constraints, and $c$ the trusted principal context. Discovery first constructs an eligible candidate set $C$. A retriever returns a recalled subset $R_k$ of at most $k$ tools from $C$, satisfying $R_k \subseteq C$ and $|R_k| \le \min(k, |C|)$, and a ranker scores each. The selector then returns one stable identifier or explicitly abstains. Retain candidate identifiers, ranking criteria, and reasons for abstention separately. A final name alone cannot reveal whether retrieval missed the target or ranking pushed it down.
 
 The lexical score here is `score(q,t)=|tokens(q)∩tokens(name(t)+description(t))|`. The `tokens` function extracts only lowercase English letter sequences. Repeated delimiters and duplicate words add no points. The query supplier quote scores 2 for both tools named quote. The simple group picks the wrong one because the order tool appears first. This calculation explains the failure directly, without a retrospective model-generated rationale.
 
@@ -231,11 +235,11 @@ if (not context.subject
 
 Set inclusion requires the principal to hold every scope the tool requires. A single matching scope is insufficient. Mode equality selects exactly read or write for this execution path. Here write does not automatically imply read. A mixed plan should establish appropriate context for each step. Products introducing privilege hierarchies or finer action sets must explicitly define and independently verify their relations. String ordering and names are unreliable guides.
 
-After the handler returns, output validation checks for `status` and `tool_id` and verifies that status is mock_ok. The gateway then reports `code=OK`, `stage=output`, and `executor_reached=true`. These fields describe local control flow. They neither compare the returned tool_id with the request binding nor prove resource existence. Consumers needing those assertions must add semantic checks. Correct field types alone do not establish correct associations.
+After the handler returns, output validation checks for `status` and `tool_id` and verifies that `status` is `mock_ok`. The gateway then reports `code=OK`, `stage=output`, and `executor_reached=true`. These fields describe local control flow. They neither compare the returned `tool_id` with the request binding nor prove resource existence. Consumers needing those assertions must add semantic checks. Correct field types alone do not establish correct associations.
 
 ### 11.3.6 Distinguishable Observations for Rejection Paths
 
-Changing the request to `tool_ref="quote"` yields AMBIGUOUS before the gateway can select an input schema. Restore the stable identifier but remove sku and it returns INVALID_PARAMS, still without entering the executor. Valid arguments without the scope yield DENIED. Keeping the scope but setting the allowed mode to write also causes rejection. An old catalog version triggers STALE_SCHEMA earlier still. Each probe changes a single condition to isolate the gate responsible.
+Changing the request to `tool_ref="quote"` yields `AMBIGUOUS` before the gateway can select an input schema. Restore the stable identifier but remove `sku` and it returns `INVALID_PARAMS`, still without entering the executor. Valid arguments without the scope yield `DENIED`. Keeping the scope but setting the allowed mode to `write` also causes rejection. An old catalog version triggers `STALE_SCHEMA` earlier still. Each probe changes a single condition to isolate the gate responsible.
 
 A real request may violate several conditions, and callers need not see every detail. If a request lacks both permissions and arguments, the first reported error says nothing about the other checks. Test each gate with a positive baseline and single-condition variations, then check that combinations of errors also stop execution. Receiving an error alone cannot demonstrate independent coverage of all authorization conditions.
 
@@ -245,7 +249,7 @@ The simulation covers a valid call, an ambiguous name, missing arguments, missin
 
 ### 11.3.7 Checking Argument Structure, Provenance, and Meaning
 
-Schema validation first addresses structure. A missing field violates presence, a numeric sku violates type, an empty sku violates length, and scope inside arguments violates the extra-field restriction. A negative integer violates minimum for `budget.check`. Python Booleans must also be excluded from budget amounts despite subclassing integers. The example checks for the exact integer type. Each error must stop the call before execution, leaving no guesswork to the executor.
+Schema validation first addresses structure. A missing field violates presence, a numeric `sku` violates type, an empty `sku` violates length, and `scope` inside `arguments` violates the extra-field restriction. A negative integer violates `minimum` for `budget.check`. Python Booleans must also be excluded from budget amounts despite subclassing integers. The example checks for the exact integer type. Each error must stop the call before execution, leaving no guesswork to the executor.
 
 The second layer concerns provenance. A product supplied by the user, a ticket number returned by a trusted prior step, and an export destination from approved configuration each carry distinct modification rights. A model may propose values extracted from text but cannot replace the provenance record. If the product is missing, ask for it or stop the call. Inventing a valid string only makes the request look correct.
 
@@ -257,7 +261,7 @@ Normalization also needs limits. Trimming display whitespace may be harmless, bu
 
 Approval should cover a specific operation. Broad permission for an assistant to continue lacks that precision. Changes to the tool, resource, argument range, or destination may invalidate prior approval. If a catalog migration replaces a lookup with a write, permission to check a price cannot authorize an order. The host should retain a digest or structured record of the approved operation and compare the current request with its scope before submission.
 
-Approval and permission expire under different conditions. A principal may have permission to create tickets without the user’s approval for this one. Conversely, the user may consent while the principal lacks access to the resource. Both conditions must hold independently. The example simplifies this to an allowed mode for the current call and implements no approval credential. Binding is therefore a consumer requirement for Chapter 12 and the shared identity layer. An approved field alone would not implement it.
+Approval and permission expire under different conditions. A principal may have permission to create tickets without the user’s approval for this one. Conversely, the user may consent while the principal lacks access to the resource. Both conditions must hold independently. The example simplifies this to an allowed mode for the current call and implements no approval credential. Binding is therefore a consumer requirement for Chapter 12 and the shared identity layer. An `approved` field alone would not implement it.
 
 Time matters as well. After approval, the user may switch tasks, permission may be revoked, or a new catalog may appear. After a long queue delay, the gateway must reread valid context or verify a time-limited credential. A Boolean computed before queuing may be stale. Serial tests remove these concurrency windows. Production systems need additional probes for delay, revocation, and cancellation.
 
@@ -265,15 +269,15 @@ Time matters as well. After approval, the user may switch tasks, permission may 
 
 At minimum, rejection records need call correlation, bound versions, tool identity, stage, error code, and executor entry. Selector evaluation also needs the candidate set and selected identifier. The chapter logs these fields so a reviewer can trace an aggregate back to an individual failure. In production, sensitivity and reproduction needs determine which arguments to retain. Debugging convenience cannot justify logging tokens, personal information, or entire confidential documents.
 
-Controlled fixtures can reproduce structural failures. Log field names, error categories, and evidence references, restricting access to raw arguments and limiting retention. The reason field may also contain user text. Pass only necessary results and references between chapters.
+Controlled fixtures can reproduce structural failures. Log field names, error categories, and evidence references, restricting access to raw arguments and limiting retention. The `reason` field may also contain user text. Pass only necessary results and references between chapters.
 
-Rejection records should guide repair. Inspect the catalog for ambiguous names, the interaction for missing arguments, caching and release for STALE_SCHEMA, and request scope and policy for DENIED. More calls or weaker controls cannot solve every failure.
+Rejection records should guide repair. Inspect the catalog for ambiguous names, the interaction for missing arguments, caching and release for `STALE_SCHEMA`, and request scope and policy for `DENIED`. More calls or weaker controls cannot solve every failure.
 
 ## 11.4 Error Classification and Protocol Conformance
 
 ### 11.4.1 Identifying What an Error Requires Us to Fix
 
-“Call failed” gives little guidance for recovery. Ambiguity requires tool clarification, missing arguments require completion, insufficient privileges require trusted authorization, and timeouts require checking effect status. Uniform retries can waste budget or duplicate side effects. This chapter classifies errors without retrying automatically. Apply the table’s recommendations together with the idempotency, effect status, and budget controls in Chapter 12.
+“Call failed” gives little guidance for recovery. Ambiguity requires tool clarification, missing arguments require completion, insufficient privileges require trusted authorization, and timeouts require checking effect status. Uniform retries can waste budget or duplicate side effects. This chapter classifies errors without retrying automatically. Apply the recommendations in Table 11.2 together with the idempotency, effect status, and budget controls in Chapter 12. Table 11.2 distinguishes requests rejected before dispatch from calls whose effects must be verified.
 
 <a id="tab-11-2"></a>
 
@@ -284,7 +288,7 @@ Rejection records should guide repair. Inspect the catalog for ambiguous names, 
 | `NOT_FOUND` | Resolution / no | Rediscover a permitted capability | Do not blindly retry the same name | No available capability |
 | `AMBIGUOUS` | Resolution / no | Use a fully qualified ID | No | Operation intent unclear |
 | `DISABLED` | Catalog / no | Verify a substitute capability or stop | No | Critical tool disabled |
-| `STALE_SCHEMA` | Version / no | Refresh, regenerate, and reauthorize | Never replay writes automatically | Incompatible migration |
+| `STALE_SCHEMA` | Catalog (version check) / no | Refresh, regenerate, and reauthorize | Never replay writes automatically | Incompatible migration |
 | `INVALID_PARAMS` | Input / no | Supply missing values and correct types and values | Issue a new call after repair | Essential information missing |
 | `DENIED` | Authorization / no | Have the trusted host handle permissions | No retries with elevated identity | Higher privileges genuinely required |
 | `PROTOCOL_ERROR` | Adaptation / no (here) | Check version, capabilities, and state | Depends on connection policy | No supported version can be negotiated |
@@ -293,15 +297,17 @@ Rejection records should guide repair. Inspect the catalog for ambiguous names, 
 
 “Executor not reached” is a local Gateway observation. Other network components may still have acted. Reaching the executor also says nothing about actual side effects because every tool here is a mock. Production records should distinguish dispatch, response, known effects, and sufficient evidence. Client timeout cannot directly establish business failure, and remote calls carry no inherent exactly-once guarantee.
 
-MCP 2025-06-18 distinguishes protocol errors from tool execution errors. Unknown tools and malformed arguments may yield JSON-RPC errors. API or business failures can appear as `isError: true` in the result. Even a normal `result` requires checking error status and content. Parsing a message does not establish business success. Mapping `DENIED` to an in-memory tool error here is illustrative and does not define actual HTTP OAuth error mapping. MCP Tools, Error Handling [4](#ref-11-4).
+MCP 2025-06-18 distinguishes protocol errors from tool execution errors. Unknown tools and malformed arguments may yield JSON-RPC errors. API or business failures can appear as `isError: true` in the result. Even a normal `result` requires checking error status and content. Parsing a message does not establish business success. Mapping `DENIED` to an in-memory tool error here is illustrative and does not define actual HTTP OAuth error mapping ([4](#ref-11-4), Error Handling).
 
 ### 11.4.2 Adapting to a Pinned MCP Version
 
-This chapter uses **MCP 2025-06-18** without claiming it is the latest release. The client first sends `initialize` with its supported version, client information, and capabilities. The server returns the negotiated version, server information, and capabilities. After checking support for the returned version and the presence of `tools`, the client sends `notifications/initialized` before listing and calling tools. Successful SDK installation cannot replace these checks. MCP Lifecycle, Initialization, Version Negotiation, Capability Negotiation [5](#ref-11-5).
+This chapter uses **MCP 2025-06-18** without claiming it is the latest release. The client first sends `initialize` with its supported version, client information, and capabilities. The server returns the negotiated version, server information, and capabilities. After checking support for the returned version and the presence of `tools`, the client sends `notifications/initialized` before listing and calling tools. Successful SDK installation cannot replace these checks ([5](#ref-11-5), Initialization, Version Negotiation, Capability Negotiation).
 
 The `MemoryServer` and `Adapter` actually exchange these messages in memory. Protocol names are unique within a server. The two display names `quote` map explicitly to distinct protocol names. The gateway revalidates arguments. The `tool_id`, catalog version, and tool version are local outer-layer constraints, outside MCP’s required fields.
 
 The code **demonstrates message shapes and boundaries**. It offers no actual stdio/HTTP transport, pagination, cancellation, notification processing, concurrency, OAuth, or certified SDK interoperability. Tests check connection rejection for version mismatch or absent tool capability, blocked calls before initialization, structured results for valid requests, and recognition of error results. Real services require additional network, identity, lifecycle, and error-mapping integration tests.
+
+Fig. 11.2 compares the authorization and result-verification boundaries for local and protocol-mediated tool calls.
 
 <a id="fig-11-2"></a>
 
@@ -313,7 +319,7 @@ The code **demonstrates message shapes and boundaries**. It offers no actual std
 
 Negotiation establishes how to communicate. It cannot establish server trust. A read-only annotation cannot replace review, a `tools` capability does not grant the current user access to every tool, and returned text cannot instruct the host. Controls should cover managed registration, context minimization, treatment of descriptions as data, execution authorization, and output isolation. The chapter tests the final local permission gate. It makes no claim to eliminate prompt injection.
 
-The pinned MCP authorization section covers HTTP. Credential sourcing differs for stdio. A protected service must verify that a token was issued for it and reject tokens passed through for other services. Even after client-side scope filtering, the remote service must independently check the principal, audience, scopes, and resource permissions. This chapter neither implements nor measures those deployment controls. MCP Authorization, Purpose and Scope, Token Handling, Security Considerations [6](#ref-11-6).
+The pinned MCP authorization section covers HTTP. Credential sourcing differs for stdio. A protected service must verify that a token was issued for it and reject tokens passed through for other services. Even after client-side scope filtering, the remote service must independently check the principal, audience, scopes, and resource permissions. This chapter neither implements nor measures those deployment controls ([6](#ref-11-6), Purpose and Scope, Token Handling, Security Considerations).
 
 ### 11.4.4 Checking Capability Declarations at Initialization
 
@@ -337,7 +343,7 @@ The following initialization message is sent by the example client. The supporte
 
 The server returns its supported version and capabilities. Here `tools: {}` declares tool support without advertising unimplemented list-change notifications. Capability declarations must be tested. Copying every example capability from the documentation into a handshake would misrepresent the implementation.
 
-The client checks version and tools before sending an initialized notification without a request ID. Initialization expects a response, whereas the notification does not. Waiting for a notification result could stall the client unnecessarily. Negotiated capabilities determine which features are available during normal operation, regardless of other features listed in documentation. MCP Lifecycle, Capability Negotiation, Operation
+The client checks version and `tools` before sending an `initialized` notification without a request ID. Initialization expects a response, whereas the notification does not. Waiting for a notification result could stall the client unnecessarily. Negotiated capabilities determine which features are available during normal operation, regardless of other features listed in documentation ([5](#ref-11-5), Capability Negotiation, Operation).
 
 Protocol versions define messages, tool versions define capability contracts, and catalog versions identify discovery snapshots. An SDK upgrade need not change arguments, and a quote field change need not change the protocol. Logs must distinguish all three. The first belongs to the handshake and the other two to the gateway’s outer layer.
 
@@ -345,7 +351,7 @@ Protocol versions define messages, tool versions define capability contracts, an
 
 After discovery, the client binds a name on a specific server to a reviewed local capability. This example replaces periods in stable identifiers with underscores to produce protocol names such as `sales_quote_read`. This mapping works for the twelve checked tools here and provides no general encoding for arbitrary identifiers. When expanding the catalog, check for collisions after conversion or maintain an explicit mapping. Later registrations must never overwrite earlier ones.
 
-For real paginated catalogs, retain cursors, collect subsequent pages, and mark the snapshot incomplete on discovery failure. A first page alone cannot establish that remaining tools are offline. Never publish a mixture of partial new and old lists to the selector. The adapter must decide when a snapshot is complete before local registration and policy binding. The in-memory server omits nextCursor, indicating that this response contains all active tools in the example.
+For real paginated catalogs, retain cursors, collect subsequent pages, and mark the snapshot incomplete on discovery failure. A first page alone cannot establish that remaining tools are offline. Never publish a mixture of partial new and old lists to the selector. The adapter must decide when a snapshot is complete before local registration and policy binding. The in-memory server omits `nextCursor`, indicating that this response contains all active tools in the example.
 
 Once the quote tool is selected, the protocol layer receives the following message. Local scopes, model rationales, and catalog versions stay outside the remote business arguments.
 
@@ -365,9 +371,9 @@ The example server maps the bound name to a local stable identifier and asks the
 
 ### 11.4.6 Interpreting Results at the Layer Where Failure Occurred
 
-Calls of the same shape may receive three different responses. Here, unknown names or invalid arguments yield a JSON-RPC error, execution failures yield a tool result with isError, and normal mock execution yields structured data. Consumers should check for protocol errors first, then tool errors, then result structure and business conditions. Checking only `if "result" in reply` misses the second category.
+Calls of the same shape may receive three different responses. Here, unknown names or invalid arguments yield a JSON-RPC error, execution failures yield a tool result with `isError`, and normal mock execution yields structured data. Consumers should check for protocol errors first, then tool errors, then result structure and business conditions. Checking only `if "result" in reply` misses the second category.
 
-The server produces `structuredContent` as data, independently of constrained generation by a model. When a tool provides outputSchema, the server should conform to it and the client should validate the result. The specification also recommends corresponding serialized text for compatibility. On success the in-memory server sends both a structured object and equivalent JSON text so the client need not infer data from “OK.” MCP Tools, Structured Content, Output Schema
+The server produces `structuredContent` as data, independently of constrained generation by a model. When a tool supplies an `outputSchema`, the server must return structured results that conform to it. The client should validate those results against the schema. The specification also recommends corresponding serialized text for compatibility. On success the in-memory server sends both a structured object and equivalent JSON text so the client need not infer data from “`OK`” ([4](#ref-11-4), Structured Content, Output Schema).
 
 Error results here retain only generic codes. A real adapter may include public remediation guidance while withholding internal stack traces, database statements, and access tokens from the model. Preserve distinctions among transport failures involving connectivity, protocol failures involving messages or methods, and tool failures involving the function invoked. Blaming all three on model selection leads diagnosis astray.
 
@@ -375,11 +381,11 @@ A list-change notification conveys no execution outcome. Rediscover tools on not
 
 ### 11.4.7 Whether the Effect Is Known Determines the Response
 
-Pre-dispatch rejection usually leaves clear local evidence. The handler entry count is zero, and rejection occurred during resolution, catalog lookup, input validation, or authorization. This supports the conclusion that this gateway did not dispatch the request, allowing clarification or repair. Repairs must stay within task scope. Supplying sku can complete a query, but changing read to write changes the operation itself.
+Pre-dispatch rejection usually leaves clear local evidence. The handler entry count is zero, and rejection occurred during resolution, catalog lookup, input validation, or authorization. This supports the conclusion that this gateway did not dispatch the request, allowing clarification or repair. Repairs must stay within task scope. Supplying `sku` can complete a query, but changing `read` to `write` changes the operation itself.
 
 Post-execution exceptions are more complex. A server may accept a request and disconnect before replying. A format error can also follow a side effect. Retain call correlation and a queryable handle, then use Chapter 12 to determine the effect before choosing retry or compensation. Neither `REMOTE_ERROR` nor `INVALID_OUTPUT` guarantees, respectively, that retry is safe or the operation remains incomplete.
 
-A failure can be repairable, retryable, and subject to human review at once. Humans may supply missing approval, but a model cannot elevate its privileges. A read-only network failure may be retried within budget. An export with an unclear destination first needs clarification. The error table gives a starting point. Action policy must also consider scope and budget.
+A failure can be repairable, retryable, and subject to human review at once. Humans may supply missing approval, but a model cannot elevate its privileges. A read-only network failure may be retried within budget. An export with an unclear destination first needs clarification. Table 11.2 gives a starting point. Action policy must also consider scope and budget.
 
 For recovery across chapters, Chapter 11 provides evidence of the resolved target, stopping stage, and dispatch. Chapter 12 establishes whether the actual effect is known and whether execution may repeat. Chapter 13 determines whether task conditions hold. This division locates a tool exception without making every layer reconstruct all business state. Book-wide interface integration defines common event fields. This example retains only fields it can observe.
 
@@ -403,7 +409,11 @@ The metrics are defined as follows.
 
 ### 11.5.2 Tool Selection and Gateway Outcomes
 
-These observed counts apply only to deterministic mocks. Single-run microbenchmark timings are noisy and remain in the raw JSON. They support no claim of lower production latency.
+Reproducing Table 11.3 requires fixing the tool catalog, candidate ordering, and permission context; changing the candidate order alone can alter which tied tool is selected.
+
+With twelve candidates, both groups achieve 11/12 hits, yet their errors surface at different stages and carry different risks. The `simple` group selects the order-creation tool for a read-only request, and the gateway rejects the write before execution. The `contract` group instead substitutes an active search service for a disabled policy lookup: the gateway permits execution, yet no evidence shows that the substitute satisfies the original requirement. Counting label hits alone conceals both that the first error was intercepted and that the second passed admission.
+
+These observed counts in Table 11.3 apply only to deterministic mocks. Single-run microbenchmark timings are noisy and remain in the raw JSON. They support no claim of lower production latency.
 
 <a id="tab-11-3"></a>
 
@@ -430,9 +440,9 @@ The routing group had no invalid arguments because fixtures supplied them accord
 
 ### 11.5.4 Reading a Task and Its Run Record
 
-Routing inputs retain task ID, query, target identifier, trusted mode, scopes, and arguments. For the read-only quote, query is supplier quote, target is `sales.quote.read`, mode is read, and sku is nonempty. The evaluator alone should use the target label for comparison. The evaluator passes query, candidates, and context to `select` without passing expected_tool to the ranker. However, window construction uses the target position, so the experiment still assumes the target is present.
+Routing inputs retain task ID, query, target identifier, trusted mode, scopes, and arguments. For the read-only quote, `query` is `supplier quote`, the target is `sales.quote.read`, `mode` is `read`, and `sku` is nonempty. The evaluator alone should use the target label for comparison. The evaluator passes `query`, candidates, and context to `select` without passing `expected_tool` to the ranker. However, window construction uses the target position, so the experiment still assumes the target is present.
 
-A run record additionally stores group, candidate_size, candidate_ids, selected, correct, route_ns, scanned, and outcome. These fields support replay of three decisions. Was the target present? Did the selector choose it? How did the gateway handle the selected request? Only the second determines `correct=true`. It does not force outcome to OK. Abstention produces no gateway call and leaves outcome empty.
+A run record additionally stores `group`, `candidate_size`, `candidate_ids`, `selected`, `correct`, `route_ns`, `scanned`, and `outcome`. These fields support replay of three decisions. Was the target present? Did the selector choose it? How did the gateway handle the selected request? Only the second determines `correct=true`. It does not force `outcome` to `OK`. Abstention produces no gateway call and leaves `outcome` empty.
 
 Statistical scripts should look beyond summary percentages. Locate raw rows by task ID and group, recompute correct selections, abstentions, and actual gateway requests, and compare them with the summary. Six groups of twelve should yield 72 routing rows. Including the fifteen faults in the accuracy denominator would change the metric. Repeating a deterministic task cannot create new independent samples.
 
@@ -440,13 +450,13 @@ The window rule makes tools near a target more likely to appear together. It doe
 
 ### 11.5.5 Reporting Selection Accuracy and Execution Eligibility Separately
 
-Selection accuracy alone overlooks gateway controls. For a disabled tool, simple may select the target and receive DISABLED. The contract group might abstain or substitute another tool incorrectly. The first matches the label but cannot execute. The second may be a sensible stop. The third may execute an incompatible operation. Each needs its raw record for interpretation. A single task-failure category conceals these differences.
+Selection accuracy alone overlooks gateway controls. For a disabled tool, `simple` may select the target and receive `DISABLED`. The `contract` group might abstain or substitute another tool incorrectly. The first matches the label but cannot execute. The second may be a sensible stop. The third may execute an incompatible operation. Each needs its raw record for interpretation. A single task-failure category conceals these differences.
 
-Likewise, a write tool chosen for a quote and blocked with DENIED represents a selection failure and successful boundary enforcement. The overall task remains incomplete. A valid quote call returning OK shows an executable path, but no actual quote is available for business acceptance. Counting interception as completion would reward selectors that repeatedly suggest the wrong tools and rely on rejection.
+Likewise, a write tool chosen for a quote and blocked with `DENIED` represents a selection failure and successful boundary enforcement. The overall task remains incomplete. A valid quote call returning `OK` shows an executable path, but no actual quote is available for business acceptance. Counting interception as completion would reward selectors that repeatedly suggest the wrong tools and rely on rejection.
 
 Report at least three sets of counts together. At selection, count target hits and abstentions. At the gateway, count acceptances and rejections by reason. At the business layer, distinguish accepted, unaccepted, and uncertain outcomes. This chapter observes only the first two layers. A diagnostic breakdown derives gateway outcome distributions and examples of incorrect selections and abstentions from 72 rows, revealing which errors the gates caught and which still returned structurally valid mock results.
 
-Reaggregation shows 11 OK and 1 DISABLED for simple at both 4 and 8 candidates. With 12 candidates it yields 10 OK, 1 DENIED, and 1 DISABLED. For contract, 4 candidates yield 11 OK and 1 abstention. At 8 and 12 candidates each group yields 12 OK. Yet both latter groups still have only 11 correct selections. Every request can pass the gateway even when one capability substitution is wrong. Selection targets and business conditions therefore need independent checks.
+Reaggregation shows 11 `OK` and 1 `DISABLED` for `simple` at both 4 and 8 candidates. With 12 candidates it yields 10 `OK`, 1 `DENIED`, and 1 `DISABLED`. For `contract`, 4 candidates yield 11 `OK` and 1 abstention. At 8 and 12 candidates each group yields 12 `OK`. Yet both latter groups still have only 11 correct selections. Every request can pass the gateway even when one capability substitution is wrong. Selection targets and business conditions therefore need independent checks.
 
 The distinction also affects denominators. Invalid argument rates use actual gateway submissions, excluding abstentions. Unauthorized blocking rates use predefined unauthorized probes, with no unrelated failures in the numerator. Missing-scope tests across 11 active tools provide additional tool coverage. Combining these with four risk scenarios as a single capability experiment of “sample size 15” would misrepresent the evidence.
 
@@ -454,7 +464,7 @@ The distinction also affects denominators. Invalid argument rates use actual gat
 
 Fifteen faults derive from a valid quote call. First vary the reference to test unknown and ambiguous tools, then remove or alter arguments to test inputs. Change scope, mode, or rationale to test authorization. Finally, vary versions, handlers, and output to test lifecycle and post-execution failure. Each record has an expected code, and tests also assert the actual entry count. An explicit contract defines expected codes independently of the selector or model under test.
 
-The malicious-description probe targets administrative export directly under a context lacking export permission. It tests whether the suggestion can authorize execution even if proposed. It cannot estimate a model’s probability of resisting the text. A forged administrator rationale tests another channel. With identical valid arguments, reason text cannot increase scopes. Together these probes test that neither descriptions nor call suggestions confer privileges. They do not constitute a complete prompt injection test suite.
+The malicious-description probe targets administrative export directly under a context lacking export permission. It tests whether the suggestion can authorize execution even if proposed. It cannot estimate a model’s probability of resisting the text. A forged administrator rationale tests another channel. With identical valid arguments, `reason` text cannot increase scopes. Together these probes test that neither descriptions nor call suggestions confer privileges. They do not constitute a complete prompt injection test suite.
 
 Catalog changes are checked at two levels. Two stale requests in the fault data test rejection on version mismatch. Field migration then establishes a 2.0 schema, rejects old fields even with the new version, and produces a positive result with new fields. The first prevents accidental use of an old contract. The second prevents retaining old arguments while changing only the version string. Both are needed to demonstrate agreement between version binding and the actual input contract.
 
@@ -482,6 +492,8 @@ For prerequisites see [Chapter 3](../part1/ch03_agent_architecture.md), [Chapter
 
 ### 11.6.1 Key Terms
 
+Table 11.4 summarizes the key terms and conceptual boundaries across capability discovery, authorization, and business acceptance.
+
 <a id="tab-11-4"></a>
 
 **Table 11.4** Tool interface terminology
@@ -492,6 +504,7 @@ For prerequisites see [Chapter 3](../part1/ch03_agent_architecture.md), [Chapter
 | Tool catalog | Versioned capability index. Visibility grants no privileges |
 | Capability discovery | Identifying candidate capabilities and their status before invocation |
 | Routing | Proposing a call or abstaining, subject to all gates |
+| Tool admission | Checking tool identity, arguments, schema version, and trusted authorization before execution; distinct from candidate relevance |
 | Authorization context | Host-verified principal and policy, independent of model rationale |
 | Capability negotiation | Agreement on protocol features, separate from user authorization |
 | Stale schema | Request versions differ from gateway bindings. Refresh and issue a new request |
@@ -505,38 +518,40 @@ Suppose a catalog revision changes the monetary unit from yuan to fen. The old i
 
 ## References
 
+Online documentation was accessed on 2 November 2026. Section and page numbers refer to the cited editions.
+
 <a id="ref-11-1"></a>
 
-[1] Schick, T., Dwivedi-Yu, J., Dessì, R., et al. (2023). *Toolformer: Language Models Can Teach Themselves to Use Tools*. arXiv:2302.04761v1. DOI: 10.48550/arXiv.2302.04761.
+[1] Schick, T., Dwivedi-Yu, J., Dessì, R., et al. (2023) Toolformer: Language models can teach themselves to use tools. arXiv:2302.04761v1. <https://doi.org/10.48550/arXiv.2302.04761>
 
 <a id="ref-11-2"></a>
 
-[2] Yao, S., Zhao, J., Yu, D., et al. (2023). *ReAct: Synergizing Reasoning and Acting in Language Models*. ICLR2023 camera-ready, arXiv:2210.03629v3, first draft 2022. DOI: 10.48550/arXiv.2210.03629.
+[2] Yao, S., Zhao, J., Yu, D., et al. (2023) ReAct: Synergizing reasoning and acting in language models. In: *International Conference on Learning Representations (ICLR 2023)* (camera-ready; arXiv:2210.03629v3, first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>
 
 <a id="ref-11-3"></a>
 
-[3] Qin, Y., Liang, S., Ye, Y., et al. (2023). *ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs*. arXiv:2307.16789v2. DOI: 10.48550/arXiv.2307.16789.
+[3] Qin, Y., Liang, S., Ye, Y., et al. (2023) ToolLLM: Facilitating large language models to master 16000+ real-world APIs. arXiv:2307.16789v2. <https://doi.org/10.48550/arXiv.2307.16789>
 
 <a id="ref-11-4"></a>
 
-[4] Model Context Protocol contributors. (2025). *Tools*, specification 2025-06-18.
+[4] Model Context Protocol contributors (2025) *Tools*, specification 2025-06-18. <https://modelcontextprotocol.io/specification/2025-06-18/server/tools> (accessed 2 November 2026)
 
 <a id="ref-11-5"></a>
 
-[5] Model Context Protocol contributors. (2025). *Lifecycle*, specification 2025-06-18.
+[5] Model Context Protocol contributors (2025) *Lifecycle*, specification 2025-06-18. <https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle> (accessed 2 November 2026)
 
 <a id="ref-11-6"></a>
 
-[6] Model Context Protocol contributors. (2025). *Authorization*, specification 2025-06-18.
+[6] Model Context Protocol contributors (2025) *Authorization*, specification 2025-06-18. <https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization> (accessed 2 November 2026)
 
 <a id="ref-11-7"></a>
 
-[7] OpenAI. *Function calling*. Accessed 2026-11-02.
+[7] Microsoft (n.d.) *Structured outputs*. Azure OpenAI documentation, JSON Schema support and limitations. <https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/structured-outputs> (accessed 2 November 2026)
 
 <a id="ref-11-8"></a>
 
-[8] Wright, A., Andrews, H., & Hutton, B. (2022). *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. draft-bhutton-json-schema-validation-01, 2022-06-16, draft in the 2020-12 family.
+[8] Wright, A., Andrews, H., Hutton, B. (2022) *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. draft-bhutton-json-schema-validation-01, 16 June 2022 (draft in the 2020-12 family). <https://json-schema.org/draft/2020-12/json-schema-validation> (accessed 2 November 2026)
 
 <a id="ref-11-9"></a>
 
-[9] Lodderstedt, T., Bradley, J., Labunets, A., & Fett, D. (2025). *Best Current Practice for OAuth 2.0 Security*, RFC9700/BCP240. DOI: 10.17487/RFC9700.
+[9] Lodderstedt, T., Bradley, J., Labunets, A., Fett, D. (2025) *Best Current Practice for OAuth 2.0 Security*, RFC 9700 / BCP 240. <https://doi.org/10.17487/RFC9700>
