@@ -15,7 +15,7 @@ uv run --no-sync pytest tests/ch12 -q
 
 输入：idempotency_cases.jsonl，5个原创本地任务，每组7次投递。输入与综合项目分开统计。blind组故意不携带键和不查询；idempotent_query组同键重投递，超时先查询。故障包括提交后响应丢失、重复投递、提交前未发送与查询不可用。Exp-12-02另运行两条模拟额度流程（补偿成功/失效）。独立业务SQL读回计数，非仅执行器自报成功。
 
-预期检查：blind组会多建工单；控制组每意图1张，但查询不可用样本保留unknown；C1失效保留10单位和manual_review。运行后查看 `output/ch12/results.json` 中的分组计数与数据库路径。
+预期检查：盲重试基线组会多建工单，幂等加查询组每个意图只建一张工单，但查询不可用样本保留unknown；C1失效保留10单位和manual_review。运行后查看 `output/ch12/results.json` 中的分组计数与数据库路径。
 
 Exp-12-03另有6条边界输入，输出boundary_results.json：查询恢复、同参不同意图、陈旧读误分类、键记录丢失、配对备份/失配备份、跨投递预算重置。记录丢失只注入新实验库，不提供生产清理功能。verify_evidence.py以只读SQL核对10个原始组别样本和2条Saga分支；篡改报告预期拒绝。
 

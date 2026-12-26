@@ -171,7 +171,7 @@ An idempotency key must not be generated randomly for every call, because a retr
 
 A seemingly reasonable but dangerous implementation is “look up the key, create the ticket, then store the key”. If the process exits after creating the ticket, the business effect exists while the deduplication record is missing, so the next request creates another ticket. Reversing the order to “store the key first, then create” does not remove the gap. A failure can leave an occupied key without the business effect. AWS material treats the key record and the mutation as jointly subject to an atomic commit requirement [2](#ref-12-2).
 
-`TicketStore.create` checks the unique key, inserts the ticket, and records the operation in one SQLite transaction. The transaction acquires write access with `BEGIN IMMEDIATE`. The primary key prevents two rows for the same tenant and key in that database. The algorithm takes a validated Action and an optional idempotency key and returns a resource ID or an explicit conflict. The blind-retry baseline deliberately omits the key. The protected group always supplies it.
+`TicketStore.create` checks the unique key, inserts the ticket, and records the operation in one SQLite transaction. The transaction acquires write access with `BEGIN IMMEDIATE`. The primary key prevents two rows for the same tenant and key in that database. The algorithm takes a validated Action and an optional idempotency key and returns a resource ID or an explicit conflict. The blind-retry baseline group deliberately omits the key. The idempotency-plus-query group always supplies the original key and checks the operation status first when a timeout leaves the outcome uncertain.
 
 The following excerpt illustrates the transaction in `TicketStore.create`.
 
@@ -371,7 +371,7 @@ Multistep compensation may have dependencies. If T2 consumed T1’s reservation,
 
 ### 12.4.8 Choose Between Query-First and Direct Redelivery
 
-The protected group queries first after a timeout to make the relationship between observation evidence and side effects explicit. It does not claim that every unknown result must be handled through a query. If an endpoint guarantees that replaying the same key will not add the intended effect, the key remains valid, and parameters and authorization are unchanged, a client may replay the original key within budget. RFC retry semantics for idempotent methods and AWS guidance on caller request identity support this conditional approach [1](#ref-12-1), [2](#ref-12-2).
+The idempotency-plus-query group queries first after a timeout to make the relationship between observation evidence and side effects explicit. It does not claim that every unknown result must be handled through a query. If an endpoint guarantees that replaying the same key will not add the intended effect, the key remains valid, and parameters and authorization are unchanged, a client may replay the original key within budget. RFC retry semantics for idempotent methods and AWS guidance on caller request identity support this conditional approach [1](#ref-12-1), [2](#ref-12-2).
 
 The choice depends on the service’s actual capabilities. A query endpoint may be independently available, cheaper, and able to return a clear terminal state, making it useful for avoiding another write. A service may instead provide reliable same-key replay while queries are temporarily unavailable, in which case waiting for a query is not the only way to make progress. Both paths depend on the original intent identity. “Direct redelivery” must not be replaced with “try again with a new key.”
 
@@ -391,9 +391,9 @@ A record that allows work to resume should carry as little sensitive data as pos
 
 ### 12.5.1 Inputs, Groups, and Observation Method
 
-The first experiment compares blind retries with idempotency keys plus status queries. The 5 original local tasks each represent one business intent to register a single draft ticket with status `open`. This experiment checks ticket counts and write state; whether approval has been granted must be read separately from the approval record. Each group receives 7 deliveries, including one duplicate each for two tasks. The task IDs run from `Ch12-local-001` through `005`. Do not pool them directly with other chapters’ task sets to compute a success rate.
+The first experiment compares the blind-retry baseline group with the idempotency-plus-query group. The 5 original local tasks each represent one business intent to register a single draft ticket with status `open`. This experiment checks ticket counts and write state; whether approval has been granted must be read separately from the approval record. Each group receives 7 deliveries, including one duplicate each for two tasks. The task IDs run from `Ch12-local-001` through `005`. Do not pool them directly with other chapters’ task sets to compute a success rate.
 
-Both groups use the same `TicketStore` implementation and fault script, with separate fresh databases. The blind-retry group deliberately sends no idempotency key and performs no state query, continuing after the specified transport error. The protected group carries the original key and queries state first after an uncertain timeout. The comparison is between two execution strategies, not separate estimates of the causal contribution of the key and the query. Separating those contributions would require an additional idempotency-only group and a separately documented design.
+Both groups use the same `TicketStore` implementation and fault script, with separate fresh databases. The blind-retry baseline group deliberately sends no idempotency key and performs no state query, continuing after the specified transport error. The idempotency-plus-query group carries the original key and queries state first after an uncertain timeout. The comparison is between two execution strategies, not separate estimates of the causal contribution of the key and the query. Separating those contributions would require an additional idempotency-only group and a separately documented design.
 
 The fault script injects failures at commit boundaries. `after_commit` raises after the database commit to simulate a lost response. `before_send` fails before storage is called and provides trusted evidence of non-delivery. Duplicate deliveries reuse the original business intent. The unavailable-query sample makes both state queries return `unknown`. The script does not cut a real network and does not involve a model. SQLite writes, queries, file export, and fixed-program reads do run locally.
 
@@ -413,17 +413,17 @@ Table 12.3 reports observed local output by business intent; ticket counts were 
 
 **Table 12.3** Business effects by fault scenario
 
-|Task scenario|Blind-retry tickets|Tickets with idempotency and queries|Protected-group observation|Explanation|
+|Task scenario|Blind-retry baseline group (tickets)|Idempotency-plus-query group (tickets)|Idempotency-plus-query group (observed state)|Explanation|
 |---|---:|---:|---|---|
-|001 Lost response after commit|2|1|`committed`|One write and one query recovered the original result in the protected group|
-|002 Duplicate delivery|2|1|`committed` twice|The service received two requests and returned the same resource|
+|001 Lost response after commit|2|1|`committed`|One write and one query recovered the original result in the idempotency-plus-query group|
+|002 Duplicate delivery|2|1|`committed` twice|Both requests returned the same ticket|
 |003 Confirmed unsent|1|1|`committed`|The first attempt never reached the service. Both groups continued within budget|
-|004 Lost response and unavailable queries|2|1|`unknown`|The protected group neither creates a second ticket nor falsely reports success|
-|005 Lost response and duplicate delivery|3|1|`committed` twice|The protected group queried the original result and deduplicated the later delivery|
+|004 Lost response and unavailable queries|2|1|`unknown`|The idempotency-plus-query group neither creates a second ticket nor falsely reports success|
+|005 Lost response and duplicate delivery|3|1|`committed` twice|The status query and the later duplicate delivery returned the same ticket|
 
-In aggregate, only 1/5 intents in the blind-retry group produced a unique effect, with 5 extra effects. The protected group achieved 5/5 with 0 extra effects. Blind retries made 11 write attempts. The service received 10 requests, including 5 duplicates under the definition above. The protected group made 8 write attempts and 4 queries. The service received 7 write requests, including 2 duplicates. The protected group retained an `unknown` outcome for 1/7 deliveries. Every blind-retry delivery eventually received a success response, yet duplicate tickets still appeared.
+In aggregate, only 1/5 intents in the blind-retry baseline group produced a unique effect, with 5 extra effects. The idempotency-plus-query group achieved 5/5 with 0 extra effects. The blind-retry baseline group made 11 write attempts. The service received 10 requests, including 5 duplicates under the definition above. The idempotency-plus-query group made 8 write attempts and 4 queries. The service received 7 write requests, including 2 duplicates. The idempotency-plus-query group retained an `unknown` outcome for 1/7 deliveries. Every delivery in the blind-retry baseline group eventually received a success response, yet duplicate tickets still appeared.
 
-The two observations for scenario 004 come from different permission boundaries: a post-hoc reviewer can read the database directly, whereas the executor at runtime could only gather evidence through the unavailable query interface. Even if the Chapter 22 runtime cancels the wait at that point, Chapter 23’s event log must still retain the original operation key and pending state so recovery can reconcile against them. A response-only success metric would reward the wrong strategy. The protected group’s `unknown` result does not mean that no ticket exists in the business table; it indicates insufficient client evidence for completion. Report side-effect uniqueness, observation certainty, and budgets together, with explicit denominators. These five fault inputs demonstrate mechanisms. They are not a random sample and support no calculation of model capability, confidence intervals, or external service reliability.
+The two observations for scenario 004 come from different permission boundaries: a post-hoc reviewer can read the database directly, whereas the executor at runtime could only gather evidence through the unavailable query interface. Even if the Chapter 22 runtime cancels the wait at that point, Chapter 23’s event log must still retain the original operation key and pending state so recovery can reconcile against them. A response-only success metric would reward the wrong strategy. The idempotency-plus-query group’s `unknown` result does not mean that no ticket exists in the business table; it indicates insufficient client evidence for completion. Report side-effect uniqueness, observation certainty, and budgets together, with explicit denominators. These five fault inputs demonstrate mechanisms. They are not a random sample and support no calculation of model capability, confidence intervals, or external service reliability.
 
 ### 12.5.3 Successful and Failed Compensation
 
@@ -474,7 +474,7 @@ The six records are linked to the databases used for this run. Each fixed input 
 
 ### 12.5.6 Recheck an Unknown Result from Primary Evidence
 
-In reviewing the results, distinguish what the runner observed from what the acceptance script permits one to infer. For the original 004 protected-group case, first check the JSON for just one write attempt, two queries, and a final `unknown` result. Then use the recorded database path to read the business table. Finding one ticket is consistent with the client’s `unknown` result. The reviewer with local database access obtained evidence that the client lacked at the time.
+In reviewing the results, distinguish what the runner observed from what the acceptance script permits one to infer. For the original run of scenario 004 in the idempotency-plus-query group, first check the JSON for just one write attempt, two queries, and a final `unknown` result. Then use the recorded database path to read the business table. Finding one ticket is consistent with the client’s `unknown` result. The reviewer with local database access obtained evidence that the client lacked at the time.
 
 An independent check uses a read-only database connection without importing the executor. It checks 10 input/group pairs and two Saga branches, verifies that 004 retains `unknown`, and checks the write and query budgets for each call.
 
@@ -488,7 +488,7 @@ The comparison does not justify applying this executor to every write API. The s
 
 The chapter makes no claim of inherent remote exactly-once execution. Duplicate deliveries still occur, effect deduplication depends on specific storage and contracts, and observations may remain inconclusive. Before deployment, repeat these fault paths with real adapters, verify service versions, concurrency, key retention, and recovery semantics, then obtain independent review and security assessment.
 
-Cases 004 and 005 in Table 12.3 each leave one ticket in the protected group. In 004, queries are unavailable and the client must retain an `unknown` result. In 005, duplicate deliveries can be linked to the original resource. Inferring client success in both cases from identical database counts would give the executor knowledge available only in retrospect. Applying Eq. (12.1) requires specifying the observer and the decision time.
+Cases 004 and 005 in Table 12.3 each leave one ticket in the idempotency-plus-query group. In 004, queries are unavailable and the client must retain an `unknown` result. In 005, duplicate deliveries can be linked to the original resource. Inferring client success in both cases from identical database counts would give the executor knowledge available only in retrospect. Applying Eq. (12.1) requires specifying the observer and the decision time.
 
 ## 12.6 Summary and Action Checklist
 
