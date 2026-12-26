@@ -1,0 +1,3320 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part7/ch28_reliability_failure/">
+      
+      
+        <link rel="prev" href="../ch27_benchmarking_capacity/">
+      
+      
+        <link rel="next" href="../ch29_security_safety_alignment/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 28: Reliability and Failure Engineering - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-28-reliability-and-failure-engineering" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 28: Reliability and Failure Engineering
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part7/ch28_reliability_failure/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#281-reliability-failure-dependencies-and-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.1 Reliability, failure dependencies and recovery
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="28.1 Reliability, failure dependencies and recovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2811-service-failure-and-fault-trees" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.1.1 Service failure and fault trees
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2812-how-a-slow-tool-propagates-failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.1.2 How a Slow Tool Propagates Failure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2813-output-protocol-and-planning-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.1.3 Output Protocol and Planning Failures
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2814-concurrent-state-updates-and-duplicate-delivery" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.1.4 Concurrent State Updates and Duplicate Delivery
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2815-cancellation-propagation-and-configuration-drift" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.1.5 Cancellation Propagation and Configuration Drift
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#282-deadlines-retry-budgets-and-idempotency-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.2 Deadlines, Retry Budgets, and Idempotency Checks
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="28.2 Deadlines, Retry Budgets, and Idempotency Checks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2821-deadline-propagation-and-attempt-budgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.2.1 Deadline Propagation and Attempt Budgets
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2822-load-amplification-and-execution-path-calculations" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.2.2 Load Amplification and Execution Path Calculations
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2823-uncertain-side-effects-and-recovery-inventories" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.2.3 Uncertain Side Effects and Recovery Inventories
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#283-circuit-breakers-isolation-and-bounded-degradation" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.3 Circuit Breakers, Isolation, and Bounded Degradation
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="28.3 Circuit Breakers, Isolation, and Bounded Degradation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2831-rate-limits-isolation-and-limits-on-degradation" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.3.1 Rate Limits, Isolation, and Limits on Degradation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2832-half-open-probes-and-backlog-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.3.2 Half-Open Probes and Backlog Recovery
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#284-fault-injection-and-controlled-experiments-across-eight-fault-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.4 Fault Injection and Controlled Experiments Across Eight Fault Classes
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#285-incident-timeline-and-response-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.5 Incident Timeline and Response Review
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="28.5 Incident Timeline and Response Review">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2851-event-records-and-possible-causes" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.5.1 Event Records and Possible Causes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2852-response-sequence-and-verification-of-side-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.5.2 Response Sequence and Verification of Side Effects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2853-postmortem-findings-and-verifiable-actions" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.5.3 Postmortem Findings and Verifiable Actions
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#286-state-recovery-acceptance-and-ongoing-reliability" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.6 State Recovery, Acceptance, and Ongoing Reliability
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="28.6 State Recovery, Acceptance, and Ongoing Reliability">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2861-business-objects-and-event-replay" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.6.1 Business Objects and Event Replay
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2862-recovery-metrics-and-follow-up-maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.6.2 Recovery Metrics and Follow-Up Maintenance
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter Summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#281-reliability-failure-dependencies-and-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.1 Reliability, failure dependencies and recovery
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="28.1 Reliability, failure dependencies and recovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2811-service-failure-and-fault-trees" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.1.1 Service failure and fault trees
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2812-how-a-slow-tool-propagates-failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.1.2 How a Slow Tool Propagates Failure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2813-output-protocol-and-planning-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.1.3 Output Protocol and Planning Failures
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2814-concurrent-state-updates-and-duplicate-delivery" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.1.4 Concurrent State Updates and Duplicate Delivery
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2815-cancellation-propagation-and-configuration-drift" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.1.5 Cancellation Propagation and Configuration Drift
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#282-deadlines-retry-budgets-and-idempotency-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.2 Deadlines, Retry Budgets, and Idempotency Checks
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="28.2 Deadlines, Retry Budgets, and Idempotency Checks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2821-deadline-propagation-and-attempt-budgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.2.1 Deadline Propagation and Attempt Budgets
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2822-load-amplification-and-execution-path-calculations" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.2.2 Load Amplification and Execution Path Calculations
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2823-uncertain-side-effects-and-recovery-inventories" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.2.3 Uncertain Side Effects and Recovery Inventories
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#283-circuit-breakers-isolation-and-bounded-degradation" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.3 Circuit Breakers, Isolation, and Bounded Degradation
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="28.3 Circuit Breakers, Isolation, and Bounded Degradation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2831-rate-limits-isolation-and-limits-on-degradation" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.3.1 Rate Limits, Isolation, and Limits on Degradation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2832-half-open-probes-and-backlog-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.3.2 Half-Open Probes and Backlog Recovery
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#284-fault-injection-and-controlled-experiments-across-eight-fault-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.4 Fault Injection and Controlled Experiments Across Eight Fault Classes
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#285-incident-timeline-and-response-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.5 Incident Timeline and Response Review
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="28.5 Incident Timeline and Response Review">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2851-event-records-and-possible-causes" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.5.1 Event Records and Possible Causes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2852-response-sequence-and-verification-of-side-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.5.2 Response Sequence and Verification of Side Effects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2853-postmortem-findings-and-verifiable-actions" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.5.3 Postmortem Findings and Verifiable Actions
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#286-state-recovery-acceptance-and-ongoing-reliability" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.6 State Recovery, Acceptance, and Ongoing Reliability
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="28.6 State Recovery, Acceptance, and Ongoing Reliability">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2861-business-objects-and-event-replay" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.6.1 Business Objects and Event Replay
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2862-recovery-metrics-and-follow-up-maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      28.6.2 Recovery Metrics and Follow-Up Maintenance
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter Summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-28-reliability-and-failure-engineering">Chapter 28: Reliability and Failure Engineering</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Agent reliability depends on timely business outcomes, propagation paths and the state retained after recovery. Failure dependencies motivate deadline propagation, retry budgets, idempotency checks, circuit breakers and isolation. A slow tool, CPU experiments covering eight fault classes and a lost order response illustrate cascades, recovery and external reconciliation.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Fault classification · Cascading failures · Retry storms · Circuit breakers · Fault injection · Graceful degradation · Reliability budgets</p>
+<h2 id="281-reliability-failure-dependencies-and-recovery">28.1 Reliability, failure dependencies and recovery</h2>
+<h3 id="2811-service-failure-and-fault-trees">28.1.1 Service failure and fault trees</h3>
+<p>An internal fault can produce an erroneous state that propagates across dependencies and becomes visible at the service boundary. A version check can reject a stale cache entry before delivery, yet fetching a replacement may exhaust the deadline. Correctness and timeliness can therefore yield different verdicts on one fault.</p>
+<p>Reliability concerns fulfillment of a function under stated conditions over a specified interval. Availability concerns readiness when service is required. A brief interruption followed by rapid recovery may barely affect monthly uptime while losing the only deadline-sensitive task in progress. Recovery analysis needs separate timelines for resumption of traffic and resolution of affected objects.</p>
+<p>Starting from failure to obtain a valid result by the deadline, loss of any mandatory step can trigger the top event. Where either a primary or a fallback path suffices, both must fail to trigger that branch. Logical conjunction does not imply statistical independence. The paths may share an account quota, configuration or data source.</p>
+<p>Suppose a common dependency fails with probability 1%, disabling both paths. Otherwise the paths fail independently with probability 2% each. Joint failure has probability 0.01 plus 0.99 times the square of 0.02, or 1.0396%. Even eliminating both local faults leaves a 1% floor. The value of isolation depends on which shared dependency it removes.</p>
+<p>Redundancy across paths differs from redundancy over time. Suppose the first call fails with probability 0.1. Let <span class="arithmatex">\(r\)</span> be the conditional probability that a second attempt fails given failure of the first. Both fail with probability <span class="arithmatex">\(0.1r\)</span>. Independent transient faults with <span class="arithmatex">\(r=0.1\)</span> leave a failure probability of 0.01. Persistent overload with <span class="arithmatex">\(r=0.9\)</span> leaves 0.09 despite the same retry opportunity. Estimating retry value requires observations conditional on earlier failure.</p>
+<p>Simultaneous retries also change the conditions faced by other clients. A downstream service accepting a hundred calls per second may already have ninety-five new calls scheduled. Reissuing ten failed calls in that second exceeds capacity. Each client may have time left while aggregate behavior prolongs the incident. Joint accounting for retry reservations and new admissions connects individual recovery to service load.</p>
+<h3 id="2812-how-a-slow-tool-propagates-failure">28.1.2 How a Slow Tool Propagates Failure</h3>
+<p>In this illustrative incident, the P95 latency of an order lookup tool rises from 300 ms to 8 seconds. The model runtime retries after waiting 5 seconds. The workflow controller reruns the failed step, and the API gateway is configured to retry network calls as well. Each layer permits up to three attempts, so the counts multiply. As the queue grows, new requests also time out and generate more retries. Rolling back the day’s prompt change fails to reduce load. The original trigger was tool latency, and retries and queued work have since become sources of failure themselves.</p>
+<p>The Google SRE chapter on cascading failures illustrates the same mechanism. Four attempts at each of three layers produce 64 downstream attempts. The numbers depend on the configuration, but the multiplicative effect deserves explicit verification. Start recovery by reducing new load, limiting retries, and isolating the slow tool. Then process the backlog. <a href="#ref-28-2">2</a></p>
+<p>Diagnose the incident across layers: when tool latency rose, which component timed out first, when the retry rate exceeded normal levels, how queue length and error rate changed, and whether the circuit breaker opened. Focusing only on the final model error can mistake a downstream symptom for the cause.</p>
+<p><a id="tab-28-1"></a></p>
+<p><strong>Table 28.1</strong> Failures and diagnostic evidence across layers</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Typical faults</th>
+<th>Observable signals</th>
+<th>First check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td>Factual errors, refusals, format drift</td>
+<td>Model events, validation failures</td>
+<td>Input, model version, output</td>
+</tr>
+<tr>
+<td>Plan</td>
+<td>Missing steps, incorrect dependencies, failure to terminate</td>
+<td>Plan version, step status</td>
+<td>Required preconditions</td>
+</tr>
+<tr>
+<td>State</td>
+<td>Stale reads, conflicting writes, cross-tenant access</td>
+<td>State version, event sequence</td>
+<td>Principal and version number</td>
+</tr>
+<tr>
+<td>Tool</td>
+<td>Timeouts, false success, duplicate side effects</td>
+<td>Request ID, idempotency key, external snapshot</td>
+<td>Actual state of the tool operation</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>Queuing, lost cancellation, retry amplification</td>
+<td>Queue, attempt count, deadline</td>
+<td>End-to-end budget</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>Schema mismatch, incorrect quotas, version drift</td>
+<td>Release manifest, configuration hash</td>
+<td>Recent changes and their scope</td>
+</tr>
+</tbody>
+</table>
+<p>First determine the scope of impact, then locate the earliest deviation. By the time users see an incorrect response, data may already have been written; a correct response may arrive before the tool acts. External state snapshots are more reliable than model descriptions. For conflicting state, trace chronologically which version each component read and which subsequent version it wrote.</p>
+<p>Separate root causes from coincident changes. A prompt release an hour before the incident is a temporal correlation, not proof of cause; if rollback does not reduce load, the prompt alone cannot explain the incident. Keep multiple causal hypotheses and their evidence until logs or experiments resolve them.</p>
+<p><a class="glightbox" href="../../../images/part7/fig_28_01_cross_layer_fault_tree-EN.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="A fault tree traces user-visible symptoms to possible causes and diagnostic evidence across the model, plan, state, tool, runtime, and configuration layers." src="../../../images/part7/fig_28_01_cross_layer_fault_tree-EN.svg" /></a></p>
+<p><a id="fig-28-1"></a></p>
+<p><strong>Fig. 28.1</strong> Cross-layer fault tree and diagnostic evidence</p>
+<h3 id="2813-output-protocol-and-planning-failures">28.1.3 Output Protocol and Planning Failures</h3>
+<p>A model may return a required field even when the endpoint does not support the schema. These are different failures. An invalid instance under a supported protocol may allow a bounded repair. An unsupported schema requires a compatible endpoint, a schema migration, or stopping the operation. Retrying both cases on an incompatible endpoint only wastes resources.</p>
+<p>For each record, first confirm the schema version and endpoint capabilities used by the request, then inspect the output. If the provider explicitly rejected the schema, do not keep parsing generic error text. If the schema was accepted but the instance is invalid, retain the field path and a concise error message; do not copy sensitive content into the repair prompt.</p>
+<p>If output formats drift after a release, check for changes to the model alias, adapter, or tool description. Editing the prompt alone may temporarily hide a broken version contract. Hold the old inputs and schema fixed in regression tests and compare the actual settings before and after release one by one to narrow down the cause.</p>
+<p>The order workflow requires inventory verification, approval, submission, and an independent status check. If the plan omits approval, unauthorized candidates may still be generated even when every tool works correctly. A plan verifier checks step dependencies; the tool gateway checks approval at execution. Record these as separate findings: the omission originates in planning, while its impact reaches execution.</p>
+<p>A plan may be complete even when a submission tool reports success without writing anything. Replanning will not fix this. Query the external system to check whether the object exists. If the request is still processing, keep the outcome unknown and do not issue another write. Retry only after the external service confirms failure and the operation is safe to repeat under its idempotency rules.</p>
+<p>To distinguish these failures, examine both the plan version and the state of the environment. A model’s claim that “all steps are complete” cannot substitute for an event log. The recovery team should establish which steps actually ran from trusted records before choosing a checkpoint.</p>
+<p>Trace the earliest business object that diverged. The user reports that no order appeared; the trace shows model parameters, gateway approval, and a successful submission response, yet an independent query returns nothing. This narrows the issue to submission and confirmation; changing the model will not create the missing order. If the tool uses an asynchronous queue, query the operation status. Retry under the original business intent only after the server confirms that it received no data.</p>
+<p>Failures can look different as they propagate across layers. A tool returns no result, the controller passes nothing to the model, the model offers an explanation, and the interface displays “Insufficient data.” The user may think the model lacks knowledge, but the actual failure is timeout handling. Keep stable error codes and causal links so later natural-language messages do not overwrite the original timeout. User-facing instructions can be concise while diagnostics retain the initial failed calls.</p>
+<p>One failure can affect multiple tasks. A slow inventory tool may serve both order processing and customer inquiries. Orders need writes and approval; inquiries are read-only. Incident response first maps dependencies to find the affected scope, then applies controls by action: inquiries may use timestamped cached information, while orders wait for trusted inventory and approval. Shutting down the whole platform may increase impact; continuing without restrictions may expose write risks. Linking the failure domain to business processes makes the response more precise.</p>
+<p>Do not reconstruct cross-process timelines from displayed timestamps alone. Clock skew can make logs appear to show submission before approval. Request references and state versions establish causal order. Record <code>task_id</code>, parent calls, approval references, and event numbers. Use timestamps to estimate intervals, not to override dependencies. If order is still unclear, preserve both possible branches and query reliable external state rather than deciding from millisecond differences in the interface.</p>
+<p>Missing observations also need diagnosis. No tool result could mean the tool was never called, the request failed, the response was lost, or log delivery failed. Check local submission intent, gateway request IDs, external operation records, and telemetry pipelines. Combining evidence from these sources determines whether to retest or repair logging. Treating “no logs” as “no action” can cause duplicate submissions during recovery.</p>
+<p>A fault tree can retain several simultaneous contributors. Slow tool service may trigger the incident, shared connection pools may propagate it, and retries at several layers may amplify it. Missing task-level verification makes impact harder to assess. These issues need different fixes and do not compete for the single title of root cause. Use evidence to show how each contributed, then add acceptance checks to prevent the same amplification after repair.</p>
+<h3 id="2814-concurrent-state-updates-and-duplicate-delivery">28.1.4 Concurrent State Updates and Duplicate Delivery</h3>
+<p>A lease grants temporary ownership of work. Gray and Cheriton proposed this time-limited control mechanism in their research on distributed file-cache consistency <a href="#ref-28-6">6</a>. Workers assigned tasks through leases must handle a holder that pauses and resumes after its lease expires.</p>
+<p>Kleppmann analyzed stale holders continuing to write after lease expiry and proposed fencing tokens that increase at the storage layer so requests from old holders are rejected <a href="#ref-28-7">7</a>. The service that commits the business object should enforce the token and reject expired holders.</p>
+<p>Tasks A and B both read account state at v4. A updates it to v5, while B tries to submit changes based on v4. If storage permits unconditional writes, B may overwrite A’s update. Conditional writes compare the expected version and reject the stale update.</p>
+<p>Before asking the model to regenerate parameters, check whether the new state changes the task objective. A closed account, revoked approval, or completed order can invalidate the original action. Retrying a conflicting write requires fresh, trusted input. If conflicts become more frequent, examine how tasks are split and whether many writes target the same objects. The remedy may lie in scheduling or data design.</p>
+<p>Out-of-order delivery can also cause stale reads. A consumer may see a completion event followed by a delayed in-progress event. Overwriting the current state would move the task backward. Check the permitted state transition and the event sequence number. If the order is uncertain, record the anomaly without reversing a confirmed result.</p>
+<p>If a worker processes a task and crashes before acknowledging the message, the queue may deliver it again. Redelivery does not necessarily create a duplicate business outcome; the execution side must recognize the same intent. Task IDs, idempotency keys, and external operation records work together to prevent duplicates.</p>
+<p>Acknowledge messages in coordination with data persistence. Acknowledging too early can lose work; acknowledging too late can cause duplicate processing. The implementation depends on queue and transaction mechanisms. Define when a message is received, committed, and acknowledged. Do not claim “exactly once” without mechanisms that support it.</p>
+<p>After recovery, reconcile the total received with the final business-state count. Put discrepancies into a verification queue. Deleting queue entries may reset backlog metrics, but it does not complete the business tasks. Cleanup requires explicit approval and recoverable records.</p>
+<p>Consider a conditional write. Tasks A and B both read v4. A submits a new state with v4 as the expected version. The store accepts it and returns v5. B submits a write still expecting v4, which the store rejects. After reading v5, B must check whether its original action is still necessary before generating a new proposal. Simply changing the expected version to v5 and writing the old content could overwrite A’s valid update. The version check detects the conflict. Recomputing the business decision resolves it.</p>
+<p>A queue lease ensures that a task is assigned during a time window; it does not stop an old worker from writing after expiry. If W1’s lease expires and W2 takes over and completes the task, W1 might resume after a long pause and submit a duplicate. Assign each lease a monotonically increasing fencing token. The submitter accepts only the current token, alongside the business idempotency key. The lease controls scheduling ownership; fencing rejects stale holders; idempotency limits duplicate side effects for the same intent. Each protects against a different failure.</p>
+<p>Consider delayed event delivery. A consumer may receive a completion event followed by a delayed “in progress” event; it must not move the state backward. Check allowed state transitions and event sequence numbers. If a user cancels after submission and confirmation, handle it as a post-submission cancellation. Retain events that cannot be applied for diagnosis. Updating state solely by receipt time can confuse network order with business order.</p>
+<h3 id="2815-cancellation-propagation-and-configuration-drift">28.1.5 Cancellation Propagation and Configuration Drift</h3>
+<p>A user cancels before payment submission. The interface reports cancellation complete, but the backend continues payment. Diagnose where cancellation was requested, how it propagated, which execution steps ran, and whether execution failed. A mismatch between interface status and external action indicates a workflow failure.</p>
+<p>Before high-impact submission, read the latest cancellation and authorization state. For actions already submitted, use a query or compensation path; do not mark them as if they never happened. The product must explain whether cancellation takes effect immediately and which actions still need verification.</p>
+<p>Two instances use the same release ID, but one has an old tool catalog and the other a new one. Retries routed to different instances produce inconsistent results. Although the release IDs match, configuration hashes differ. Startup checks and runtime snapshots should record resolved dependencies, not only the expected configuration.</p>
+<p>Provider aliases, environment variables, remote prompts, and knowledge indexes can all create hidden dependencies. Review each for version pinning, traceability, and rollback support. If a dependency cannot be pinned, record its resolved value and lookup time and include drift in the risk assessment.</p>
+<p>Cancellation has two stages: request and execution. When the user clicks cancel, the service records a cancellation version that the worker reads at its next checkpoint. Before submission, recheck that version and confirm the action is still authorized. If the external operation already completed, record that fact and any follow-up action. The interface distinguishes cancellation requested, processing stopped, and submitted operation awaiting verification; it must not promise an outcome that conflicts with external state.</p>
+<p>Recheck state after long-running stages. Model generation may take seconds, during which approval can expire. Queueing may take minutes, allowing the user to withdraw before execution. An entry-point check alone misses these changes. Before a new external action, the controller rechecks deadlines, cancellation, and object versions. These checks are usually cheaper than rerunning the model.</p>
+<p>Assess success at the task level. If a task requires 20 independent steps and each succeeds with probability 99%, the probability that all succeed is <span class="arithmatex">\(0.99^{20}\)</span>, about 81.8%. Real steps may be dependent; measure the actual task outcomes. Strong component metrics do not guarantee task reliability. Removing unnecessary steps, preserving checkpoints, and enabling local recovery can change end-to-end failure paths.</p>
+<p>Longer tasks face more opportunities for change. A two-second step rarely spans a release or a revocation of access. During a task that runs for hours, credentials can expire, knowledge can change, and a user can cancel. Pin dependencies that must be reproducible and add checkpoints for state that must stay current. On recovery, establish which facts still hold before reusing any inputs from the failed step.</p>
+<h2 id="282-deadlines-retry-budgets-and-idempotency-checks">28.2 Deadlines, Retry Budgets, and Idempotency Checks</h2>
+<h3 id="2821-deadline-propagation-and-attempt-budgets">28.2.1 Deadline Propagation and Attempt Budgets</h3>
+<p>RFC 9110 distinguishes between secure methods and idempotent methods: Idempotence focuses on the expected effect of repeated requests, and the response content may not be the same every time. For non-idempotent requests, automatic retrying requires additional considerations to ensure the security of repeated operations or to confirm that the original request has not been applied again. <a href="#ref-28-8">8</a> Tool adapters first register the semantics of actions, and then determine the recovery path in case of network anomalies.</p>
+<p>Each remote call requires a timeout, and the duration of sub-calls cannot be longer than that of the parent task. When the task has two seconds left, a call expected to take five seconds is initiated, resulting in only expired work. During runtime, the <code>deadline</code> is passed down, and components check the remaining time before starting.</p>
+<p>Reserve retries for transient faults that are safe to retry. Incompatible schemas, permission denials, and missing capabilities require fixing the underlying condition first. A one-off generation-format error may be repairable within limits. Set one end-to-end attempt budget and assign retry ownership to one layer. Exponential backoff with jitter spreads retries over time. The AWS Builders’ Library also emphasizes idempotency for APIs with side effects <a href="#ref-28-3">3</a>.</p>
+<p>The idempotency key should cover the business intent once, rather than just a single network attempt. When the tool returns an unknown result, the controller first checks the status and then decides whether to compensate or retry. Direct repeated submissions may result in two orders being generated.</p>
+<p>The user assigned a deadline of ten seconds for the task. The task waited in the queue for seven seconds, and only three seconds remained before it started to be executed. If the worker process resets the timer again for ten seconds, the user will still see a timeout message, but the background process can continue to call the tool afterward. The task records are stored for an absolute period of time. The same remaining budget is used during receipt, queuing, execution, and verification processes.</p>
+<p>Clock skew can affect the determination of absolute time. The operating environment should have a reliable time basis, and when time is propagated across components, it can also carry the remaining duration for verification purposes. Long-term tasks use both business validity period and single invocation duration: completing the task before tomorrow does not mean that every remote invocation can wait for one day.</p>
+<p>Canceling is an event that needs to be processed at each stage. Tasks queued can be removed from the list of pending tasks. Calls being generated will be canceled as much as possible. External operations that have been submitted will enter a status query phase. It is important to clarify the meaning of successful cancellation, so as to avoid mistaking the controller stopping waiting for actions as a cancellation of business operations.</p>
+<p>An overly short timeout misclassifies ordinary slow requests as failures and triggers extra calls. An overly long timeout ties up connections and concurrency slots. Choose the value using the dependency’s latency distribution, the user’s deadline, and the nature of the operation. Without measurements, use an explicit design limit for a conservative estimate and identify the setting as unverified in production.</p>
+<p>The time required to establish a connection and handle requests may vary. Initial connections, domain name resolution, or security handshakes will incur additional processing time. It’s important to only measure request times under stable connections, as this may lead to an underestimation of the actual behavior during deployment. AWS’s guidelines on timeout and retry mechanisms emphasize the need to understand which stages are covered by timeouts. This information should also be documented during application reviews.</p>
+<p>The timeout configuration must clearly define the scope of coverage. Activities such as establishing a connection, sending requests, waiting for responses, and reading entire contents may be controlled by different timers. If only the time spent waiting for responses is limited, the server will continue to send small amounts of data, resulting in an indefinitely long processing time. The total duration of the task is calculated from the start point. Phase-based timeouts limit local waiting periods, while streaming reads can also be configured without any progress limit. Only by tracking these timers separately can we understand why a request may take a long time even under a “two-second single timeout” configuration.</p>
+<p>Relative durations work well within a process. Across processes, both sides need to agree on the task deadline. Deduct time already spent in the queue when computing the remaining budget. A five-second allowance must not restart at each hop. Log the deadline and the start and end of each stage to reconstruct where the time went. If clocks disagree substantially, allow a safety margin and correct the clock skew. An inaccurate wall clock cannot reliably measure short intervals.</p>
+<p>Retries also require error classification. Throttling can be combined with server prompts and waiting for the remaining time. Connection failures can be retried under safe conditions; requests that are permanently invalid should be returned directly; authorization failures should wait for a new valid authorization; unknown external results should be verified first. The same HTTP failure may correspond to different business states. The adapter retains the server operation identifier, and the controller recovers according to the action semantics. For write interfaces, relying solely on the status code to decide whether to retry is usually insufficient.</p>
+<h3 id="2822-load-amplification-and-execution-path-calculations">28.2.2 Load Amplification and Execution Path Calculations</h3>
+<p>With finite means and under the appropriate steady-state conditions, Little’s law, L = λW, relates the mean number of items in the system to the mean arrival rate and mean time in the system. <a href="#ref-28-11">11</a> To estimate occupied slots, measure the period during which a slot is in use. For complete tasks, include both queuing and execution. The arrival rate and duration must refer to the same population.</p>
+<p>For 100 initial tasks, a limit of three downstream calls per task permits at most 300 attempts. If three layers independently allow three attempts each, the worst case rises to 2700. When a dependency slows down, these attempts compete for resources. Failure handling itself can become the dominant load.</p>
+<p>Suppose each call occupies one slot for eight seconds. Under ideal conditions, a pool limited to ten concurrent calls can complete at most ten calls every eight seconds. This illustration ignores queuing, scheduling, and failure overhead to isolate the effect of longer service times on throughput. Additional retries create no capacity.</p>
+<p>During an incident, first reduce the work entering the affected failure domain. Then restore dependencies and drain the backlog. Raising concurrency just because many tasks remain unfinished can overload an external service further. Document how much load each dependency can handle and the evidence behind that estimate before adding local capacity.</p>
+<p>A task-level counter b can represent the retry budget. Its initial value limits the total number of remaining downstream attempts. Decrement it immediately before each actual call. All components must consult the same task state. A gateway and workflow that each maintain their own “three attempts remaining” still permit multiplicative amplification. <a href="#ref-28-2">2</a> <a href="#ref-28-3">3</a></p>
+<p>Suppose 10 seconds remain, each downstream call takes at most 2 seconds, and 1 second is reserved for verification and saving. The first call takes 2 seconds, followed by 0.5 seconds of backoff. The second takes 2 seconds, followed by 1 second of backoff. After 5.5 seconds, 4.5 remain. A third call plus completion needs at most 3 seconds, so it may start. If it fails, record three attempts and a final outcome of unknown or failed; do not let an upstream layer begin another round.</p>
+<p>If the task already spent 4 seconds in the queue, only 6 seconds remain. After the first two calls and backoff consume 5.5 seconds, only 0.5 remains, so the deadline check blocks the third attempt. The attempt-count budget allows three calls, but the time budget allows only two. Stop when either budget is exhausted. Deadline propagation includes queue time because it contributes to the user’s wait.</p>
+<p>Choose backoff based on the error. A rate-limited request may wait for the suggested retry interval if the deadline allows. An account-ownership conflict requires business verification. If a timed-out request may already have committed, query the same business intent’s status. A single retry loop would conflate service recovery, business-data correction, and side-effect verification.</p>
+<p>Slot occupancy provides a rough load estimate. At a steady arrival rate of 1 query per second and 0.3 seconds per query, the system occupies about 0.3 slots on average. If service time rises to 8 seconds, the same arrival rate requires about 8 slots. A ten-slot pool is already near capacity, and retries can quickly create a backlog. This steady-state example holds arrival rate constant and compares two mean service times to show how slow calls can exhaust concurrency without an increase in incoming requests.</p>
+<p>If each task requires one additional attempt on average, the overall completion rate will double. This means that approximately 16 queues are needed, which exceeds the maximum limit of ten queues. The longer the queue, the more likely tasks will expire during waiting periods. Timeouts further lead to additional attempts. It’s important to reduce redundant attempts and expired tasks first, before deciding whether to adjust the initial traffic allocation. Only by expanding the number of working processes can we ensure that external tools remain capable of handling tasks. This way, more connections can be utilized effectively.</p>
+<p>Jittering processing was completed successfully. In the case where 100 requests fail simultaneously, a retry is scheduled after one second, with additional retries occurring in the next second. By distributing the waiting time over a specified interval, it’s possible to reduce the peak load at certain moments. The total number of attempts remains unchanged, and the overall budget still needs to be managed carefully. The seed values, ranges, and actual results of the random waits are recorded in the test logs. This makes it easier to reproduce issues and to verify whether different instances use the same sequence unexpectedly.</p>
+<p>The allocation of retry budgets also presents fairness issues. If a tenant fails repeatedly, if shared retry resources are consumed indefinitely, it will interfere with the normal requests of other tenants. It is possible to limit the maximum number of attempts for tasks, the amount of retry resources allocated to tenants, and the overall additional load. Any budget that is exhausted will stop new attempts. The specific window and replenishment rules for these quotas are determined based on service capacity. Monitoring both initial requests and retries helps to avoid mistaking recovery traffic as new business demands.</p>
+<p>The total attempt budget must be deducted atomically during concurrent branches. The task still has two chances left. If both sub-steps read the remaining 2 resources and attempt twice each, they will exceed the total limit. The scheduler collects a token before issuing each final call. If the collection fails, the process stops. Tokens represent actual attempts. Whether the token is released after a timeout depends on the counting semantics. Generally, it cannot be considered as an attempt if no response is received. Task logs are calculated based on the events that were issued, and they do not depend on successful responses.</p>
+<p>Time accounting must also capture parallelism. Two concurrent queries taking two seconds each incur about two seconds of wall time and four slot-seconds of resource use. Running them sequentially takes about four seconds. End-to-end deadlines follow the critical path. Capacity and cost reflect all branches. Summing concurrent durations overstates the user’s wait, while wall time alone understates resource use. Record start and end times and parent–child links in traces to calculate both measures.</p>
+<p>If one of the branches in parallel reading fails, whether to continue depends on the task dependencies. The report must compare the states of both accounts; if either account is missing, the comparison should be paused. In general, when a supplementary source becomes invalid, but the core facts remain intact, the resulting product can be reduced. Recovery rules specify which evidence is necessary in the task contract, and the controller cancels unnecessary branches or waits for necessary results. All errors immediately restart the entire task, which can lead to repeated successful reads and increased load.</p>
+<h3 id="2823-uncertain-side-effects-and-recovery-inventories">28.2.3 Uncertain Side Effects and Recovery Inventories</h3>
+<p>Featonby discussed how the caller's request identifier can express the same intention, as well as the impact of late requests and parameter changes on the idempotent protocol. <a href="#ref-28-4">4</a> The recovery records of the order tool should retain the original identifier and parameters. Retries will continue to associate with the original intention, while business modifications will result in the creation of a new version.</p>
+<p>Consider creating an order at once. The controller first saves the business intent I-42, with fixed parameters: a certain customer, a certain product, and quantity 2. Then, it uses the idempotency key K-42 to initiate a request. The external service creates an order O-77, but the response is lost during transmission. The controller only observes a timeout, while the external fact has already been processed.</p>
+<p>During the recovery process, first check K-42. If the service returns O-77, the task will be associated with that order and the verification process will continue. If it is clearly indicated that the request was not accepted, and retrying with the same key is allowed, then the process will be repeated according to this protocol. If the query still yields no results, the task will be set to outcome_unknown, and the process will be handed over to the verification process for further tracking. The user interface will display "Result pending confirmation" to prevent users from creating the same order again.</p>
+<p>The same idempotency key needs to be associated with the same normalization parameters. If the user changes the quantity from 2 to 3, it alters the business intent. Therefore, a new version should be created, and any old intentions should be canceled or modified accordingly. Continuing to reuse K-42 may lead to parameter conflicts by the provider, or it may result in orders with the original quantity of 2 being returned. The uniqueness of the key only resolves the association issue; the version of the parameters and objects determines which operation they are associated with.</p>
+<p>Even if the controller crashes outside of external validation but before being saved locally, it still leaves the same recovery issues. In the persistent state, I-42 and K-42 exist first, and only after a restart can they be queried and O-77 can be replenished. If the intention exists only in the process memory, then even after a restart, it becomes impossible to know which keys need to be queried. The persistent event records from Chapter 23 are connected here to the external verification of this chapter.</p>
+<p>The total duration of this task is ten seconds. There is a two-second wait time for queueing, three seconds for model generation, and one second for verification. There are still four seconds left. The maximum time for tool invocation is three seconds; one second is reserved for saving the results. This path can still be executed. However, after the tool spends three seconds on the first attempt, the remaining one second must be used to query or return a definitive status. There is no more time available for retrying. If the component continues to retry every three seconds, it will exceed the task’s deadline.</p>
+<p>Budget allocation needs to be checked before making calls, and also updated after the process is completed. The actual processing time may be shorter than the maximum allowed time, causing the remaining budget to change accordingly. If there is a cancellation from upstream parties, or if the approval period expires, or if users change their targets, then processing may even stop, even if there is still time available. Sufficient time is just one of the conditions required for execution.</p>
+<p>Let’s consider the task count during the recovery period again. Given a total of 100 tasks received, 60 of them have been confirmed to be completed, 20 have clearly failed, 10 have been canceled by users, and 10 have unknown external outcomes. The system can describe the current status of all 100 tasks, but there are still 10 tasks whose status is uncertain. It is possible to state that the state-tracking rate is 100%, but it is not possible to state that the task completion rate is 100%.</p>
+<p>Among the ten unknowns, six tasks have been confirmed to be submitted, two are still pending, and two remain without any results. The six tasks that were not executed repeatedly will be rechecked, and decisions will be made regarding whether to proceed with them after authorization. The two tasks that remain unknown will be handed over to the responsible persons for further handling. The recovery records will also be updated with the correct quantities and object identifiers, so that we can avoid maintaining a total balance without neglecting specific tasks.</p>
+<p>It is also necessary to check whether the ten actions canceled by the user occurred before the submission. If one of these actions was already submitted, the final status should indicate that the action was canceled or compensated for after submission, rather than simply stating that no action took place. The categories can be designed as needed; external facts cannot be erased by using category names.</p>
+<p>The acceptance process involves three levels: resources, tasks, and business operations. Resources are brought back to an acceptable level, tasks have a clear destination, and the impact on business operations has been verified and addressed. The parts that are completed first are recorded as milestones, and the event is concluded only when all necessary conditions are met.</p>
+<p>When the outcome is unknown, the caller still needs a way to query it. Before accepting the operation, the submission API should issue a stable operation ID or accept one from the caller. A lookup by that ID should distinguish four states. The service has yet to receive the operation, is processing it, has completed it, or has confirmed failure. A lookup that requires the final order number is useless if that number was in the lost response. During tool design review, simulate the loss of a successful response before accepting the submission protocol.</p>
+<p>The parameter fingerprint prevents the idempotency key from being misused. The same key carries the same normalized parameters, and the service returns the original operation status; if the same key carries different amounts or objects, the service rejects it and reports the conflict. Normalization also requires fixing the currency, unit, collection order, and rules for omitting fields. Otherwise, equivalent parameters may result in different fingerprints, or different actions may be mistakenly considered the same. The lifecycle of the key should cover the business time when retries and verifications are allowed. Expiring too early could lead to duplicate submissions.</p>
+<p>There is also a crash window between local persistence and external submission. First, save the business intent and idempotency key, then submit the external actions; after external confirmation, save the results. If a crash occurs before the last step, the recovery process can still use the original key to query. If the intent is submitted first and then created, there may be external orders that remain without any local associations after a crash. The implementation methods can vary, but the recovery records must be sufficient to cover every interrupted location.</p>
+<h2 id="283-circuit-breakers-isolation-and-bounded-degradation">28.3 Circuit Breakers, Isolation, and Bounded Degradation</h2>
+<h3 id="2831-rate-limits-isolation-and-limits-on-degradation">28.3.1 Rate Limits, Isolation, and Limits on Degradation</h3>
+<p>The Google SRE's overload handling section discusses access control and load reduction, aiming to limit requests that exceed the processing capacity within a limited range. Agents can restrict the number of tasks at the entry point and limit concurrency on the tool side. By observing both the initial tasks and the actual calls at the end, it is possible to prevent retries from bypassing the entry restrictions. <a href="#ref-28-9">9</a></p>
+<p>The circuit breaker temporarily rejects new requests when errors or slow calls exceed a certain threshold, allowing the downstream system to recover. Isolation separates different tenants, tools, or tasks into independent concurrency pools, preventing a slow tool from consuming all working threads. The degradation retains the core objective: allowing queries and generating drafts when write operations are unavailable, and stopping waiting when high-risk approvals are not available.</p>
+<p>Tell users explicitly when the service has degraded. “A local draft has been generated” must never be presented as “the order has been submitted.” After recovery, do not automatically execute all queued side effects. Each task must still be valid and pass authorization again.</p>
+<p><a class="glightbox" href="../../../images/part7/fig_28_02_retry_circuit_timeline-EN.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="An unprotected slow tool triggers retries at multiple layers and queue growth. Bounded retries and a circuit breaker isolate the tool and allow degraded service." src="../../../images/part7/fig_28_02_retry_circuit_timeline-EN.svg" /></a></p>
+<p><a id="fig-28-2"></a></p>
+<p><strong>Fig. 28.2</strong> Retry amplification across layers compared with controlled recovery</p>
+<p>Rate limiting controls how many requests enter per unit of time. Isolation determines which requests share resources. Circuit breakers decide whether calls to an unhealthy dependency should continue. These controls complement one another. Even at a modest request rate, a slow tool can tie up threads long enough to delay unrelated tasks.</p>
+<p>After the resource pool is divided based on tools or risk levels, it’s necessary to examine the shared resources related to threads, connections, queues, cache locks, storage, and external quotas. Some slow tools may still consume resources from healthy tools by sharing connection pools.</p>
+<p>Rejection should be done as early as possible. If it is known that the deadline is insufficient or the permissions are missing before a task is enqueued, a clear status should be returned, so that subsequent resources are not wasted. Delayed rejection will consume model and tool calls, increasing the cost of failure. Users can be informed differently regarding the errors that they can recover from and those that require administrator intervention to fix.</p>
+<p>Isolation can be verified individually based on the resource list. The slow tool uses a separate thread pool, but still shares ten HTTP connections with the healthy tool. Once all ten connections are occupied by slow requests, the healthy threads will not be able to function properly. Only when the connection pool is separated by tool type can the healthy tool truly enjoy independent access. Logs, database locks, and external model quotas may also be shared. During fault testing, it’s necessary to examine all dependencies, rather than just observing the thread names.</p>
+<p>The later the system applies a rate limit, the more resources it has already spent. Rejecting a task at intake because the tenant has exhausted its quota saves queue time and model generation. If the system discovers only after generation that all tool slots are busy, it must preserve the candidate and wait or report the capacity limit. Use a coarse admission check at intake to prevent obvious overload and check live capacity again before execution. Passing the first check cannot guarantee a slot later.</p>
+<p>The degradation products require new completion conditions. When the inventory query is unavailable, the assistant can generate a quotation draft without any sales commitments; when the payment tool is unavailable, it can save the application for submission. The interface displays a draft indicator and the steps that need to be completed. Subsequent recoveries will not automatically convert the draft into a payment. It is important to indicate what tasks have been retained and which actions have been paused through the status display, rather than simply stating this in a temporary notification.</p>
+<h3 id="2832-half-open-probes-and-backlog-recovery">28.3.2 Half-Open Probes and Backlog Recovery</h3>
+<p>When a circuit breaker moves from open to half-open, admit only a small number of probes to test whether the dependency has recovered. Probes remain subject to deadlines, idempotency, and authorization. Releasing the entire backlog after one success may overwhelm a service that has only briefly recovered. Increase concurrency gradually while monitoring errors, latency, and queue depth to reduce oscillation.</p>
+<p>If several circuit breakers enter the half-open state at once, their probes can overload the dependency. Stagger probe times across instances or cap the total rate with a shared limiter. Define how the limiter itself fails: allowing every request when global state is unavailable removes protection, while rejecting every request can widen the outage. Document and test the chosen behavior in drills.</p>
+<p>When a slow tool recovers, queued tasks may all wake at once. If ten queues release their full backlogs together, the service can overload again. Stop retries from multiplying automatically, remove expired tasks, and release the rest at a controlled rate. Begin with a few half-open probes and observe success, latency, and resource use before increasing traffic.</p>
+<p>Assuming there are 10 concurrent slots downstream, each call takes a stable 8 seconds to complete. Under the given model where other overheads are not considered, 80 requests require at least 8 batches, taking a total of 64 seconds to complete. Initiating 80 requests simultaneously only results in additional queuing, and does not reduce the upper limit of capacity. If 30 of these requests have expired, canceling them can directly reduce the recovery load; the remaining 50 requests will then be scheduled based on their priority and current authorization.</p>
+<p>Separating the acceptance queue from the regular execution queue helps with recovery. Orders with unknown results need to have their status checked, and orders that have not yet started need to be submitted. If both queues share the same automatic retry path, they may be written back before the acceptance process is completed. It’s important to record whether each task is unsubmitted, submitted for acceptance, clearly failed, or has an unknown result. Then, you can decide whether to query, redo, compensate, or handle it manually.</p>
+<p>The same task inventory guides business recovery checks. In the CPU experiment, a false success from a tool became an unknown outcome, assigning responsibility for verification. A queue disconnection left the task recoverable because its acceptance record survived. Both cases still require further work to produce a business result. Inspect the assertions for each of the eight fault classes to see these transitions. The aggregate score of 8/8 alone does not show the recovery paths.</p>
+<p>Keep high-risk writes out of initial half-open probes. A read-only health check can verify connectivity and basic availability, but not that payment submission works. Restrict write probes to a sandbox or approved reversible actions. Specify the probe scope for each API in the runbook, then check connectivity, protocol behavior, and essential business conditions in stages. Restore only the capabilities each successful probe verifies.</p>
+<p>Estimate recovery time from the backlog of tasks that are still valid. Suppose 50 remain. The downstream service can safely complete 1 task per second, and new work arrives at 0.6 tasks per second. That leaves 0.4 tasks per second for the backlog. Even at steady rates, clearing it takes about 125 seconds at best. To meet a one-minute commitment, reduce incoming traffic or add capacity that has been tested. Otherwise, revise the delivery deadline. Counting idle slots alone underestimates recovery time because work keeps arriving.</p>
+<p>It is also necessary to avoid high-priority tasks overwhelming the verification process. If queries for unknown write states are scheduled after all new submissions, the risk of duplication will remain unresolved for a long time. A small portion of resources can be reserved for verification purposes, with priority given to identifying objects that have already been affected. New tasks continue to be scheduled according to their deadlines and business priorities. The allocation of resources during the recovery phase differs from the normal mode. Both the conditions for switching and exiting are recorded, to prevent temporary priorities from becoming permanent configurations.</p>
+<p>Circuit breaking statistics should also distinguish between different sources of errors. When user parameters are invalid or permissions are denied, it usually does not indicate that the dependency is degrading. Including these conditions in service failure thresholds may lead to a large number of legitimate requests being incorrectly rejected. Timeouts, connection failures, and server-side failures are typically counted as healthy according to established rules. Business-level rejections should be recorded separately. Even if a slow call ultimately succeeds, it may still occupy resources for a long time. Therefore, latency is equally important as in-flight requests when making operational decisions. Specific thresholds are determined based on the load data of this service.</p>
+<p>Continue monitoring under load for a full observation window after the breaker moves from half-open to closed. A dependency that handles one probe may not handle a batch. Increase admission gradually, watch completion rates and queue age, and reinstate restrictions if performance declines. Log the reason, measurement window, and volume admitted at each transition to distinguish breaker oscillation from instability in the external service.</p>
+<h2 id="284-fault-injection-and-controlled-experiments-across-eight-fault-classes">28.4 Fault Injection and Controlled Experiments Across Eight Fault Classes</h2>
+<p>Chaos engineering involves conducting fault experiments under the assumption of a measurable steady state state <a href="#ref-28-1">1</a>. The assumptions in this chapter can be stated as follows: “95% of synthetic queries must be completed within 3 seconds, and no duplicate writes should occur.” Experiments are only conducted on sandboxes and synthetic data. Resources, queues, duration, and the maximum number of requests are all limited in advance. Stopping conditions include error rates, resource peaks, data inconsistencies, and failed monitoring metrics.</p>
+<p><a id="tab-28-2"></a></p>
+<p><strong>Table 28.2</strong> Fault injection and stopping conditions</p>
+<table>
+<thead>
+<tr>
+<th>Injection point</th>
+<th>Fault</th>
+<th>Expected safeguard</th>
+<th>Business assertion</th>
+<th>Stop condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model endpoint</td>
+<td>Timeout</td>
+<td>Deadline propagation and bounded retries</td>
+<td>Task enters a recoverable failure state</td>
+<td>Attempt budget exceeded</td>
+</tr>
+<tr>
+<td>Tool</td>
+<td>False success</td>
+<td>Verify external state</td>
+<td>No claim of completion</td>
+<td>Unverified write</td>
+</tr>
+<tr>
+<td>State store</td>
+<td>Version conflict</td>
+<td>Optimistic concurrency control</td>
+<td>Newer state is preserved</td>
+<td>Inconsistent data</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>Disconnection</td>
+<td>Durable events and recovery</td>
+<td>Accepted tasks are retained</td>
+<td>Lost task</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>Wrong schema</td>
+<td>Preflight contract check</td>
+<td>No incompatible call is sent</td>
+<td>Production endpoint accessed</td>
+</tr>
+</tbody>
+</table>
+<p>Chaotic experiments cannot claim to identify the root cause after modifying multiple factors at once. It is better to first test the protection using a single failure, and then conduct controlled combinations of experiments to study the cascading effects. Keep the configuration, random seeds, injection times, and recovery evidence intact during each experiment.</p>
+<p>The controlled experiment covered eight fault classes: model timeout, format drift, a plan missing approval, a state version conflict, false success from a tool, a slow tool, a disconnected queue, and a schema mismatch. The frozen CPU study ran each fault under three configurations, yielding 24 records. The configurations used no protection, bounded retries, and isolation with circuit breaking, respectively. The file <code>fault_injection_matrix.json</code> describes the test matrix. The study summary and individual event files retain execution records. All configurations used the same assertions for attempt counts, write outcomes, and task states.</p>
+<p>The program runs nested retry loops, parses malformed JSON, performs version-conditional writes, tracks queue acceptance, independently verifies commits, and controls admission with semaphores. Dependency delays use virtual time. The measurements cover attempt counts, write events, and task state.</p>
+<p>A script can force both the first and second calls to time out. The second failure is then fixed by design. The observation concerns whether execution stops at budget exhaustion. Estimating recurrence in production requires first failures actually retried, stratified by fault domain, delay and eligibility. Calls suppressed by an open circuit have no second outcome and cannot count as successful retries. This selection also limits generalization.</p>
+<p><a id="tab-28-3"></a></p>
+<p><strong>Table 28.3</strong> Control assertions for eight fault classes</p>
+<table>
+<thead>
+<tr>
+<th>Assertion</th>
+<th>No protection</th>
+<th>Bounded retries</th>
+<th>Isolation and circuit breaker budget</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Downstream attempts for one timeout or slow tool</td>
+<td>27</td>
+<td>3</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Commit despite missing approval or a stale write</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>False success response treated as completion</td>
+<td>Yes</td>
+<td>No, outcome unknown</td>
+<td>No, outcome unknown</td>
+</tr>
+<tr>
+<td>Task recoverable after disconnection</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Independent healthy pool admits requests while the slow tool occupies slots</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Cases reaching a controlled state</td>
+<td>0/8</td>
+<td>8/8</td>
+<td>8/8</td>
+</tr>
+</tbody>
+</table>
+<p>The "controlled state" includes recovery, explicit stop, waiting for verification, and recoverable reception. Both protection configurations allow the eight items to enter these states. The slow tool experiment uses two local semaphores to represent independent resource pools, to check whether health checks can obtain slots.</p>
+<p>The number of retries for timeout tasks has been reduced from 27 to 3 or 1. When the tool returns a successful result, both protection mechanisms are activated to ensure that the task is verified properly. Any attempts to write data during state conflicts or when approval processes are incomplete will be rejected. These events correspond to different retry mechanisms: retry budget management, submission verification, and condition checks.</p>
+<p>It's better to directly check the state changes during the recovery process. For examples where format drift occurs, it's important to see whether the parser rejects incorrect objects, rather than just determining whether the final string indicates a "failure". For writes from older versions, it's crucial to ensure that the storage remains consistent with the new version. In cases of false successes, it's necessary to observe the status of independent queries and tasks that are unknown. In cases of queue disconnection, it's important to see whether the received intentions can still be recovered. Only by focusing on the actual program objects being executed can we detect errors caused by controllers using vague explanations to cover up incorrect writes.</p>
+<p>In addition to negative examples, a healthy control is also required. After the protection configuration is applied, legitimate objects should be able to be parsed, versions should be matched and submitted, and independent resource pools should be able to handle normal requests. If all submissions are rejected, eight types of failures may seem under control, but services will not be provided. Existing experiments have tested the entry of healthy pools, and further testing shows that corresponding allowed paths can be added item by item, maintaining the same state and business assertions. Acceptance also includes retaining both protection triggers and normal completion processes.</p>
+<p>Bringing a failure under control is only the first step in recovery. After reclassifying a false success as unknown, query the original operation ID. Once the queue accepts work again, resubmit valid tasks. After a version conflict, read the new state and recompute. For each controlled state, specify the next action, the component responsible, and the maximum wait. If nobody handles an expired wait, the system has merely exchanged an incorrect submission for an unattended backlog. The recovery protocol still needs work.</p>
+<p>The combination of failures increases step by step based on dependencies. First, test the timeout budget separately, then add queue re-transmission to check whether the same business intention still only allows a limited number of attempts at the end. Test version conflicts separately, then add lease expiration to check whether old work processes can overcome the current generation. Each round only adds the declared factors, preserving configuration differences and complete events. If the combination fails, it can be returned to the original individual baseline to identify which two factors cause the loss of connectivity.</p>
+<p>Inject the fault upstream of the control under test. To test a conditional write, have two tasks read the same version. Let one write before the other attempts to commit. Fabricating a “conflict rejected” event bypasses the storage check entirely. To test false success, have the submission API report success without creating the external object. Check whether an independent lookup catches the discrepancy. Using the same tool result to establish both submission and acceptance defeats the test.</p>
+<p>The injected scripts must also be checked to ensure they are effective. It is necessary to verify that the virtual time associated with model timeouts has indeed exceeded the specified limit, that the slow tool is indeed holding the designated slot, that any schema mismatches have resulted in the transmission of the target version, and that any queue disconnections occur after the records have been saved. Each record should be marked with the events that were triggered during the injection process. If no events are triggered, then this round of operations should be considered unsuccessful and cannot be treated as a successful control mechanism. Otherwise, a group of requests that never enter the abnormal path will still produce seemingly perfect results.</p>
+<p>The recovery assertion can continue to override the breakpoint. After a false success is transitioned to an unknown state, a simulated query returns that the task has been completed. The program should record the result without submitting it a second time. If it is clearly not received, then proceed with the original intent within the allowed time and authorization. If there is no result at all, keep it unknown and escalate. All three recovery paths start from the same controlled state, to verify whether the subsequent program is correctly assigned tasks. Controlling exceptions is just the entry point for the recovery protocol.</p>
+<p>For combined experiments, it is necessary to retain the individual results as references. For example, when slow tools occupy slots, re-injecting tasks into the queue to check whether new deliveries are still subject to the same task budget constraints; when configuring rollback, re-injecting work processes to check whether recovery involves mixed directory versions. Combined spaces are quite large, so it is preferable to choose shared states, shared resources, and connection points between adjacent stages. Each combination has clear risk assumptions, making it easier to reach fixable conclusions compared to randomly stacking many failures together.</p>
+<p>Virtual time lets a script advance each stage by a configured duration and reliably test whether the scheduler rejects a retry when too little time remains. It omits real network queues, operating system scheduling, and contention for connections. Use load tests to measure capacity and tail latency. Virtual time tests scheduling decisions. Real clocks measure performance under actual resource constraints. Label the time source and units for each set of results.</p>
+<p>The number of constraints for the simulated resource pool can also be gradually increased. First, check whether the health pool is allowed when the slow pool is full, using semaphores. Then, introduce a certain number of shared connections to determine whether thread isolation is offset by connection dependencies. Each additional resource object should correspond to actual design requirements. If any control paths are found to be missing during simulation, adjust the corresponding control logic accordingly. After simulation, verify the parameters using real tools and controlled loads. Do not simply convert the results from simulation into production throughput commitments without proper verification.</p>
+<p>The stop condition should be checked through the observability itself. If it is not possible to read the resource level, external status, or total task volume during the injection process, the experiment should pause to add new disturbances and save the existing state. Continuing to pressurize when the impact range cannot be seen will result in losing the originally controlled boundaries. Both sandbox resources and test receivers have their own cleanup steps. After completing the process, ensure that there are no in-flight writes, credentials have been revoked or recovered, and data has been reset as planned before starting the next round.</p>
+<p>In experimental regression, we can focus on invariants, rather than relying on complete logs. The total number of attempts for tasks should not exceed the upper limit. Candidates that fail to pass will not be considered for submission. Old versions cannot overwrite new states. Tasks that terminate no longer generate any new actions. Unknown results must be verified and referenced accordingly. The wording of logs and additional fields related to events can vary, as long as the invariants remain valid. This approach is more suitable for maintenance purposes, as it avoids maintaining irrelevant formatting just to pass tests.</p>
+<h2 id="285-incident-timeline-and-response-review">28.5 Incident Timeline and Response Review</h2>
+<p>Fault combinations can also be selected in the reverse order of their dependence on successful outcomes. Alvaro et al.’s MOLLY utilizes data lineage and compatibility analysis to identify which faults could disrupt the observed correct outcomes. <a href="#ref-28-10">10</a> When designing combination experiments, it’s easier to locate problems by first listing the messages, states, and commits that depend on each other. This approach avoids arbitrarily combining disturbances together.</p>
+<h3 id="2851-event-records-and-possible-causes">28.5.1 Event Records and Possible Causes</h3>
+<p>Consider a fictional incident timeline. At 09:00, tool responses begin to slow. Controller timeouts increase at 09:02. At 09:03, retries rise at both the gateway and workflow layers. The queue reaches its alert threshold at 09:05. The team rolls back the prompt at 09:06, yet downstream load is still rising at 09:08. The times and events were constructed for this example and describe no particular company’s incident.</p>
+<p>The prompt indicates that the failure persists even after rollback, suggesting that the changes alone are insufficient to explain all the phenomena. The tool becomes slower initially, and then the retry rate increases. This is a candidate mechanism that supports "dependency degradation triggering increased retries". It is still necessary to investigate whether there is a quota exhaustion, connection pool leakage, or some other sudden increase in tasks. The desktop review retains multiple explanations to avoid announcing the root cause based solely on the order of events.</p>
+<p>The first configuration permits up to three attempts at each of three layers, for a maximum of 27 downstream calls. The second allows retries only at the controller, with at most three attempts per task; the other layers have no independent retries, so the maximum falls to three calls. This limits multiplicative amplification. Recovery time still depends on each timeout and backoff interval.</p>
+<p>After retries are distributed across time windows, the instantaneous concurrency may decrease, but the total number of calls is still constrained by the same upper limit. If the operation involves writing data, the three attempts share the same idempotency key for the business intent. When the request result is unknown, it is necessary to query the original state first. Creating a new key for retrying will turn the recovery action into a new business request.</p>
+<p>Slow tool accidents can be recorded using a worksheet based on the process of "observation—hypothesis—action—acceptance". The timing is derived from the instructional event records in this chapter, and the actions listed in the worksheet are based on the order proposed in those records.</p>
+<p><a id="tab-28-4"></a></p>
+<p><strong>Table 28.4</strong> Incident timeline and evidence for response decisions</p>
+<table>
+<thead>
+<tr>
+<th>Time and observation</th>
+<th>Working explanation</th>
+<th>Response</th>
+<th>Next check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>09:00 Tool slows down</td>
+<td>Dependency service time increases</td>
+<td>Limit concurrency at the slow tool</td>
+<td>Tool latency percentiles and in-flight count</td>
+</tr>
+<tr>
+<td>09:02 Controller timeouts increase</td>
+<td>Individual timeouts trigger retries</td>
+<td>Tighten the task-level attempt budget</td>
+<td>Actual downstream attempts per task</td>
+</tr>
+<tr>
+<td>09:03 Gateway and workflow both retry</td>
+<td>Retries multiply across layers</td>
+<td>Assign retry ownership to one layer</td>
+<td>Whether the parent–child call graph still branches</td>
+</tr>
+<tr>
+<td>09:05 Queue alert</td>
+<td>Arrival rate exceeds capacity</td>
+<td>Throttle arrivals and remove expired items</td>
+<td>Active backlog and longest wait</td>
+</tr>
+<tr>
+<td>09:06 Prompt rollback</td>
+<td>A prompt change remains a possible cause</td>
+<td>Record the rollback and continue checking dependencies</td>
+<td>Whether downstream load falls after rollback</td>
+</tr>
+<tr>
+<td>09:08 Load continues to rise</td>
+<td>Backlog and retries sustain demand</td>
+<td>Stop automatic expansion, isolate the fault, and limit recovery traffic</td>
+<td>New attempt rate, admission of healthy requests, and business reconciliation</td>
+</tr>
+</tbody>
+</table>
+<p>This table allows for interpretation based on subsequent evidence. If the connection pool was already abnormal before the tool’s latency increased, it is necessary to investigate local resource leaks. If new requests continue to be processed normally after recovery, but the backlog remains slow, then focus should shift to queues and time limits. The final evidence should be attached to the corresponding rows, and action items should be assigned to budgets, resource pools, or monitoring configurations.</p>
+<h3 id="2852-response-sequence-and-verification-of-side-effects">28.5.2 Response Sequence and Verification of Side Effects</h3>
+<p>At 09:09, we first limit new tasks to the slow tool concurrency pool. The acceptance condition is that the number of active calls in this pool does not increase anymore. Subsequently, we disable the duplicate retry layer. The acceptance condition is that the number of attempts recorded for tasks does not exceed the budget. For core queries, we enable read-only degradation, so users will clearly see that some data is temporarily unavailable. Writing tasks are placed in the pending verification queue.</p>
+<p>Once the dependency recovers, admit a few probe tasks. Confirm that latency and errors are back within acceptable limits before gradually draining the backlog. Account for successful, failed, canceled, and unresolved tasks separately. Discarding accepted tasks to empty the queue breaks that accounting. Keep every task traceable while a user awaits its result.</p>
+<p>After a slow tool failure occurs, the first step is usually to restrict requests that access the affected area. The staff will first determine which tasks rely on this tool, then pause non-core tasks, reduce concurrency, or enable restricted modes of operation. Directly increasing the number of working processes may push additional requests onto already overloaded systems. It’s important to identify whether the bottleneck lies in local threads, connection pools, or external dependencies before proceeding with any scaling efforts.</p>
+<p>The retry configuration requires a clear understanding of the definition of “number of attempts”. Typically, three attempts include the initial request; however, three retries could actually mean four attempts. Each layer allows for three attempts, resulting in a maximum of 27 end calls. With three retries per layer, there could be up to 64 attempts in total. It’s important to use a consistent term like “<code>attempt_count</code>” in both the configuration documents and metrics, so that the same term doesn’t refer to two different quantities.</p>
+<p>Jitter spreads arrivals over time but does not reduce the maximum attempts per task. During a prolonged outage, retries can still exceed capacity after backoff. Allocate a retry budget proportional to initial requests and return a recoverable failure when it is exhausted. Use load tests to choose the proportion and time window for each service.</p>
+<p>After the order tool times out, the controller only knows that no complete response was received. It may not have been processed by the server yet, or it may have already been submitted. The recovery queue marks these tasks as <code>outcome_unknown</code>, retaining the business idempotency key, parameter fingerprints, and call time. The verification process first checks the original operation, and then decides whether to retry, compensate, or transfer the task to human intervention.</p>
+<p>The compensation may also fail. Physical items that have already been sent cannot be recovered by deleting the local order, and the funds may also go through an asynchronous process. The review records the original actions, compensation requests, compensation confirmations, and the final business state. The user interface displays known facts and items that need confirmation. It is not possible to claim that the recovery is complete immediately after submitting the compensation request.</p>
+<p>When the queue recovers, only the tasks that are still valid will be processed. Tasks that have been canceled by users, whose approval dates have passed, or whose data versions have changed will be rechecked. They cannot use the same pass tags as before the failure. The recovery rate is lower than the downstream security capacity to prevent excessive traffic from triggering circuit breaking again.</p>
+<p>Emergency records should also capture the consequences of actions taken. After closing one layer and retrying, the end-user call rate decreases, but there may be a temporary increase in user failures due to the recovery process. After isolating slow tools, healthy requests can be restored, while the tasks dependent on the slow tools continue to wait. These changes should be recorded accurately when achieving the desired outcomes. It is important not to restore dangerous retries just to make all curves improve at the same time. First, control the spread of impacts, then restore services one by one, and monitor the indicators in relation to the current stage.</p>
+<p>For each configuration change during the recovery process, specify the applicable range. Only when one worker process is shut down, the remaining instances continue to use the old configuration. The aggregated curve may not show the full effect of the changes. Record the actual configuration hash values and instance lists to ensure that the new attempts result in the expected improvements. Unknown instances are not considered as having been fully recovered; they can be temporarily removed from the task scheduling process until verification is completed. The difference between the desired configuration and the actual running configuration is a fact that must be addressed during the recovery process.</p>
+<h3 id="2853-postmortem-findings-and-verifiable-actions">28.5.3 Postmortem Findings and Verifiable Actions</h3>
+<p>The design flaws that can be identified in this example include repeated responsibility for retries, lack of a total attempt budget, and the prompt rollback not addressing the backlog during runtime. The underlying reasons for the slowdown of the trigger tool still require further evidence. During the review process, it is necessary to list the hypotheses that have been confirmed, those that still need explanation, and those that have been disproven.</p>
+<p>The cascading failure mechanism helps explain the retries at multiple layers and the backlog on the timeline. The fault matrix translates these explanations into controlled perturbations and assertions about the resulting states. <a href="#ref-28-2">2</a> <a href="#ref-28-3">3</a></p>
+<p>Assuming the team believes that the prompt update caused the timeout, the review should look for evidence to refute this claim: whether tasks that did not use the new prompt also slowed down, whether external tool delays preceded the increase after the release, and whether the number of requests remained abnormal after the rollback. After clarifying the evidence supporting the claim, it is necessary to distinguish between triggering factors and amplifying factors.</p>
+<p>Action items should correspond to effective controls. If the root cause is tool performance degradation, fixing the tool and establishing capacity alerts are direct actions; unifying retry responsibilities, extending the duration, and increasing the number of idempotent state queries limit subsequent impacts. Simply stating "enhancing monitoring and raising awareness" without specifying acceptance criteria is insufficient. Each action should have designated responsible persons, deadlines, and executable assertions. For example, the number of attempts at the end should not exceed the budget, and canceled tasks should no longer cause side effects.</p>
+<p>Replaying the process allows for the use of counterfactual checks to magnify the impact of certain factors. If the tool remains slow, but we only keep one attempt at the operation, will the number of downstream calls continue to increase? If the retry configuration remains unchanged, but expired tasks are removed, will the queue still exceed its capacity? These questions can be analyzed using both frozen timelines and simulators. The fact that a certain fix reduces losses does not mean it explains the initial trigger; the slowdown in the tool and the amplification effect of retries can be attributed to different factors.</p>
+<p>After adding a cancellation check, inject a cancellation before submission and verify that no subsequent side effect occurs.</p>
+<p>Communication should also use the same list of businesses. When customer service informs users of the order results, the backend should have corresponding information for unknown objects and query plans. After the duty officer confirms that the task has been completed, the user's status should be updated accordingly. Different channels interpret incidents based on model summaries, which can lead to situations where one side claims an order has been canceled, while continuing to deliver goods. The recovery event becomes a unified source of facts. Text descriptions are tailored to the audience, without making any assumptions about business outcomes.</p>
+<p>Recording the timeline and the reasons behind the decisions made at that time is important. At 09:09, when concurrency was limited, it might have been impossible to understand the underlying causes of the issue. We could only take action based on the filling of slots and repeated attempts. Later, it was confirmed that the problem stemmed from external capacity issues, and we provided additional explanations for the final decision. If we describe knowledge that we already had at that time as knowledge acquired later, it will make the plan seem too simple, thereby masking the real monitoring requirements necessary for making decisions. Recording observations, decisions, and subsequent verifications can help preserve useful experience for future failures.</p>
+<h2 id="286-state-recovery-acceptance-and-ongoing-reliability">28.6 State Recovery, Acceptance, and Ongoing Reliability</h2>
+<p>The restart of the service process only proves that the process is still alive. To ensure business recovery, it is also necessary to check whether the affected tasks have reached a stable state, whether any duplicate writes have been eliminated, whether users can continue to operate, whether the queue has returned to a safe level, whether any alarms have been resolved, and whether the data audit is complete.</p>
+<p>Measure recovery from the first impact on users until every business assertion passes. Starting at alert acknowledgment and stopping at process startup understates detection delays and data repair time. The reliability budget should specify allowable failures, time in degraded operation, and recovery objectives. If the budget is running out too quickly, pause high-risk changes and address the leading cause of failure.</p>
+<h3 id="2861-business-objects-and-event-replay">28.6.1 Business Objects and Event Replay</h3>
+<p>Sagas organize long-running transactions into subtransactions that may be interleaved. When some steps fail, compensating transactions handle the resulting state. <a href="#ref-28-5">5</a> Application recovery must define how to handle each committed step and record both the commitment status and the status of any compensation. For physical goods, notifications, or asynchronous financial processing, verify compensation against the relevant business requirements.</p>
+<p>A single incident may affect multiple tasks, and multiple tasks may operate on the same business object. Counting only by task_id will result in missing duplicate orders or overlapping states. The recovery list is associated with business intentions, external objects, idempotency keys, and task instances.</p>
+<p>Objects can be categorized into uncommitted, committed and confirmed, committed but with lost responses, partially completed, compensated, and still unknown. Each category requires different handling methods. Uncommitted objects can be re-verified before execution. Confirmed objects do not need to be submitted again. Partially completed objects should first check for consistency. Objects in the unknown state should be queried first. The recovery process should not simply put all failed tasks back into the original queue.</p>
+<p>Event logs can help in recovering internal states, but when replaying, completed emails or payments cannot be resent. The controller distinguishes between state reconstruction and external actions. When there are existing trusted submission records, replay only recovers the associated states; when records are missing, verification is required, and decisions cannot be made based on what the model has previously deemed "successful".</p>
+<p>The logs may also be incomplete. When key events are missing, the system uses external ledgers or business services to cross-check the information and marks the uncertain parts. To make the timeline appear complete, events without evidence are filled in, which can undermine subsequent audits. The recovery report allows for the retention of unknowns, but specifies the handlers and deadlines for these unknown items.</p>
+<p>Compensation can be established with new intentions based on business semantics. If the original order has already been shipped, simply deleting the local record will not cause the package to be returned; if a refund request is accepted, it may not have been settled yet. The original action and compensation action each have their own states, idempotency keys, and external confirmations. The recovery list associates them. If compensation fails, the original facts are retained, and the original task is not rewritten as if it never happened. Users need to be shown the actual steps they can take, such as applying for a return, waiting for the payment to arrive, or having a manual review.</p>
+<p>During replay, external actions can be replaced by query interfaces. When the event is reconstructed to the state of "once requested", the original operation status is read and the local results are recovered; no more emails are sent. Only when it is confirmed that the request was never submitted, will a new controlled execution phase decide to perform the necessary actions. Using different entry points for reading and reconstructing the event helps prevent errors in maintaining business operations. The experiment uses a synthetic receiver, ensuring that the total number of external actions does not increase before and after replay.</p>
+<p>The recovery list also retains ownership. The unknown object O-77 is handed over to a verification process, and can be taken over after the lease expires. During manual takeover, it is necessary to record what has been found and which service results are still missing. When multiple personnel are handling the same object at the same time, condition updates and action duplication are also required. Even after the production traffic has been restored, these recovery tasks may still continue to run. They cannot be lost due to the main incident causing a shutdown, thereby ensuring that the responsible person and alarms are not compromised.</p>
+<h3 id="2862-recovery-metrics-and-follow-up-maintenance">28.6.2 Recovery Metrics and Follow-Up Maintenance</h3>
+<p>The error rate of dependencies, the decline in queues, and the health of processes are technical evidence. The ability of users to obtain correct results, no duplicate charges, and the cancellation of already effective actions are business evidence. What evidence is required to be satisfied after an incident ends should be defined in advance in the operating manual. The acceptance requirements should not be temporarily lowered once indicators have recovered.</p>
+<p>Define the start and end of each recovery metric consistently. The interval from first user impact to successful completion of all business checks covers detection, decision-making, technical recovery, and data verification. The interval from alert acknowledgment to process restart captures only part of that work. Reports can include both measures if each has a distinct name and definition.</p>
+<p>Turn each design flaw identified in the postmortem into a specific work item. A missing global retry budget calls for a controller change. An inability to query uncertain side effects calls for a tool interface change. An untraceable release version calls for a telemetry change. Once each item is complete, demonstrate the control with a fixed test case or a configuration review.</p>
+<p>When adding regression materials to cases, it is important to retain the key conditions within the incidents. Writing simply as "The tool will time out" may not cover issues that occur during multiple retries and queue backlogs. Regression materials should include details such as the duration, retry responsibilities, concurrency limits, and business assertions, so that future maintainers can understand why protection measures are necessary.</p>
+<p>Let’s start by focusing on a specific user task. List the models, states, tools, queues, and external systems that this task goes through. For each of these components, ask three questions: What will happen if the deadline is exceeded? What will happen if the outcome is unknown? What will happen if the same request occurs again? These three conditions are sufficient to uncover many potential interface vulnerabilities.</p>
+<p>Next, check the shared resources. Determine whether the tool-specific thread pool still shares connections, log writing capabilities, or locks with other tasks. Check for any dependencies that could cause issues during failures. Ensure that monitoring mechanisms are functioning properly to avoid failure-to-stop situations. It’s also important to consider potential degradation behaviors in the components involved, and these should be defined in the operating manual.</p>
+<p>Finally, check the recovery evidence. Every failed state should have a destination: retrying, waiting, transferring to human intervention, compensation, or explicit termination. Every recovery action should have an acceptance check: external status, task status, resource levels, and user results. States without a destination will accumulate, and recoveries without acceptance will end prematurely.</p>
+<p>Reconcile sets as well as counts. A system may accept 100 tasks and record 100 rows of final states yet duplicate one task and omit another. Compare sets of stable intent IDs and check for missing entries, duplicates, and orphaned external objects. Then group tasks by business object to identify duplicate orders and operations that overwrote one another. Matching counts are an initial signal. Object-level reconciliation reveals the actual effect on users.</p>
+<p>Before closing the incident, capture a final verification snapshot covering active restrictions, resolved dependency versions, the remaining valid backlog, unresolved side effects, and results for critical user journeys. Reopen recovered capabilities. Assign each unresolved item an owner and a time for the next lookup. Schedule a review of temporary rate limits and circuit breaker settings so the system does not remain in incident mode indefinitely. The next shift can then verify the closure decision independently, and the postmortem can distinguish facts known at recovery from later discoveries.</p>
+<p>Reliability-based work can be prioritized based on the number of failures. In cases where a few model formats fail within a month, only local repairs are needed. However, for other types of unknown writes, although the number of occurrences is small, the average verification time is long and it requires human effort. By analyzing factors such as user impact, recovery time, repetitive consumption, and key risks, we can prioritize the correction of the most critical issues. Simply sorting by the number of errors might lead to high-frequency, low-impact problems being prioritized over those that are unknown for a longer period of time.</p>
+<p>The operation manual should also undergo actual inspections by newcomers. Those who were not involved in the incident should use the records to identify the current retry owner, the total number of attempts made, external query entries, effective cancellation locations, and acceptance conditions for recovery. If the operation can only be carried out based on the oral explanations of the original author, then the document has not taken over the responsibility for the operation. The objects that cannot be found should be added to the list, and the process should be rechecked during the review session. Only then does the subsequent maintenance begin.</p>
+<p>The repeated risks after the service recovers still need to be monitored. Delayed backlog tasks, re-delivery to the queue, and delayed external callbacks may change their status after the main failure is resolved. The state machine refuses outdated events, and the idempotent records continue to cover the business recovery window, verifying that the queue processes objects that have not yet been confirmed. It is not possible to clear all duplicate information immediately at the end of the failure; otherwise, a delayed message could be recreated, resulting in side effects.</p>
+<p>Recovery of backups also brings back the old state. Suppose an external order has been completed, and the local database is restored to the snapshot before submission. In this case, the task becomes unsubmitted again. The recovery process requires external operation records or independent business ledger verification. The original idempotency markers can be retained as needed to retrieve the completed objects. Backups can restore data files, but business consistency still depends on cross-system confirmation. Recovery drills should include conditions where external progress is advanced while the local system returns to the old state.</p>
+<p>The final acceptance of reliability can be entrusted to another maintainer, who will complete it using fixed materials. Starting from the user symptom localization task, they will trace back to the first failed call, calculate the actual end attempt, identify the query entry for the unknown object, and then confirm the recovery result. Any step in this process requires the author to supplement with memory-based explanations or to indicate that there are still gaps in the interface. Filling these gaps is more useful than adding another paragraph of general reliability instructions.</p>
+<p>Recovery statistics also depend on the observation window. Suppose three runs entered an unknown-outcome state. Two outcomes were established before the cutoff, and one is still pending. If the first two runs recovered correctly without duplicate effects, the recovery rate for the window is 2/3 under <a href="../../appendix_b_metrics/#met-022">MET-022 in Appendix B</a>. A confirmed business rejection counts as a resolved outcome. Whether it satisfies the original task depends on the objective. Subsequent reconciliation should retain the original window record and the time of the new finding.</p>
+<p>Recovery records for the slow tool can distinguish new tasks from unresolved work during the incident. Normal behavior on new requests establishes a usable path. Earlier operations, compensations and final business states require individual reconciliation to determine whether recovery introduced duplicate effects.</p>
+<h2 id="chapter-summary">Chapter Summary</h2>
+<p>Agent failures propagate across models, plans, state, tools, and the runtime. Begin diagnosis by establishing the scope of impact and the first deviation. Give external state and event order priority over the model’s account. Timeouts, retry budgets, idempotency, circuit breakers, isolation, and degraded operation work together to limit propagation. Fault injection requires a defined steady state, scope, and stopping conditions. After the process recovers, verify task state, external outcomes, and data integrity.</p>
+<h2 id="references">References</h2>
+<p><a id="ref-28-1"></a></p>
+<p>[1] Basiri A, Behnam N, de Rooij R, Hochstein L, Kosewski L, Reynolds J, Rosenthal C (2016) Chaos Engineering. IEEE Software 33(3):35–41. <a href="https://doi.org/10.1109/MS.2016.60">https://doi.org/10.1109/MS.2016.60</a>. <a href="https://arxiv.org/abs/1702.05843">author’s manuscript</a>.</p>
+<p><a id="ref-28-2"></a></p>
+<p>[2] Ulrich M (2016). <a href="https://sre.google/sre-book/addressing-cascading-failures/">Addressing Cascading Failures</a>. Site Reliability Engineering, Chapter 22.</p>
+<p><a id="ref-28-3"></a></p>
+<p>[3] Brooker M (2019). <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">Timeouts, retries, and backoff with jitter</a>. [2026-12-02].</p>
+<p><a id="ref-28-4"></a></p>
+<p>[4] Featonby M (n.d.). <a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">Making retries safe with idempotent APIs</a>. Amazon Builders’ Library. [2026-12-07].</p>
+<p><a id="ref-28-5"></a></p>
+<p>[5] Garcia-Molina H, Salem K (1987). <a href="https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf">Sagas</a>. Proceedings of ACM SIGMOD 1987, 249–259. DOI:10.1145/38713.38742.</p>
+<p><a id="ref-28-6"></a></p>
+<p>[6] Gray C G, Cheriton D R (1989). <a href="https://web.eecs.umich.edu/~mosharaf/Readings/Leases.pdf">Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency</a>. Proceedings of the Twelfth ACM Symposium on Operating Systems Principles, 202–210.</p>
+<p><a id="ref-28-7"></a></p>
+<p>[7] Kleppmann M (2016). <a href="https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html">How to do distributed locking</a>. 2016-02-08.</p>
+<p><a id="ref-28-8"></a></p>
+<p>[8] Fielding R T, Nottingham M, Reschke J (2022). <a href="https://www.rfc-editor.org/rfc/rfc9110.html">HTTP Semantics</a>. RFC 9110, Sections 9.2.1–9.2.2. DOI:10.17487/RFC9110.</p>
+<p><a id="ref-28-9"></a></p>
+<p>[9] Forero Cuervo A (2016). <a href="https://sre.google/sre-book/handling-overload/">Handling Overload</a>. Site Reliability Engineering, Chapter 21.</p>
+<p><a id="ref-28-10"></a></p>
+<p>[10] Alvaro P, Rosen J, Hellerstein J M (2015). <a href="https://people.ucsc.edu/~palvaro/molly.pdf">Lineage-driven Fault Injection</a>. Proceedings of ACM SIGMOD 2015. DOI:10.1145/2723372.2723711.</p>
+<p><a id="ref-28-11"></a></p>
+<p>[11] Little J D C (1961). <a href="https://pubsonline.informs.org/doi/10.1287/opre.9.3.383">A Proof for the Queuing Formula: L = λW</a>. Operations Research, 9(3):383–387. DOI:10.1287/opre.9.3.383.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch27_benchmarking_capacity/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch29_security_safety_alignment/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 29: Security, System Safety, and Alignment">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 29: Security, System Safety, and Alignment
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

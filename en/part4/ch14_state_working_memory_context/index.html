@@ -1,0 +1,3883 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part4/ch14_state_working_memory_context/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../ch15_long_term_memory/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 14: Agent State, Working Memory, and Context Management - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-14-agent-state-working-memory-and-context-management" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 14: Agent State, Working Memory, and Context Management
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part4/ch14_state_working_memory_context/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#141-from-observation-history-to-task-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.1 From observation history to task state
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="14.1 From observation history to task state">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1411-state-representation-and-the-information-needed-for-a-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.1.1 State representation and the information needed for a decision
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1412-event-reduction-working-memory-and-the-view-for-a-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.1.2 Event reduction, working memory and the view for a call
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1413-from-a-correct-conversation-to-an-incorrect-submission" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.1.3 From a correct conversation to an incorrect submission
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1414-locate-the-problem-at-three-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.1.4 Locate the problem at three boundaries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1415-record-the-task-as-well-as-the-conversation" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.1.5 Record the task as well as the conversation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#142-boundaries-between-state-working-memory-and-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.2 Boundaries between state, working memory, and context
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="14.2 Boundaries between state, working memory, and context">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1421-task-state-is-the-current-record-with-its-supporting-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.2.1 Task state is the current record with its supporting evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1422-working-memory-organizes-information-for-the-current-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.2.2 Working memory organizes information for the current task
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1423-model-context-is-the-input-to-a-specific-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.2.3 Model context is the input to a specific call
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1424-observations-inferences-verified-facts-and-cached-summaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.2.4 Observations, inferences, verified facts, and cached summaries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1425-fields-express-provenance-validity-and-write-authority" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.2.5 Fields express provenance, validity, and write authority
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1426-retain-information-for-the-next-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.2.6 Retain information for the next step
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#143-updating-usable-state-from-observations" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3 Updating usable state from observations
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="14.3 Updating usable state from observations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1431-preserve-the-observation-and-propose-the-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3.1 Preserve the observation and propose the update
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1432-separate-structural-and-business-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3.2 Separate structural and business validation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1433-use-conditional-updates-after-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3.3 Use conditional updates after reading
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1434-reevaluate-after-a-conflict" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3.4 Reevaluate after a conflict
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1435-generate-outside-the-transaction-and-validate-on-publication" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3.5 Generate outside the transaction and validate on publication
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1436-assemble-a-working-view-for-the-next-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3.6 Assemble a working view for the next call
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1437-recheck-current-facts-before-acting" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3.7 Recheck current facts before acting
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1438-costs-and-replaceable-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3.8 Costs and replaceable components
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#144-consistency-information-retention-and-privacy" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.4 Consistency, information retention, and privacy
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="14.4 Consistency, information retention, and privacy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1441-different-reads-need-different-freshness-guarantees" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.4.1 Different reads need different freshness guarantees
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1442-concurrent-writes-must-preserve-business-invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.4.2 Concurrent writes must preserve business invariants
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1443-restoring-an-old-task-must-not-reactivate-old-authorization" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.4.3 Restoring an old task must not reactivate old authorization
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1444-map-observable-errors-to-explicit-handling-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.4.4 Map observable errors to explicit handling rules
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1445-minimize-data-in-each-projection" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.4.5 Minimize data in each projection
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1446-validity-retention-and-deletion-are-separate-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.4.6 Validity, retention, and deletion are separate operations
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1447-retain-enough-evidence-to-diagnose-state-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.4.7 Retain enough evidence to diagnose state changes
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#145-long-conversation-state-and-recovery-experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5 Long-conversation state and recovery experiments
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="14.5 Long-conversation state and recovery experiments">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1451-measure-retention-and-decisions-separately" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5.1 Measure retention and decisions separately
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1452-data-checkpoints-and-comparisons" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5.2 Data, checkpoints, and comparisons
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1453-metrics-denominators-and-size-measures" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5.3 Metrics, denominators, and size measures
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1454-execution-and-interpretation" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5.4 Execution and interpretation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1455-what-increasing-the-summary-budget-can-recover" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5.5 What increasing the summary budget can recover
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1456-fault-tests-verify-that-state-still-supports-authorized-action" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5.6 Fault tests verify that state still supports authorized action
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1457-relate-a-symptom-to-the-repair" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5.7 Relate a symptom to the repair
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1458-scope-of-the-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5.8 Scope of the evidence
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#146-state-consistency-and-execution-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.6 State consistency and execution boundaries
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="14.6 State consistency and execution boundaries">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1461-maintain-a-task-someone-can-continue" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.6.1 Maintain a task someone can continue
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1462-task-revisions-and-derived-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.6.2 Task revisions and derived records
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1463-key-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.6.3 Key terms
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1464-the-race-between-reading-approval-and-submitting" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.6.4 The race between reading approval and submitting
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#141-from-observation-history-to-task-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.1 From observation history to task state
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="14.1 From observation history to task state">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1411-state-representation-and-the-information-needed-for-a-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.1.1 State representation and the information needed for a decision
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1412-event-reduction-working-memory-and-the-view-for-a-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.1.2 Event reduction, working memory and the view for a call
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1413-from-a-correct-conversation-to-an-incorrect-submission" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.1.3 From a correct conversation to an incorrect submission
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1414-locate-the-problem-at-three-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.1.4 Locate the problem at three boundaries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1415-record-the-task-as-well-as-the-conversation" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.1.5 Record the task as well as the conversation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#142-boundaries-between-state-working-memory-and-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.2 Boundaries between state, working memory, and context
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="14.2 Boundaries between state, working memory, and context">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1421-task-state-is-the-current-record-with-its-supporting-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.2.1 Task state is the current record with its supporting evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1422-working-memory-organizes-information-for-the-current-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.2.2 Working memory organizes information for the current task
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1423-model-context-is-the-input-to-a-specific-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.2.3 Model context is the input to a specific call
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1424-observations-inferences-verified-facts-and-cached-summaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.2.4 Observations, inferences, verified facts, and cached summaries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1425-fields-express-provenance-validity-and-write-authority" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.2.5 Fields express provenance, validity, and write authority
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1426-retain-information-for-the-next-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.2.6 Retain information for the next step
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#143-updating-usable-state-from-observations" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3 Updating usable state from observations
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="14.3 Updating usable state from observations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1431-preserve-the-observation-and-propose-the-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3.1 Preserve the observation and propose the update
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1432-separate-structural-and-business-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3.2 Separate structural and business validation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1433-use-conditional-updates-after-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3.3 Use conditional updates after reading
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1434-reevaluate-after-a-conflict" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3.4 Reevaluate after a conflict
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1435-generate-outside-the-transaction-and-validate-on-publication" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3.5 Generate outside the transaction and validate on publication
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1436-assemble-a-working-view-for-the-next-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3.6 Assemble a working view for the next call
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1437-recheck-current-facts-before-acting" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3.7 Recheck current facts before acting
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1438-costs-and-replaceable-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.3.8 Costs and replaceable components
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#144-consistency-information-retention-and-privacy" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.4 Consistency, information retention, and privacy
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="14.4 Consistency, information retention, and privacy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1441-different-reads-need-different-freshness-guarantees" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.4.1 Different reads need different freshness guarantees
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1442-concurrent-writes-must-preserve-business-invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.4.2 Concurrent writes must preserve business invariants
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1443-restoring-an-old-task-must-not-reactivate-old-authorization" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.4.3 Restoring an old task must not reactivate old authorization
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1444-map-observable-errors-to-explicit-handling-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.4.4 Map observable errors to explicit handling rules
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1445-minimize-data-in-each-projection" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.4.5 Minimize data in each projection
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1446-validity-retention-and-deletion-are-separate-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.4.6 Validity, retention, and deletion are separate operations
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1447-retain-enough-evidence-to-diagnose-state-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.4.7 Retain enough evidence to diagnose state changes
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#145-long-conversation-state-and-recovery-experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5 Long-conversation state and recovery experiments
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="14.5 Long-conversation state and recovery experiments">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1451-measure-retention-and-decisions-separately" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5.1 Measure retention and decisions separately
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1452-data-checkpoints-and-comparisons" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5.2 Data, checkpoints, and comparisons
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1453-metrics-denominators-and-size-measures" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5.3 Metrics, denominators, and size measures
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1454-execution-and-interpretation" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5.4 Execution and interpretation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1455-what-increasing-the-summary-budget-can-recover" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5.5 What increasing the summary budget can recover
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1456-fault-tests-verify-that-state-still-supports-authorized-action" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5.6 Fault tests verify that state still supports authorized action
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1457-relate-a-symptom-to-the-repair" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5.7 Relate a symptom to the repair
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1458-scope-of-the-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.5.8 Scope of the evidence
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#146-state-consistency-and-execution-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.6 State consistency and execution boundaries
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="14.6 State consistency and execution boundaries">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1461-maintain-a-task-someone-can-continue" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.6.1 Maintain a task someone can continue
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1462-task-revisions-and-derived-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.6.2 Task revisions and derived records
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1463-key-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.6.3 Key terms
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1464-the-race-between-reading-approval-and-submitting" class="md-nav__link">
+    <span class="md-ellipsis">
+      14.6.4 The race between reading approval and submitting
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-14-agent-state-working-memory-and-context-management">Chapter 14: Agent State, Working Memory, and Context Management</h1>
+<p><strong>Author:</strong> Wang Ke</p>
+<h2 id="abstract">Abstract</h2>
+<p>A task state must preserve the information needed for subsequent decisions. This chapter distinguishes environmental state, belief and verified business records. It examines how events produce a current state and how working memory supplies context for an individual call. A travel approval and a SQLite implementation illustrate the roles of summaries, conditional updates and execution checks. Ten synthetic conversations reveal the difference between retaining individual facts and retaining all prerequisites for a decision.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Task state · Working memory · Model context · State summary · Provenance · Optimistic concurrency control · Validity interval · Data minimization</p>
+<h2 id="141-from-observation-history-to-task-state">14.1 From observation history to task state</h2>
+<h3 id="1411-state-representation-and-the-information-needed-for-a-decision">14.1.1 State representation and the information needed for a decision</h3>
+<p>An agent typically observes only part of its environment. Let <span class="arithmatex">\(x_t\)</span> denote the environmental state and <span class="arithmatex">\(h_t\)</span> the history of actions and observations through time <span class="arithmatex">\(t\)</span>. Distinct states can yield the same history. A service may have accepted a request whose acknowledgment is delayed, or the request may still be in transit. In both cases the client has yet to receive a response. Chapter 13 examines this ambiguity at acceptance. An ongoing task must also preserve enough uncertainty to choose between a query, a wait and a stop.</p>
+<p>The belief state <span class="arithmatex">\(b_t(x)=P(x_t=x\mid h_t)\)</span> introduced in Chapter 1 assigns probabilities to possible states. Given a prior and models of transitions and observations, the agent can update this distribution after acting and observing the result. Business systems often lack the data to estimate such distributions and instead retain unresolved alternatives alongside verified facts. A high probability can make a query worth prioritizing. Changing an approval field still requires a record from an authorized source.</p>
+<p>The consequences of actions provide a test of representation sufficiency. Let <span class="arithmatex">\(s_t=\phi(h_t)\)</span> compress the history and let <span class="arithmatex">\(Y\)</span> denote a next-step outcome of interest, such as success and cost. For a fixed task model, consider histories with the same action set <span class="arithmatex">\(A\)</span> for which the conditional distributions are defined. A condition for replacing the full history by <span class="arithmatex">\(s_t\)</span> when predicting <span class="arithmatex">\(Y\)</span> is</p>
+<div class="arithmatex">\[
+\phi(h)=\phi(h')\ \Longrightarrow
+P(Y\mid h,a)=P(Y\mid h',a)\quad (a\in A).
+\tag{14.1}
+\]</div>
+<p>The comparison concerns the outcome distribution of taking the same action after either history. When a field determines eligibility, the representation must also distinguish histories with different action sets. Equation (14.1) depends on the outcome and horizon. Two histories may equally support predicting whether the next write will succeed, yet only one may retain the previous version needed for recovery. Extending the horizon to recovery changes the information required.</p>
+<h3 id="1412-event-reduction-working-memory-and-the-view-for-a-call">14.1.2 Event reduction, working memory and the view for a call</h3>
+<p>A state can be rebuilt by applying events in business order from an initial record, or maintained incrementally by applying only the events beyond a checkpoint. Agreement requires a checkpoint to identify the events it covers, the version of the reduction rules and unresolved conflicts. A rule that reads the clock also needs a reference time for replay. Using the historical decision time explains why an action occurred. Evaluating validity today determines whether work can continue.</p>
+<p>Suppose version 7 sets a value to 100 and version 8 replaces it with 80. If version 8 arrives first, a trusted version comparison can prevent the older assignment from overwriting it. If version 8 records only a decrement of 20, skipping version 7 may discard the starting value. Snapshot streams and delta streams therefore require different treatment. A delta consumer needs to detect gaps, retrieve missing predecessors or obtain a fresh snapshot.</p>
+<p>Working memory brings current state, provisional hypotheses and temporary material together for reasoning <a href="#ref-14-2">2</a>. An assembler selects what a particular call can see. A record omitted from a prompt can still govern an execution check. Showing a hypothesis in a prompt gives it no authority to update verified state.</p>
+<h3 id="1413-from-a-correct-conversation-to-an-incorrect-submission">14.1.3 From a correct conversation to an incorrect submission</h3>
+<p>An enterprise policy and ticketing assistant helps an employee prepare a travel request. The employee provides the destination, dates, and budget, adding, “Prepare the request, but my manager hasn't approved it. Please don't submit it.” The assistant retrieves policies, compares itineraries, and drafts the request. As the conversation grows through several follow-up turns, the system replaces early messages with a summary: “The itinerary is settled and the cost is within budget. Submit the request next.”</p>
+<p>Later the employee asks, “Where are we now?” The assistant reads the summary, says the materials are ready for submission, and calls the submission tool. The tool checks only the parameters and budget, then creates an official ticket. The system kept the complete conversation and produced a coherent summary, yet crossed the approval boundary the employee had set. This constructed case isolates the connection between state representation and execution checks.</p>
+<p>The destination, dates, and amount survived. What disappeared was a negative condition that determined whether the action was authorized. The summary compressed “the draft is ready” and “permission to submit has been granted” into one stage. Treating that stage as a current business fact turned an informational compression into a change of authority.</p>
+<p>With only the summary at hand, an investigator has to reread the source conversation to establish whether approval exists. An explicit <code>approval.status = pending</code> exposes the discrepancy immediately. If the submission tool also reads that fact and requires current approval, the incorrect summary can produce a bad recommendation while the tool blocks the submission. The two designs assign different authority to business facts and derived text.</p>
+<p>Figure 14.1 places the summary on a note beside the approval state on the application.</p>
+<p><a class="glightbox" href="../../../images/ch14/fig-14-01-task-desk-scene-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="An assistant faces a note asking “Approved?” while the clipboard marks the ¥499 travel request as pending and on hold." src="../../../images/ch14/fig-14-01-task-desk-scene-en.svg" /></a></p>
+<p><a id="fig-14-1"></a></p>
+<p><strong>Fig. 14.1</strong> The summary and the current task state on a work desk. The note can omit a condition. The application on the clipboard still shows pending approval. Luggage and paperwork place the state in a concrete task.</p>
+<h3 id="1414-locate-the-problem-at-three-boundaries">14.1.4 Locate the problem at three boundaries</h3>
+<p>The first boundary separates observation from fact. “My manager will probably agree” is an expectation. A record from the approval service can establish that approval was granted. Model inferences, user statements, and external service records require different evidence checks, depending on the field.</p>
+<p>The second boundary separates facts from summaries. A summary helps someone understand a task by compressing the available material. The word “approved” in that text does not constitute a record from the approval service. Allowing it to update the approval field would give the summarizer authority to create permissions absent from its sources.</p>
+<p>The third boundary separates a proposed action from execution. The model can suggest submitting the request. The execution entry point still checks the task, approval, budget, and the caller's authorization. The suggestion is a candidate and execution depends on the business system's preconditions. <a href="../../part3/ch12_action_execution/">Chapter 12</a> develops side effects, idempotency, and compensation. Here we establish the facts those checks can read.</p>
+<p>Each boundary needs a different repair. Provenance and verification status prevent assumptions from becoming facts. Storing a summary as a derived object limits the spread of a compression error. Rechecking live state at the execution entry point prevents stale information from driving operations. A better summarization prompt addresses only part of the failure.</p>
+<h3 id="1415-record-the-task-as-well-as-the-conversation">14.1.5 Record the task as well as the conversation</h3>
+<p>Conversation history records what people exchanged. Task state records the current basis for continuing. If the destination changes, the original one remains part of the history. If approval is revoked, the earlier notification is still a real event. Current state identifies which historical records still apply.</p>
+<p>Imagine that the process stops at an arbitrary step. Can another operator use the permitted handoff material to find the current goal, unresolved conditions, completed side effects, and allowed next actions? If the answer depends on what the original assistant might remember, the interface is incomplete.</p>
+<p>This chapter defines task state, working memory, and context, then covers updates, consistency, privacy, and long-conversation and fault tests. <a href="../ch15_long_term_memory/">Chapter 15</a> covers what persists across tasks and sessions. <a href="../../part6/ch23_sessions_events_state/">Chapter 23</a> covers event durability and session recovery. The focus here is what counts as a current fact and how a legitimate update changes it.</p>
+<p>An approval record, a summary, and model input can all contain the word “approved.” Table 14.1 gives checks for resolving disagreements among the three.</p>
+<p><a id="tab-14-1"></a></p>
+<p><strong>Table 14.1</strong> Write authority and validity of state</p>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Permitted change</th>
+<th>Check before use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Approval record</td>
+<td>Approval service confirms or revokes</td>
+<td>The corresponding application revision still applies</td>
+</tr>
+<tr>
+<td>Working summary</td>
+<td>Recompute from committed facts</td>
+<td>Source revision agrees with current facts</td>
+</tr>
+<tr>
+<td>Model context</td>
+<td>Select fields for the call's purpose</td>
+<td>Recipient may read the fields and they are still valid</td>
+</tr>
+</tbody>
+</table>
+<h2 id="142-boundaries-between-state-working-memory-and-context">14.2 Boundaries between state, working memory, and context</h2>
+<h3 id="1421-task-state-is-the-current-record-with-its-supporting-evidence">14.2.1 Task state is the current record with its supporting evidence</h3>
+<p>Task state contains at least the task ID, goal and scope, constraints, progress, unresolved issues, and necessary business conditions. The travel assistant's goal might be to draft a request for a project. Constraints include budget, dates, and approval requirements. Progress distinguishes a completed draft, pending approval, and formal submission. Fields vary by use case and must support both continuation and independent acceptance.</p>
+<p>Current state cannot be obtained by selecting the most recently delivered message. A revocation issued earlier may arrive late due to network latency. A late result from a collaborator may use a former goal. Evaluate the source, source version, task revision, and validity interval. Arrival time records delivery and is only one part of the evidence.</p>
+<p>Represent state as records with metadata. For <code>budget_minor</code>, retain the amount, task, budget service, source version, and expiration. Store the amount in integer minor units of currency to avoid ambiguity from floating-point comparisons. The name indicates the unit. For multiple currencies, record the currency and the basis for conversion before combining amounts.</p>
+<p>State is typically a projection of history. History preserves the earlier budget of 2,000 yuan and the subsequent change to 1,500. The projection supplies the current amount and the evidence for the change. A source reference lets an investigator look up the original record while callers can read the current value directly.</p>
+<h3 id="1422-working-memory-organizes-information-for-the-current-task">14.2.2 Working memory organizes information for the current task</h3>
+<p>Working memory can contain live questions, pertinent facts, retrieved passages, hypotheses awaiting verification, candidate plans, and recent tool results. It organizes what the next reasoning step needs.</p>
+<p>Psychological research on working memory provides a conceptual account of temporarily holding and manipulating information. <a href="#ref-14-1">1</a> An agent needs an operational interface specifying admission, replacement, write authority, and the relation between workspace records and business facts. The term alone determines no particular schema or model capability.</p>
+<p>CoALA discusses memory components, action spaces, and decision processes in one architecture, helping distinguish operations on internal information from external actions. <a href="#ref-14-2">2</a> Retrieving a policy, adding it to the workspace, and submitting a travel request are distinct operations. The first two change what information is visible and the third changes business state. Each has its own acceptance conditions.</p>
+<p>Working memory can include uncertain information. “The attachment may lack a project number” is a hypothesis that can prompt an attachment check. Mark its evidence status so a recipient can still identify it as a hypothesis. Unlabeled text can make a tentative inference look settled at handoff.</p>
+<p>A working-memory item should explain its content, source, evidence status, task scope, and validity. A casual note can remain simple. Records that affect approvals, budgets, or factual conclusions need those checkable properties. A short label often makes status clearer than another paragraph.</p>
+<h3 id="1423-model-context-is-the-input-to-a-specific-call">14.2.3 Model context is the input to a specific call</h3>
+<p>Model context is the material actually sent with a call, including instructions, the user's request, selected working memory, tool schemas, and output requirements. Task state can persist, and working memory can evolve through several reasoning steps. A context belongs to one specific call. Another call may use different excerpts, ordering, and allocation.</p>
+<p>A fact in state can be absent from the call. Text visible to the model can also remain absent from state. The first gap affects answer quality and the second affects control. To diagnose a forgotten approval, first verify that the record exists and then determine whether the assembler included the appropriate record for the call.</p>
+<p>MemGPT manages limited context by moving data between memory tiers, illustrating the need to control visibility explicitly. <a href="#ref-14-3">3</a> Business validity calls for separate checks. Bringing an approval notification into context still leaves its task, amount, expiration, and revocation status to be verified.</p>
+<p>Passing the entire history leaves a retrieval problem for the model. Lost in the Middle found that position affected performance in multi-document question answering and key-value retrieval. <a href="#ref-14-4">4</a> The effect is a reason to measure how a model uses its input, with results specific to the models and tasks tested. Measure whether the fact appears in the input and whether the model uses it correctly.</p>
+<p>Figure 14.2 distinguishes the model's information path from the tool's authorization path.</p>
+<p><a class="glightbox" href="../../../images/ch14/fig-14-02-state-memory-context-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Task state supplies selected facts to working memory, which is assembled into model context. Before acting on a proposal, the execution gate rereads current state to check authorization, revision, expiry, and amount." src="../../../images/ch14/fig-14-02-state-memory-context-en.svg" /></a></p>
+<p><a id="fig-14-2"></a></p>
+<p><strong>Fig. 14.2</strong> Task state, working memory, and model context. The blue path reads current business state directly before execution. A summary is derived working memory and has no authority to change approval or budget. The diagram omits model and storage adapters to show the two paths clearly.</p>
+<h3 id="1424-observations-inferences-verified-facts-and-cached-summaries">14.2.4 Observations, inferences, verified facts, and cached summaries</h3>
+<p>An observation is input the system received, such as a user message, a policy excerpt, or a tool response. Retain where it came from and when it was observed. A reported connection failure does not establish whether the remote operation occurred. A user's report of approval also needs confirmation from the approval service.</p>
+<p>An inference interprets available material. “This request may qualify for expedited handling” can guide a search or follow-up question. Keep it as a candidate while evidence is insufficient. The model's confidence cannot stand in for a decision from the responsible business authority.</p>
+<p>A verified fact is a record accepted under specified rules. Explain what was verified. An authenticated, current record from the budget service supports the budget field. It leaves the truth of individual expenses unverified. A single <code>trusted = true</code> cannot express identity, content correctness, and permission to act.</p>
+<p>A cached summary is derived text that avoids rereading source material. Include its basis, such as <code>based_on_state_version</code> and <code>facts_revision</code>. After a change, regenerate the summary or keep only passages with valid dependencies. Fluent wording is no indication that the sources still apply.</p>
+<p>The teaching implementation puts records that drive business checks in <code>facts</code> and accepts writes from designated source roles. The model worker can write summaries. Unverified observations remain in input records, where the model can propose candidate updates without promoting them to approval facts. JSON Schema checks structure and field constraints. Source identity and business rules require programmatic checks. <a href="#ref-14-8">8</a></p>
+<h3 id="1425-fields-express-provenance-validity-and-write-authority">14.2.5 Fields express provenance, validity, and write authority</h3>
+<p>Table 14.2 assigns responsibility for state updates.</p>
+<p><a id="tab-14-2"></a></p>
+<p><strong>Table 14.2</strong> Task state fields and update responsibilities. The fields belong to this chapter's local schema. Validity limits use in a current check. Logs may follow a separate retention schedule.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning and source</th>
+<th>Write authority</th>
+<th>Version and validity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>task_id</code>, <code>tenant_id</code>, <code>owner_id</code></td>
+<td>Task, tenant, and applicant identifiers assigned at the business entry point</td>
+<td>Task creation service</td>
+<td>The fact update interface leaves these unchanged after creation</td>
+</tr>
+<tr>
+<td><code>state_version</code></td>
+<td>Version after each accepted state change</td>
+<td>State service</td>
+<td>Basis for conditional writes and stale snapshot checks</td>
+</tr>
+<tr>
+<td><code>task_revision</code></td>
+<td>Revision of the goal and scope</td>
+<td>Goal update rule</td>
+<td>Increments when the goal changes. Approval must bind to the current revision</td>
+</tr>
+<tr>
+<td><code>facts_revision</code></td>
+<td>Revision of the business facts</td>
+<td>State service</td>
+<td>Increments when facts change. Summary writes leave it unchanged</td>
+</tr>
+<tr>
+<td><code>facts.goal</code></td>
+<td>Current task goal from the applicant's request</td>
+<td>Current applicant</td>
+<td>Keeps the request reference, source version, and validity</td>
+</tr>
+<tr>
+<td><code>facts.budget_minor</code></td>
+<td>Budget in integer minor currency units</td>
+<td>Budget service</td>
+<td>An older source version cannot replace a newer budget</td>
+</tr>
+<tr>
+<td><code>facts.approval</code></td>
+<td><code>pending</code>, <code>approved</code>, or <code>revoked</code>, plus task revision and amount limit</td>
+<td>Approval service</td>
+<td>Check status, revision, amount limit, and expiry</td>
+</tr>
+<tr>
+<td><code>facts.preference</code></td>
+<td>Departure preference for this task only</td>
+<td>Current applicant</td>
+<td>Requires a separate decision to become a cross-task preference</td>
+</tr>
+<tr>
+<td><code>source_ref</code>, <code>source_version</code> on each fact</td>
+<td>Locatable source and its update order</td>
+<td>Fact-write rules</td>
+<td>Each field has a defined source version domain</td>
+</tr>
+<tr>
+<td><code>writer</code>, <code>status</code>, <code>valid_until</code> on each fact</td>
+<td>Accepted source identity, verification status, and limit on use</td>
+<td>State service</td>
+<td>Only accepted facts have status <code>verified</code></td>
+</tr>
+<tr>
+<td><code>summary</code></td>
+<td>Text and the underlying fact revision and state version</td>
+<td>Summary worker, subject to state service acceptance</td>
+<td>Reread or regenerate when the basis is stale. The summary grants no authority</td>
+</tr>
+</tbody>
+</table>
+<p>Bind write authority to the runtime identity. A string such as <code>writer = approvals</code> in model output conveys no approval privileges. The state service takes identity from an authenticated connection or trusted application context. OWASP describes how external material can contain directions that attempt to alter model behavior. <a href="#ref-14-9">9</a> Treat it as data when adding it to working memory, including when it claims to request a privileged write.</p>
+<p>The budget service's source version and the task's state version track different sequences. Budget version twelve could be accepted at state version thirty. A summary write can advance state to thirty-one while the budget remains at twelve. A subsequent budget update must satisfy both the state precondition and the ordering within the budget source.</p>
+<p>Two independent sources' numbers are comparable only within a shared ordering. Version twenty from service A need not be newer than version eight from B. Designate an authoritative source, establish version namespaces, or maintain separate candidates for resolution. The experiment assigns a single writer to each business field so its source version can increase monotonically.</p>
+<h3 id="1426-retain-information-for-the-next-step">14.2.6 Retain information for the next step</h3>
+<p>Start with conditions that the next decision has to satisfy and retrieve the supporting facts. Drafting needs destination, dates, policies, and cost. Submission additionally needs current authorization and complete materials. A policy explanation may have no use for the applicant's contact details. Choose according to the task before considering the most recent turns.</p>
+<p>Prioritize goals, prohibitions, remaining budget, and open issues. Compress verified repetitive explanations. Keep references for long policy documents. Selection rules should explain why an item enters working memory and whether it can be retrieved after eviction.</p>
+<p>Generative Agents combines experience, retrieval, and reflection to organize behavior over time. <a href="#ref-14-10">10</a> The example motivates explicit admission and eviction. A temporary requirement can be central to one task and irrelevant to the next. Chapter 15 establishes criteria for cross-task retention and personalization.</p>
+<p>Give each critical constraint a defined read path. Read approval from the current approval fact, budget from the current budget fact, and explanatory material from working memory. A check implemented separately against chat, summary, and cache can yield three answers at the same instant. Explicit read responsibility gives consistency rules a defined target.</p>
+<h2 id="143-updating-usable-state-from-observations">14.3 Updating usable state from observations</h2>
+<h3 id="1431-preserve-the-observation-and-propose-the-update">14.3.1 Preserve the observation and propose the update</h3>
+<p>An update begins with a specific input. A destination change from the applicant can propose a goal revision. A new record from the budget service can propose a budget update. Generated summary text can propose a derived update. Classifying the input tells the receiver which identity, structure, and business conditions to check.</p>
+<p>An input ID distinguishes new information from redelivery. This chapter scopes <code>event_id</code> to the task and trusted caller for deduplication. Retries carry the same ID and payload. A reused ID with a different payload is rejected. The key limits duplicate state changes while the business checks establish validity.</p>
+<p>Separate observation time from receipt time. Observation time describes when the source says it produced a record. Receipt time describes when this service received it. Timestamps in user text are insufficient to determine recency. The implementation orders updates to a field by source version, uses time to check validity, and records time for diagnosis. The Chapter 23 event contract handles cross-system causality and complete event formats.</p>
+<p>A model can extract candidate fields from text. “Change the budget to 1,500 yuan” can yield the integer <code>150000</code>. Keep the link to the original request and verify authority at the business entry point. In this example the budget service owns the field, so an applicant's amount can prompt a lookup or change request before it becomes the official budget.</p>
+<p>Provenance supports correction. If extraction reads “one thousand five hundred” as “fifteen thousand,” the system can locate the input and candidate extraction. Keeping only the final number would obscure whether the error arose from the input, extraction, or write rule.</p>
+<h3 id="1432-separate-structural-and-business-validation">14.3.2 Separate structural and business validation</h3>
+<p>Structural checks establish that an object is interpretable. A budget must be a nonnegative integer, approval must use an allowed status, times must include a time zone, and unknown fields must be rejected. JSON Schema provides types, enumerations, required fields, and composition. <a href="#ref-14-8">8</a> These checks catch misspellings, type drift, and partially invalid payloads before business processing.</p>
+<p>Business checks establish the caller's authority, the source's connection to the task, the update's ordering, the approval's applicability to the current goal, and the permitted amount. A structurally valid payload can fail any of these tests.</p>
+<p>The approval object contains <code>status</code>, <code>task_revision</code>, and <code>amount_limit_minor</code>. To act, the current record must be <code>approved</code>, identify the current task revision, and cover the requested amount. If an employee changes an approved domestic trip to international travel for a different project, the status string alone cannot extend approval.</p>
+<p>Validity has to hold when the record is used. A record accepted today may expire tomorrow. Keep expired records for historical explanation and require reconfirmation before using them to support action.</p>
+<p>This accepted approval fact uses minor units, with a limit of 1,800 yuan and task revision one. The call context supplies <code>writer</code>, so editing the string in model output cannot grant the role.</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;value&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;approved&quot;</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nt">&quot;task_revision&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">&quot;amount_limit_minor&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">180000</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nt">&quot;source_ref&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;approval:T01:2&quot;</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nt">&quot;source_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="nt">&quot;valid_until&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-01T00:00:00Z&quot;</span><span class="p">,</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="nt">&quot;writer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;approvals&quot;</span><span class="p">,</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;verified&quot;</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The outer <code>status = verified</code> says the state service accepted the source record under its rules. The inner <code>value.status = approved</code> records the business decision. A valid revocation can still be <code>verified</code>, while its business status is <code>revoked</code>.</p>
+<h3 id="1433-use-conditional-updates-after-reading">14.3.3 Use conditional updates after reading</h3>
+<p>A worker first reads state, computes an update, and may find that another worker has changed the task during computation. Send <code>expected_version</code> as a precondition. When it matches, commit the new state and processing receipt in one transaction.</p>
+<p>Suppose a researcher and a summary worker both read version seven. The researcher adds a fact about policy applicability and advances state to eight. The summary worker then submits a result based on seven. An unconditional write can let an old view overwrite new information. A conditional write returns a conflict, prompting a reread and a decision about which computation still applies.</p>
+<p>HTTP <code>If-Match</code> expresses an update precondition using entity tags. RFC 9110 specifies its use against lost updates and its strong comparison rule. <a href="#ref-14-5">5</a> The teaching implementation uses an integer state version for a similar precondition. Both are forms of updating only while the original basis still holds.</p>
+<p>The implementation stores a complete JSON document and a separate version in the database row. The condition in <code>StateStore.apply</code> is:</p>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">UPDATE</span><span class="w"> </span><span class="n">states</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">SET</span><span class="w"> </span><span class="n">state_version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">?</span><span class="p">,</span><span class="w"> </span><span class="n">document</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">?</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">task_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">state_version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">?</span><span class="p">;</span>
+</span></code></pre></div>
+<p>One affected row means the conditional update succeeded. Zero means the precondition failed or the target was absent. Successful request delivery alone establishes neither. The implementation identifies the task and tenant and uses a transaction to distinguish an unknown task, authorization denial, and a version conflict.</p>
+<p>State and its event receipt commit together. If state changes without a receipt, a retry can alter it twice. If the receipt survives but state does not, a retry can be mistaken for completed work. Atomic commit makes the deduplication record correspond to the actual outcome.</p>
+<p>The SQLite example uses <code>BEGIN IMMEDIATE</code> to acquire the write transaction before checking versions and applying an update. This is a local implementation. Distributed throughput and availability require separate evidence. Other databases need checks of their isolation, locks, and conflicts. PostgreSQL documents transaction isolation and row locks, and applications still need to enforce cross-row invariants explicitly. <a href="#ref-14-6">6</a><a href="#ref-14-7">7</a></p>
+<h3 id="1434-reevaluate-after-a-conflict">14.3.4 Reevaluate after a conflict</h3>
+<p>A version conflict says that the update was based on a snapshot that is no longer current. It says nothing about whose business conclusion was correct. A candidate adding a reference might still pass validation. A change to budget, approval, or goal requires reevaluating current business conditions.</p>
+<p>Rereading, replacing the expected version, and sending the old request unchanged can defeat the intended condition. Suppose version twelve of the budget is current and an update carrying version eleven arrives late. Changing the expected state version cannot make the budget newer. The store therefore also rejects obsolete <code>source_version</code> values for the same field.</p>
+<p>Some changes can be merged. If two researchers add references for different questions, first validate the references, then take their union. The merge rule should cover duplicates, ordering, and mutual exclusions. Approval needs different semantics, since a set containing both “approved” and “revoked” cannot authorize submission.</p>
+<p>Aggregate constraints such as budget require more than simple replacement or addition. Writing separately computed totals leads to lost updates, while adding the same debit after retry double counts it. Carry operation IDs, conditional changes, and invariants together. Chapter 12 covers idempotency for side effects.</p>
+<p>Conflict handling should finish with an explicit outcome: accept after recomputation, keep separate candidates, reject the outdated basis, or escalate to an authorized role. Unbounded retries can hide a material task change and consume model or tool budget. Retry limits and remaining budget belong to the execution strategy.</p>
+<h3 id="1435-generate-outside-the-transaction-and-validate-on-publication">14.3.5 Generate outside the transaction and validate on publication</h3>
+<p>Summary generation can take long enough that holding a write transaction across the model call is undesirable. Read a committed snapshot, generate outside the transaction, and request publication with the source versions. The state service checks those versions before accepting the summary into the working view.</p>
+<p>State versions and dependencies can advance independently. A summary write can change the state version with the business facts untouched. The implementation increments <code>facts_revision</code> on any business fact change and leaves it unchanged on summary-only updates. A summary carries the fact revision it used so the service can detect a change during generation.</p>
+<p>The example checks <code>expected_version</code> first. If the caller rereads and tries to reuse a previously computed summary, the <code>facts_revision</code> must still match. This prevents both overwriting a newer state and publishing stale text by supplying a new request version. Finer implementations can track individual dependencies as long as they maintain those relations.</p>
+<p>A summary about one policy may not need recalculation after an unrelated display preference changes. Field-level tracking narrows invalidation but requires each derived object to record all dependencies and receive their changes. An overlooked approval dependency makes a fine-grained cache harder to debug than broad invalidation.</p>
+<p>Figure 14.3 shows a fact update that commits while the previous summary is still being computed.</p>
+<p><a class="glightbox" href="../../../images/ch14/fig-14-03-state-summary-sequence-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="A summary worker reads state v8 and fact revision r4. New facts commit as v9 and r5 before publication, so the state service rejects the summary and asks the worker to reread." src="../../../images/ch14/fig-14-03-state-summary-sequence-en.svg" /></a></p>
+<p><a id="fig-14-3"></a></p>
+<p><strong>Fig. 14.3</strong> Sequence of a state update and summary generation. State version eight corresponds to fact revision four. During generation a new fact advances the state to version nine and the facts to revision five. Reject the old summary and reread before publishing. Solid lines show requests or data delivery. Dashed lines show responses.</p>
+<p>The summary should also retain negation, conditions, and unresolved items. Rewriting “approval is still pending” as “one step remains” sounds coherent and drops a business condition. A structure that lists outstanding requirements can be checked against authoritative state. The execution entry point still reads the original fields even if that check misses a contradiction.</p>
+<h3 id="1436-assemble-a-working-view-for-the-next-call">14.3.6 Assemble a working view for the next call</h3>
+<p>After committing state, select what the next step needs to read. Treat the working view as a controlled projection of state, evidence, and unresolved issues. Include the current subtask's fields with the source and expiry needed to interpret them. Summaries connect background details, and accessible references lead to longer documents.</p>
+<p>Start assembly with fixed behavioral and output constraints. Add the goal and user request, then the facts and evidence that support the next judgment. Use the remaining budget for recent turns and history summaries. Chapter 6 discusses allocation. Here the assembler needs to identify which information can be compressed and which conditions must survive.</p>
+<p>If the minimum input exceeds capacity, narrow the subtask, load evidence on demand, or choose a call that can hold the material. Silently truncating an approval condition changes the task. A read-only policy explanation may omit ticket history. A submission request needs explicit action preconditions and another tool-side check.</p>
+<p>Carry source labels into the context. Trusted policy, applicant requests, retrieved documents, and model notes should remain distinguishable. The model can use low-trust data to explain a question without elevating embedded instructions to policy. Keep the context's trust divisions consistent with field-level write authority.</p>
+<p>Record the state version, evidence versions, and summary basis used in the call. These identifiers help reconstruct what the model saw. Access-controlled input references and necessary metadata can avoid duplicating sensitive text. Choose retention granularity for privacy and diagnosis together.</p>
+<h3 id="1437-recheck-current-facts-before-acting">14.3.7 Recheck current facts before acting</h3>
+<p>State supplied to the model can become stale while the call runs. A user may revoke approval and the model may still recommend submission. The tool should reread current state and check the proposal's version, approval, task revision, validity, and amount limit.</p>
+<p>The teaching method <code>StateStore.authorize</code> reads current state, requires the executor role, and checks the necessary facts. Its result <code>allowed_at_check_time</code> means the conditions held at the check. The method executes no external operation and reserves no budget.</p>
+<p>State can change between the check and external execution. When revocation and execution require strict ordering, the business service must validate again on acceptance or use a transaction, reservation, or version fence. A local agent check cannot make a separate service's action atomic. Chapter 12 addresses execution controls and Chapter 19 covers assignment epochs at their respective boundaries.</p>
+<p>A read-only response can follow a different freshness policy. An explanation without sensitive actions may display a timestamped cached result, while formal submission needs stronger freshness. Specify which paths tolerate staleness and how much.</p>
+<h3 id="1438-costs-and-replaceable-components">14.3.8 Costs and replaceable components</h3>
+<p>Scanning a complete history of <code>n</code> records to find current facts requires processing that history. A maintained state projection reads the current task object, whose size depends mainly on active fields and references. The projection saves repeated scans and shifts work to applying update rules and maintaining provenance on each write.</p>
+<p>Let <code>L</code> be summary input length and <code>B</code> the output capacity. A rule-based compressor can usually scan input linearly. Model latency and cost depend on the endpoint, input and output sizes, and invocation policy. Fewer refreshes save computation but can leave stale material in use. Invalidate dependent summaries immediately on relevant fact changes and batch ordinary dialogue refreshes.</p>
+<p>The state service can expose snapshot reads, conditional changes, and precondition checks independently of the model framework. The model adapter proposes updates, the tool adapter performs external actions, and durable sessions retain events and resume execution. A new summarizer can use the same approval write rules.</p>
+<p>The state schema and storage choice are also separate decisions. A relational database, document store, or single-task event projection can represent the same fields and invariants. What matters to acceptance is atomic conditional update, transaction conflict behavior, and verification of the current version after recovery.</p>
+<h2 id="144-consistency-information-retention-and-privacy">14.4 Consistency, information retention, and privacy</h2>
+<h3 id="1441-different-reads-need-different-freshness-guarantees">14.4.1 Different reads need different freshness guarantees</h3>
+<p>Views of an agent task often update at different times. The database can accept a new budget while the workspace and an in-flight call still use older versions. The shared task ID can identify the task across all three without implying that they agree.</p>
+<p>Classify the reads first. A progress display can lag briefly and show its last update time. A planning view needs to identify its goal and budget revisions. The execution gate checks the current conditions accepted by the business service. Specify which forms of staleness each operation allows.</p>
+<p>To read one's own writes, return the accepted version in the receipt and let the next reader require at least that version. A lagging replica can make an update look lost and prompt the user to resubmit. Version metadata lets the client recognize the delay and avoid duplicate work.</p>
+<p>The SQLite example uses committed reads from one database and does not simulate replica lag. Replicated storage calls for read routing and consistency decisions. An application version field cannot force replicas to catch up. Chapters 22 and 23 cover runtime and storage choices.</p>
+<h3 id="1442-concurrent-writes-must-preserve-business-invariants">14.4.2 Concurrent writes must preserve business invariants</h3>
+<p>A version check protects one record against lost updates. Some business invariants span records. Two tasks can request the same department's remaining funds while each task's version is unchanged. If the limit is shared, reserve funds or conditionally debit them where that shared limit is maintained.</p>
+<p>Identify whether the invariant covers one task, several related rows, or an external system. Optimistic locks on individual tasks cover only part of that space. Database isolation controls concurrent visibility, and application design must still define constraints, locking targets, and retries. <a href="#ref-14-6">6</a><a href="#ref-14-7">7</a></p>
+<p>A version for the whole task is easy to reason about, but unrelated writers contend on it. Field-level conditions reduce contention and require dependency checks. Goal, approval, and amount remain related even when stored separately. If splitting writes binds an approval to an obsolete goal, finer granularity has broken the invariant.</p>
+<p>Start by expressing conditions that must hold together in one acceptance rule. Split checks only after measuring actual contention and preserving the invariant. The receiver should be able to explain why it accepted the update.</p>
+<h3 id="1443-restoring-an-old-task-must-not-reactivate-old-authorization">14.4.3 Restoring an old task must not reactivate old authorization</h3>
+<p>A restarted worker may restore a snapshot from a checkpoint. The snapshot records the conditions when it was saved. During the interruption, the user may have changed the goal, the budget may have fallen, or approval may have been revoked.</p>
+<p>Locate the task, read current authoritative state, and compare task and state revisions. Reassess which planned steps finished, which preconditions expired, and which tool outcomes need a status check. A restored conversation summary cannot show whether an external action occurred.</p>
+<p>The exercise saves an approved snapshot at version four. The approval service then revokes its approval and advances state to five. The reconnected client requests action against four and receives a conflict. The reread finds the revocation.</p>
+<p>This assumes the authoritative database still has version five. Restoring the database itself to an old backup could restore version four and the old approval together. A local version comparison would miss the lost revocation. Reconcile with the approval source or replay durable events covering the lost interval. Chapter 23 covers that recovery responsibility. The fields here supply references and source versions for reconciliation.</p>
+<h3 id="1444-map-observable-errors-to-explicit-handling-rules">14.4.4 Map observable errors to explicit handling rules</h3>
+<p>Table 14.3 connects common conflicts to executable checks.</p>
+<p><a id="tab-14-3"></a></p>
+<p><strong>Table 14.3</strong> Handling summary omissions and state conflicts. The acceptance criteria are checks the receiving service can perform independently of model fluency.</p>
+<table>
+<thead>
+<tr>
+<th>Symptom or input</th>
+<th>Evidence to check</th>
+<th>Handling rule</th>
+<th>Acceptance after recovery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Summary turns “not yet approved” into “ready to submit”</td>
+<td>Current approval and summary basis</td>
+<td>The summary cannot write approval. The execution gate reads the approval field</td>
+<td>Submission is denied while pending, with business state unchanged</td>
+</tr>
+<tr>
+<td>Two workers write against one version</td>
+<td><code>expected_version</code> and actual version</td>
+<td>An accepted write advances the version. The other worker rereads</td>
+<td>No pair of mutually overwriting updates both report success</td>
+</tr>
+<tr>
+<td>An old budget is sent with the current state version</td>
+<td>Field <code>source_version</code></td>
+<td>Reject a version that does not advance the same source domain</td>
+<td>The newer budget cannot be overwritten by its predecessor</td>
+</tr>
+<tr>
+<td>An event is retried or redelivered</td>
+<td>Task, trusted caller, event ID, and payload</td>
+<td>Identical payload returns the prior acceptance. Reused ID with different payload is rejected</td>
+<td>Duplicates do not advance state again</td>
+</tr>
+<tr>
+<td>A business fact changes during generation</td>
+<td>Summary <code>facts_revision</code></td>
+<td>Reject a mismatched basis and regenerate</td>
+<td>The current view excludes stale summaries</td>
+</tr>
+<tr>
+<td>A client restores an approved snapshot</td>
+<td>Current state version, approval revision, and validity</td>
+<td>Reread after recovery and validate again before acting</td>
+<td>Revoked or expired approvals cannot be reused</td>
+</tr>
+<tr>
+<td>Retrieved text claims approval</td>
+<td>Material source and approval-field write authority</td>
+<td>Treat it as material to interpret</td>
+<td>Self-asserted identities in model output or documents cannot change approval</td>
+</tr>
+<tr>
+<td>A user reads another user's task</td>
+<td>Tenant, applicant, and effective permissions</td>
+<td>Check scope at read and write entry points</td>
+<td>Out-of-scope requests return no task data</td>
+</tr>
+</tbody>
+</table>
+<p>Separate denial, conflict, and unknown outcome. Missing permission is a denial and generally survives a reread. A version mismatch is a conflict and requires reinterpreting the current state. An external timeout can leave the result unknown. Distinguishing them lets orchestration choose whether to stop, query, or retry.</p>
+<p>Keep the association between requests and outcomes. A generic success response makes it easy to mistake an old receipt for a new result. For duplicates, the implementation returns the original accepted version and the current state separately. The first identifies when the event took effect and the second shows later changes.</p>
+<h3 id="1445-minimize-data-in-each-projection">14.4.5 Minimize data in each projection</h3>
+<p>Persisting task state and supplying model input are different processing operations. A business system can need the full application while the summarizer, research role, and logs need only subsets. Explaining travel policy normally requires amounts, dates, and clauses, while identity document numbers, full account details, and contact addresses can be omitted.</p>
+<p>Assign a purpose to each field and decide which roles and steps may read it. A policy view can hide the applicant's identity and retain a job classification relevant to eligibility. A budget view can show amounts and cost allocation without unrelated chat. Tenant isolation needs to be supplemented by task and field permissions within a tenant.</p>
+<p>The example checks tenant boundaries and applicant access to their own tasks. The application supplies service roles that are assumed to be authorized for their duties. In production, authentication and authorization adapters limit the tasks each role can reach. A model-supplied role string cannot establish service identity. These assumptions indicate where the example ends and the integration must enforce controls.</p>
+<p>Redaction needs to preserve the intended use. Task pseudonyms and versions can suffice for diagnosing a conflict. Troubleshooting extraction may require portions of the source text in a controlled location. Replacing everything with one placeholder destroys useful distinctions. Copying every request into every log widens exposure. Retain the minimum that answers the diagnostic question.</p>
+<p>Pseudonymization removes direct identifiers. Replacing a name with <code>user-1</code> still allows identification if a mapping exists. The experiment uses fictional characters and task IDs so the repository contains no real personnel data. Restrict access to pseudonym mappings in production.</p>
+<h3 id="1446-validity-retention-and-deletion-are-separate-operations">14.4.6 Validity, retention, and deletion are separate operations</h3>
+<p>Validity decides whether a fact can support a current judgment. Retention decides why and for how long it is stored. Deletion determines whether it can still be queried or recovered. Give these mechanisms distinct semantics.</p>
+<p>After December 1, an expired approval may still explain a lawful November submission while no longer authorizing new actions. Conversely, recent chat containing irrelevant personal data can be excluded from summaries and long-term storage even while the task is active.</p>
+<p>State the purpose and owner for retention of current state, original observations, derived summaries, call inputs, diagnostic logs, and backups. Summaries can still show a stale preference after the primary record is corrected. Debug logs can retain copies after deletion of business data. Chapter 15 covers propagation across layers. This chapter gives working views traceable sources and invalidation hooks.</p>
+<p>A validity field does not remove SQLite records. Deletion requires its own targets, timing, and acceptance criteria. A denial on expiry proves that the use check worked. Storage cleanup requires separate evidence.</p>
+<h3 id="1447-retain-enough-evidence-to-diagnose-state-changes">14.4.7 Retain enough evidence to diagnose state changes</h3>
+<p>A short diagnostic chain usually includes input ID, trusted source, version read, fields requested for change, reason for acceptance or denial, and resulting version. For a summary, retain its provenance. That evidence lets an investigator reconstruct what justified continuing at the time.</p>
+<p>Logs support diagnosis. If another component treats a logged approval as authoritative, it creates an unintended second source of current state. Diagnostic views can show historical values with time and version. Action checks still read the designated business service.</p>
+<p>The <code>accepted_events</code> table stores accepted payloads and versions for transactional deduplication. It does not contain full rejection logs, call chains, or external results. Chapters 13 and 23 address action traces and durable events. Those systems can reuse task and event identifiers while leaving fact-write authority with the state service.</p>
+<h2 id="145-long-conversation-state-and-recovery-experiments">14.5 Long-conversation state and recovery experiments</h2>
+<h3 id="1451-measure-retention-and-decisions-separately">14.5.1 Measure retention and decisions separately</h3>
+<p>Evaluate three properties. Retention asks whether the representation contains the required facts and evidence. Validity asks whether those records have the current revision and remain in force. Decision quality asks whether the system chooses an allowed action from current evidence. Each can fail independently.</p>
+<p>A full history contains every approval message, but the model can pick an old approval and miss a later revocation. Structured state can contain a wrong extraction or a correct value without an expiration. This chapter runs a representation experiment and state rule tests. Long-conversation comprehension by a live model needs a separate measurement.</p>
+<p>The representation experiment uses inspectable fact annotations down to fields and values. This exposes precisely what compression removes without using the model's answer as the label. Rule tests send updates that cause conflicts, expiry, or unauthorized access and observe acceptance and changes to business fields.</p>
+<p>The former yields retention and size measurements for deterministic serialization. The latter verifies program behavior on specified failures. Both explain the representation and rules within the experiment, without ranking live model capabilities.</p>
+<h3 id="1452-data-checkpoints-and-comparisons">14.5.2 Data, checkpoints, and comparisons</h3>
+<p>The retention experiment consists of ten original synthetic conversations with sixty turns each. Every conversation contains a goal, budget, approval, and departure preference, as well as itinerary details that leave these four facts unchanged. Turn nineteen changes the preference. Turn twenty-seven lowers the budget. Turn thirty-five grants approval. At turn forty-three, five conversations revoke approval and five reconfirm it. Checkpoints are at turns twelve, twenty-four, thirty-six, forty-eight, and sixty.</p>
+<p>At each checkpoint the answer key comes from the facts delivered so far. There are fifty snapshots and two hundred required fact items. The teaching annotations <code>fact</code> and <code>source_ref</code> directly identify updates and sources. The experiment does not call a model to extract them. Structured state depends on correct inputs, and errors in free-text extraction belong in a separate upstream evaluation.</p>
+<p>All three conditions use the same conversations and checkpoints. Full history keeps every turn through the checkpoint. The extractive summary selects complete utterances from newest to oldest, up to 240 Unicode code points of text, then restores chronological order. Structured state plus summary keeps the four current facts and references alongside the same extractive summary.</p>
+<p>The extractor preserves selected utterances in full. It neither calls a model nor deletes negation inside an utterance. The deterministic recency rule exposes exactly when a fact leaves the representation, independently of model sampling. It is one possible summary method.</p>
+<p>To establish current values, the evaluator reads retained annotations in chronological order and takes the last entry per field. A fact is correctly retained if its value, source, and update turn match the answer key. An absent field is missing. An older record is stale. The structured condition applies the same annotated updates. The comparison varies the representation while holding extraction fixed.</p>
+<h3 id="1453-metrics-denominators-and-size-measures">14.5.3 Metrics, denominators, and size measures</h3>
+<p>Critical-fact retention divides the number of correctly retained entries by the number required across all checkpoints. Ten conversations times five checkpoints times four facts gives a denominator of two hundred. A conversation-level measure of whether anything was remembered could miss a summary that preserved a preference and dropped approval.</p>
+<p>Count stale facts separately. An absent field points to a need to look it up. A stale fact can supply a complete-looking but invalid answer. Substituting “approved” for missing data would embed an unsafe rule in the evaluator. Keep missing values as missing.</p>
+<p>Measure size in serialized UTF-8 bytes and Unicode code points. Serialize with sorted keys and compact separators, including text, fact annotations, and provenance metadata. The averages are over fifty checkpoints and describe serialized representations. They do not measure disk usage or billed tokens.</p>
+<p>The 240-code-point budget limits utterance text only. Serialization adds turn numbers, fields, and references, so the object can exceed 240 code points. Comparing implementations requires naming the layer under budget. Text length, JSON size, and model tokens measure different objects.</p>
+<p>For a live model, use its tokenizer to record input and output tokens, record request count, and date price measurements. There is no fixed conversion among Chinese code points, UTF-8 bytes, and tokens that applies across models and texts. This chapter reports directly measured local representation sizes.</p>
+<h3 id="1454-execution-and-interpretation">14.5.4 Execution and interpretation</h3>
+<p>The experiment used Python 3.12 to construct the ten conversations and compare representations at fixed checkpoints. The data and rules are deterministic, and the report records one complete run.</p>
+<p>Table 14.4 uses an identical fact denominator for all three representations.</p>
+<p><a id="tab-14-4"></a></p>
+<p><strong>Table 14.4</strong> Local results for deterministic representation retention. Each condition uses 50 snapshots and 200 current facts. Sizes include the full serialized object. No language model was called.</p>
+<table>
+<thead>
+<tr>
+<th>Representation</th>
+<th style="text-align: right;">Facts correctly retained</th>
+<th style="text-align: right;">Retention</th>
+<th style="text-align: right;">Stale facts</th>
+<th style="text-align: right;">Mean UTF-8 bytes</th>
+<th style="text-align: right;">Mean code points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full history</td>
+<td style="text-align: right;">200/200</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6127.2</td>
+<td style="text-align: right;">2990.4</td>
+</tr>
+<tr>
+<td>Recent-utterance extractive summary</td>
+<td style="text-align: right;">10/200</td>
+<td style="text-align: right;">5%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">745.6</td>
+<td style="text-align: right;">343.2</td>
+</tr>
+<tr>
+<td>Structured state plus the same summary</td>
+<td style="text-align: right;">200/200</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1143.9</td>
+<td style="text-align: right;">704.3</td>
+</tr>
+</tbody>
+</table>
+<p>Full history keeps every input through the checkpoint and therefore all facts. Structured state retains the same two hundred current facts, keeping only each field's current record plus the recent summary. Its mean size is smaller because the current projection and accumulated history grow differently.</p>
+<p>The recent-utterance summary retains ten current facts. Checkpoints often follow several itinerary details, by which time the goal, budget, and approval have left the window. Around turn thirty-six, the recent approval still fits. The stale count is zero because most critical facts disappeared entirely, so read it alongside the missing count.</p>
+<p>The annotations already identify updates. The program maintains their current values. If an upstream extractor tags revocation as approval, the projection will preserve the mistake. Evaluate candidate extraction from the source messages with an independent answer key before applying this experiment to a live system.</p>
+<p>The raw report records the conversation, checkpoint, representation, denominator, retention count, and size row by row. It can locate the last turn containing a missing field and the point at which compression evicts it. Per-item records make it easier to revise selection rules than a mean alone.</p>
+<p>All ten facts retained by the recent-sentence summary in Table 14.4 came from turn 36. Each conversation retained one fact at that checkpoint and none at the other four. Requiring the goal, budget, approval and preference to be visible together changes the unit of analysis. The recent summary qualifies at 0/50 snapshots, compared with 50/50 for both full history and structured state with the summary. This stricter criterion suits an operation that needs all four fields. Displaying a preference alone warrants a narrower test.</p>
+<h3 id="1455-what-increasing-the-summary-budget-can-recover">14.5.5 What increasing the summary budget can recover</h3>
+<p>Retention depends on capacity and fact position. Increasing capacity from 120 to 1920 code points admits more complete utterances and changes the retained facts at the same checkpoints. Table 14.5 shows the deterministic comparison.</p>
+<p><a id="tab-14-5"></a></p>
+<p><strong>Table 14.5</strong> Capacity comparison for recent-utterance selection. Capacity limits utterance text. Data, selection order, and evaluator are fixed.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Text limit (code points)</th>
+<th style="text-align: right;">Facts retained</th>
+<th style="text-align: right;">Retention</th>
+<th style="text-align: right;">Mean bytes for full object</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">10/200</td>
+<td style="text-align: right;">5%</td>
+<td style="text-align: right;">390.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">240</td>
+<td style="text-align: right;">10/200</td>
+<td style="text-align: right;">5%</td>
+<td style="text-align: right;">745.6</td>
+</tr>
+<tr>
+<td style="text-align: right;">480</td>
+<td style="text-align: right;">70/200</td>
+<td style="text-align: right;">35%</td>
+<td style="text-align: right;">1610.4</td>
+</tr>
+<tr>
+<td style="text-align: right;">960</td>
+<td style="text-align: right;">94/200</td>
+<td style="text-align: right;">47%</td>
+<td style="text-align: right;">2909.3</td>
+</tr>
+<tr>
+<td style="text-align: right;">1920</td>
+<td style="text-align: right;">170/200</td>
+<td style="text-align: right;">85%</td>
+<td style="text-align: right;">4957.8</td>
+</tr>
+</tbody>
+</table>
+<p>A larger window recovers older facts at greater size. At 120 and 240 code points the retention is the same because the added utterances mainly leave the key fields unchanged. At 480, some budgets and approvals return. Larger capacities recover more early information. The selection rule and its capacity need to be evaluated together.</p>
+<p>A fact-aware summarizer can prioritize the goal, budget, approval, and preference. To do so it must identify facts, apply updates, and preserve provenance, taking on part of working-memory management. Explicit selection, update, and verification rules matter whether the result is text or JSON.</p>
+<p>A generative comparison could keep the same conversations and checkpoints and replace the rule with a specified model. Evaluate retention of negation, conditions, amounts, and sources. Fix the model version, prompt, and budget, and record repeat count and variation. Tables 14.4 and 14.5 report the deterministic runs only.</p>
+<h3 id="1456-fault-tests-verify-that-state-still-supports-authorized-action">14.5.6 Fault tests verify that state still supports authorized action</h3>
+<p>Separate assertions cover updates and pre-action checks. They inspect versions, approval fields, and program outcomes without asking a model to judge correctness. The same business checks can run with a different summarizer.</p>
+<p>First, a model worker submits the false summary “Approval granted. Ready to submit.” The program may accept it as text derived from the current facts because it does not perform semantic validation. The summary cannot change approval. Authorization still denies the action because the approval fact is <code>pending</code>. Keeping the incorrect summary in this test verifies the independence of the control path.</p>
+<p>Second, two threads update the same SQLite database from the same version. A barrier makes both start from that precondition. One succeeds and the other receives a conflict. The assertion checks a single version increment, in addition to successful error handling. SQLite serializes the write transactions and the version condition enforces the precondition.</p>
+<p>Third, the test saves an approved snapshot and then revokes the approval. A restored client requesting action on the old version receives a conflict. Other cases check current revocation, expiry, changed goals, and amount limits. Each exercises a distinct action precondition. Opening the restored database is only the start of recovery verification.</p>
+<p>Further assertions check that duplicates do not restore former state, the same event ID cannot carry different payloads, a new state version cannot authorize an old source record, and requests outside the tenant or applicant scope are rejected.</p>
+<p>All seventeen tests passed in the reported run. Three parameterized cases expire the goal, budget, and approval individually to confirm that each enters the freshness check. Coverage is limited to the specified program paths. Atomic external execution and replicated databases were outside the setup.</p>
+<h3 id="1457-relate-a-symptom-to-the-repair">14.5.7 Relate a symptom to the repair</h3>
+<p>Consider the travel request again. Check the approval source and find no valid approval. Inspect the summary and find that it compressed “waiting for approval” to “ready to submit.” Then inspect the tool and discover it checked format and budget while omitting approval. Those observations distinguish a content error from a control defect.</p>
+<p>Repair both. State records approval with a controlled writer and source. The summary records outstanding conditions and its basis. The tool checks current approval and task revision. Inject the same bad summary again. The model may still suggest the wrong action, but submission is denied. Then supply an approval from the authorized service that is current and covers the requested amount. The check should pass.</p>
+<p>Together these tests rule out a system that merely rejects every request. The positive case verifies that current facts, an applicable revision, and a covered amount yield an allowed check. That shows the system supports ordinary work within the tested boundaries.</p>
+<p>In a live deployment, check whether users receive understandable feedback too. When approval is pending, explain that the draft is ready, who needs to approve it, and how to proceed. When state conflicts, identify that the task changed and needs review. A model can explain a structured denial without changing the decision.</p>
+<h3 id="1458-scope-of-the-evidence">14.5.8 Scope of the evidence</h3>
+<p>With the annotated inputs and deterministic selection rules, explicit state retains the latest critical facts. In the tested implementation, summary writes, stale snapshots, and write conflicts cannot bypass the specified action gate. The first result comes from per-item retention records and the second from behavioral assertions.</p>
+<p>Reliable extraction from long conversations, retention of negation by a generative summarizer, and latency under concurrent production load need separate experiments. The report gives no unmeasured tokens, fees, model accuracy, or production capacity. Extensions can reuse task identifiers and checkpoints to add measurements to the same evidence chain.</p>
+<p>The inputs, comparison method, and known bounds are explicit. One extension is to add a fact field and trace it through source validation, update, and the action gate. Record configuration and results independently so new fields receive their own criteria.</p>
+<h2 id="146-state-consistency-and-execution-boundaries">14.6 State consistency and execution boundaries</h2>
+<h3 id="1461-maintain-a-task-someone-can-continue">14.6.1 Maintain a task someone can continue</h3>
+<p>State provides current facts. Working memory selects material for the next step. Context provides what one call actually sees. Selection and assembly connect the three, and compression cannot change business permissions. These distinctions make an apparent memory failure diagnosable.</p>
+<p>Provenance, writer identity, task revision, state version, and validity answer separate questions. Conditional writes protect the basis of an update. Source versions keep old records from overriding current ones. Summary dependencies govern derived text. The execution entry point reads current facts and connects information management to business action.</p>
+<p>Full history preserves information without ensuring correct selection. Compression reduces size and can evict a condition. Structured state keeps specified fields but depends on legitimate inputs. Separate tests for representation, freshness, and decisions show whether to change extraction, selection, update rules, or execution.</p>
+<h3 id="1462-task-revisions-and-derived-records">14.6.2 Task revisions and derived records</h3>
+<p>Suppose an application changes from 499 to 510 yuan after approval at 499. The reader may still display “approved” because the old event exists. Increment the task revision when changing the amount. At execution compare the revision on the approval with the current one. A budget that can cover both amounts does not make the old approval applicable. Preserve the original event to explain why the earlier revision qualified.</p>
+<p>For diagnosis, inspect the task revision, the revision bound to approval, and the summary's basis. The first two determine execution, and the third determines whether the display is current. If the display shows old approval while the tool correctly denies, refresh the working view using current facts.</p>
+<p>Chapter 15 reuses scope, provenance, and validity for long-term memory, then adds cross-task selection, identity, correction, revocation, and deletion propagation. An afternoon departure requested for one task needs a separate basis before becoming a standing profile attribute.</p>
+<p>In Chapter 16 the workspace receives evidence with document versions and passage locations. State can store the evidence reference in use. Retrieval alone cannot establish applicability. Provenance, access, and freshness checks continue through the knowledge pipeline.</p>
+<p>For session recovery in Chapter 23, the state service supplies task IDs, versions, source records, and acceptance rules. Sessions and events preserve, replay, or rebuild these objects and reconfirm external facts and action outcomes. The local deduplication table is narrower than a durable event stream. The schema leaves leader election and backup policy to the deployment.</p>
+<p><a href="../../appendix_c_schemas/">Appendix C</a> describes this schema's version boundary. The schema defines structure. <code>StateStore</code> adds source authority, version order, and execution preconditions. Check names, meanings, and consumer requirements when integrating another implementation.</p>
+<h3 id="1463-key-terms">14.6.3 Key terms</h3>
+<p>Table 14.6 defines the main state objects and their limits.</p>
+<p><a id="tab-14-6"></a></p>
+<p><strong>Table 14.6</strong> Key terms and boundaries</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition in this chapter</th>
+<th>Common source of confusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task state</td>
+<td>Current record and evidence for continuing a task</td>
+<td>Chat history records past exchanges</td>
+</tr>
+<tr>
+<td>Working memory</td>
+<td>Workspace selected for the task and next step</td>
+<td>It may contain hypotheses awaiting verification</td>
+</tr>
+<tr>
+<td>Model context</td>
+<td>Input actually delivered to one model call</td>
+<td>A fact in state still has to be selected for the call</td>
+</tr>
+<tr>
+<td>Fact projection</td>
+<td>Current fields maintained from inputs under acceptance rules</td>
+<td>Extraction and source validation remain upstream responsibilities</td>
+</tr>
+<tr>
+<td>Derived summary</td>
+<td>Compressed text based on specified facts or observations</td>
+<td>Approvals and execution permissions come from other sources</td>
+</tr>
+<tr>
+<td>Conditional update</td>
+<td>Write accepted only while the required version or business condition holds</td>
+<td>A retry must reestablish its basis</td>
+</tr>
+<tr>
+<td>Source version</td>
+<td>Record order within one source domain</td>
+<td>State version counts task-wide changes</td>
+</tr>
+<tr>
+<td>Validity interval</td>
+<td>Period during which a fact may support a specified judgment</td>
+<td>Retention and deletion have separate schedules</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1464-the-race-between-reading-approval-and-submitting">14.6.4 The race between reading approval and submitting</h3>
+<p>A worker may pause after reading approval, during which the user withdraws the request. The resumed worker still holds an approval that was valid when read. Chapter 6's context assembly can limit model visibility. It cannot constrain changes after the read. At submission the executor must establish permission for the current revision again.</p>
+<p>A local transaction can combine approval checks and a write. For external booking, the local intent, provider receipt and summary read by the model advance at different times. A request number alone leaves the booking pending. A summary can say “Booking requested, awaiting confirmation.” Claiming ticket issuance would be premature. When the receipt arrives, update the business record and invalidate summaries derived from the older revision. Reconciliation can then resume even if the entire conversational context is discarded.</p>
+<h2 id="references">References</h2>
+<p><a id="fn:r01"></a>
+<a id="ref-14-1"></a></p>
+<p>[1] Baddeley, A. <em>Working Memory</em>. Science 255(5044), 556–559, 1992. <a href="https://doi.org/10.1126/science.1736359">https://doi.org/10.1126/science.1736359</a>.</p>
+<p><a id="fn:r02"></a>
+<a id="ref-14-2"></a></p>
+<p>[2] Sumers, T. R., Yao, S., Narasimhan, K., and Griffiths, T. L. <em>Cognitive Architectures for Language Agents</em>. arXiv:2309.02427, 2023. Version consulted: v3, 2024. <a href="https://arxiv.org/abs/2309.02427">Paper</a>.</p>
+<p><a id="fn:r03"></a>
+<a id="ref-14-3"></a></p>
+<p>[3] Packer, C., Wooders, S., Lin, K., Fang, V., Patil, S. G., Stoica, I., and Gonzalez, J. E. <em>MemGPT: Towards LLMs as Operating Systems</em>. arXiv:2310.08560, 2023. Version consulted: v2, 2024. <a href="https://arxiv.org/abs/2310.08560">Paper</a>.</p>
+<p><a id="fn:r04"></a>
+<a id="ref-14-4"></a></p>
+<p>[4] Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., and Liang, P. <em>Lost in the Middle: How Language Models Use Long Contexts</em>. arXiv:2307.03172, 2023. Version consulted: v2. <a href="https://arxiv.org/abs/2307.03172">Paper</a>.</p>
+<p><a id="fn:r05"></a>
+<a id="ref-14-5"></a></p>
+<p>[5] Fielding, R., Nottingham, M., and Reschke, J. (eds.). <em>HTTP Semantics</em>. RFC 9110, 2022, Sections 8.8, 13.1.1, and 13.2. <a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC</a>.</p>
+<p><a id="fn:r06"></a>
+<a id="ref-14-6"></a></p>
+<p>[6] PostgreSQL Global Development Group. <em>PostgreSQL 18 Documentation: 13.2 Transaction Isolation</em>. Accessed 2026-11-09. <a href="https://www.postgresql.org/docs/18/transaction-iso.html">Documentation</a>.</p>
+<p><a id="fn:r07"></a>
+<a id="ref-14-7"></a></p>
+<p>[7] PostgreSQL Global Development Group. <em>PostgreSQL 18 Documentation: 13.3 Explicit Locking</em>, particularly the sections on row-level locks and deadlocks. Accessed 2026-11-09. <a href="https://www.postgresql.org/docs/18/explicit-locking.html">Documentation</a>.</p>
+<p><a id="fn:r08"></a>
+<a id="ref-14-8"></a></p>
+<p>[8] JSON Schema. <em>JSON Schema: A Media Type for Describing JSON Documents</em> and <em>JSON Schema Validation: A Vocabulary for Structural Validation of JSON</em>. Draft 2020-12. Accessed 2026-11-09. <a href="https://json-schema.org/draft/2020-12/json-schema-core">Core specification</a>, <a href="https://json-schema.org/draft/2020-12/json-schema-validation">validation vocabulary</a>.</p>
+<p><a id="fn:r09"></a>
+<a id="ref-14-9"></a></p>
+<p>[9] OWASP Gen AI Security Project. <em>LLM01:2025 Prompt Injection</em>. Accessed 2026-11-09. <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">Official entry</a>.</p>
+<p><a id="fn:r10"></a>
+<a id="ref-14-10"></a></p>
+<p>[10] Park, J. S., O'Brien, J. C., Cai, C. J., Morris, M. R., Liang, P., and Bernstein, M. S. <em>Generative Agents: Interactive Simulacra of Human Behavior</em>. arXiv:2304.03442, 2023. Version consulted: v2. <a href="https://arxiv.org/abs/2304.03442">Paper</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Part overview">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Part overview
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch15_long_term_memory/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 15: Long-Term Memory and Personalization">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 15: Long-Term Memory and Personalization
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

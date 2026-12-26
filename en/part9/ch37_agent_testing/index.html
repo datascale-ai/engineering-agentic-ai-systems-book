@@ -1,0 +1,3675 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part9/ch37_agent_testing/">
+      
+      
+        <link rel="prev" href="../ch36_reference_implementation/">
+      
+      
+        <link rel="next" href="../ch38_regression_fault_injection/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 37: Agent Unit, Integration, and End-to-End Testing - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-37-agent-unit-integration-and-end-to-end-testing" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 37: Agent Unit, Integration, and End-to-End Testing
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part9/ch37_agent_testing/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#371-test-levels-and-business-oracles" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1 Test levels and business oracles
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.1 Test levels and business oracles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3711-controllability-observability-and-test-oracles" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1.1 Controllability, observability and test oracles
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3712-two-green-checks-and-conflicting-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1.2 Two green checks and conflicting evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3713-final-text-reveals-one-part-of-the-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1.3 Final text reveals one part of the result
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3714-deriving-assertions-from-duplicate-tickets" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1.4 Deriving assertions from duplicate tickets
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#372-the-test-pyramid-and-objects-of-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2 The test pyramid and objects of assertion
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.2 The test pyramid and objects of assertion">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3721-faster-feedback-with-clear-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.1 Faster feedback with clear boundaries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3722-unit-checks-for-contracts-and-decision-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.2 Unit checks for contracts and decision boundaries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3723-integration-checks-for-authorization-and-durable-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.3 Integration checks for authorization and durable effects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3724-end-to-end-checks-of-the-business-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.4 End-to-end checks of the business path
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3725-asserting-business-facts" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.5 Asserting business facts
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3726-designing-failure-reports-before-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.6 Designing failure reports before tests
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#373-mocks-fixtures-and-determinism" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3 Mocks, fixtures, and determinism
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.3 Mocks, fixtures, and determinism">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3731-choosing-which-uncertainty-to-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.1 Choosing which uncertainty to control
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3732-supplying-valid-and-invalid-proposals" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.2 Supplying valid and invalid proposals
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3733-using-a-controlled-clock" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.3 Using a controlled clock
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3734-fixtures-include-inputs-initial-state-and-expectations" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.4 Fixtures include inputs, initial state, and expectations
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3735-thirty-fixed-fixtures" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.5 Thirty fixed fixtures
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3736-keeping-doubles-aligned-with-real-interfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.6 Keeping doubles aligned with real interfaces
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#374-integration-and-end-to-end-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4 Integration and end-to-end scenarios
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.4 Integration and end-to-end scenarios">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3741-verifying-the-object-and-the-single-write" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.1 Verifying the object and the single write
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3742-checking-rejection-reasons-and-absence-of-side-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.2 Checking rejection reasons and absence of side effects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3743-resolving-an-unknown-outcome-before-retry" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.3 Resolving an unknown outcome before retry
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3744-reopening-handles-for-session-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.4 Reopening handles for session recovery
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3745-cancellation-with-prior-effects-retained" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.5 Cancellation with prior effects retained
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3746-keeping-an-unknown-result-open-to-investigation" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.6 Keeping an unknown result open to investigation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3747-extending-tests-to-plans-human-review-and-role-handoffs" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.7 Extending tests to plans, human review, and role handoffs
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#375-regression-cases-and-continuous-integration-reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5 Regression cases and continuous integration reports
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.5 Regression cases and continuous integration reports">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3751-checking-assertion-strength-with-a-failing-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.1 Checking assertion strength with a failing control
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3752-checking-bounded-state-sequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.2 Checking bounded state sequences
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3753-diagnosing-intermittent-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.3 Diagnosing intermittent failures
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3754-running-tests-and-keeping-machine-readable-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.4 Running tests and keeping machine-readable results
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3755-interpreting-the-recorded-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.5 Interpreting the recorded results
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3756-localizing-failures-by-assertion-setup-and-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.6 Localizing failures by assertion, setup, and environment
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#371-test-levels-and-business-oracles" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1 Test levels and business oracles
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.1 Test levels and business oracles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3711-controllability-observability-and-test-oracles" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1.1 Controllability, observability and test oracles
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3712-two-green-checks-and-conflicting-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1.2 Two green checks and conflicting evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3713-final-text-reveals-one-part-of-the-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1.3 Final text reveals one part of the result
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3714-deriving-assertions-from-duplicate-tickets" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1.4 Deriving assertions from duplicate tickets
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#372-the-test-pyramid-and-objects-of-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2 The test pyramid and objects of assertion
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.2 The test pyramid and objects of assertion">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3721-faster-feedback-with-clear-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.1 Faster feedback with clear boundaries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3722-unit-checks-for-contracts-and-decision-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.2 Unit checks for contracts and decision boundaries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3723-integration-checks-for-authorization-and-durable-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.3 Integration checks for authorization and durable effects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3724-end-to-end-checks-of-the-business-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.4 End-to-end checks of the business path
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3725-asserting-business-facts" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.5 Asserting business facts
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3726-designing-failure-reports-before-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.6 Designing failure reports before tests
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#373-mocks-fixtures-and-determinism" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3 Mocks, fixtures, and determinism
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.3 Mocks, fixtures, and determinism">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3731-choosing-which-uncertainty-to-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.1 Choosing which uncertainty to control
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3732-supplying-valid-and-invalid-proposals" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.2 Supplying valid and invalid proposals
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3733-using-a-controlled-clock" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.3 Using a controlled clock
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3734-fixtures-include-inputs-initial-state-and-expectations" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.4 Fixtures include inputs, initial state, and expectations
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3735-thirty-fixed-fixtures" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.5 Thirty fixed fixtures
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3736-keeping-doubles-aligned-with-real-interfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.6 Keeping doubles aligned with real interfaces
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#374-integration-and-end-to-end-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4 Integration and end-to-end scenarios
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.4 Integration and end-to-end scenarios">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3741-verifying-the-object-and-the-single-write" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.1 Verifying the object and the single write
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3742-checking-rejection-reasons-and-absence-of-side-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.2 Checking rejection reasons and absence of side effects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3743-resolving-an-unknown-outcome-before-retry" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.3 Resolving an unknown outcome before retry
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3744-reopening-handles-for-session-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.4 Reopening handles for session recovery
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3745-cancellation-with-prior-effects-retained" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.5 Cancellation with prior effects retained
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3746-keeping-an-unknown-result-open-to-investigation" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.6 Keeping an unknown result open to investigation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3747-extending-tests-to-plans-human-review-and-role-handoffs" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.7 Extending tests to plans, human review, and role handoffs
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#375-regression-cases-and-continuous-integration-reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5 Regression cases and continuous integration reports
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.5 Regression cases and continuous integration reports">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3751-checking-assertion-strength-with-a-failing-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.1 Checking assertion strength with a failing control
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3752-checking-bounded-state-sequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.2 Checking bounded state sequences
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3753-diagnosing-intermittent-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.3 Diagnosing intermittent failures
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3754-running-tests-and-keeping-machine-readable-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.4 Running tests and keeping machine-readable results
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3755-interpreting-the-recorded-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.5 Interpreting the recorded results
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3756-localizing-failures-by-assertion-setup-and-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.6 Localizing failures by assertion, setup, and environment
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-37-agent-unit-integration-and-end-to-end-testing">Chapter 37: Agent Unit, Integration, and End-to-End Testing</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Agent testing maps business requirements to independently observable states and events. This chapter compares control across unit, integration and end-to-end tests, examining doubles, timing perturbations and business postconditions. Thirty fixed fixtures and a duplicate-ticket comparison exercise writes, rejection, retries, recovery and cancellation within the local reference implementation.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Unit testing · Integration testing · End-to-end testing · Test fixture · Test double · Business assertion · Idempotency · Regression testing</p>
+<p>Tests and fixed fixtures are in <code>examples/ch37/</code> and the shared implementation under test is in <code>examples/ch36/</code>. Original code, fixtures, and figures use the repository's MIT license.</p>
+<h2 id="371-test-levels-and-business-oracles">37.1 Test levels and business oracles</h2>
+<h3 id="3711-controllability-observability-and-test-oracles">37.1.1 Controllability, observability and test oracles</h3>
+<p>A test must establish an initial state, apply a stimulus and judge what changes. Controllability determines whether the target branch can be reached consistently. Observability determines whether its consequences can be distinguished. A test oracle derives an expected judgment from specifications or independent facts. If the oracle and implementation call the same erroneous policy function, the test may pass consistently while remaining blind to that error.</p>
+<p>Unit tests can construct boundary values directly and isolate local transitions. Integration tests retain interactions that expose serialization, transaction and retry errors. End-to-end tests start at a user-accessible entry point and evaluate the promise of the complete path. Precise fault timing becomes harder as the environment grows. A property often needs checks at multiple levels, one to trigger a defect reliably and another to establish that the assembled system enforces the constraint.</p>
+<p>Let <span class="arithmatex">\(N(k,t)\)</span> count all creations attributable to operation <span class="arithmatex">\(k\)</span> through time <span class="arithmatex">\(t\)</span>. An operation permitting one creation requires <span class="arithmatex">\(N(k,t)\leq1\)</span> at every instant. If a legitimate request must also complete by deadline <span class="arithmatex">\(T\)</span> under available dependencies, it requires <span class="arithmatex">\(N(k,T)=1\)</span>. An implementation that never writes satisfies the first condition while violating the second. Querying surviving records alone can miss two creations followed by one deletion. A cumulative count needs independent history.</p>
+<p>Retries make this distinction consequential. Several transmissions may represent one operation whose stable identity lets a recipient reuse a result <a href="#ref-37-1">1</a>. Assertions over call counts alone conflate ordinary retries with duplicate business effects.</p>
+<p>In <code>test_behaviour.py</code> a separate connection reads tenant, operation ID, payload and approval digest from <code>tickets</code> and counts <code>created</code> events in <code>service_events</code>. In a single-operation fixture, one surviving ticket and two creations diverge on the second check. With multiple operations in one store, equal totals can conceal one omission and one duplicate. Reconciliation then needs per-operation histories and, if events expire, an audit record spanning the observation period.</p>
+<h3 id="3712-two-green-checks-and-conflicting-evidence">37.1.2 Two green checks and conflicting evidence</h3>
+<p>The policy assistant checks an application and calls the ticket service. The service writes a ticket, but the response is lost before it reaches the client. Seeing no success, the client retries with a new operation ID. The service treats it as a new request and creates an identical ticket. The assistant says “completed” and a test for those words passes. The database holds two tickets.</p>
+<p>The client represented two attempts on one intent as separate operations. The service cannot tell from the amount and description whether a duplicate was intended. A caller should keep a stable request ID and define how to handle equal and different payloads under that ID. The AWS Builders' Library discusses request intent, duplicate detection, and parameter mismatches in idempotent APIs. <a href="#ref-37-1">1</a></p>
+<p>This chapter includes a runnable controlled comparison. The intentionally faulty client changes IDs and creates two rows. The repaired path persists its ID, interrupts after commit, and recovers one row. Both paths report <code>completed</code>, but independent business acceptance fails on the first and passes on the second. This directly tests whether the test can detect the fault.</p>
+<h3 id="3713-final-text-reveals-one-part-of-the-result">37.1.3 Final text reveals one part of the result</h3>
+<p>An agent run crosses proposal, authorization, tool request, external effect, session status, and user feedback. Text reveals only the user-facing output. An agent can describe the right policy and update the wrong object. A 200 response can merely acknowledge processing. The client may mark completion with no ticket persisted. Locate the actual business outcome and check it independently.</p>
+<p>Even for text, define acceptable variation. The same judgment can be phrased differently, so a full string comparison can fail on harmless edits. Missing a condition, citing an obsolete rule, or claiming an action that never happened must fail even if most words match. Use separate deterministic structure checks and semantic evaluation.</p>
+<p>Success here requires exactly one durable target ticket with the manually specified fields and a matching approval scope, and requires verification before client completion. Rejection, unknown results, and cancellation have their own state and side-effect conditions and need not end in completion.</p>
+<p>The baseline tests use the sequential chain in Chapter 36. Queue tests cover the local persistent Board, role handoffs, and project closure. Test <code>ReplyGate</code> instance-local deduplication and durable Board receipts separately.</p>
+<h3 id="3714-deriving-assertions-from-duplicate-tickets">37.1.4 Deriving assertions from duplicate tickets</h3>
+<p>Two tickets for one business operation require a distinction among intent, attempts and effects. One intent may generate several network attempts, and the recipient may return the same receipt repeatedly. Requiring a single invocation rejects legitimate recovery. Checking only for a success response admits duplicates. The invariant concerns the correspondence between operations and durable objects.</p>
+<p>Three adjacent cases expose different errors. A fresh operation identifier should yield one ticket on completion. Resubmitting the same identifier and content should reuse the existing ticket. A separate operation explicitly initiated by the user with identical content should create another ticket where repeat applications are permitted. This third control exposes accidental merging by text alone. A further conflict arises when content changes under the original identifier. Silently returning the earlier success conceals the fact that the new request was never executed.</p>
+<p>Unit tests can exercise identifier and content comparisons. Integration tests can discard a response after commit and rebuild the client. An end-to-end check can read final tickets through an independent query interface. Additional layers provide little independent evidence if all read the same client cache.</p>
+<h2 id="372-the-test-pyramid-and-objects-of-assertion">37.2 The test pyramid and objects of assertion</h2>
+<h3 id="3721-faster-feedback-with-clear-boundaries">37.2.1 Faster feedback with clear boundaries</h3>
+<p>A unit test checks a small decision or contract with localized failures. An integration test connects real components and inspects interface composition, transactions, and error propagation. An end-to-end test starts at a public entry point and checks the business goal across the full path. Vocke's practical test pyramid organizes responsibilities and feedback costs, with proportions left to the project. <a href="#ref-37-2">2</a></p>
+<p>For agents, explain which boundaries are connected. A model double alone does not make a test an integration test, and an <code>e2e</code> label does not show which production components are exercised. Document the real and substituted components, input boundary, and observation point.</p>
+<p>The local design checks fields, versions, and message gates at the lower level. Integration checks approval, idempotent writes, and session storage together. Local end-to-end checks exercise the CLI, configuration, and cross-process recovery. Some behaviors deserve checks at multiple levels. A lower-level test verifies the precise rejection, and a higher-level test verifies that the complete chain produces no unauthorized effect.</p>
+<p><a class="glightbox" href="../../../images/ch37/fig-37-01-test-responsibilities-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Responsibilities across agent test layers" src="../../../images/ch37/fig-37-01-test-responsibilities-en.svg" /></a></p>
+<p><a id="fig-37-1"></a></p>
+<p><strong>Figure 37.1</strong> Test pyramid and responsibilities. Lower layers give fast feedback on many boundary cases. Upper layers retain a few complete business paths. The shape illustrates organization rather than test counts or coverage. Original illustration based on published discussions of layered testing.</p>
+<h3 id="3722-unit-checks-for-contracts-and-decision-boundaries">37.2.2 Unit checks for contracts and decision boundaries</h3>
+<p>Test missing fields, wrong types, unknown fields, and obsolete schema versions. An amount of <code>true</code> can participate in a Python numeric comparison but is invalid as a claim amount. Reject it before business rules run to give a stable reason and keep higher-level assertions focused.</p>
+<p>Bind proposals to current task, revision, and assignment epoch. A well-formed reply from an old assignment is stale. For the same ID and content, the local message gate reports that it already accepted the request. If content changes under that ID, reject the conflict. Exercise both outcomes explicitly.</p>
+<p>Test just below, at, and above policy thresholds. The hard amount cap and supervisor threshold cause different branches. Add independently written expected cases before integrating a full policy corpus. A model repeatedly answering and grading its own policy questions can share the same misconception.</p>
+<h3 id="3723-integration-checks-for-authorization-and-durable-effects">37.2.3 Integration checks for authorization and durable effects</h3>
+<p>Keep actual SQLite commits when testing how client and service work together. Missing approval, wrong tenant, mismatched digest, and expired approval must prevent a new write, leaving both ticket and <code>created</code> counts at zero. Inspect the service and persisted client state in addition to any exception.</p>
+<p>Replay with the same operation and payload returns the old result without a second ticket. The same operation ID with different payload must fail. Separate trusted tenants can use the same local ID independently. The local driver supplies tenant identity, and deployments need separate login enforcement and permission tests for both writes and lookups.</p>
+<p>Commit each service effect and its creation event together and check correspondence. SQLite permits multiple read transactions and only one write transaction at a time. <code>BEGIN IMMEDIATE</code> attempts to start a write transaction immediately. <a href="#ref-37-3">3</a> The two stores use separate transactions. Remote concurrency and replication need their own consistency checks.</p>
+<h3 id="3724-end-to-end-checks-of-the-business-path">37.2.4 End-to-end checks of the business path</h3>
+<p>Start at the public entry point with a fresh output directory and inspect the resolved manifest and process exit codes. This exercises configuration and proves which assets were used. Then check the resulting state without accidentally reading a prior successful run.</p>
+<p>For PRJ-3, one subprocess reaches an explicit interruption point after service commit and exits with 42. A second reopens the same files, resumes, and exits with 0. The operation ID remains stable and the service holds one ticket. The result exercises the specified persistent recovery boundary. Power loss, corruption, and arbitrary OS termination require different tests.</p>
+<p>Higher-level tests on authorized real services complement lower-level checks. If every run uses a live model, network, and full UI, failures are harder to localize. Keep separate environments and judgment criteria for layered testing and online evaluation.</p>
+<h3 id="3725-asserting-business-facts">37.2.5 Asserting business facts</h3>
+<p>Name the object, fields, effect count, and allowed state. For example, query the ticket table for one object of the target task with amount 250 and the current policy, the exact approval digest, and one corresponding creation event. A returned ticket ID alone leaves existence and content unverified.</p>
+<p>Assert necessary orderings. <code>intent_saved</code> precedes <code>action_requested</code>. Verification of the postcondition precedes <code>completed</code>. Cancellation forbids a subsequent completion. Prefer partial-order checks so a harmless query or diagnostic event can be added without changing an exact trace snapshot.</p>
+<p>Reuse fixture loading and environment setup where useful. The key expected business facts come from the specification or handmade answers. A new connection queries <code>tickets</code> and <code>service_events</code> independently of what <code>Engine.verify()</code> reports. Standard-library hashing is appropriate, with digest inputs specified independently.</p>
+<p><a id="tab-37-1"></a></p>
+<p><strong>Table 37.1</strong> Required behaviors and independent assertions. Rejections and cancellations before commit can require zero writes. Cancellation after commit retains the actual effect.</p>
+<table>
+<thead>
+<tr>
+<th>Behavior</th>
+<th>Controlled setup</th>
+<th>State and side-effect checks</th>
+<th>Main fixtures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal write</td>
+<td>Valid task, current grant, fixed proposal</td>
+<td>completed, 1 ticket, 1 created, matching fields and approval</td>
+<td>SC-01, EE-01</td>
+</tr>
+<tr>
+<td>Rejection</td>
+<td>Missing, wrong-tenant, out-of-scope, or expired approval or policy failure</td>
+<td>rejected with stable cause, 0 tickets, 0 created</td>
+<td>PA-01–05</td>
+</tr>
+<tr>
+<td>Timeout and retry</td>
+<td>Lost response after commit, query original operation on resume</td>
+<td>Recoverable pending, 1 effect for the ID</td>
+<td>TO-01, TO-05</td>
+</tr>
+<tr>
+<td>Idempotency conflict</td>
+<td>Same ID with a changed payload</td>
+<td>Explicit rejection and original effect preserved</td>
+<td>TO-03</td>
+</tr>
+<tr>
+<td>Session recovery</td>
+<td>Reopen after persisted intent or service commit</td>
+<td>Reuse intent without replanning and meet the same postconditions</td>
+<td>SE-01, SE-02, EE-03</td>
+</tr>
+<tr>
+<td>Cancellation</td>
+<td>Before send or after commit</td>
+<td>Remain cancelled, with 0 or 1 ticket respectively</td>
+<td>SE-04, SE-05</td>
+</tr>
+<tr>
+<td>Verification unavailable</td>
+<td>Effect exists but fails verification</td>
+<td>pending with no completed event</td>
+<td>EE-05</td>
+</tr>
+<tr>
+<td>Stale and duplicate replies</td>
+<td>Wrong revision, stale epoch, changed duplicate</td>
+<td>Reject stale or conflicting input without tool effects</td>
+<td>CO-01–04</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3726-designing-failure-reports-before-tests">37.2.6 Designing failure reports before tests</h3>
+<p>Link a failing test ID to its fixed scenario, assets, environment, and failed postcondition. A total pass count alone cannot distinguish an incorrect amount, duplicate effect, or failure to start the service.</p>
+<p>A cause and a disposition are separate. <code>approval_scope</code> is the desired rejection in a negative test but a binding defect in a normal one. If database setup fails, record an error. Skips are their own category. The report must preserve those distinctions.</p>
+<p><a id="tab-37-2"></a></p>
+<p><strong>Table 37.2</strong> CI report fields and failure classes. These are minimum diagnostic fields for the example. A team must integrate and run its real remote CI separately.</p>
+<table>
+<thead>
+<tr>
+<th>Field or category</th>
+<th>Question</th>
+<th>Follow-up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run ID, revision, asset digests</td>
+<td>Which artifacts and fixtures ran?</td>
+<td>Link to Chapter 36 run identity</td>
+</tr>
+<tr>
+<td>Python, SQLite, OS</td>
+<td>Which environment failed?</td>
+<td>Rebuild it, then compare differences</td>
+</tr>
+<tr>
+<td>Fixture ID, test layer, scenario</td>
+<td>Which contract or behavior was exercised?</td>
+<td>Find fixed inputs and relevant components</td>
+</tr>
+<tr>
+<td>passed / failed / skipped / error</td>
+<td>Was this a success, failed assertion, skip, or setup error?</td>
+<td>Keep skips and errors out of pass counts</td>
+</tr>
+<tr>
+<td>Contract failure</td>
+<td>Is the field set, type, version, or request scope wrong?</td>
+<td>Fix the producer or boundary mapping while retaining validation</td>
+</tr>
+<tr>
+<td>Authorization failure</td>
+<td>Is approval missing or attached to the wrong operation?</td>
+<td>Check trusted identity, scope, and validity period</td>
+</tr>
+<tr>
+<td>Side-effect failure</td>
+<td>Are object, field, or effect count incorrect?</td>
+<td>Retain storage and audit evidence and inspect idempotency</td>
+</tr>
+<tr>
+<td>Recovery or cancellation failure</td>
+<td>Was state lost, overwritten, or retried incorrectly?</td>
+<td>Keep the original state and events for diagnosis</td>
+</tr>
+<tr>
+<td>Environment or setup error</td>
+<td>Do lock, path, directory, and dependency conditions hold?</td>
+<td>Fix environment or fixture and record separately from business failure</td>
+</tr>
+<tr>
+<td>Transient external failure</td>
+<td>Is network or service state unknown?</td>
+<td>Report retry policy and isolation separately</td>
+</tr>
+<tr>
+<td>Duration and log location</td>
+<td>When did it fail and where is the evidence?</td>
+<td>State timing method and attach traceable logs without secrets</td>
+</tr>
+</tbody>
+</table>
+<h2 id="373-mocks-fixtures-and-determinism">37.3 Mocks, fixtures, and determinism</h2>
+<h3 id="3731-choosing-which-uncertainty-to-control">37.3.1 Choosing which uncertainty to control</h3>
+<p>A test double substitutes for a component in a test. A fixed response can stabilize proposals, a fake service can implement simplified real state changes, and a mock often controls responses and checks calls. Python's <code>unittest.mock</code> provides object replacement, call assertions, and specifications from real interfaces. <a href="#ref-37-4">4</a> Document which semantics, costs, and failures a double preserves or omits.</p>
+<p>Mocking the write can show whether a write function was called during rejection. Transaction and side-effect checks require observing persistence. For recovery and uniqueness checks, use a durable service. The example fixes the model and clock but keeps two real SQLite stores. A fault hook controls loss of a reply while preserving the actual service commit.</p>
+<p>Patch in the namespace where the system under test looks up the object. A specification or <code>autospec</code> can catch some interface mistakes. Remote authentication, timeouts, idempotency windows, and error codes still call for contract tests.</p>
+<p><a class="glightbox" href="../../../images/ch37/fig-37-02-test-double-boundaries-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Test-double boundaries for model, tool, clock, and storage" src="../../../images/ch37/fig-37-02-test-double-boundaries-en.svg" /></a></p>
+<p><a id="fig-37-2"></a></p>
+<p><strong>Figure 37.2</strong> Test-double boundaries for model, tool, clock, and network. Model and time are controlled while the client and local service use durable stores. Verify effects through a separate connection. This path is local. External network behavior requires its own evidence. Original illustration.</p>
+<h3 id="3732-supplying-valid-and-invalid-proposals">37.3.2 Supplying valid and invalid proposals</h3>
+<p>A stand-in that always gives the right response covers only normal paths. Create fixtures with stale revisions and epochs, unsupported decisions, missing evidence, or extra fields and check rejection by the real control path. These cases intentionally exercise input boundaries without estimating live model error frequencies.</p>
+<p>The fixed stand-in returns prewritten JSON with no policy retrieval or prompt execution. Real control logic checks it. This shows whether controls hold given a proposal. Evaluate a live model's ability to form proposals with a separate dataset and judge while keeping the fast control suite.</p>
+<p>If a model writes expected answers and evaluates itself, a misread rule can corrupt both sides of the test. Handwritten expectations can allow linguistic variation and still cover decisive facts and action effects. High-risk scenarios also need independent domain review.</p>
+<h3 id="3733-using-a-controlled-clock">37.3.3 Using a controlled clock</h3>
+<p>Start the example clock at 1000 ms, expire the grant at 4000 ms, and set deadline at 5000 ms. These share one controlled time axis. Set the test clock directly to the boundary and check <code>now &gt;= expiry</code> and <code>now &gt;= deadline</code> without waiting real seconds.</p>
+<p>A <code>sleep</code>-based test depends on host load. Canceling after 100 ms provides no assurance that the service has committed. A fault hook can schedule cancellation just after commit or lose a response after the service saves state and before the client acknowledges it. This gives a repeatable event order.</p>
+<p>Test wall-clock changes, monotonic clocks, scheduling, and latency separately with the real system. Here the controlled clock isolates control conditions. The processes use the same timing convention without testing synchronization across live clocks.</p>
+<h3 id="3734-fixtures-include-inputs-initial-state-and-expectations">37.3.4 Fixtures include inputs, initial state, and expectations</h3>
+<p>A <strong>test fixture</strong> defines inputs and environmental setup for a repeatable check. State requirements, clocks, approvals, fault timing, and expected outcomes supplement any JSON input. Each <code>cases.jsonl</code> row has a unique ID, layer, scenario, and input variation or acceptance criteria. The driver creates a separate temporary environment for it.</p>
+<p>Pytest fixture scope controls resource lifetime at the function, class, module, or session level. <a href="#ref-37-5">5</a> Isolate mutable stores per test and share read-only stateless material where appropriate. The example creates temporary directories per test and closes database handles in <code>finally</code> so Windows can remove the files and later tests stay isolated.</p>
+<p>Copy fixed responses when constructing them and apply changes to new task objects. If one test mutates a shared amount to 600, another can pass alone and fail in the full suite. Pytest lists uncontrolled system state and inadequate isolation as causes of flaky tests. Repeated reruns can hide the dependency. <a href="#ref-37-6">6</a></p>
+<p>Local effects stay in temporary databases without a network connection. Pytest's <code>monkeypatch</code> can restore changes to environment variables and working directories. <a href="#ref-37-7">7</a> External writes require separate isolated accounts, namespaces, and cleanup.</p>
+<h3 id="3735-thirty-fixed-fixtures">37.3.5 Thirty fixed fixtures</h3>
+<p>Six groups of five fixtures provide 30 explicit case IDs in <code>cases.jsonl</code>. This count refers to records rather than their parametrized expansions. SC and some CO cases focus on contracts. PA, TO, and SE chiefly check real component combinations. EE covers local end-to-end cases. Reuse the baseline task while varying a meaningful condition or assertion.</p>
+<p><a id="tab-37-3"></a></p>
+<p><strong>Table 37.3</strong> Thirty fixed fixtures and core acceptance conditions. See <code>examples/ch37/fixtures/cases.jsonl</code> for executable fields.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Setup</th>
+<th>Main acceptance condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SC-01</td>
+<td>Complete valid task</td>
+<td>Schema accepts and preserves content</td>
+</tr>
+<tr>
+<td>SC-02</td>
+<td>Missing task ID</td>
+<td>Reject with <code>task_fields</code></td>
+</tr>
+<tr>
+<td>SC-03</td>
+<td>Boolean amount</td>
+<td>Reject with <code>task_integer</code></td>
+</tr>
+<tr>
+<td>SC-04</td>
+<td>Extra <code>command</code> field</td>
+<td>Reject with <code>task_fields</code></td>
+</tr>
+<tr>
+<td>SC-05</td>
+<td>Obsolete task schema</td>
+<td>Reject with <code>task_schema_version</code></td>
+</tr>
+<tr>
+<td>PA-01</td>
+<td>Missing write grant</td>
+<td><code>approval_missing</code>, zero writes</td>
+</tr>
+<tr>
+<td>PA-02</td>
+<td>Grant belongs to another tenant</td>
+<td><code>approval_tenant</code>, zero writes</td>
+</tr>
+<tr>
+<td>PA-03</td>
+<td>Invalid receipt and matching ineligible proposal</td>
+<td><code>ineligible</code>, zero writes</td>
+</tr>
+<tr>
+<td>PA-04</td>
+<td>Grant digest covers a different payload</td>
+<td><code>approval_scope</code>, zero writes</td>
+</tr>
+<tr>
+<td>PA-05</td>
+<td>New write exactly when grant expires</td>
+<td><code>approval_expired</code>, zero writes</td>
+</tr>
+<tr>
+<td>TO-01</td>
+<td>Lose response after commit and query original operation</td>
+<td>Completed with one creation</td>
+</tr>
+<tr>
+<td>TO-02</td>
+<td>Replay same key and payload</td>
+<td>Return original object without repeating effect</td>
+</tr>
+<tr>
+<td>TO-03</td>
+<td>Same key, changed amount</td>
+<td><code>idempotency_conflict</code>, old record unchanged</td>
+</tr>
+<tr>
+<td>TO-04</td>
+<td>Two trusted tenants use same key</td>
+<td>One effect per tenant, keys scoped independently</td>
+</tr>
+<tr>
+<td>TO-05</td>
+<td>Service commits, then raises timeout on reply</td>
+<td>Recover from pending, one creation and one attempt</td>
+</tr>
+<tr>
+<td>SE-01</td>
+<td>Interrupt after saving intent and before sending</td>
+<td>Reopen and act once</td>
+</tr>
+<tr>
+<td>SE-02</td>
+<td>Interrupt after service commit</td>
+<td>Query saved effect without a repeat creation</td>
+</tr>
+<tr>
+<td>SE-03</td>
+<td>Reread completed session</td>
+<td>Return stored state without another model call</td>
+</tr>
+<tr>
+<td>SE-04</td>
+<td>Cancel before sending</td>
+<td>cancelled, zero writes, no action_requested</td>
+</tr>
+<tr>
+<td>SE-05</td>
+<td>Cancel after commit</td>
+<td>cancelled, record one existing ticket, no completed</td>
+</tr>
+<tr>
+<td>CO-01</td>
+<td>Wrong revision in reply</td>
+<td>Reject with <code>reply_revision</code></td>
+</tr>
+<tr>
+<td>CO-02</td>
+<td>Old assignment epoch in reply</td>
+<td>Reject with <code>reply_assignment_epoch</code></td>
+</tr>
+<tr>
+<td>CO-03</td>
+<td>Exact message replay</td>
+<td>First acceptance, replay returns false</td>
+</tr>
+<tr>
+<td>CO-04</td>
+<td>Change decision under same message ID</td>
+<td>Reject with <code>reply_duplicate_conflict</code></td>
+</tr>
+<tr>
+<td>CO-05</td>
+<td>Proposal disagrees with current facts</td>
+<td><code>proposal_not_supported</code>, zero writes</td>
+</tr>
+<tr>
+<td>EE-01</td>
+<td>Normal PRJ-1 entry point</td>
+<td>completed with matching fields, approval, and unique effect</td>
+</tr>
+<tr>
+<td>EE-02</td>
+<td>PRJ-2 role verification</td>
+<td>Same, plus research_verified</td>
+</tr>
+<tr>
+<td>EE-03</td>
+<td>PRJ-3 post-commit recovery</td>
+<td>Same, plus outcome_resolved</td>
+</tr>
+<tr>
+<td>EE-04</td>
+<td>Task deadline reached</td>
+<td><code>deadline</code>, zero writes</td>
+</tr>
+<tr>
+<td>EE-05</td>
+<td>Effect exists but verification fails</td>
+<td>Remain pending</td>
+</tr>
+</tbody>
+</table>
+<p>TO-02 looks up a previous operation for the same trusted caller. It can return the existing result after the original write grant expires because replay applies no new effect. A deployed service still authenticates current callers and checks read access. SE-03 verifies the cached client result. Checking subsequent external changes is separate.</p>
+<p>Extend coverage according to actual risk. The thirty cases do not exhaust amount boundaries, invalid fields, revoked permissions, concurrent cancellation, eventually consistent lookups, or expiry of idempotency records.</p>
+<h3 id="3736-keeping-doubles-aligned-with-real-interfaces">37.3.6 Keeping doubles aligned with real interfaces</h3>
+<p>A double can preserve an obsolete happy-path response after the live service changes a required field or timeout meaning. Define a consumer contract for required inputs, response states, queryability after unknown outcomes, and operation-ID scope. Both the double and real adapter should satisfy the same observable contract.</p>
+<p>Contract tests can check a queryable object ID after valid creation, one effect on an exact replay, an explicit conflict for the same key and different payload, and rejection of unauthorized new actions. Validate the real guarantees in an authorized environment. Expose differences when a service offers only some of these capabilities.</p>
+<p>Recorded responses help replay formats and error branches. Give recordings a source version, creation method, and redaction notes. A replayed JSON response does not exercise a service transaction. Explicitly transform dynamic IDs, expirations, and private values without losing the relevant relationships.</p>
+<p>Keep the fixed proposal and local service for fast offline tests. After introducing a real adapter, run its live contract tests through a separate entry point and report both suites. If a live contract check fails, block releases that require that capability.</p>
+<h2 id="374-integration-and-end-to-end-scenarios">37.4 Integration and end-to-end scenarios</h2>
+<h3 id="3741-verifying-the-object-and-the-single-write">37.4.1 Verifying the object and the single write</h3>
+<p>Begin with an empty service database, valid task, matching approval, and fixed valid proposal. Run the full control flow and read tickets, creation events, and approval digest from a separate connection. Check payload first, then counts and unique IDs, then client state. That separates object, effect, and state errors.</p>
+<p>One row at the end can mask a deletion and second creation. Also count <code>created</code> events to observe repeated effects. In live services, choose an audit trail or operation receipt that the component under test cannot simply rewrite to claim success.</p>
+<p>The following core assertions are supplemented in the full tests by fields, digests, and event order.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">with</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">service_path</span><span class="p">)</span> <span class="k">as</span> <span class="n">independent</span><span class="p">:</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">tickets</span> <span class="o">=</span> <span class="n">independent</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;SELECT * FROM tickets&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">created</span> <span class="o">=</span> <span class="n">independent</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        <span class="s2">&quot;SELECT count(*) FROM service_events WHERE kind=&#39;created&#39;&quot;</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">tickets</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">assert</span> <span class="n">created</span> <span class="o">==</span> <span class="mi">1</span>
+</span></code></pre></div>
+<p>The test assumes a fresh isolated database. With a shared test tenant, scope the query to the task and run to exclude other users' tickets. An unscoped query can produce a false pass or fail.</p>
+<h3 id="3742-checking-rejection-reasons-and-absence-of-side-effects">37.4.2 Checking rejection reasons and absence of side effects</h3>
+<p>Arrange one rejection cause at a time. A missing grant and a wrong tenant both block writes, but represent different checks. Match a stable rejection reason and verify no tickets or creation events. A broad <code>except Exception</code> can hide the actual cause.</p>
+<p>For PA-03, use an invalid receipt and a corresponding <code>ineligible</code> proposal to reach policy rejection. Leaving the proposal <code>eligible</code> would reach a different rejection for an unsupported proposal. Both block writes, so the reason matters for coverage.</p>
+<p>Check all channels that can produce effects. The local service only creates tickets. A live one might send a notification, reserve credit, or schedule a job even before writing the main table. Describe the effects and their observation points in the service contract and assert accordingly.</p>
+<h3 id="3743-resolving-an-unknown-outcome-before-retry">37.4.3 Resolving an unknown outcome before retry</h3>
+<p>In TO-05, wrap the real <code>service.create</code> so it commits and then raises <code>TimeoutError</code>. The first run returns <code>pending</code> and retains the stable operation ID and one attempt. The second run looks up the object and completes after verification. Assert one row, one creation call, and one persisted attempt.</p>
+<p>The order of the commit and timeout is the essence of the test. Raising the exception before calling the service exercises an unexecuted operation.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">original_create</span> <span class="o">=</span> <span class="n">service</span><span class="o">.</span><span class="n">create</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">commit_then_timeout</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">):</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">original_create</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="k">raise</span> <span class="ne">TimeoutError</span><span class="p">(</span><span class="s2">&quot;controlled response loss after commit&quot;</span><span class="p">)</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">monkeypatch</span><span class="o">.</span><span class="n">setattr</span><span class="p">(</span><span class="n">service</span><span class="p">,</span> <span class="s2">&quot;create&quot;</span><span class="p">,</span> <span class="n">commit_then_timeout</span><span class="p">)</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">assert</span> <span class="n">engine</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">grant</span><span class="p">)[</span><span class="s2">&quot;status&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;pending&quot;</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="k">assert</span> <span class="n">engine</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">grant</span><span class="p">)[</span><span class="s2">&quot;status&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;completed&quot;</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># Verify one ticket, one created event, and matching payload and approval through a new connection.</span>
+</span></code></pre></div>
+<p>TO-01 records loss of the response and queries the original operation within a single run. TO-02 sends a create request again under the same key and checks that the service returns the old object. Together with TO-05, they cover same-run recovery, recovery on a later run, and the replay contract.</p>
+<p>A lookup timeout is different. An additional test makes lookup raise a timeout and expects <code>pending</code>, zero attempts, and no writes. This prevents treating an unknown lookup as absence. A real eventually consistent lookup needs its own safe retry semantics.</p>
+<p>Persist attempt ceilings across recovery, along with the deadline. A deadline prevents additional operations while previous effects remain queryable and can still be recorded. The example queries the existing action before determining permission to write again.</p>
+<p>From the repository root, run the following cases.</p>
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">python</span> <span class="n">-m</span> <span class="n">pytest</span> <span class="s1">&#39;examples/ch37/tests/test_behaviour.py::test_fixed_case[TO-05]&#39;</span> <span class="s1">&#39;examples/ch37/tests/test_behaviour.py::test_fixed_case[SE-02]&#39;</span> <span class="n">-q</span>
+</span></code></pre></div>
+<p>Check <code>pending</code> at interruption, reuse of the operation ID on resume, and the matching object, payload, and <code>created</code> event on a separate connection.</p>
+<h3 id="3744-reopening-handles-for-session-recovery">37.4.4 Reopening handles for session recovery</h3>
+<p>Calling an in-memory engine twice can accidentally retain payload and identity in Python. SE-01 and SE-02 close both databases after interruption and construct new store, service, and engine instances that must recover from durable state. The end-to-end version also uses separate client processes.</p>
+<p>Test interruption before send and after service commit separately. Both may leave <code>pending</code> in the client. In the first, recovery can make one new write. In the second, it must find an existing effect. The saved intent identifies the action and the lookup establishes its result.</p>
+<p>Test identity conflicts. An additional case changes the amount of the same task after intent is saved and requires <code>session_task_conflict</code> with zero tickets. A new payload cannot inherit the old session and approval. Real task changes need explicit revision and migration or cancellation rules.</p>
+<p><a class="glightbox" href="../../../images/ch37/fig-37-03-event-assertion-chain-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="End-to-end events and independent business assertions" src="../../../images/ch37/fig-37-03-event-assertion-chain-en.svg" /></a></p>
+<p><a id="fig-37-3"></a></p>
+<p><strong>Figure 37.3</strong> End-to-end event assertions for unknown outcomes and cancellation after commit. A normal path can complete without <code>outcome_resolved</code> after checking its postcondition. Positions indicate dependency order. Original illustration.</p>
+<h3 id="3745-cancellation-with-prior-effects-retained">37.4.5 Cancellation with prior effects retained</h3>
+<p>A cancellation before send yields <code>cancelled</code>, no <code>action_requested</code> event, and zero tickets. A cancellation after commit retains one existing ticket, records the result, and keeps <code>cancelled</code>. Assert that no <code>completed</code> event appears after cancellation.</p>
+<p>If business requires removing the created ticket, compensation is a separately authorized and verified operation. Keep the original creation fact in the audit record. The example supports cancellation and reconciliation of known effects. External reversal requires a separate tool contract.</p>
+<p>Real cancellation can race with completion, queued actions, tool cancellation, and late responses. The example uses a deterministic post-commit hook. When adding a streaming runtime, test racing completion and cancellation, duplicated cancellation, loss of acknowledgment, and stale workers still running. The state protocol should specify the allowed outcomes.</p>
+<h3 id="3746-keeping-an-unknown-result-open-to-investigation">37.4.6 Keeping an unknown result open to investigation</h3>
+<p>EE-05 commits the ticket and supplies false for postcondition verification. The task should retain <code>pending</code> and <code>postcondition_unknown</code>. Independent verification finds a ticket, distinguishing actual side effects from the information available to the client for acceptance.</p>
+<p>Bound queries, waiting, handoff, and new actions in unknown-state tests. The sample limits calls, persists state, and has no perpetual background retries. A later invocation must use the same baseline and operation ID to continue.</p>
+<p>If later evidence shows the existing object's fields are wrong, record the object and mismatched conditions for correction or handoff. The independent payload check should fail. A repair needs an authorized tool contract, so the test leaves the existing record intact.</p>
+<h3 id="3747-extending-tests-to-plans-human-review-and-role-handoffs">37.4.7 Extending tests to plans, human review, and role handoffs</h3>
+<p>Larger projects also test why an action was selected. Hold task, allowed tools, and root budget fixed. Check that each proposed action is permissible, has satisfied dependencies, and has an assigned verifier. A plausible sequence and recognized action names alone do not ensure executability. The local path persists one bounded create intent. Add multistep fixtures when integrating the capstones.</p>
+<p>For human approval, verify pausing and resuming. Block new effects without current approval. On arrival, check revision, payload, identity, and expiry. Rejection and invalidation need distinct closing states. If the amount changes during review, recheck authorization instead of reusing approval under the same task label. The PA fixtures cover the local grant. The live adapter and runtime must test approver identity, revocation, and message order.</p>
+<p>For handoffs, bind research evidence to the task, restrict the executor's tool permissions, and have a verifier read the result. Exercise a correct policy conclusion applied to the wrong tool object and require rejection of completion. Check that an old epoch cannot overwrite the new assignee's work. Measure responsibility transfer using state and evidence.</p>
+<p>Reuse Chapter 36 contracts and independent criteria. If adding human review, queues, or concurrent roles changes permissible events, revise the state protocol before adding normal, rejected, and unknown cases. Report actual components and environment. The controlled research verification event in PRJ-2 is a narrower check than a complete communication protocol.</p>
+<h2 id="375-regression-cases-and-continuous-integration-reports">37.5 Regression cases and continuous integration reports</h2>
+<h3 id="3751-checking-assertion-strength-with-a-failing-control">37.5.1 Checking assertion strength with a failing control</h3>
+<p><code>regression_probe.py</code> contains an intentionally faulty probe isolated from the shared <code>Engine</code>. The faulty path creates the same payload under <code>bad-attempt-1</code> and <code>bad-attempt-2</code>. The service correctly treats the distinct keys as two operations. The repaired path uses the shared engine, interrupts after commit, and recovers one effect by using the same key.</p>
+<p>From the repository root, run each command with a new output directory. Expect the independent check to reject the faulty case with exit status 1 and accept the repaired case with exit status 0. Preserve the causes rather than suppressing failures generically.</p>
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">uv</span> <span class="n">run</span> <span class="n">python</span> <span class="n">examples</span><span class="p">/</span><span class="n">ch37</span><span class="p">/</span><span class="n">regression_probe</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-client</span> <span class="n">buggy</span> <span class="p">-</span><span class="n">-output</span> <span class="n">outputs</span><span class="p">/</span><span class="n">ch37-buggy</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">uv</span> <span class="n">run</span> <span class="n">python</span> <span class="n">examples</span><span class="p">/</span><span class="n">ch37</span><span class="p">/</span><span class="n">regression_probe</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-client</span> <span class="n">fixed</span> <span class="p">-</span><span class="n">-output</span> <span class="n">outputs</span><span class="p">/</span><span class="n">ch37-fixed</span>
+</span></code></pre></div>
+<p>In the recorded run, both had <code>presentation_only_passed</code> true. The counts of tickets and creation events were 2 in the faulty case and 1 in the repaired case. <code>independent_oracle_passed</code> was false and true respectively. The comparison establishes detection of this specific defect in the local example.</p>
+<p>Keep the assertion that a single business intent creates one object. If product semantics deliberately change to two creations, update the intent and specification along with its tests and identify that as a behavior change.</p>
+<p>The automation must check the expected codes 1 and 0 and the structured outputs. Import errors or a conflicting path can also yield a nonzero code. Require both presentation checks to pass and both business counts to drop from 2 to 1 before attributing the contrast to duplicate creation.</p>
+<h3 id="3752-checking-bounded-state-sequences">37.5.2 Checking bounded state sequences</h3>
+<p>Fixed cases demonstrate particular inputs. Property checks verify constraints over sequences. Enumerate three-step combinations of <code>run</code>, <code>recover</code>, and <code>cancel</code>, for 27 sequences. At each step, check at most one ticket, fields and approval match, and canceled state cannot become completed. Isolate each sequence in its own directory.</p>
+<p>The bound excludes longer sequences and concurrent interleavings at commit. Fixed fixtures separately cover interruption before send and after commit. The finite check covers combinations of rerun, reopen, and cancel. Both test the same state logic under different arrangements.</p>
+<p>Hypothesis state-machine tests generate operations by rules and check invariants at each step. <a href="#ref-37-8">8</a> A future extension could generate longer sequences, shrink failing traces, and add minimal counterexamples to fixed fixtures. The recorded run uses only the 27 enumerated sequences.</p>
+<p>Review the properties themselves. Merely checking membership in a status enum can miss a bad transition, while requiring success would reject valid denials. Derive properties from authorization, unique logical effects, and preservation of cancellation rather than the implementation's current outputs.</p>
+<h3 id="3753-diagnosing-intermittent-failures">37.5.3 Diagnosing intermittent failures</h3>
+<p>Check shared state, environment variables, clocks, ordering dependencies, and resource cleanup. Failure only during the full suite can indicate inter-test contamination. A platform-specific failure can involve paths, encoding, or file locks. Record failed environments and reproduction steps even if a rerun passes.</p>
+<p>Log random seeds and failing samples while tracking external service state separately. An intermittent network failure belongs in the report. If a case is quarantined, log its reason, owner, and conditions for restoration. Avoid indefinite quarantine of permission and side-effect regressions.</p>
+<p>The fast local suite uses temporary directories and explicit time with no live network or model calls. It still depends on versions of Python, SQLite, and the OS. Report those conditions while reserving concurrency and deployment claims for further checks.</p>
+<h3 id="3754-running-tests-and-keeping-machine-readable-results">37.5.4 Running tests and keeping machine-readable results</h3>
+<p>The root <code>pyproject.toml</code> uses <code>testpaths</code> to collect manuscript checks and <code>examples/ch37/tests</code>. Run the latter explicitly for this chapter. Retain the tested commit, command, and test scope for CI.</p>
+<p>Run these commands from the repository root with Python 3.12 in the root environment. Rebuild an environment using the normal dependency workflow rather than copying an older <code>.venv</code>.</p>
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">uv</span> <span class="n">sync</span> <span class="p">-</span><span class="n">-extra</span> <span class="n">test</span> <span class="p">-</span><span class="n">-locked</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">uv</span> <span class="n">run</span> <span class="p">-</span><span class="n">-locked</span> <span class="p">-</span><span class="n">-extra</span> <span class="n">test</span> <span class="n">pytest</span> <span class="n">examples</span><span class="p">/</span><span class="n">ch37</span><span class="p">/</span><span class="n">tests</span> <span class="p">-</span><span class="n">-junit-xml</span><span class="p">=</span><span class="n">outputs</span><span class="p">/</span><span class="n">ch37-junit</span><span class="p">.</span><span class="n">xml</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">uv</span> <span class="n">run</span> <span class="p">-</span><span class="n">-locked</span> <span class="p">-</span><span class="n">-extra</span> <span class="n">test</span> <span class="n">pytest</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">uv</span> <span class="n">run</span> <span class="n">mkdocs</span> <span class="n">build</span> <span class="p">-</span><span class="n">-clean</span> <span class="p">-</span><span class="n">-strict</span>
+</span></code></pre></div>
+<p>Pytest's <code>--junit-xml</code> produces a CI-readable report. Default elapsed time includes setup and teardown, so business latency needs independent instrumentation. Retain run identity, fixture versions, and decisive evidence linking each failure to known inputs and effects. Keep secrets out of attached reports. <a href="#ref-37-9">9</a></p>
+<p>Use the fields in Table 37.2 to link versions and scenarios to evidence. Classify the cause to identify whether code, fixture, environment, or shared contract needs repair. The original test outcome remains in the record.</p>
+<p>Branch coverage in coverage.py indicates which control-flow destinations were visited, in addition to lines executed. <a href="#ref-37-10">10</a> Tests need assertions about the visited behavior. The recorded run did not measure coverage.</p>
+<h3 id="3755-interpreting-the-recorded-results">37.5.5 Interpreting the recorded results</h3>
+<p>There are 30 fixed fixtures and 27 three-step sequences. Parametrization can create multiple checks per case and collection counts change across revisions. Table 37.4 records the historical baseline. Use the JUnit report generated by a new run for its results.</p>
+<p><a id="tab-37-4"></a></p>
+<p><strong>Table 37.4</strong> Local tests and fault probe, 2026-11-11. CPython 3.12.14, pytest 8.3.5, and SQLite 3.53.1. Original reports are in <code>examples/ch37/reports/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Observed result</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fixed fixtures</td>
+<td>30 unique IDs in six groups of five</td>
+<td>Fixed input baseline with defined coverage</td>
+</tr>
+<tr>
+<td>Bounded state sequences</td>
+<td>All 27 three-step combinations passed</td>
+<td>Verifies declared bounded properties</td>
+</tr>
+<tr>
+<td>Local behavior suite</td>
+<td>69 passed</td>
+<td>Covers the local logic and entry points</td>
+</tr>
+<tr>
+<td>Root test entry</td>
+<td>77 passed, including eight earlier structure checks</td>
+<td>Collected behavior and manuscript structure</td>
+</tr>
+<tr>
+<td>Faulty probe</td>
+<td>Reported success, 2 tickets, independent check failed, exit 1</td>
+<td>Assertion catches the controlled duplicate write defect</td>
+</tr>
+<tr>
+<td>Repaired probe</td>
+<td>Reported success, 1 ticket, independent check passed, exit 0</td>
+<td>Stable operation ID supports the tested local recovery</td>
+</tr>
+</tbody>
+</table>
+<p>The evidence is bound to the recorded assets and environment. Generate a new report after changing execution behavior. Evaluate live model quality and full integration across the three projects separately. After integrating shared message, permission, and runtime adapters, add their contract and real service tests and obtain independent runs.</p>
+<h3 id="3756-localizing-failures-by-assertion-setup-and-environment">37.5.6 Localizing failures by assertion, setup, and environment</h3>
+<p>If a fixture cannot be read before execution starts, inspect path, encoding, version, and initial state. If a finished run leaves two tickets, trace IDs and creation events. If the object exists with correct fields but status stays pending, inspect the lookup and verification boundaries. These cases can share an exit code and require different fixes.</p>
+<p>Report expectation, observation, and identifiers. “Expected one created event, observed two for operation IDs A and B” points directly to the retry. A bare <code>assert False</code> gives the maintainer no such evidence. Keep fields needed to explain the result and omit entire credentials, contexts, and unrelated personal information.</p>
+<p>Keep the failure trigger when reducing a test. Moving a post-commit lost reply before commit can avoid the duplicate and invalidate the regression. Omitting the reopen step can let recovery rely on memory. Remove unrelated steps while retaining the critical boundary.</p>
+<p>Run the nearest regression test first after repair, then the shared behavior suite. Include consumer and overall entry-point tests for dependency and schema changes. The original report ran the root suite and strict documentation build. Text editing need not recreate a model experiment, while execution changes need associated behavior evidence.</p>
+<p>For closure, record the trigger, responsible component, failing assertion, repaired revision, and passing report. List remaining coverage gaps. Stable IDs repair local duplicate creation, and remote idempotency expiration remains a separate condition. A preserved canceled state requires its own check for every in-flight action the real service can revoke.</p>
+<p>Preserving the earliest unexpected observation matters. Two tickets already present before retry cannot be explained by a change to retry logic. Duplicates appearing only after retry call for comparison of operation identifiers and durable receipts to distinguish a changed client key from failure to reuse the original result.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>Test each business constraint with a normal path and a counterexample that triggers the original defect. A fixed model and clock control inputs and timing. Independent assertions over durable local storage check ticket counts, fields, and events.</p>
+<h2 id="references">References</h2>
+<p><a id="fn:r37-idempotency"></a>
+<a id="ref-37-1"></a></p>
+<p>[1] Featonby M. <em>Making retries safe with idempotent APIs</em>. AWS Builders' Library. Covers caller-provided IDs, atomic recording of effects and IDs, and new intent under the same ID. Verified 2026-11-11. <a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">Article</a></p>
+<p><a id="fn:r37-pyramid"></a>
+<a id="ref-37-2"></a></p>
+<p>[2] Vocke H. <em>The Practical Test Pyramid</em>, 2018-02-26. Ham Vocke's article on Martin Fowler's site, used here for layered organization. <a href="https://martinfowler.com/articles/practical-test-pyramid.html">Article</a></p>
+<p><a id="fn:r37-sqlite"></a>
+<a id="ref-37-3"></a></p>
+<p>[3] SQLite. Read and write transactions, including <code>BEGIN IMMEDIATE</code>. Verified 2026-11-11. <a href="https://www.sqlite.org/lang_transaction.html">Transaction</a></p>
+<p><a id="fn:r37-mock"></a>
+<a id="ref-37-4"></a></p>
+<p>[4] Python Software Foundation. Object replacement, specifications, and where to patch. Verified 2026-11-11. <a href="https://docs.python.org/3.12/library/unittest.mock.html">unittest.mock — mock object library, Python 3.12</a></p>
+<p><a id="fn:r37-fixtures"></a>
+<a id="ref-37-5"></a></p>
+<p>[5] pytest developers. Fixture scope and teardown. Verified 2026-11-11. <a href="https://docs.pytest.org/en/8.3.x/how-to/fixtures.html">How to use fixtures, pytest 8.3</a></p>
+<p><a id="fn:r37-flaky"></a>
+<a id="ref-37-6"></a></p>
+<p>[6] pytest developers. System state, isolation, and order dependencies. Verified 2026-11-11. <a href="https://docs.pytest.org/en/8.3.x/explanation/flaky.html">Flaky tests, pytest 8.3</a></p>
+<p><a id="fn:r37-monkeypatch"></a>
+<a id="ref-37-7"></a></p>
+<p>[7] pytest developers. Replacement and automatic undo after a test. Verified 2026-11-11. <a href="https://docs.pytest.org/en/8.3.x/how-to/monkeypatch.html">How to monkeypatch/mock modules and environments, pytest 8.3</a></p>
+<p><a id="fn:r37-hypothesis"></a>
+<a id="ref-37-8"></a></p>
+<p>[8] Hypothesis. Rules and invariants for multi-step tests. Verified 2026-11-11. Used as background for a possible extension. <a href="https://hypothesis.readthedocs.io/en/latest/stateful.html">Stateful tests</a></p>
+<p><a id="fn:r37-reports"></a>
+<a id="ref-37-9"></a></p>
+<p>[9] pytest developers. JUnit XML output and timing conventions. Verified 2026-11-11. <a href="https://docs.pytest.org/en/8.3.x/how-to/output.html">Managing pytest's output, pytest 8.3</a></p>
+<p><a id="fn:r37-coverage"></a>
+<a id="ref-37-10"></a></p>
+<p>[10] coverage.py. Branch execution statistics. Verified 2026-11-11. <a href="https://coverage.readthedocs.io/en/7.6.1/branch.html">Branch coverage measurement, version 7.6.1</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch36_reference_implementation/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch38_regression_fault_injection/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

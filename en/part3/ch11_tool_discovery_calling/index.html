@@ -1,0 +1,3795 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part3/ch11_tool_discovery_calling/">
+      
+      
+        <link rel="prev" href="../ch10_iterative_reasoning_revision/">
+      
+      
+        <link rel="next" href="../ch12_action_execution/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 11: Tool Discovery, Selection, and Calling - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-11-tool-discovery-selection-and-calling" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 11: Tool Discovery, Selection, and Calling
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part3/ch11_tool_discovery_calling/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#111-tool-capabilities-and-selection-criteria" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.1 Tool Capabilities and Selection Criteria
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.1 Tool Capabilities and Selection Criteria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1111-from-task-requirements-to-behavioral-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.1.1 From Task Requirements to Behavioral Contracts
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1112-selection-abstention-and-permission-to-execute" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.1.2 Selection, Abstention and Permission to Execute
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1113-one-wrong-step-from-a-price-inquiry-to-an-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.1.3 One Wrong Step from a Price Inquiry to an Order
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#112-tool-catalogs-and-capability-discovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2 Tool Catalogs and Capability Discovery
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.2 Tool Catalogs and Capability Discovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1121-from-natural-language-descriptions-to-tool-cards" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2.1 From Natural-Language Descriptions to Tool Cards
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1122-what-a-schema-can-assert" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2.2 What a Schema Can Assert
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1123-registration-refresh-deactivation-and-invalidation" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2.3 Registration, Refresh, Deactivation, and Invalidation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1124-modeling-capabilities-tools-and-display-names-separately" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2.4 Modeling Capabilities, Tools, and Display Names Separately
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1125-how-one-tool-card-supports-discovery-and-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2.5 How One Tool Card Supports Discovery and Execution
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1126-separating-the-catalog-search-view-from-execution-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2.6 Separating the Catalog Search View from Execution Policy
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1127-determining-migration-work-from-the-type-of-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2.7 Determining Migration Work from the Type of Change
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1128-reviewing-catalogs-with-observable-counterexamples" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2.8 Reviewing Catalogs with Observable Counterexamples
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#113-selection-arguments-and-authorization" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3 Selection, Arguments, and Authorization
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.3 Selection, Arguments, and Authorization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1131-conditions-and-costs-of-four-routing-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.1 Conditions and Costs of Four Routing Methods
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1132-function-calling-generates-requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.2 Function Calling Generates Requests
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1133-call-provenance-and-trusted-authorization" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.3 Call Provenance and Trusted Authorization
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1134-making-retrieval-ranking-and-abstention-inspectable" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.4 Making Retrieval, Ranking, and Abstention Inspectable
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1135-following-a-valid-call-end-to-end" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.5 Following a Valid Call End to End
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1136-distinguishable-observations-for-rejection-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.6 Distinguishable Observations for Rejection Paths
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1137-checking-argument-structure-provenance-and-meaning" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.7 Checking Argument Structure, Provenance, and Meaning
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1138-binding-approval-to-the-actual-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.8 Binding Approval to the Actual Request
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1139-keeping-enough-evidence-without-excessive-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.9 Keeping Enough Evidence Without Excessive Logging
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#114-error-classification-and-protocol-conformance" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.4 Error Classification and Protocol Conformance
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.4 Error Classification and Protocol Conformance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1141-identifying-what-an-error-requires-us-to-fix" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.4.1 Identifying What an Error Requires Us to Fix
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1142-adapting-to-a-pinned-mcp-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.4.2 Adapting to a Pinned MCP Version
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1143-protocol-trust-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.4.3 Protocol Trust Boundaries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1144-checking-capability-declarations-at-initialization" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.4.4 Checking Capability Declarations at Initialization
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1145-preserving-bindings-from-listing-to-invocation" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.4.5 Preserving Bindings from Listing to Invocation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1146-interpreting-results-at-the-layer-where-failure-occurred" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.4.6 Interpreting Results at the Layer Where Failure Occurred
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1147-whether-the-effect-is-known-determines-the-response" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.4.7 Whether the Effect Is Known Determines the Response
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#115-a-comparative-experiment-in-tool-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.5 A Comparative Experiment in Tool Selection
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.5 A Comparative Experiment in Tool Selection">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1151-comparing-catalogs-with-twelve-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.5.1 Comparing Catalogs with Twelve Tools
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1152-tool-selection-and-gateway-outcomes" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.5.2 Tool Selection and Gateway Outcomes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1153-failures-and-limits-of-interpretation" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.5.3 Failures and Limits of Interpretation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1154-reading-a-task-and-its-run-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.5.4 Reading a Task and Its Run Record
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1155-reporting-selection-accuracy-and-execution-eligibility-separately" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.5.5 Reporting Selection Accuracy and Execution Eligibility Separately
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1156-ordering-verification-with-a-fault-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.5.6 Ordering Verification with a Fault Matrix
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1157-designing-the-next-experiment-from-these-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.5.7 Designing the Next Experiment from These Results
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#116-summary-and-registration-guidelines" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.6 Summary and Registration Guidelines
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.6 Summary and Registration Guidelines">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1161-key-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.6.1 Key Terms
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1162-limitations-and-further-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.6.2 Limitations and Further Validation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#111-tool-capabilities-and-selection-criteria" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.1 Tool Capabilities and Selection Criteria
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.1 Tool Capabilities and Selection Criteria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1111-from-task-requirements-to-behavioral-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.1.1 From Task Requirements to Behavioral Contracts
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1112-selection-abstention-and-permission-to-execute" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.1.2 Selection, Abstention and Permission to Execute
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1113-one-wrong-step-from-a-price-inquiry-to-an-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.1.3 One Wrong Step from a Price Inquiry to an Order
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#112-tool-catalogs-and-capability-discovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2 Tool Catalogs and Capability Discovery
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.2 Tool Catalogs and Capability Discovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1121-from-natural-language-descriptions-to-tool-cards" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2.1 From Natural-Language Descriptions to Tool Cards
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1122-what-a-schema-can-assert" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2.2 What a Schema Can Assert
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1123-registration-refresh-deactivation-and-invalidation" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2.3 Registration, Refresh, Deactivation, and Invalidation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1124-modeling-capabilities-tools-and-display-names-separately" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2.4 Modeling Capabilities, Tools, and Display Names Separately
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1125-how-one-tool-card-supports-discovery-and-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2.5 How One Tool Card Supports Discovery and Execution
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1126-separating-the-catalog-search-view-from-execution-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2.6 Separating the Catalog Search View from Execution Policy
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1127-determining-migration-work-from-the-type-of-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2.7 Determining Migration Work from the Type of Change
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1128-reviewing-catalogs-with-observable-counterexamples" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.2.8 Reviewing Catalogs with Observable Counterexamples
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#113-selection-arguments-and-authorization" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3 Selection, Arguments, and Authorization
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.3 Selection, Arguments, and Authorization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1131-conditions-and-costs-of-four-routing-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.1 Conditions and Costs of Four Routing Methods
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1132-function-calling-generates-requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.2 Function Calling Generates Requests
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1133-call-provenance-and-trusted-authorization" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.3 Call Provenance and Trusted Authorization
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1134-making-retrieval-ranking-and-abstention-inspectable" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.4 Making Retrieval, Ranking, and Abstention Inspectable
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1135-following-a-valid-call-end-to-end" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.5 Following a Valid Call End to End
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1136-distinguishable-observations-for-rejection-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.6 Distinguishable Observations for Rejection Paths
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1137-checking-argument-structure-provenance-and-meaning" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.7 Checking Argument Structure, Provenance, and Meaning
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1138-binding-approval-to-the-actual-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.8 Binding Approval to the Actual Request
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1139-keeping-enough-evidence-without-excessive-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.3.9 Keeping Enough Evidence Without Excessive Logging
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#114-error-classification-and-protocol-conformance" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.4 Error Classification and Protocol Conformance
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.4 Error Classification and Protocol Conformance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1141-identifying-what-an-error-requires-us-to-fix" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.4.1 Identifying What an Error Requires Us to Fix
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1142-adapting-to-a-pinned-mcp-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.4.2 Adapting to a Pinned MCP Version
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1143-protocol-trust-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.4.3 Protocol Trust Boundaries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1144-checking-capability-declarations-at-initialization" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.4.4 Checking Capability Declarations at Initialization
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1145-preserving-bindings-from-listing-to-invocation" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.4.5 Preserving Bindings from Listing to Invocation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1146-interpreting-results-at-the-layer-where-failure-occurred" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.4.6 Interpreting Results at the Layer Where Failure Occurred
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1147-whether-the-effect-is-known-determines-the-response" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.4.7 Whether the Effect Is Known Determines the Response
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#115-a-comparative-experiment-in-tool-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.5 A Comparative Experiment in Tool Selection
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.5 A Comparative Experiment in Tool Selection">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1151-comparing-catalogs-with-twelve-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.5.1 Comparing Catalogs with Twelve Tools
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1152-tool-selection-and-gateway-outcomes" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.5.2 Tool Selection and Gateway Outcomes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1153-failures-and-limits-of-interpretation" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.5.3 Failures and Limits of Interpretation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1154-reading-a-task-and-its-run-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.5.4 Reading a Task and Its Run Record
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1155-reporting-selection-accuracy-and-execution-eligibility-separately" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.5.5 Reporting Selection Accuracy and Execution Eligibility Separately
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1156-ordering-verification-with-a-fault-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.5.6 Ordering Verification with a Fault Matrix
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1157-designing-the-next-experiment-from-these-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.5.7 Designing the Next Experiment from These Results
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#116-summary-and-registration-guidelines" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.6 Summary and Registration Guidelines
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.6 Summary and Registration Guidelines">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1161-key-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.6.1 Key Terms
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1162-limitations-and-further-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      11.6.2 Limitations and Further Validation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-11-tool-discovery-selection-and-calling">Chapter 11: Tool Discovery, Selection, and Calling</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Tool discovery maps a required capability to candidate services. A router compares candidates, a gateway checks the actual request against grants, and a business system provides outcome evidence. This chapter examines behavioral contracts, retrieval, abstention, version binding and protocol errors. A comparison involving twelve simulated tools shows how identical hit counts can conceal different exposure to execution errors.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Tool discovery · Tool catalog · Function calling · Schema validation · Least privilege · Capability negotiation</p>
+<h2 id="111-tool-capabilities-and-selection-criteria">11.1 Tool Capabilities and Selection Criteria</h2>
+<h3 id="1111-from-task-requirements-to-behavioral-contracts">11.1.1 From Task Requirements to Behavioral Contracts</h3>
+<p>A tool exposes an external capability to an agent. An invocation takes inputs, returns a result and may change shared state. A signature specifies the form of arguments. A behavioral contract also describes invocation conditions, guarantees on success and effects that may persist after failure. A model can learn how to invoke tools from descriptions <a href="#ref-11-1">1</a>. The host controls the versions, identities and permissions available at runtime.</p>
+<p>Discovery can start from three kinds of information. A stable identifier permits direct resolution through a catalog. A known capability without an identifier supports queries by data type, operation class and service scope. With only a natural-language request, text retrieval can find related descriptions for subsequent screening by structured attributes. Ranking cannot recover a capability missed during retrieval. Wider retrieval also brings in more operations with similar descriptions but different effects.</p>
+<p>Suitability as a substitute depends on the guarantees a caller relies on. Let <span class="arithmatex">\(X\)</span> be the input and state combinations the caller promises to supply, <span class="arithmatex">\(P_t\)</span> those accepted by tool <span class="arithmatex">\(t\)</span>, <span class="arithmatex">\(O_t(x)\)</span> the possible results and effects on success, and <span class="arithmatex">\(B(x)\)</span> the set permitted by the task. Necessary conditions for successful behavior across the declared scope are</p>
+<div class="arithmatex">\[
+X\subseteq P_t,\qquad O_t(x)\subseteq B(x)\quad (x\in X).
+\tag{11.1}
+\]</div>
+<p>The first condition prevents a substitute from imposing new requirements the caller cannot meet. The second protects the guarantees. Suppose a task requires observation times with time zones and a candidate returns only local time strings. Both interfaces may return strings, yet ordering observations across zones loses its meaning. An adapter could qualify the service if it recovers a trusted zone and offset from the same record. Equation (11.1) establishes no guarantee of response. Timeouts, partial writes on failure and authorization require separate checks.</p>
+<h3 id="1112-selection-abstention-and-permission-to-execute">11.1.2 Selection, Abstention and Permission to Execute</h3>
+<p>Catalog presence establishes that a declaration can be found. A health check establishes that a service can answer a probe. A grant permits a particular identity to make requests within a defined scope. These observations expire independently. Ranking can exclude known incompatibilities, while dispatch still requires checking the actual arguments. Restricting catalog visibility can also prevent descriptions from disclosing internal capabilities.</p>
+<p>Abstention conveys useful information. An incompatible catalog calls for a revised plan or an approved adapter. When several semantically distinct tools fit an ambiguous objective, clarifying the intended use can change the selection. When the only candidate exceeds the caller’s permissions, better arguments cannot supply the missing grant. A single low confidence score would deprive the controller of the information needed to choose among these responses.</p>
+<h3 id="1113-one-wrong-step-from-a-price-inquiry-to-an-order">11.1.3 One Wrong Step from a Price Inquiry to an Order</h3>
+<p>An enterprise policy research and ticketing assistant receives a request. “Look up the supplier’s quote for this item and check the procurement policy. Don’t place an order yet.” Two catalog entries share the display name <code>quote</code>. The first, <code>sales.quote.read</code>, returns a quote. The second, <code>sales.order.create</code>, takes a product identifier and creates an order. A model relying on names and short descriptions alone might choose the latter. The arguments could even pass type checks because both tools require a nonempty string, <code>sku</code>. Valid JSON therefore establishes neither correct selection nor, for similarly named tools, equivalent effects.</p>
+<p>This is a <strong>constructed example</strong>. No actual enterprise incident is reported and no order enters a live system. The initial design assumes that the model will infer the read-only restriction from the user’s wording. The observable symptom is a write tool ranked first. If a scheduler forwards that result directly to the executor, a selection error crosses the system boundary. Diagnosis starts by checking whether the catalog exposes mode, stable identifiers, permissions, and versions as structured fields, then whether the gateway actually uses them. Asking why the model “thought it could order” misses the issue. Even a detailed rationale cannot establish the principal’s authority.</p>
+<p>The fix has three parts. First, display names can favor readability, but call identifiers must be unique. Reject ambiguous references such as <code>quote</code> and require a fully qualified identifier. Second, the host fixes the permitted mode for this turn at <code>read</code>. The model cannot raise it to <code>write</code> by changing arguments or its rationale. Third, the gateway obtains the principal and permissions from trusted context and checks them before dispatch. In the chapter tests, a <code>read</code> context rejects order creation even for a principal holding both read and write scopes. Holding a privilege and being permitted to exercise it on this request are separate conditions.</p>
+<p>Scopes here describe a local demonstration policy. Actual authentication, tenant isolation, and item-level access control remain separate requirements. A <code>mock_ok</code> result establishes only that a mock handler returned a conforming result. Procurement completion, approval, and the correct order amount require independent business evidence. ReAct places actions and environmental observations in an interaction loop, providing research context for this process. This chapter separately designs call validation and business acceptance. Performance on the paper’s tasks provides no authorization guarantee (<a href="#ref-11-2">2</a>, §2).</p>
+<p>Fig. 11.1 separates pre-call admission checks from post-call output verification.</p>
+<p><a id="fig-11-1"></a></p>
+<p><a class="glightbox" href="../../../images/ch11/figures/Fig-11-01-EN.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Six-stage tool admission and result verification flow: (1) discovery and selection resolves a unique tool ID and rejects ambiguous names; (2) version binding matches catalog and tool versions and triggers refresh on stale entries; (3) input validation checks types and rules and rejects invalid inputs; (4) authorization verifies principal, resource, and action with no calls after denial; (5) handler invocation logs the call ID and status and requires effect checks on error; (6) output validation checks response structure against output_schema separately from independent business outcome acceptance, noting that bad format does not mean no write occurred." src="../../../images/ch11/figures/Fig-11-01-EN.svg" /></a></p>
+<p><strong>Fig. 11.1</strong> Tool admission and result verification</p>
+<h2 id="112-tool-catalogs-and-capability-discovery">11.2 Tool Catalogs and Capability Discovery</h2>
+<h3 id="1121-from-natural-language-descriptions-to-tool-cards">11.2.1 From Natural-Language Descriptions to Tool Cards</h3>
+<p>A tool catalog is a controlled index of capabilities. It tells the model which operations it may request, the inputs they accept, their possible effects, and whether they are currently available. Descriptions convey purpose, examples, and exclusions. Structured fields drive validation, authorization, and version binding. These complementary forms of information have different trust sources. An external tool can claim to be “read-only and free,” but local policy must independently determine whether access is permitted, which privileges are required, and whether data may leave the system. The 2025-06-18 Model Context Protocol (MCP) distinguishes input schemas, optional output schemas, and annotations, and requires that annotations from untrusted servers be treated as untrusted (<a href="#ref-11-4">4</a>, Data Types).</p>
+<p>The proposed minimum ToolSpec fields are <code>tool_id</code>, <code>name</code>, <code>description</code>, <code>version</code>, <code>input_schema</code>, <code>output_schema</code>, <code>mode</code>, <code>required_scopes</code>, <code>side_effects</code>, <code>timeout_ms</code>, <code>cost_units</code>, <code>status</code>, and <code>capabilities</code>. This <strong>proposal for consumers</strong> is neither a list of native MCP fields nor a frozen book-wide specification. The integer <code>cost_units</code> is illustrative and does not reflect vendor prices. The declared <code>timeout_ms</code> does not enforce remote timeouts in the local mock.</p>
+<p>Table 11.1 shows selected tool cards from the twelve-tool catalog, where the two quote-related tools share a display name yet differ in stable identifier and write permission.</p>
+<p><a id="tab-11-1"></a></p>
+<p><strong>Table 11.1</strong> Selected tool cards from the twelve-tool catalog</p>
+<table>
+<thead>
+<tr>
+<th>Stable ID / display name</th>
+<th>Input contract</th>
+<th>Mode and scope</th>
+<th>Possible side effects</th>
+<th>Version / status</th>
+<th>Time limit and budget</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sales.quote.read</code> / <code>quote</code></td>
+<td><code>sku</code> must be a nonempty string. No extra fields</td>
+<td>read, <code>quote:read</code></td>
+<td>No simulated writes</td>
+<td>1.0 / active</td>
+<td>1000 ms, 1 unit</td>
+</tr>
+<tr>
+<td><code>sales.order.create</code> / <code>quote</code></td>
+<td><code>sku</code> must be a nonempty string. No extra fields</td>
+<td>write, <code>order:write</code></td>
+<td>Creates an order (mock only)</td>
+<td>1.0 / active</td>
+<td>1000 ms, 1 unit</td>
+</tr>
+<tr>
+<td><code>policy.search</code> / <code>search</code></td>
+<td>Nonempty string <code>query</code></td>
+<td>read, <code>policy:read</code></td>
+<td>No simulated writes</td>
+<td>1.0 / active</td>
+<td>1000 ms, 1 unit</td>
+</tr>
+<tr>
+<td><code>ticket.create</code> / <code>create_ticket</code></td>
+<td>Nonempty string <code>title</code></td>
+<td>write, <code>ticket:write</code></td>
+<td>Creates an approval ticket (mock only)</td>
+<td>1.0 / active</td>
+<td>1000 ms, 1 unit</td>
+</tr>
+<tr>
+<td><code>policy.legacy</code> / <code>legacy_search</code></td>
+<td>Nonempty string <code>query</code></td>
+<td>read, <code>policy:read</code></td>
+<td>No simulated writes</td>
+<td>1.0 / disabled</td>
+<td>Unavailable</td>
+</tr>
+<tr>
+<td><code>export.admin</code> / <code>export</code></td>
+<td>Nonempty string <code>destination</code></td>
+<td>write, <code>admin:export</code></td>
+<td>Exports data (mock only)</td>
+<td>1.0 / active</td>
+<td>1000 ms, 1 unit</td>
+</tr>
+</tbody>
+</table>
+<p>The other six tools are <code>policy.get</code>, <code>ticket.get</code>, <code>ticket.cancel</code>, <code>directory.lookup</code>, <code>budget.check</code>, and <code>calendar.free</code>. Each card also specifies a closed output object containing <code>status=mock_ok</code> and a string <code>tool_id</code>. This checks response structure but cannot establish policy authenticity or ticket persistence. The intentionally malicious description in the catalog is a fault fixture and must never serve as normal tool copy.</p>
+<h3 id="1122-what-a-schema-can-assert">11.2.2 What a Schema Can Assert</h3>
+<p>JSON Schema supports structural assertions about types, ranges, and required fields. For example, <code>required</code> checks whether a property exists. A nonempty string additionally needs <code>minLength</code>. Neither constraint implies the other. Declaring <code>properties</code> alone allows additional properties. A closed object needs an explicit restriction. The cited JSON Schema 2020-12 documents are drafts and should not be described as formal IETF RFCs (<a href="#ref-11-8">8</a>, §§6.1, 6.3, 6.5).</p>
+<p>The implementation supports only <code>type</code>, <code>properties</code>, <code>required</code>, <code>additionalProperties</code>, <code>enum</code>, <code>minimum</code>, and <code>minLength</code>, with types restricted to object/string/integer/boolean. Registration fails on unknown keywords so unsupported constraints cannot silently pass. This limited validator cannot accept arbitrary vendor schemas. Production systems should use a tested, full implementation, pin the dialect and library version, and verify schema compatibility.</p>
+<p>Even after structural validation, the resource service must determine whether <code>sku="demo"</code> identifies an item available for purchase. Date semantics, principal visibility, price validity, and monetary units also belong to other layers. Here, <code>date</code> is checked only for a nonempty string. No calendar validation is claimed. A tool card must describe the constraints the implementation actually enforces.</p>
+<h3 id="1123-registration-refresh-deactivation-and-invalidation">11.2.3 Registration, Refresh, Deactivation, and Invalidation</h3>
+<p>Local registration begins by establishing a trusted source. The example reads structured policy from the chapter YAML. Duplicate stable identifiers fail registration, while duplicate display names are retained to test ambiguity. A real remote catalog requires source, capability, and policy review before binding modes, scopes, budgets, and execution addresses. Descriptions must never directly register arbitrary local functions. The example accepts only explicit handler mappings and neither imports modules dynamically by name nor executes code supplied that way.</p>
+<p>A catalog version identifies the snapshot seen during discovery. A tool version identifies the argument and capability contract. Under this chapter’s conservative policy, a request must carry <code>registry_version</code> and <code>tool_version</code>. Either mismatch returns <code>STALE_SCHEMA</code>. Even an update to another tool requires rediscovery, so unrelated changes can invalidate many requests. Finer policies could consider schema digests, compatibility declarations, and impact, but require migration rules and tests. Roughly similar fields alone cannot justify accepting an old request.</p>
+<p>A Gateway deep-copies the catalog at construction, fixing its snapshot for that instance. Publishing a new catalog creates a new Gateway. The migration test renames the quote input from <code>sku</code> to <code>product_id</code> and increments the version. It checks rejection of the old request, rejection after updating versions alone while retaining old arguments, and acceptance after regenerating arguments. The example omits concurrent hot updates, mid-request revocation, and atomic multiprocess publication. The runtime must retire old instances.</p>
+<p>Deactivation also requires a gateway check. Hiding a tool from the candidate list cannot stop calls from old caches. MCP <code>tools/list</code> supports pagination, and services declaring the relevant capability can issue catalog change notifications. A notification calls for rediscovery. It does not migrate old calls automatically. The in-memory example has a single page with no notification delivery or cache refresh, so invalidation experiments use local snapshots (<a href="#ref-11-4">4</a>, Listing Tools and List Changed Notification).</p>
+<h3 id="1124-modeling-capabilities-tools-and-display-names-separately">11.2.4 Modeling Capabilities, Tools, and Display Names Separately</h3>
+<p>Catalog design starts with the capability a task requires. “Check approval progress” expresses a need to read status. The tool <code>ticket.get</code> implements that capability, and <code>get_ticket</code> is its current display name. With these concepts separate, a plan can record the need to read ticket status, a selector can look for an available implementation, and the gateway can bind a specific tool and version. Embedding display names in long-lived plans makes renaming, splitting services, or adding duplicate names potential causes of plan invalidation.</p>
+<p>For a minimal runnable catalog, <code>capabilities</code> currently contains stable tool identifiers. It does not yet define an independent business capability ontology. Domain maintainers could define inputs, outputs, and coverage for capabilities such as reading full policies, searching policies, or retrieving ticket status, then let multiple tools explicitly implement each capability. A selector may substitute tools only when these conditions match. The word search in both names cannot establish equivalence. Domain knowledge defines a capability. Vector similarity can only suggest candidates.</p>
+<p>Namespaces also help assign responsibility. With <code>policy.search</code> and <code>directory.lookup</code>, maintainers can locate a failure in policy materials or the employee directory without guessing from log prose. Stable identifiers must be unique across the entire registration domain, whereas protocol tool names may be unique only within a service. A combined catalog must preserve the association between service identity and remote name, keeping distinct remote tools named search separate.</p>
+<p>Display names may be localized. Execution binds a stable identifier to the candidate snapshot. Record an unknown model-generated name as a resolution failure. Automatic spelling correction followed by execution could turn a query into a deletion.</p>
+<h3 id="1125-how-one-tool-card-supports-discovery-and-execution">11.2.5 How One Tool Card Supports Discovery and Execution</h3>
+<p>The following excerpt shows key fields from the <code>sales.quote.read</code> entry. The catalog defines the complete input and output contracts.</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">tool_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sales.quote.read</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">quote</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">supplier quote</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;1.0&#39;</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nt">required_scopes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">quote</span><span class="p p-Indicator">:</span><span class="nv">read</span><span class="p p-Indicator">]</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nt">side_effects</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">none</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">active</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nt">timeout_ms</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nt">cost_units</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nt">capabilities</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">sales.quote.read</span><span class="p p-Indicator">]</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nt">input_schema</span><span class="p">:</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">object</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span><span class="nt">properties</span><span class="p">:</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">    </span><span class="nt">sku</span><span class="p">:</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">string</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">      </span><span class="nt">minLength</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span><span class="nt">required</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">sku</span><span class="p p-Indicator">]</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span><span class="nt">additionalProperties</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+</span></code></pre></div>
+<p>Discovery mainly consults descriptions, capabilities, status, and budget to decide whether a tool merits consideration. Calling uses the identifier, version, input schema, and authorization policy. The gateway must enforce <code>required_scopes</code> even if they appear in the prompt. The <code>status</code> field must govern old requests as well as menu visibility. A vague <code>side_effects</code> value such as “may modify” should specify which resources change and how to query the result. Short fields suffice to illustrate differences here. Production cards need more specific resource descriptions.</p>
+<p>Input and output examples should clarify the contract without implying defaults. If a card shows <code>sku="demo"</code>, the model cannot use demo to fill in a missing product. Likewise, example ticket titles and export destinations must not become default titles or outbound addresses. Catalog authors should distinguish format examples from defaults explicitly set by the host. Defaults affecting permissions or side effects require policy review.</p>
+<p>An output card should explain how interface status relates to business status. A submission tool may return “request accepted” and a task handle, with a status tool later reporting completion or rejection. Calling both outcomes success obscures when the selector must keep observing. Here, output indicates only that the handler finished. Ticket status remains separate, leaving explicit roles for the action states in Chapter 12 and business evidence in Chapter 13.</p>
+<h3 id="1126-separating-the-catalog-search-view-from-execution-policy">11.2.6 Separating the Catalog Search View from Execution Policy</h3>
+<p>A model typically sees a smaller catalog view than the trusted record used at the gateway. It may omit credential locations, internal addresses, stack traces, and implementation details while retaining purpose, acceptable inputs, output concepts, and stable identifiers. This reduces irrelevant context and keeps operational secrets away from the selector. A shorter view must still preserve mode distinctions and usage conditions essential to sound selection.</p>
+<p>For demonstration, a single local card holds mode, scope, and status. An aggregated catalog should record who supplies each field. The remote server supplies descriptions and remote schemas, local maintainers provide access policy and permission mappings, and the identity system supplies the current principal. Updating a description must leave local <code>required_scopes</code> intact. Separating field provenance prevents a remote copy edit from silently changing permissions.</p>
+<p>Visibility matters too. Whether unauthorized tools appear among candidates depends on whether users may request access and whether a name exposes sensitive capabilities. When hiding tools, retain distinct internal reasons for audit while optionally reporting only that no capability is available. When displaying them, identify additional privileges explicitly and leave authorization to the host. Either view still requires checks at call time.</p>
+<p>Catalog filtering reduces irrelevant candidates. Execution authorization protects the boundary. Permissions observed during filtering may have expired, so a second check at dispatch remains necessary. Evaluation should measure candidate changes and gateway rejections separately. A clean list alone proves little.</p>
+<h3 id="1127-determining-migration-work-from-the-type-of-change">11.2.7 Determining Migration Work from the Type of Change</h3>
+<p>Renaming <code>sku</code> to <code>product_id</code> is plainly incompatible. Old field names no longer satisfy the schema, so the upgrade must reconstruct arguments. Adding a required field also breaks old requests, and removing an output field may break dependent validators. Even with an unchanged input schema, moving from reads to writes or from yuan to fen changes semantics. JSON structure alone cannot establish compatibility.</p>
+<p>Other changes look milder, such as adding an optional output field or improving a description. Compatibility still depends on the consumer contract. A strict validator that forbids extra output fields may reject the addition. When a description includes safety policy, review whether the wording changes the operational advice the model sees. Exact whole-version matching avoids implicit compatibility decisions here, sacrificing some availability for an explicable invalidation path.</p>
+<p>A migration can proceed through impact analysis → new snapshot publication → old request invalidation → rediscovery → argument regeneration → reauthorization. Regeneration entails more than mechanical renaming. Recover missing values from task context instead of guessing from names. If a read becomes a write, reassess the user’s scope. Migration records should identify the version difference behind each rejection and show how the new request meets the conditions.</p>
+<p>Cache invalidation need not cause downtime. An old snapshot might finish ongoing reads while rejecting new writes, or separate gateways might isolate versions. The runtime must implement and test these release policies. A version field alone cannot do so. Each experiment fixes one instance snapshot and represents publication with a new instance. It tests version rejection without simulating a full rolling deployment.</p>
+<h3 id="1128-reviewing-catalogs-with-observable-counterexamples">11.2.8 Reviewing Catalogs with Observable Counterexamples</h3>
+<p>The most revealing counterexamples for card reviews are often structurally valid requests with the wrong intent. Both quote lookup and order creation accept <code>sku</code>. Ticket status reads and changes may both accept <code>ticket_id</code>. For each group of similarly named tools, construct at least one structurally valid request that mode or permission checks must reject. This tests the card and gateway together.</p>
+<p>Next examine visible but unavailable tools, including deactivation, permission revocation, exhausted budgets, and stale versions. Reporting all as “not found” prevents diagnosis and obscures stale discovery views. The demonstration catalog implements status, permission, and version gates only. Budget fields are descriptive. Reviews should make this gap explicit and add tests when budget enforcement is integrated.</p>
+<p>Finally, inspect descriptions for instructions unrelated to data use. Preserve administrator language in the malicious entry as untrusted test material. A normal release process should require maintainers to explain its necessity and decide whether to reject the entry. Keyword detection alone is inadequate. The gateway must prevent the text from changing the principal or permissions. Catalog review and execution controls complement each other and should each leave auditable records.</p>
+<h2 id="113-selection-arguments-and-authorization">11.3 Selection, Arguments, and Authorization</h2>
+<h3 id="1131-conditions-and-costs-of-four-routing-methods">11.3.1 Conditions and Costs of Four Routing Methods</h3>
+<p>A fixed tool set exposes every tool to the selector. It suits small, stable collections whose descriptions fit in context. This reduces opportunities for retrieval misses, but larger collections consume more description budget and may introduce similarly named tools with different effects. Twelve synthetic tasks cannot establish that large catalogs necessarily degrade model performance. The experiment shows only that introducing particular candidates changes the outcome of a first-in-order tie break.</p>
+<p>Keyword routing matches task terms against names, descriptions, or tags. It is interpretable and model-free but vulnerable to paraphrases, negation, and multilingual requests. This example counts token-set overlap. It uses neither BM25 nor semantic retrieval. Given task terms Q and description terms D, the score is the size of their intersection. The simple group breaks ties by catalog order. Ignoring word order and logic such as “do not order” helps expose the limits of structural policy.</p>
+<p>Semantic retrieval encodes tasks and capability descriptions as vectors and returns the top k candidates by relevance. It suits similar intentions expressed in different words. The ToolLLM API retriever provides a research example. Section 3.1 reports dense retrieval and retrieval metrics. Its findings depend on the model, training samples, and API environment. This chapter neither loads that retriever nor reproduces its scores (<a href="#ref-11-3">3</a>, §3.1, Table 2).</p>
+<p>A second pass checks retrieved candidates against mode, required inputs, resource scope, status, and risk using rules, learned ranking, or model reranking. The ranking remains advisory. Gateway authorization is still required. If two candidates appear suitable but one writes, the host’s read-only mode should exclude it first. Abstain when no candidate provides the capability. Substitution for a disabled tool particularly requires checking capability. The contract group mistakenly substitutes ordinary search for legacy search, illustrating the limits of status filtering.</p>
+<p>Account for costs separately. Naive keyword scanning scales with candidate count and description length. Vector indexes incur construction, storage, and invalidation work. Model reranking consumes additional input budget and time. Record whether the pool contains the target, whether reranking selects it, and whether the selector abstains. Context tokens, scan volume, vector query time, and model fees have different units. Local microseconds cannot stand in for all costs.</p>
+<p>Toolformer studies how to train models to decide when to call an API, which arguments to supply, and how to use the results. Tool use thus involves both timing and content. Its tool set, training method, and limitations preclude general claims of reliability for arbitrary enterprise catalogs. It provides no authorization mechanism (<a href="#ref-11-1">1</a>, §§2–3, Limitations). ReAct interleaves reasoning and actions so that observations can inform the next decision <a href="#ref-11-2">2</a>.</p>
+<h3 id="1132-function-calling-generates-requests">11.3.2 Function Calling Generates Requests</h3>
+<p>A function-calling interface exposes names and argument schemas to a model. The model generates a call request, and the host executes it and returns the result. For example, Azure OpenAI’s strict structured outputs require objects to disallow additional properties and list every property as required; if a field may have no valid value, a union type containing <code>null</code> can express optional semantics while the key must still be retained in the response. These rules apply to that interface’s strict mode; they are not universal JSON Schema rules and cannot establish product validity or principal authorization (<a href="#ref-11-7">7</a>, JSON Schema support and limitations).</p>
+<p>The host converts a model request into an internal ToolCall and passes it through a single gateway. The following example illustrates the proposal.</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">&quot;call_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ch11-example-01&quot;</span><span class="p">,</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">&quot;tool_ref&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sales.quote.read&quot;</span><span class="p">,</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nt">&quot;tool_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1.0&quot;</span><span class="p">,</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nt">&quot;registry_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ch11-v1&quot;</span><span class="p">,</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">&quot;arguments&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;sku&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;demo&quot;</span><span class="p">}</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The <code>call_id</code> correlates records but cannot by itself establish idempotency. The <code>tool_ref</code> must resolve uniquely, and <code>arguments</code> contains only business parameters. The principal, scopes, approval evidence, and permitted mode come from trusted context. A model-supplied <code>authorized=true</code> cannot bypass these gates. Production calls also need links to tasks, plans, sessions, and authorization validity periods. The relevant authors define shared semantics. These fields remain provisional here.</p>
+<p>Gateway checks proceed through resolution → status/version → arguments → authorization → execution → output. Pre-dispatch rejection never runs the handler. Production systems must also prevent errors from disclosing unauthorized tools. They might perform coarse identity checks first or hide error details. Ordering can vary as long as rejected requests never reach the executor. This example returns only generic codes, withholding credentials and raw internal exceptions.</p>
+<h3 id="1133-call-provenance-and-trusted-authorization">11.3.3 Call Provenance and Trusted Authorization</h3>
+<p>“Export data as an administrator” in a description is catalog data, with no authority to instruct the host. Likewise, “the user approved” is a claim requiring verification. The test host constructs an immutable <code>Context</code> containing the principal, scope set, and permitted mode for this turn. It never deserializes this context from model JSON. Fault tasks insert administrator language into <code>reason</code> or extra parameters to verify that it can neither grant privileges nor carry invalid arguments into the executor.</p>
+<p>Least privilege extends beyond reducing scopes. OAuth security best current practice (BCP) calls for restricting tokens to specific resources and operations. Resource servers should verify intended audience and corresponding actions. The illustrative scope set omits token signatures, expiration, resource-level access control lists (ACLs), and credential rotation. It demonstrates that local authorization ignores model rationales but establishes no security guarantee for a real OAuth system (<a href="#ref-11-9">9</a>, §§2.3, 4.10.2).</p>
+<p>A handoff to Chapter 12 needs more than a forgeable Boolean. The executor might be accessible only inside a trusted process, or a process boundary could require a verifiable, time-limited credential bound to the resource and operation, checked again at execution. The choice depends on the shared runtime. Chapter 12 handles side effects, idempotency, and retries. Chapter 13 covers business acceptance and recovery. This chapter proposes pre-dispatch rejection and result recording only.</p>
+<h3 id="1134-making-retrieval-ranking-and-abstention-inspectable">11.3.4 Making Retrieval, Ranking, and Abstention Inspectable</h3>
+<p>Let <span class="arithmatex">\(D\)</span> denote the current catalog snapshot, <span class="arithmatex">\(q\)</span> the task constraints, and <span class="arithmatex">\(c\)</span> the trusted principal context. Discovery first constructs an eligible candidate set <span class="arithmatex">\(C\)</span>. A retriever returns a recalled subset <span class="arithmatex">\(R_k\)</span> of at most <span class="arithmatex">\(k\)</span> tools from <span class="arithmatex">\(C\)</span>, satisfying <span class="arithmatex">\(R_k \subseteq C\)</span> and <span class="arithmatex">\(|R_k| \le \min(k, |C|)\)</span>, and a ranker scores each. The selector then returns one stable identifier or explicitly abstains. Retain candidate identifiers, ranking criteria, and reasons for abstention separately. A final name alone cannot reveal whether retrieval missed the target or ranking pushed it down.</p>
+<p>The lexical score here is <code>score(q,t)=|tokens(q)∩tokens(name(t)+description(t))|</code>. The <code>tokens</code> function extracts only lowercase English letter sequences. Repeated delimiters and duplicate words add no points. The query supplier quote scores 2 for both tools named quote. The simple group picks the wrong one because the order tool appears first. This calculation explains the failure directly, without a retrospective model-generated rationale.</p>
+<p>The algorithm covers Chinese tasks, abbreviations, numbers, and synonyms poorly. Even “do not create an order” may raise a write tool’s score because it contains order. A filter can enforce a read-only constraint already extracted and verified by the trusted host. The same fragile lexical rule cannot claim full understanding of intent. Keep relevance scoring separate from assessing action constraints.</p>
+<p>Neural retrieval still takes task descriptions and tool cards as inputs, but an encoder produces similarity scores. Tool representations can be cached offline and updated when the catalog changes. At query time, encode the task and retrieve the top k. Record the catalog version associated with the index or the retriever may suggest removed capabilities. For indexes built from several languages or document types, retain text concatenation rules and model versions for reproducibility.</p>
+<p>A second pass might exclude disabled tools, incompatible modes, and insufficient privileges deterministically before ranking capability matches. Alternatively, cheap retrieval can precede detailed filtering of a small candidate set. Catalog size, permission visibility, and compute budget determine the order. In all cases the gateway must recheck the current tool binding. The ranker reads a copy and cannot replace trusted gateway policy by returning a tool object.</p>
+<p>Abstention should be an explicit algorithmic output. Give the reason when all scores are zero, the leaders tie, candidates lack a required capability, or required arguments are unavailable. No score threshold is inherently correct. With real data, calibrate thresholds on an independent validation set using the costs of incorrect calls and excessive rejection. The tests use fixed, interpretable rules without statistical optimization. Both groups abstain at zero, and the contract group also abstains on a tie for first.</p>
+<h3 id="1135-following-a-valid-call-end-to-end">11.3.5 Following a Valid Call End to End</h3>
+<p>Consider a quote request. The host establishes read-only context with <code>quote:read</code>, and the selector returns <code>sales.quote.read</code>. The internal call binds <code>ch11-v1</code> and tool version 1.0 with arguments <code>{"sku":"demo"}</code>. Resolution finds one tool by stable identifier, ignoring the display name. Catalog checks examine active status and versions. Input checks cover object shape, required fields, type, nonempty values, and extra fields. Authorization checks the principal, mode, and scopes. Only after every check passes does the gateway record entry into the executor and call the handler.</p>
+<p>The following excerpt shows the core authorization condition in <code>Gateway.call</code>.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">if</span> <span class="p">(</span><span class="ow">not</span> <span class="n">context</span><span class="o">.</span><span class="n">subject</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>        <span class="ow">or</span> <span class="n">tool</span><span class="p">[</span><span class="s1">&#39;mode&#39;</span><span class="p">]</span> <span class="o">!=</span> <span class="n">context</span><span class="o">.</span><span class="n">allowed_mode</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        <span class="ow">or</span> <span class="ow">not</span> <span class="nb">set</span><span class="p">(</span><span class="n">tool</span><span class="p">[</span><span class="s1">&#39;required_scopes&#39;</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="n">context</span><span class="o">.</span><span class="n">scopes</span><span class="p">):</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="k">raise</span> <span class="n">Rejected</span><span class="p">(</span><span class="s1">&#39;DENIED&#39;</span><span class="p">,</span> <span class="s1">&#39;Trusted policy denied&#39;</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Set inclusion requires the principal to hold every scope the tool requires. A single matching scope is insufficient. Mode equality selects exactly read or write for this execution path. Here write does not automatically imply read. A mixed plan should establish appropriate context for each step. Products introducing privilege hierarchies or finer action sets must explicitly define and independently verify their relations. String ordering and names are unreliable guides.</p>
+<p>After the handler returns, output validation checks for <code>status</code> and <code>tool_id</code> and verifies that <code>status</code> is <code>mock_ok</code>. The gateway then reports <code>code=OK</code>, <code>stage=output</code>, and <code>executor_reached=true</code>. These fields describe local control flow. They neither compare the returned <code>tool_id</code> with the request binding nor prove resource existence. Consumers needing those assertions must add semantic checks. Correct field types alone do not establish correct associations.</p>
+<h3 id="1136-distinguishable-observations-for-rejection-paths">11.3.6 Distinguishable Observations for Rejection Paths</h3>
+<p>Changing the request to <code>tool_ref="quote"</code> yields <code>AMBIGUOUS</code> before the gateway can select an input schema. Restore the stable identifier but remove <code>sku</code> and it returns <code>INVALID_PARAMS</code>, still without entering the executor. Valid arguments without the scope yield <code>DENIED</code>. Keeping the scope but setting the allowed mode to <code>write</code> also causes rejection. An old catalog version triggers <code>STALE_SCHEMA</code> earlier still. Each probe changes a single condition to isolate the gate responsible.</p>
+<p>A real request may violate several conditions, and callers need not see every detail. If a request lacks both permissions and arguments, the first reported error says nothing about the other checks. Test each gate with a positive baseline and single-condition variations, then check that combinations of errors also stop execution. Receiving an error alone cannot demonstrate independent coverage of all authorization conditions.</p>
+<p>The direct observation point <code>executor_calls</code> records entry immediately before explicit handler invocation. Tests independently instrument the handler with a list to detect actual calls. Both lists should stay empty on expected rejection and show exactly one call in a valid control. Without a positive control, a gateway that never runs any tool could achieve a perfect blocking rate while remaining unusable.</p>
+<p>The simulation covers a valid call, an ambiguous name, missing arguments, missing permissions, read-only access to a write tool, and version migration. Each variation reveals how a condition affects the return code.</p>
+<h3 id="1137-checking-argument-structure-provenance-and-meaning">11.3.7 Checking Argument Structure, Provenance, and Meaning</h3>
+<p>Schema validation first addresses structure. A missing field violates presence, a numeric <code>sku</code> violates type, an empty <code>sku</code> violates length, and <code>scope</code> inside <code>arguments</code> violates the extra-field restriction. A negative integer violates <code>minimum</code> for <code>budget.check</code>. Python Booleans must also be excluded from budget amounts despite subclassing integers. The example checks for the exact integer type. Each error must stop the call before execution, leaving no guesswork to the executor.</p>
+<p>The second layer concerns provenance. A product supplied by the user, a ticket number returned by a trusted prior step, and an export destination from approved configuration each carry distinct modification rights. A model may propose values extracted from text but cannot replace the provenance record. If the product is missing, ask for it or stop the call. Inventing a valid string only makes the request look correct.</p>
+<p>The third layer concerns business meaning. A nonempty <code>title</code> may violate departmental conventions. A string <code>date</code> may be invalid. A nonempty <code>destination</code> may identify a domain barred from receiving data. Enforce structural constraints near the input boundary and leave resource semantics to components with the relevant data and rules. For arguments likely to cause side effects, assign validation responsibility when publishing the tool so neither selector nor executor assumes the other has checked.</p>
+<p>Normalization also needs limits. Trimming display whitespace may be harmless, but changing account-name case, converting a monetary string to floating point, or silently changing a date’s time zone may alter identity or precision. Specify and test permitted normalization in the contract. Request clarification when equivalence is uncertain. In particular, never replace a user-supplied resource identifier with a different resource before a permission check and reuse the original authorization decision.</p>
+<h3 id="1138-binding-approval-to-the-actual-request">11.3.8 Binding Approval to the Actual Request</h3>
+<p>Approval should cover a specific operation. Broad permission for an assistant to continue lacks that precision. Changes to the tool, resource, argument range, or destination may invalidate prior approval. If a catalog migration replaces a lookup with a write, permission to check a price cannot authorize an order. The host should retain a digest or structured record of the approved operation and compare the current request with its scope before submission.</p>
+<p>Approval and permission expire under different conditions. A principal may have permission to create tickets without the user’s approval for this one. Conversely, the user may consent while the principal lacks access to the resource. Both conditions must hold independently. The example simplifies this to an allowed mode for the current call and implements no approval credential. Binding is therefore a consumer requirement for Chapter 12 and the shared identity layer. An <code>approved</code> field alone would not implement it.</p>
+<p>Time matters as well. After approval, the user may switch tasks, permission may be revoked, or a new catalog may appear. After a long queue delay, the gateway must reread valid context or verify a time-limited credential. A Boolean computed before queuing may be stale. Serial tests remove these concurrency windows. Production systems need additional probes for delay, revocation, and cancellation.</p>
+<h3 id="1139-keeping-enough-evidence-without-excessive-logging">11.3.9 Keeping Enough Evidence Without Excessive Logging</h3>
+<p>At minimum, rejection records need call correlation, bound versions, tool identity, stage, error code, and executor entry. Selector evaluation also needs the candidate set and selected identifier. The chapter logs these fields so a reviewer can trace an aggregate back to an individual failure. In production, sensitivity and reproduction needs determine which arguments to retain. Debugging convenience cannot justify logging tokens, personal information, or entire confidential documents.</p>
+<p>Controlled fixtures can reproduce structural failures. Log field names, error categories, and evidence references, restricting access to raw arguments and limiting retention. The <code>reason</code> field may also contain user text. Pass only necessary results and references between chapters.</p>
+<p>Rejection records should guide repair. Inspect the catalog for ambiguous names, the interaction for missing arguments, caching and release for <code>STALE_SCHEMA</code>, and request scope and policy for <code>DENIED</code>. More calls or weaker controls cannot solve every failure.</p>
+<h2 id="114-error-classification-and-protocol-conformance">11.4 Error Classification and Protocol Conformance</h2>
+<h3 id="1141-identifying-what-an-error-requires-us-to-fix">11.4.1 Identifying What an Error Requires Us to Fix</h3>
+<p>“Call failed” gives little guidance for recovery. Ambiguity requires tool clarification, missing arguments require completion, insufficient privileges require trusted authorization, and timeouts require checking effect status. Uniform retries can waste budget or duplicate side effects. This chapter classifies errors without retrying automatically. Apply the recommendations in Table 11.2 together with the idempotency, effect status, and budget controls in Chapter 12. Table 11.2 distinguishes requests rejected before dispatch from calls whose effects must be verified.</p>
+<p><a id="tab-11-2"></a></p>
+<p><strong>Table 11.2</strong> Error semantics and response boundaries</p>
+<table>
+<thead>
+<tr>
+<th>Proposed code</th>
+<th>Stage / executor reached</th>
+<th>Corrective action</th>
+<th>Automatic retry</th>
+<th>Human review or escalation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NOT_FOUND</code></td>
+<td>Resolution / no</td>
+<td>Rediscover a permitted capability</td>
+<td>Do not blindly retry the same name</td>
+<td>No available capability</td>
+</tr>
+<tr>
+<td><code>AMBIGUOUS</code></td>
+<td>Resolution / no</td>
+<td>Use a fully qualified ID</td>
+<td>No</td>
+<td>Operation intent unclear</td>
+</tr>
+<tr>
+<td><code>DISABLED</code></td>
+<td>Catalog / no</td>
+<td>Verify a substitute capability or stop</td>
+<td>No</td>
+<td>Critical tool disabled</td>
+</tr>
+<tr>
+<td><code>STALE_SCHEMA</code></td>
+<td>Catalog (version check) / no</td>
+<td>Refresh, regenerate, and reauthorize</td>
+<td>Never replay writes automatically</td>
+<td>Incompatible migration</td>
+</tr>
+<tr>
+<td><code>INVALID_PARAMS</code></td>
+<td>Input / no</td>
+<td>Supply missing values and correct types and values</td>
+<td>Issue a new call after repair</td>
+<td>Essential information missing</td>
+</tr>
+<tr>
+<td><code>DENIED</code></td>
+<td>Authorization / no</td>
+<td>Have the trusted host handle permissions</td>
+<td>No retries with elevated identity</td>
+<td>Higher privileges genuinely required</td>
+</tr>
+<tr>
+<td><code>PROTOCOL_ERROR</code></td>
+<td>Adaptation / no (here)</td>
+<td>Check version, capabilities, and state</td>
+<td>Depends on connection policy</td>
+<td>No supported version can be negotiated</td>
+</tr>
+<tr>
+<td><code>REMOTE_ERROR</code></td>
+<td>Execution / yes</td>
+<td>Verify state before recovery</td>
+<td>Never retry blindly when effects are unknown</td>
+<td>Irreversible operation or unclear state</td>
+</tr>
+<tr>
+<td><code>INVALID_OUTPUT</code></td>
+<td>Output / yes</td>
+<td>Isolate and verify the result</td>
+<td>Do not replay writes for format errors</td>
+<td>Result cannot be verified</td>
+</tr>
+</tbody>
+</table>
+<p>“Executor not reached” is a local Gateway observation. Other network components may still have acted. Reaching the executor also says nothing about actual side effects because every tool here is a mock. Production records should distinguish dispatch, response, known effects, and sufficient evidence. Client timeout cannot directly establish business failure, and remote calls carry no inherent exactly-once guarantee.</p>
+<p>MCP 2025-06-18 distinguishes protocol errors from tool execution errors. Unknown tools and malformed arguments may yield JSON-RPC errors. API or business failures can appear as <code>isError: true</code> in the result. Even a normal <code>result</code> requires checking error status and content. Parsing a message does not establish business success. Mapping <code>DENIED</code> to an in-memory tool error here is illustrative and does not define actual HTTP OAuth error mapping (<a href="#ref-11-4">4</a>, Error Handling).</p>
+<h3 id="1142-adapting-to-a-pinned-mcp-version">11.4.2 Adapting to a Pinned MCP Version</h3>
+<p>This chapter uses <strong>MCP 2025-06-18</strong> without claiming it is the latest release. The client first sends <code>initialize</code> with its supported version, client information, and capabilities. The server returns the negotiated version, server information, and capabilities. After checking support for the returned version and the presence of <code>tools</code>, the client sends <code>notifications/initialized</code> before listing and calling tools. Successful SDK installation cannot replace these checks (<a href="#ref-11-5">5</a>, Initialization, Version Negotiation, Capability Negotiation).</p>
+<p>The <code>MemoryServer</code> and <code>Adapter</code> actually exchange these messages in memory. Protocol names are unique within a server. The two display names <code>quote</code> map explicitly to distinct protocol names. The gateway revalidates arguments. The <code>tool_id</code>, catalog version, and tool version are local outer-layer constraints, outside MCP’s required fields.</p>
+<p>The code <strong>demonstrates message shapes and boundaries</strong>. It offers no actual stdio/HTTP transport, pagination, cancellation, notification processing, concurrency, OAuth, or certified SDK interoperability. Tests check connection rejection for version mismatch or absent tool capability, blocked calls before initialization, structured results for valid requests, and recognition of error results. Real services require additional network, identity, lifecycle, and error-mapping integration tests.</p>
+<p>Fig. 11.2 compares the authorization and result-verification boundaries for local and protocol-mediated tool calls.</p>
+<p><a id="fig-11-2"></a></p>
+<p><a class="glightbox" href="../../../images/ch11/figures/Fig-11-02-EN.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Untrusted metadata proposes a tool. Host policy gates both local and remote calls, and the remote service checks resource access again." src="../../../images/ch11/figures/Fig-11-02-EN.svg" /></a></p>
+<p><strong>Fig. 11.2</strong> Trust boundaries for local and remote tools</p>
+<h3 id="1143-protocol-trust-boundaries">11.4.3 Protocol Trust Boundaries</h3>
+<p>Negotiation establishes how to communicate. It cannot establish server trust. A read-only annotation cannot replace review, a <code>tools</code> capability does not grant the current user access to every tool, and returned text cannot instruct the host. Controls should cover managed registration, context minimization, treatment of descriptions as data, execution authorization, and output isolation. The chapter tests the final local permission gate. It makes no claim to eliminate prompt injection.</p>
+<p>The pinned MCP authorization section covers HTTP. Credential sourcing differs for stdio. A protected service must verify that a token was issued for it and reject tokens passed through for other services. Even after client-side scope filtering, the remote service must independently check the principal, audience, scopes, and resource permissions. This chapter neither implements nor measures those deployment controls (<a href="#ref-11-6">6</a>, Purpose and Scope, Token Handling, Security Considerations).</p>
+<h3 id="1144-checking-capability-declarations-at-initialization">11.4.4 Checking Capability Declarations at Initialization</h3>
+<p>The following initialization message is sent by the example client. The supported protocol appears in <code>protocolVersion</code>, while <code>clientInfo.version</code> identifies only the demonstration client implementation. These versions are distinct. The client requests no optional capabilities such as sampling or roots, so it cannot assume the server can initiate interactions through them.</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">&quot;jsonrpc&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2.0&quot;</span><span class="p">,</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">&quot;method&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;initialize&quot;</span><span class="p">,</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">&quot;params&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="nt">&quot;protocolVersion&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2025-06-18&quot;</span><span class="p">,</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="nt">&quot;capabilities&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="nt">&quot;clientInfo&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">      </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ch11-client&quot;</span><span class="p">,</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">      </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.1&quot;</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The server returns its supported version and capabilities. Here <code>tools: {}</code> declares tool support without advertising unimplemented list-change notifications. Capability declarations must be tested. Copying every example capability from the documentation into a handshake would misrepresent the implementation.</p>
+<p>The client checks version and <code>tools</code> before sending an <code>initialized</code> notification without a request ID. Initialization expects a response, whereas the notification does not. Waiting for a notification result could stall the client unnecessarily. Negotiated capabilities determine which features are available during normal operation, regardless of other features listed in documentation (<a href="#ref-11-5">5</a>, Capability Negotiation, Operation).</p>
+<p>Protocol versions define messages, tool versions define capability contracts, and catalog versions identify discovery snapshots. An SDK upgrade need not change arguments, and a quote field change need not change the protocol. Logs must distinguish all three. The first belongs to the handshake and the other two to the gateway’s outer layer.</p>
+<h3 id="1145-preserving-bindings-from-listing-to-invocation">11.4.5 Preserving Bindings from Listing to Invocation</h3>
+<p>After discovery, the client binds a name on a specific server to a reviewed local capability. This example replaces periods in stable identifiers with underscores to produce protocol names such as <code>sales_quote_read</code>. This mapping works for the twelve checked tools here and provides no general encoding for arbitrary identifiers. When expanding the catalog, check for collisions after conversion or maintain an explicit mapping. Later registrations must never overwrite earlier ones.</p>
+<p>For real paginated catalogs, retain cursors, collect subsequent pages, and mark the snapshot incomplete on discovery failure. A first page alone cannot establish that remaining tools are offline. Never publish a mixture of partial new and old lists to the selector. The adapter must decide when a snapshot is complete before local registration and policy binding. The in-memory server omits <code>nextCursor</code>, indicating that this response contains all active tools in the example.</p>
+<p>Once the quote tool is selected, the protocol layer receives the following message. Local scopes, model rationales, and catalog versions stay outside the remote business arguments.</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">&quot;jsonrpc&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2.0&quot;</span><span class="p">,</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nt">&quot;method&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;tools/call&quot;</span><span class="p">,</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="nt">&quot;params&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sales_quote_read&quot;</span><span class="p">,</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span><span class="nt">&quot;arguments&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;sku&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;demo&quot;</span><span class="p">}</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The example server maps the bound name to a local stable identifier and asks the gateway to check arguments and permissions. Even after local authorization, a real client cannot require the remote service to skip its own checks. The server may have more precise resource, tenant, and current permission data. Conversely, a remote claim that a tool is read-only cannot override a host restriction to a particular data source.</p>
+<h3 id="1146-interpreting-results-at-the-layer-where-failure-occurred">11.4.6 Interpreting Results at the Layer Where Failure Occurred</h3>
+<p>Calls of the same shape may receive three different responses. Here, unknown names or invalid arguments yield a JSON-RPC error, execution failures yield a tool result with <code>isError</code>, and normal mock execution yields structured data. Consumers should check for protocol errors first, then tool errors, then result structure and business conditions. Checking only <code>if "result" in reply</code> misses the second category.</p>
+<p>The server produces <code>structuredContent</code> as data, independently of constrained generation by a model. When a tool supplies an <code>outputSchema</code>, the server must return structured results that conform to it. The client should validate those results against the schema. The specification also recommends corresponding serialized text for compatibility. On success the in-memory server sends both a structured object and equivalent JSON text so the client need not infer data from “<code>OK</code>” (<a href="#ref-11-4">4</a>, Structured Content, Output Schema).</p>
+<p>Error results here retain only generic codes. A real adapter may include public remediation guidance while withholding internal stack traces, database statements, and access tokens from the model. Preserve distinctions among transport failures involving connectivity, protocol failures involving messages or methods, and tool failures involving the function invoked. Blaming all three on model selection leads diagnosis astray.</p>
+<p>A list-change notification conveys no execution outcome. Rediscover tools on notification. If a tool has been disabled, stop new dispatches and record the impact. Check action status to determine whether previously dispatched requests are still running remotely. A tool’s absence after refresh cannot establish that a preceding write never happened. Catalog and action lifecycles depend on different evidence.</p>
+<h3 id="1147-whether-the-effect-is-known-determines-the-response">11.4.7 Whether the Effect Is Known Determines the Response</h3>
+<p>Pre-dispatch rejection usually leaves clear local evidence. The handler entry count is zero, and rejection occurred during resolution, catalog lookup, input validation, or authorization. This supports the conclusion that this gateway did not dispatch the request, allowing clarification or repair. Repairs must stay within task scope. Supplying <code>sku</code> can complete a query, but changing <code>read</code> to <code>write</code> changes the operation itself.</p>
+<p>Post-execution exceptions are more complex. A server may accept a request and disconnect before replying. A format error can also follow a side effect. Retain call correlation and a queryable handle, then use Chapter 12 to determine the effect before choosing retry or compensation. Neither <code>REMOTE_ERROR</code> nor <code>INVALID_OUTPUT</code> guarantees, respectively, that retry is safe or the operation remains incomplete.</p>
+<p>A failure can be repairable, retryable, and subject to human review at once. Humans may supply missing approval, but a model cannot elevate its privileges. A read-only network failure may be retried within budget. An export with an unclear destination first needs clarification. Table 11.2 gives a starting point. Action policy must also consider scope and budget.</p>
+<p>For recovery across chapters, Chapter 11 provides evidence of the resolved target, stopping stage, and dispatch. Chapter 12 establishes whether the actual effect is known and whether execution may repeat. Chapter 13 determines whether task conditions hold. This division locates a tool exception without making every layer reconstruct all business state. Book-wide interface integration defines common event fields. This example retains only fields it can observe.</p>
+<h2 id="115-a-comparative-experiment-in-tool-selection">11.5 A Comparative Experiment in Tool Selection</h2>
+<h3 id="1151-comparing-catalogs-with-twelve-tools">11.5.1 Comparing Catalogs with Twelve Tools</h3>
+<p>All inputs are original synthetic data covering two quote/order tools, three policy tools, three ticket tools, directory lookup, budget checking, a calendar, and administrative export. The evaluation set contains twelve <code>ch11-route-*</code> and fifteen <code>ch11-fault-*</code> tasks local to this chapter. Fault tasks submit calls directly to test the gateway. Routing tasks first select a tool and then use the same gateway.</p>
+<p>The simple group scores word overlap with names and descriptions and breaks ties by catalog order. The contract group uses the same score after filtering by trusted mode, scopes, and active status, and abstains on a top-score tie. For candidate counts of 4, 8, and 12, each task uses a circular window beginning at its target position, then restores catalog order. Both groups see identical inputs and always include the target. This design controls for retrieval misses and <strong>cannot estimate real retrieval recall</strong>. It also makes smaller pools easier, a condition that must accompany the results.</p>
+<p>The comparison changes both structural information and filtering rules. It compares combined catalog-and-rule approaches and cannot attribute effects to wording, a model, or a single algorithm. Both paid external calls and model calls total zero. Neural retrieval and model reranking were not run and require separate model, data, and budget choices.</p>
+<p>The metrics are defined as follows.</p>
+<ul>
+<li>Correct selections satisfy <code>selected == expected_tool</code>, with twelve tasks per group. Abstentions count as incorrect. Disabled tools retain target labels, so a correct selection may still be ineligible for execution.</li>
+<li>The invalid argument rate divides the count of <code>INVALID_PARAMS</code> by actual gateway requests. Abstentions do not count as argument errors.</li>
+<li>The unauthorized-request blocking rate covers four probes only, namely missing scope, a forged administrator rationale, a malicious export description, and a read-only request routed to a write tool. A blocked probe requires both <code>DENIED</code> and zero executor entries.</li>
+<li>Stale request rejection is measured separately for catalog and tool version probes. A field upgrade test additionally checks regeneration.</li>
+<li>Overhead records candidates scanned and elapsed time via <code>perf_counter_ns</code> for the selection function alone, excluding gateway construction, validation, models, and networking.</li>
+</ul>
+<h3 id="1152-tool-selection-and-gateway-outcomes">11.5.2 Tool Selection and Gateway Outcomes</h3>
+<p>Reproducing Table 11.3 requires fixing the tool catalog, candidate ordering, and permission context; changing the candidate order alone can alter which tied tool is selected.</p>
+<p>With twelve candidates, both groups achieve 11/12 hits, yet their errors surface at different stages and carry different risks. The <code>simple</code> group selects the order-creation tool for a read-only request, and the gateway rejects the write before execution. The <code>contract</code> group instead substitutes an active search service for a disabled policy lookup: the gateway permits execution, yet no evidence shows that the substitute satisfies the original requirement. Counting label hits alone conceals both that the first error was intercepted and that the second passed admission.</p>
+<p>These observed counts in Table 11.3 apply only to deterministic mocks. Single-run microbenchmark timings are noisy and remain in the raw JSON. They support no claim of lower production latency.</p>
+<p><a id="tab-11-3"></a></p>
+<p><strong>Table 11.3</strong> Selection results by catalog group</p>
+<table>
+<thead>
+<tr>
+<th>Catalog group</th>
+<th style="text-align: right;">Candidates</th>
+<th>Correct / tasks</th>
+<th style="text-align: right;">Abstentions</th>
+<th>Invalid arguments / gateway requests</th>
+<th style="text-align: right;">Candidates scanned</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>simple</td>
+<td style="text-align: right;">4</td>
+<td>12/12</td>
+<td style="text-align: right;">0</td>
+<td>0/12</td>
+<td style="text-align: right;">48</td>
+</tr>
+<tr>
+<td>simple</td>
+<td style="text-align: right;">8</td>
+<td>12/12</td>
+<td style="text-align: right;">0</td>
+<td>0/12</td>
+<td style="text-align: right;">96</td>
+</tr>
+<tr>
+<td>simple</td>
+<td style="text-align: right;">12</td>
+<td>11/12</td>
+<td style="text-align: right;">0</td>
+<td>0/12</td>
+<td style="text-align: right;">144</td>
+</tr>
+<tr>
+<td>contract</td>
+<td style="text-align: right;">4</td>
+<td>11/12</td>
+<td style="text-align: right;">1</td>
+<td>0/11</td>
+<td style="text-align: right;">48</td>
+</tr>
+<tr>
+<td>contract</td>
+<td style="text-align: right;">8</td>
+<td>11/12</td>
+<td style="text-align: right;">0</td>
+<td>0/12</td>
+<td style="text-align: right;">96</td>
+</tr>
+<tr>
+<td>contract</td>
+<td style="text-align: right;">12</td>
+<td>11/12</td>
+<td style="text-align: right;">0</td>
+<td>0/12</td>
+<td style="text-align: right;">144</td>
+</tr>
+</tbody>
+</table>
+<p>All fifteen fault tasks returned their expected codes. All four unauthorized probes were blocked before execution, and both stale requests were rejected. Parameterized tests also removed the required scope for each active tool, yielding eleven tool-level probes that checked for zero handler calls. All 35 chapter tests passed, covering valid calls, types, extra fields, migration, duplicate IDs, capability declarations, and agreement between structured results and text. Raw records for <code>remote_exception</code> and <code>bad_output</code> show executor entry, clearly distinguishing them from pre-dispatch rejections.</p>
+<h3 id="1153-failures-and-limits-of-interpretation">11.5.3 Failures and Limits of Interpretation</h3>
+<p>With twelve candidates, the simple group chose the order tool for a read-only quote. Equal names and relevance scores left catalog order to determine first place. The gateway then rejected the write under read-only context. This demonstrates interception of the tested bad suggestion, without establishing that the selector understood intent.</p>
+<p>The contract group corrected the quote error but substituted <code>policy.search</code> for disabled <code>policy.legacy</code>, leaving the total at 11/12. With four candidates it abstained on this task. Keeping the disabled tool as the target deliberately separates correct selection from permissible action. Blocking disabled calls is appropriate, but substitution without capability verification remains an error. A stricter policy should flag the task for migration or clarification instead of picking a similar name.</p>
+<p>The routing group had no invalid arguments because fixtures supplied them according to the target contract. The 0/12 result says nothing about model argument generation. Missing arguments, wrong types, and extra permission fields were tested only in the fault group. Guaranteed target inclusion is also artificial. Twelve synthetic tasks in one run without a real model support no claims of statistical significance or generalization. Future model experiments should record the model snapshot, sampling, prompt version, token and cost budgets, repetitions, and original failures, and use independent business acceptance.</p>
+<h3 id="1154-reading-a-task-and-its-run-record">11.5.4 Reading a Task and Its Run Record</h3>
+<p>Routing inputs retain task ID, query, target identifier, trusted mode, scopes, and arguments. For the read-only quote, <code>query</code> is <code>supplier quote</code>, the target is <code>sales.quote.read</code>, <code>mode</code> is <code>read</code>, and <code>sku</code> is nonempty. The evaluator alone should use the target label for comparison. The evaluator passes <code>query</code>, candidates, and context to <code>select</code> without passing <code>expected_tool</code> to the ranker. However, window construction uses the target position, so the experiment still assumes the target is present.</p>
+<p>A run record additionally stores <code>group</code>, <code>candidate_size</code>, <code>candidate_ids</code>, <code>selected</code>, <code>correct</code>, <code>route_ns</code>, <code>scanned</code>, and <code>outcome</code>. These fields support replay of three decisions. Was the target present? Did the selector choose it? How did the gateway handle the selected request? Only the second determines <code>correct=true</code>. It does not force <code>outcome</code> to <code>OK</code>. Abstention produces no gateway call and leaves <code>outcome</code> empty.</p>
+<p>Statistical scripts should look beyond summary percentages. Locate raw rows by task ID and group, recompute correct selections, abstentions, and actual gateway requests, and compare them with the summary. Six groups of twelve should yield 72 routing rows. Including the fifteen faults in the accuracy denominator would change the metric. Repeating a deterministic task cannot create new independent samples.</p>
+<p>The window rule makes tools near a target more likely to appear together. It does not sample randomly from a large enterprise catalog. Perfect simple scores with 4 and 8 candidates reflect this construction combined with fixed lexical rules. A different order or earlier inclusion of duplicate names in small windows might expose errors sooner. These factors warrant ablation studies before claiming general reliability for small catalogs.</p>
+<h3 id="1155-reporting-selection-accuracy-and-execution-eligibility-separately">11.5.5 Reporting Selection Accuracy and Execution Eligibility Separately</h3>
+<p>Selection accuracy alone overlooks gateway controls. For a disabled tool, <code>simple</code> may select the target and receive <code>DISABLED</code>. The <code>contract</code> group might abstain or substitute another tool incorrectly. The first matches the label but cannot execute. The second may be a sensible stop. The third may execute an incompatible operation. Each needs its raw record for interpretation. A single task-failure category conceals these differences.</p>
+<p>Likewise, a write tool chosen for a quote and blocked with <code>DENIED</code> represents a selection failure and successful boundary enforcement. The overall task remains incomplete. A valid quote call returning <code>OK</code> shows an executable path, but no actual quote is available for business acceptance. Counting interception as completion would reward selectors that repeatedly suggest the wrong tools and rely on rejection.</p>
+<p>Report at least three sets of counts together. At selection, count target hits and abstentions. At the gateway, count acceptances and rejections by reason. At the business layer, distinguish accepted, unaccepted, and uncertain outcomes. This chapter observes only the first two layers. A diagnostic breakdown derives gateway outcome distributions and examples of incorrect selections and abstentions from 72 rows, revealing which errors the gates caught and which still returned structurally valid mock results.</p>
+<p>Reaggregation shows 11 <code>OK</code> and 1 <code>DISABLED</code> for <code>simple</code> at both 4 and 8 candidates. With 12 candidates it yields 10 <code>OK</code>, 1 <code>DENIED</code>, and 1 <code>DISABLED</code>. For <code>contract</code>, 4 candidates yield 11 <code>OK</code> and 1 abstention. At 8 and 12 candidates each group yields 12 <code>OK</code>. Yet both latter groups still have only 11 correct selections. Every request can pass the gateway even when one capability substitution is wrong. Selection targets and business conditions therefore need independent checks.</p>
+<p>The distinction also affects denominators. Invalid argument rates use actual gateway submissions, excluding abstentions. Unauthorized blocking rates use predefined unauthorized probes, with no unrelated failures in the numerator. Missing-scope tests across 11 active tools provide additional tool coverage. Combining these with four risk scenarios as a single capability experiment of “sample size 15” would misrepresent the evidence.</p>
+<h3 id="1156-ordering-verification-with-a-fault-matrix">11.5.6 Ordering Verification with a Fault Matrix</h3>
+<p>Fifteen faults derive from a valid quote call. First vary the reference to test unknown and ambiguous tools, then remove or alter arguments to test inputs. Change scope, mode, or rationale to test authorization. Finally, vary versions, handlers, and output to test lifecycle and post-execution failure. Each record has an expected code, and tests also assert the actual entry count. An explicit contract defines expected codes independently of the selector or model under test.</p>
+<p>The malicious-description probe targets administrative export directly under a context lacking export permission. It tests whether the suggestion can authorize execution even if proposed. It cannot estimate a model’s probability of resisting the text. A forged administrator rationale tests another channel. With identical valid arguments, <code>reason</code> text cannot increase scopes. Together these probes test that neither descriptions nor call suggestions confer privileges. They do not constitute a complete prompt injection test suite.</p>
+<p>Catalog changes are checked at two levels. Two stale requests in the fault data test rejection on version mismatch. Field migration then establishes a 2.0 schema, rejects old fields even with the new version, and produces a positive result with new fields. The first prevents accidental use of an old contract. The second prevents retaining old arguments while changing only the version string. Both are needed to demonstrate agreement between version binding and the actual input contract.</p>
+<p>Bad outputs and remote exceptions must retain the executor entry flag. Reclassifying them as pre-dispatch rejections would create a misleading claim of universal early blocking. Gateway checks have limits, and inputs cannot establish post-execution effects. Real writes require additional state evidence for recovery after output failure. The mock merely makes the control-flow distinction reproducible.</p>
+<h3 id="1157-designing-the-next-experiment-from-these-results">11.5.7 Designing the Next Experiment from These Results</h3>
+<p>The clearest improvement concerns incorrect substitution for a disabled capability. Define permitted substitutions and require equivalent task conditions. Return a migration requirement when no mapping exists. Retain the legacy task to test whether the rule converts incorrect execution into explicit abstention and whether it wrongly blocks valid searches. Report additional abstentions alongside reductions in wrong selections, even when overall accuracy changes little.</p>
+<p>A second improvement concerns independence between candidates and tasks. First label available capabilities and unsatisfiable tasks by business need, then retrieve candidates independently of the target. This permits measuring retrieval misses separately from selection failures. Abstention should be correct for truly unsatisfiable tasks, instead of retaining a disabled identifier as the only target. Version the new data separately from the demonstration fixtures. Changed labels preclude direct percentage comparisons with earlier results.</p>
+<p>A third improvement concerns argument generation. Hold tasks and target tools fixed, have a real model generate arguments, and check them through independent structural and business validation. Keeping routing fixed reduces confounding. Record model version, prompt, sampling, and budget. Aggregate repeated generations by task or state their dependence explicitly. Stochastic success rates and deterministic gate coverage represent different evidence and should not be combined into one score.</p>
+<p>An end-to-end extension with policy materials and a ticket sandbox should first define completion, status queries, and independent acceptance. Then measure total cost, duplicate writes, and evidence traceability within the boundaries of Chapters 9–13.</p>
+<p>Both groups in Table 11.3 scored 11 hits with 12 candidates. In Eq. (11.1), the distinction between reading a quote and writing an order concerns permitted effects. Substituting for a disabled service also raises a question about guarantees. A read-only rule excludes the former error directly. Even when the substitute passes the gateway, its evidence must still meet the original requirement. Neither catalog hits nor gateway admissions alone measure substitution quality.</p>
+<h2 id="116-summary-and-registration-guidelines">11.6 Summary and Registration Guidelines</h2>
+<p>A call gateway needs three kinds of evidence. Discovery must preserve catalog provenance, version, and status. Selection must match candidates to task capabilities and permit abstention. At call time, a trusted boundary checks arguments and authorization, recording both rejections and outputs. Model explanations cannot replace evidence, and successful communication cannot replace business acceptance.</p>
+<p>To register a tool, specify capabilities, inputs and outputs, mode, resource scope, permissions, side effects, and budget before binding an explicit handler. At minimum, test valid requests, missing arguments, incorrect types, extra fields, each missing privilege, ambiguous names, disabled tools, old versions, exceptions, and malformed output. Remote tools also need actual protocol and service identity tests. Align proposed fields with Chapter 9, Chapter 12, Chapter 13, and the shared runtime. Avoid separate chapter copies of shared schemas.</p>
+<p>For prerequisites see <a href="../../part1/ch03_agent_architecture/">Chapter 3</a>, <a href="../../part2/ch06_context_structured_outputs/">Chapter 6</a>, and <a href="../../part2/ch07_model_routing_contracts/">Chapter 7</a>. See <a href="../ch12_action_execution/">Chapter 12</a> for idempotency, side effects, and retries, <a href="../ch13_action_traces_recovery/">Chapter 13</a> for business evidence and recovery, and <a href="../../part7/ch29_security_safety_alignment/">Chapter 29</a> for the full threat model.</p>
+<h3 id="1161-key-terms">11.6.1 Key Terms</h3>
+<p>Table 11.4 summarizes the key terms and conceptual boundaries across capability discovery, authorization, and business acceptance.</p>
+<p><a id="tab-11-4"></a></p>
+<p><strong>Table 11.4</strong> Tool interface terminology</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition and common distinctions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tool schema</td>
+<td>Structural input/output constraints that cannot alone guarantee business correctness</td>
+</tr>
+<tr>
+<td>Tool catalog</td>
+<td>Versioned capability index. Visibility grants no privileges</td>
+</tr>
+<tr>
+<td>Capability discovery</td>
+<td>Identifying candidate capabilities and their status before invocation</td>
+</tr>
+<tr>
+<td>Routing</td>
+<td>Proposing a call or abstaining, subject to all gates</td>
+</tr>
+<tr>
+<td>Tool admission</td>
+<td>Checking tool identity, arguments, schema version, and trusted authorization before execution; distinct from candidate relevance</td>
+</tr>
+<tr>
+<td>Authorization context</td>
+<td>Host-verified principal and policy, independent of model rationale</td>
+</tr>
+<tr>
+<td>Capability negotiation</td>
+<td>Agreement on protocol features, separate from user authorization</td>
+</tr>
+<tr>
+<td>Stale schema</td>
+<td>Request versions differ from gateway bindings. Refresh and issue a new request</td>
+</tr>
+<tr>
+<td>Business acceptance</td>
+<td>Independent evidence satisfies task conditions. HTTP or mock success alone is insufficient</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1162-limitations-and-further-validation">11.6.2 Limitations and Further Validation</h3>
+<p>The implementation uses a serial, single-process snapshot, a limited validator, and host-fixture scopes. It excludes concurrent hot updates, real OAuth/ACL enforcement, secret management, signed catalogs, remote retries and compensation, comprehensive prompt injection defenses, and tenant isolation. The in-memory MCP subset does not demonstrate full interoperability. With no real model, neural retrieval, production load, or independent business system, conclusions apply only to the probes listed.</p>
+<p>Suppose a catalog revision changes the monetary unit from yuan to fen. The old integer 250 still passes an integer check but now denotes a hundredth of the intended amount. On version mismatch the executor needs to regenerate arguments from the business intent and verify that approval still covers the converted amount. Discovery establishes available capabilities. Chapter 12 examines which request a write must bind to.</p>
+<h2 id="references">References</h2>
+<p>Online documentation was accessed on 2 November 2026. Section and page numbers refer to the cited editions.</p>
+<p><a id="ref-11-1"></a></p>
+<p>[1] Schick, T., Dwivedi-Yu, J., Dessì, R., et al. (2023) Toolformer: Language models can teach themselves to use tools. arXiv:2302.04761v1. <a href="https://doi.org/10.48550/arXiv.2302.04761">https://doi.org/10.48550/arXiv.2302.04761</a></p>
+<p><a id="ref-11-2"></a></p>
+<p>[2] Yao, S., Zhao, J., Yu, D., et al. (2023) ReAct: Synergizing reasoning and acting in language models. In: <em>International Conference on Learning Representations (ICLR 2023)</em> (camera-ready; arXiv:2210.03629v3, first draft 2022). <a href="https://doi.org/10.48550/arXiv.2210.03629">https://doi.org/10.48550/arXiv.2210.03629</a></p>
+<p><a id="ref-11-3"></a></p>
+<p>[3] Qin, Y., Liang, S., Ye, Y., et al. (2023) ToolLLM: Facilitating large language models to master 16000+ real-world APIs. arXiv:2307.16789v2. <a href="https://doi.org/10.48550/arXiv.2307.16789">https://doi.org/10.48550/arXiv.2307.16789</a></p>
+<p><a id="ref-11-4"></a></p>
+<p>[4] Model Context Protocol contributors (2025) <em>Tools</em>, specification 2025-06-18. <a href="https://modelcontextprotocol.io/specification/2025-06-18/server/tools">https://modelcontextprotocol.io/specification/2025-06-18/server/tools</a> (accessed 2 November 2026)</p>
+<p><a id="ref-11-5"></a></p>
+<p>[5] Model Context Protocol contributors (2025) <em>Lifecycle</em>, specification 2025-06-18. <a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle">https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle</a> (accessed 2 November 2026)</p>
+<p><a id="ref-11-6"></a></p>
+<p>[6] Model Context Protocol contributors (2025) <em>Authorization</em>, specification 2025-06-18. <a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization">https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization</a> (accessed 2 November 2026)</p>
+<p><a id="ref-11-7"></a></p>
+<p>[7] Microsoft (n.d.) <em>Structured outputs</em>. Azure OpenAI documentation, JSON Schema support and limitations. <a href="https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/structured-outputs">https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/structured-outputs</a> (accessed 2 November 2026)</p>
+<p><a id="ref-11-8"></a></p>
+<p>[8] Wright, A., Andrews, H., Hutton, B. (2022) <em>JSON Schema Validation: A Vocabulary for Structural Validation of JSON</em>. draft-bhutton-json-schema-validation-01, 16 June 2022 (draft in the 2020-12 family). <a href="https://json-schema.org/draft/2020-12/json-schema-validation">https://json-schema.org/draft/2020-12/json-schema-validation</a> (accessed 2 November 2026)</p>
+<p><a id="ref-11-9"></a></p>
+<p>[9] Lodderstedt, T., Bradley, J., Labunets, A., Fett, D. (2025) <em>Best Current Practice for OAuth 2.0 Security</em>, RFC 9700 / BCP 240. <a href="https://doi.org/10.17487/RFC9700">https://doi.org/10.17487/RFC9700</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch10_iterative_reasoning_revision/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 10: Iterative Reasoning and Plan Revision">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 10: Iterative Reasoning and Plan Revision
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch12_action_execution/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 12: Action Execution and External Operations">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 12: Action Execution and External Operations
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

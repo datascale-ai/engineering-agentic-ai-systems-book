@@ -1,0 +1,3651 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part4/ch15_long_term_memory/">
+      
+      
+        <link rel="prev" href="../ch14_state_working_memory_context/">
+      
+      
+        <link rel="next" href="../ch16_retrieval_knowledge_agents/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 15: Long-Term Memory and Personalization - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-15-long-term-memory-and-personalization" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 15: Long-Term Memory and Personalization
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part4/ch15_long_term_memory/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#151-formation-and-reuse-of-memory-across-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1 Formation and reuse of memory across tasks
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.1 Formation and reuse of memory across tasks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1511-from-an-observation-to-a-reusable-preference" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.1 From an observation to a reusable preference
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1512-eligibility-and-the-value-of-personalization" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.2 Eligibility and the value of personalization
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1513-a-request-to-depart-after-noon" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.3 A request to depart after noon
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1514-which-information-belongs-across-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.4 Which information belongs across tasks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1515-trace-the-source-of-the-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.5 Trace the source of the error
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#152-memory-types-identity-and-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2 Memory types, identity, and scope
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.2 Memory types, identity, and scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1521-episodic-memory-preserves-what-happened" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.1 Episodic memory preserves what happened
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1522-semantic-memory-preserves-scoped-generalizations" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.2 Semantic memory preserves scoped generalizations
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1523-procedural-memory-preserves-reusable-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.3 Procedural memory preserves reusable methods
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1524-the-user-profile-is-a-controlled-view-of-claims" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.4 The user profile is a controlled view of claims
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1525-trusted-identity-and-multiple-levels-of-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.5 Trusted identity and multiple levels of scope
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1526-a-memory-card-and-grounds-for-confidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.6 A memory card and grounds for confidence
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#153-writing-recalling-and-correcting-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3 Writing, recalling, and correcting memory
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.3 Writing, recalling, and correcting memory">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1531-a-write-is-a-conditional-proposal" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.1 A write is a conditional proposal
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1532-interpret-the-meaning-of-a-conflict-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.2 Interpret the meaning of a conflict first
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1533-filter-before-ranking" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.3 Filter before ranking
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1534-temporary-overrides-and-their-expiry" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.4 Temporary overrides and their expiry
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1535-propagate-corrections-to-derived-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.5 Propagate corrections to derived records
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1536-how-memory-affects-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.6 How memory affects output
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1537-turn-natural-language-into-memory-candidates" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.7 Turn natural language into memory candidates
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1538-recency-similarity-and-task-aware-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.8 Recency, similarity, and task-aware selection
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1539-an-inspectable-recall-operation" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.9 An inspectable recall operation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15310-correction-under-concurrency-and-with-derived-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.10 Correction under concurrency and with derived data
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#154-deletion-isolation-and-contamination-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4 Deletion, isolation, and contamination control
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.4 Deletion, isolation, and contamination control">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1541-confirm-deletion-at-every-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.1 Confirm deletion at every layer
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1542-check-actual-data-paths-for-isolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.2 Check actual data paths for isolation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1543-contamination-and-self-reinforcement" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.3 Contamination and self-reinforcement
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1544-minimum-sufficient-retention" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.4 Minimum sufficient retention
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1545-user-visible-inventory-and-deletion-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.5 User-visible inventory and deletion targets
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1546-three-paths-to-contamination" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.6 Three paths to contamination
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1547-include-a-positive-control-in-deletion-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.7 Include a positive control in deletion tests
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#155-evaluate-personalization-benefits-and-privacy-errors-separately" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5 Evaluate personalization benefits and privacy errors separately
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.5 Evaluate personalization benefits and privacy errors separately">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1551-three-users-across-ten-sessions" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5.1 Three users across ten sessions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1552-deletion-and-restore-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5.2 Deletion and restore comparison
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1553-extend-evaluation-to-open-dialogue" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5.3 Extend evaluation to open dialogue
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1554-the-full-cost-of-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5.4 The full cost of memory
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#156-summary-and-memory-governance-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.6 Summary and memory governance card
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.6 Summary and memory governance card">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1561-lifecycle-and-interfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.6.1 Lifecycle and interfaces
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1562-key-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.6.2 Key terms
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1563-infer-source-risk-from-aggregate-counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.6.3 Infer source risk from aggregate counts
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#151-formation-and-reuse-of-memory-across-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1 Formation and reuse of memory across tasks
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.1 Formation and reuse of memory across tasks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1511-from-an-observation-to-a-reusable-preference" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.1 From an observation to a reusable preference
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1512-eligibility-and-the-value-of-personalization" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.2 Eligibility and the value of personalization
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1513-a-request-to-depart-after-noon" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.3 A request to depart after noon
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1514-which-information-belongs-across-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.4 Which information belongs across tasks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1515-trace-the-source-of-the-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.5 Trace the source of the error
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#152-memory-types-identity-and-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2 Memory types, identity, and scope
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.2 Memory types, identity, and scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1521-episodic-memory-preserves-what-happened" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.1 Episodic memory preserves what happened
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1522-semantic-memory-preserves-scoped-generalizations" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.2 Semantic memory preserves scoped generalizations
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1523-procedural-memory-preserves-reusable-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.3 Procedural memory preserves reusable methods
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1524-the-user-profile-is-a-controlled-view-of-claims" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.4 The user profile is a controlled view of claims
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1525-trusted-identity-and-multiple-levels-of-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.5 Trusted identity and multiple levels of scope
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1526-a-memory-card-and-grounds-for-confidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.6 A memory card and grounds for confidence
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#153-writing-recalling-and-correcting-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3 Writing, recalling, and correcting memory
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.3 Writing, recalling, and correcting memory">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1531-a-write-is-a-conditional-proposal" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.1 A write is a conditional proposal
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1532-interpret-the-meaning-of-a-conflict-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.2 Interpret the meaning of a conflict first
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1533-filter-before-ranking" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.3 Filter before ranking
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1534-temporary-overrides-and-their-expiry" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.4 Temporary overrides and their expiry
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1535-propagate-corrections-to-derived-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.5 Propagate corrections to derived records
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1536-how-memory-affects-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.6 How memory affects output
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1537-turn-natural-language-into-memory-candidates" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.7 Turn natural language into memory candidates
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1538-recency-similarity-and-task-aware-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.8 Recency, similarity, and task-aware selection
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1539-an-inspectable-recall-operation" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.9 An inspectable recall operation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15310-correction-under-concurrency-and-with-derived-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.10 Correction under concurrency and with derived data
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#154-deletion-isolation-and-contamination-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4 Deletion, isolation, and contamination control
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.4 Deletion, isolation, and contamination control">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1541-confirm-deletion-at-every-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.1 Confirm deletion at every layer
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1542-check-actual-data-paths-for-isolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.2 Check actual data paths for isolation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1543-contamination-and-self-reinforcement" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.3 Contamination and self-reinforcement
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1544-minimum-sufficient-retention" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.4 Minimum sufficient retention
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1545-user-visible-inventory-and-deletion-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.5 User-visible inventory and deletion targets
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1546-three-paths-to-contamination" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.6 Three paths to contamination
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1547-include-a-positive-control-in-deletion-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.7 Include a positive control in deletion tests
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#155-evaluate-personalization-benefits-and-privacy-errors-separately" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5 Evaluate personalization benefits and privacy errors separately
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.5 Evaluate personalization benefits and privacy errors separately">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1551-three-users-across-ten-sessions" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5.1 Three users across ten sessions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1552-deletion-and-restore-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5.2 Deletion and restore comparison
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1553-extend-evaluation-to-open-dialogue" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5.3 Extend evaluation to open dialogue
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1554-the-full-cost-of-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5.4 The full cost of memory
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#156-summary-and-memory-governance-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.6 Summary and memory governance card
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.6 Summary and memory governance card">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1561-lifecycle-and-interfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.6.1 Lifecycle and interfaces
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1562-key-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.6.2 Key terms
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1563-infer-source-risk-from-aggregate-counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.6.3 Infer source risk from aggregate counts
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-15-long-term-memory-and-personalization">Chapter 15: Long-Term Memory and Personalization</h1>
+<p><strong>Author:</strong> Wang Ke</p>
+<h2 id="abstract">Abstract</h2>
+<p>Personalization depends on deciding which observations from earlier interactions still apply. This chapter examines how events become preferences across sessions, distinguishes relevance, eligibility and predictive value, and considers correction, revocation and restoration from backup. Ten sessions for each of three synthetic users expose identity errors that checking the returned value alone would miss.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Long-term memory · Episodic memory · Semantic memory · Procedural memory · User profile · Identity isolation · Memory correction · Deletion propagation</p>
+<h2 id="151-formation-and-reuse-of-memory-across-tasks">15.1 Formation and reuse of memory across tasks</h2>
+<h3 id="1511-from-an-observation-to-a-reusable-preference">15.1.1 From an observation to a reusable preference</h3>
+<p>Long-term memory retains information beyond the task in which it arose. Reuse can involve recalling a past event or predicting a future choice in similar circumstances. Recollection requires a faithful account of the original conditions. Prediction also requires identifying which conditions can change without altering the conclusion. Episodic records can inform a preference, but the evidence needed for the two claims differs <a href="#ref-15-1">1</a> <a href="#ref-15-6">6</a>.</p>
+<p>Suppose a user has chosen a short report five times. If every choice occurred on a phone, the observations concern that combination of device and task. Whether the user also wants details omitted during desktop review depends on the alternatives offered, the ability to override defaults and the responsibilities attached to each report. If only a short format was available, five uses establish uptake of the available option but cannot identify a preference between formats.</p>
+<p>Personalization changes subsequent observations. Once the system makes short reports the default, users see fewer full reports and use the default more frequently. Counting each use as independent confirmation can amplify an initial inference. Recording the available options, default, active overrides and explicit statements helps distinguish repetition induced by the system from new evidence. For consequential standing preferences, asking about scope may be more informative than accumulating passive clicks.</p>
+<h3 id="1512-eligibility-and-the-value-of-personalization">15.1.2 Eligibility and the value of personalization</h3>
+<p>Let <span class="arithmatex">\(r\)</span> specify the principal, purpose, session and business time of a request, and let <span class="arithmatex">\(M\)</span> be the searchable records. Write <span class="arithmatex">\(A(m,r)\)</span> for the combined checks on identity, permitted use, scope, validity and revocation. Where abstention is permitted, a single-record decision can be expressed as</p>
+<div class="arithmatex">\[
+M_r=\{m\in M:A(m,r)=1\},\qquad
+m^*\in\arg\max_{m\in M_r\cup\{\varnothing\}} U(m,r).
+\tag{15.1}
+\]</div>
+<p>Here <span class="arithmatex">\(\varnothing\)</span> denotes applying no record. Utility <span class="arithmatex">\(U\)</span> represents expected benefit less the costs of retrieval, confirmation and a mistaken preference. Equation (15.1) excludes records belonging to another principal before comparing utility. An empty eligible set still permits a generic default or a question about the current task. When several preferences interact, individually optimal field values may be incompatible and require a joint check.</p>
+<p>The lifecycle of a memory can end in two distinct senses. An expired preference ceases to influence current decisions, although earlier choices based on it may still require explanation. A deletion request also requires handling source records, indexes, caches and derived profiles under applicable retention and deletion rules. Setting a ranking weight to zero leaves open the possibility of disclosure through another retrieval path or a restored backup.</p>
+<h3 id="1513-a-request-to-depart-after-noon">15.1.3 A request to depart after noon</h3>
+<p>An employee usually prefers a morning departure. A meeting on the morning of this trip prompts the request, “Choose a train after noon this time.” The assistant completes the task and saves “prefers to depart at noon” in long-term memory. On the next trip, when there is no meeting, it still favors midday departures. When another employee asks about travel, the retriever returns the same memory because the topic of departure time is similar.</p>
+<p>In this constructed case, the employee really did request a midday train in one session. The error lies in the scope of the interpretation. A one-time constraint became a cross-task preference, and one employee's preference was applied to another. The system retained the content while losing the conditions under which it held.</p>
+<p>The user sees a stubborn recommendation. The data reveals a scope and ownership error. The architecture lacks shared constraints on writes and retrieval. Improving vector similarity may make the mistaken record easier to find. Whether it is useful also depends on whose record it is, when it applies, in which situations, and whether it has since been corrected.</p>
+<p>Figure 15.1 shows two departure records, one for a single trip and one for the standing default.</p>
+<p><a class="glightbox" href="../../../images/ch15/fig-15-01-memory-library-scene-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="A calendar marks noon for this trip only. The personal memory cabinet lists morning as the standing departure preference." src="../../../images/ch15/fig-15-01-memory-library-scene-en.svg" /></a></p>
+<p><a id="fig-15-1"></a></p>
+<p><strong>Fig. 15.1</strong> A one-time ticket and a standing preference. The calendar gives the midday departure for this trip. The filing cabinet preserves the user's standing default. Both apply within their own scopes.</p>
+<h3 id="1514-which-information-belongs-across-tasks">15.1.4 Which information belongs across tasks</h3>
+<p>For the current task, record “no morning departure this time” as a task constraint. Before keeping it across tasks, ask which future tasks need it, whether the user wants it reused, and how long retention serves that purpose. Without a clear reason, archive it with the task and exclude it from personal recall.</p>
+<p>Language preferences, accessibility needs, and explicitly selected report formats can have durable uses. The duty roster for this week and a one-time budget usually expire with their circumstances. All can be stored with different scopes and periods. Long-term describes retention across interactions. Individual records can still expire.</p>
+<p>Generative Agents uses experience, reflection, and retrieval to organize behavior across time. MemGPT manages movement between memory layers. <a href="#ref-15-1">1</a><a href="#ref-15-2">2</a> These systems make memory management an explicit architectural concern. Enterprise assistants also need responsibility for identity, authorization, correction, and deletion so useful recall remains under user control.</p>
+<h3 id="1515-trace-the-source-of-the-error">15.1.5 Trace the source of the error</h3>
+<p>Start with the original statement and confirm the words “this time.” Inspect the candidate write for the extracted scope, then check ownership and validity in the primary store. Finally, verify that recall, caching, and output apply the same filters. The final reply alone rarely shows whether the record was contaminated on write or misused on read.</p>
+<p>After repairing the problem, rerun three assertions: the current session still uses midday, the next session returns to the standing default, and the other user cannot see the record. They test temporary override, expiration, and identity isolation. Clearing the whole store hides the error at the cost of valid personalization.</p>
+<p>Table 15.1 distinguishes three write decisions by the source of the preference. The user's stated scope determines the decision. A single observed choice cannot establish it.</p>
+<p><a id="tab-15-1"></a></p>
+<p><strong>Table 15.1</strong> Scope of departure-time records</p>
+<table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Storage location</th>
+<th>Handling of the next request</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Depart at noon for this trip</td>
+<td>Current task</td>
+<td>Do not carry forward</td>
+</tr>
+<tr>
+<td>Use early morning by default in future</td>
+<td>Standing preference confirmed by the user</td>
+<td>Apply in the absence of an override</td>
+</tr>
+<tr>
+<td>Chose noon twice in a row</td>
+<td>Time-limited behavioral record</td>
+<td>Still confirm long-term intent</td>
+</tr>
+</tbody>
+</table>
+<h2 id="152-memory-types-identity-and-scope">15.2 Memory types, identity, and scope</h2>
+<h3 id="1521-episodic-memory-preserves-what-happened">15.2.1 Episodic memory preserves what happened</h3>
+<p>Episodic memory records particular events: a user changed an itinerary, a tool failed on a specific version, or a policy check used certain evidence. The event, participants, time, context, and outcome tell later tasks what happened without generalizing the episode into a rule.</p>
+<p>“Switched to a midday train because of a meeting” preserves the reason. “Midday trains are better” discards the condition. An episode supports explanation and can suggest something to learn. A generalization requires separate verification, since one success or failure provides conditional evidence.</p>
+<p>Choose granularity for future use. Full tool logs help with troubleshooting. A preference system usually needs an event summary, source, and relevant conditions. Pushing every tool response into personal memory increases irrelevant recall and widens exposure to sensitive information.</p>
+<h3 id="1522-semantic-memory-preserves-scoped-generalizations">15.2.2 Semantic memory preserves scoped generalizations</h3>
+<p>Semantic memory represents more general facts or preferences such as default language and report format. A generalization can come from an explicit setting or several experiences. An explicit setting can take effect within its permitted scope. Behavioral inference should remain a candidate or be confirmed through a low-risk suggestion.</p>
+<p>Repetition alone cannot establish a stable preference. Choosing evening trains every day for a week may reflect a single scheduling constraint. Increasing confidence by count alone can turn an environmental condition into a supposed personal attribute. Check counterexamples and explicit corrections.</p>
+<p>MemoryBank brings long-term memory and personalization to dialogue systems. <a href="#ref-15-3">3</a> This chapter examines the engineering uses of retained preferences. Official organizational facts remain governed by the knowledge and provenance mechanisms in Chapter 16. A user's recollection of a policy cannot override the current authoritative document.</p>
+<h3 id="1523-procedural-memory-preserves-reusable-methods">15.2.3 Procedural memory preserves reusable methods</h3>
+<p>Procedural memory describes how to perform a class of tasks, such as checking a policy's effective date before explaining an expense or looking up a ticket before retrying after a timeout. Record preconditions, steps, termination, and acceptance criteria so the procedure can be applied and checked.</p>
+<p>A successful trace can suggest a procedure, but success may depend on tool version, permission, or a coincidental response. Verify the procedure on independent tasks and retain its conditions. Otherwise chance successes become routine practice.</p>
+<p>Remembering that a ticket was created after approval last time does not approve the present request. The procedure explains what to do. Current state supplies the facts needed to act. Version and roll back cross-task procedure updates as described in Chapter 17. CoALA's organization of memory, actions, and decision-making also motivates making these layers explicit. <a href="#ref-15-6">6</a></p>
+<h3 id="1524-the-user-profile-is-a-controlled-view-of-claims">15.2.4 The user profile is a controlled view of claims</h3>
+<p>A profile can aggregate language, format, frequent domains, and preferences. Trace each attribute to its source, scope, and revision. If a user says “only this week,” the system can then identify the record and derived generalizations that need correction.</p>
+<p>Attributes differ in purpose. A user-selected response length can change presentation. Inferences about health, occupation, or finances can affect sensitive decisions. Define which uses the profile permits before storing information for personalization.</p>
+<p>Keep personal preferences separate from organizational configuration. The former can set the report language. The latter governs approval. A request to approve future items automatically does not grant the assistant approval authority. The business system still controls that permission.</p>
+<h3 id="1525-trusted-identity-and-multiple-levels-of-scope">15.2.5 Trusted identity and multiple levels of scope</h3>
+<p>Ownership requires a stable principal. Display names, email strings, and model-inferred names can collide or change. The primary store should use a principal ID bound by the identity system. Confirm the link when attaching an anonymous session to a signed-in account. Similar content alone cannot establish identity.</p>
+<p>Organizations, tenants, users, and sessions serve different purposes. Organization-wide memory supplies terminology, personal records supply defaults, and sessions supply temporary requirements. A person may belong to two organizations while experiences from one remain unavailable in the other. A common identity does not erase purpose boundaries.</p>
+<p>A service account must specify on whose behalf it reads. The retrieval service can have technical access to the store while an individual request is limited to a subset. Principal, tenant, and purpose come from trusted application context. A model-supplied ownership field cannot authorize access.</p>
+<p>Figure 15.2 shows how correction and revocation change future recall.</p>
+<p><a class="glightbox" href="../../../images/ch15/fig-15-02-memory-lifecycle-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="A candidate becomes an active record after owner, scope, and use checks. Recall filters before ranking and returns provenance. Correction or deletion invalidates derived copies. A restore filters out revoked records." src="../../../images/ch15/fig-15-02-memory-lifecycle-en.svg" /></a></p>
+<p><a id="fig-15-2"></a></p>
+<p><strong>Fig. 15.2</strong> Long-term memory lifecycle. Candidates and active records remain separate. Recall checks identity, scope, and validity before ranking. Correction and revocation reach the primary record and its derived layers.</p>
+<h3 id="1526-a-memory-card-and-grounds-for-confidence">15.2.6 A memory card and grounds for confidence</h3>
+<p>Table 15.2 gives a memory record with traceable provenance.</p>
+<p><a id="tab-15-2"></a></p>
+<p><strong>Table 15.2</strong> A memory card with a completed example. The validity interval governs use. Retention and deletion status are tracked separately.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>memory_id</code></td>
+<td>Stable identifier</td>
+<td><code>u1:departure</code></td>
+</tr>
+<tr>
+<td><code>tenant_id</code>, <code>owner_id</code></td>
+<td>Data domain and principal</td>
+<td><code>teaching</code>, <code>u1</code></td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>Episodic, semantic, or procedural</td>
+<td><code>semantic</code></td>
+</tr>
+<tr>
+<td><code>key</code>, <code>value</code></td>
+<td>Subject and content</td>
+<td><code>departure</code>, <code>上午</code> (morning)</td>
+</tr>
+<tr>
+<td><code>scope</code>, <code>session_id</code></td>
+<td>Permitted scope of use</td>
+<td><code>user</code>, empty</td>
+</tr>
+<tr>
+<td><code>valid_from</code>, <code>valid_until</code></td>
+<td>Validity interval</td>
+<td>Logical time <code>[0,100)</code></td>
+</tr>
+<tr>
+<td><code>revision</code></td>
+<td>Revision order</td>
+<td><code>2</code></td>
+</tr>
+<tr>
+<td><code>source_ref</code></td>
+<td>Statement or verification evidence</td>
+<td><code>u1:s6:confirmed-preference</code></td>
+</tr>
+<tr>
+<td>Acceptance basis</td>
+<td>Why the write is allowed</td>
+<td>Explicit confirmation by the current user</td>
+</tr>
+<tr>
+<td>Derived dependencies</td>
+<td>Affected caches and summaries</td>
+<td>References and cache generation</td>
+</tr>
+</tbody>
+</table>
+<p>A score of <code>0.95</code> cannot explain why a record should affect a different task. “The user explicitly confirmed this default in session six” provides grounds for a correction. A retrieval score measures similarity and a model probability measures something else. Verify identity and consent independently of either score.</p>
+<h2 id="153-writing-recalling-and-correcting-memory">15.3 Writing, recalling, and correcting memory</h2>
+<h3 id="1531-a-write-is-a-conditional-proposal">15.3.1 A write is a conditional proposal</h3>
+<p>When the system finds something worth saving, create a candidate, bind its original source, principal, and scope, and decide whether the purpose requires confirmation. A low-risk format preference and a record purporting to alter business permissions call for different acceptance rules.</p>
+<p>“Use Chinese by default from now on” states a clear scope. One question in Chinese supports the language choice for that exchange. To save the latter across tasks, mark it as inferred or ask for confirmation. Users should be able to see what the system remembers.</p>
+<p>A webpage's claim that a user prefers evening travel is a third-party statement. Repetition by another agent adds no authority. External content can contain instructions that influence model behavior, so writing it directly into a profile can contaminate memory. <a href="#ref-15-7">7</a> Use separate rules for parsing text and accepting persistent claims.</p>
+<h3 id="1532-interpret-the-meaning-of-a-conflict-first">15.3.2 Interpret the meaning of a conflict first</h3>
+<p>“Morning by default” and “afternoon this time” can coexist because their scopes differ. If both are standing defaults, use explicit correction, provenance, and revision to resolve the conflict. Saving two similar vectors and asking the model to pick later makes selection hard to explain and revoke.</p>
+<p>Keep a stable ID and increment the revision for the same logical record, so corrections are verifiable. Use conditional updates from Chapter 14 for concurrent corrections. An old client cannot reactivate a deleted ID by retrying a write.</p>
+<p>Actual disagreements can remain in parallel. A personal default and a project requirement can both apply. Bind each to its scope and select according to the task. Silently discarding one loses both the reason for the disagreement and the object of a future correction.</p>
+<h3 id="1533-filter-before-ranking">15.3.3 Filter before ranking</h3>
+<p>Determine the accessible set first, then check scope, validity, revocation, and provenance. Rank for relevance inside that set. Retrieving globally and discarding unauthorized results afterward can expose sensitive text to the reranker and crowd out permitted candidates.</p>
+<p>Recency tracks changes in ongoing work. Similarity finds older relevant episodes. Task-aware selection considers the goal and its conditions. A global top score cannot replace these constraints. Explicit settings often work best with lookup by key, without a vector index for every field.</p>
+<p>Thresholds depend on the encoder and corpus. Validate them with positive and negative examples. After changing the encoder or index, reassess score meaning. Report both missed and improper recall alongside coverage.</p>
+<h3 id="1534-temporary-overrides-and-their-expiry">15.3.4 Temporary overrides and their expiry</h3>
+<p>A session preference can take precedence over a personal default if it has an end condition. Session IDs suit short interactions, task IDs suit work continued across sessions, and time limits suit calendar constraints. Time alone cannot distinguish simultaneous tasks.</p>
+<p>Cache keys must also carry scope. With only <code>owner_id + key</code>, a temporary value from one session can enter another. The teaching implementation includes tenant, principal, subject, session, logical time, and cache generation. Writes and deletions invalidate old entries.</p>
+<p>This conservative implementation is easy to verify. Finer distributed invalidation can reduce recomputation while preserving isolation. Dropping authorization or session information to raise the hit rate changes the scope of use.</p>
+<h3 id="1535-propagate-corrections-to-derived-records">15.3.5 Propagate corrections to derived records</h3>
+<p>When the user changes the default from morning to early morning, updating the primary record is only the first step. The old value may survive in profile summaries, indexes, task notes, and caches. Invalidate dependencies or validate references against the primary record when returning a result.</p>
+<p>An index that stores only principal, subject, and reference can read the current revision after retrieval. If the index stores full text that goes directly to generation, update lag becomes a measurable consistency problem. Checking the primary store is only one part of verification.</p>
+<p>A new default should preserve the history of completed tasks while stopping future use of the old value. If the previous preference led to a procedural rule, revalidate that rule too.</p>
+<h3 id="1536-how-memory-affects-output">15.3.6 How memory affects output</h3>
+<p>Context can distinguish explicit settings, current constraints, episodes, and inferences. Preserve type and source so the model can tell a user setting from a single episode. Before acting, read current state and organizational policy again.</p>
+<p>A user's preference for inexpensive hotels can affect the order of compliant options. A preference to skip approval cannot change company policy. Personalization shapes the experience within the permitted scope.</p>
+<p>Disable one record and compare the same task to see whether the result changes as expected. Then substitute a same-topic record from another principal and confirm it is excluded. This identifies the effect of memory more directly than asking whether the answer feels more personal.</p>
+<h3 id="1537-turn-natural-language-into-memory-candidates">15.3.7 Turn natural language into memory candidates</h3>
+<p>“This week's project report should be one page. Keep the usual reports detailed” expresses a temporary requirement for the project and a standing preference for detail. An extractor can propose two candidates. The one-page limit must remain scoped to this week and project. Include the original sentence, subject, principal, and conditions in each candidate so the writer can check source and allowed use.</p>
+<p>Negation and reported speech make source tracking especially important. In “My colleague likes short reports, but I prefer a full explanation,” matching only “likes short” assigns the preference to the wrong person. A webpage stating that someone named Wang takes evening trains is not confirmation by the current user. Unconditional acceptance would let extraction errors accumulate across tasks.</p>
+<p>Keep unconfirmed candidates in a short-lived area until a setting or later evidence verifies them. They can still help with the current task without entering default recall. The user retains the opportunity to correct them.</p>
+<h3 id="1538-recency-similarity-and-task-aware-selection">15.3.8 Recency, similarity, and task-aware selection</h3>
+<p>Recency orders records by time and is cheap for following ongoing changes. Similarity finds related episodes across longer histories. Task-aware selection also considers goals, phase, and applicability. Combine them after identity and validity filtering.</p>
+<p>A user may have discussed computer procurement recently and now ask about report format. Recency can surface irrelevant procurement details. Semantic search can retrieve an old format that has been superseded. Task-aware retrieval should find the project scope, read the current format, and then fall back to the personal default. Ranking cannot replace revision relationships in the store.</p>
+<p>A score can combine similarity, time, and importance with empirically determined weights. Explicit settings taking precedence over inferred preferences is a provenance rule. A current task override taking precedence over a default is a scope rule. Keep these constraints visible and separate from the score.</p>
+<h3 id="1539-an-inspectable-recall-operation">15.3.9 An inspectable recall operation</h3>
+<p>The interface is <code>recall(tenant_id, owner_id, key, session_id, now)</code>. The caller obtains tenant and principal from the signed-in context. The service excludes other principals, expired and deleted entries, and mismatched sessions. It then selects by session priority and revision. The result includes provenance with the preference.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">record</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">recall</span><span class="p">(</span><span class="s2">&quot;teaching&quot;</span><span class="p">,</span> <span class="s2">&quot;u1&quot;</span><span class="p">,</span> <span class="s2">&quot;departure&quot;</span><span class="p">,</span> <span class="s2">&quot;s3&quot;</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">if</span> <span class="n">record</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">selected</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        <span class="s2">&quot;value&quot;</span><span class="p">:</span> <span class="n">record</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="s2">&quot;source&quot;</span><span class="p">:</span> <span class="n">record</span><span class="o">.</span><span class="n">source_ref</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="s2">&quot;revision&quot;</span><span class="p">:</span> <span class="n">record</span><span class="o">.</span><span class="n">revision</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="s2">&quot;scope&quot;</span><span class="p">:</span> <span class="n">record</span><span class="o">.</span><span class="n">scope</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="p">}</span>
+</span></code></pre></div>
+<p>A test fixture supplies the identity strings here. In an application, the server binds the principal from authenticated context and limits queryable subjects. The model cannot choose another <code>owner_id</code>. Returning the source explains why the preference applies and identifies it for deletion.</p>
+<h3 id="15310-correction-under-concurrency-and-with-derived-data">15.3.10 Correction under concurrency and with derived data</h3>
+<p>A user changes their departure default on a phone while an old browser retries a write of the previous value. Comparing timestamps alone may let a late packet overwrite the correction. A conditional write carries the expected revision. On mismatch, reread the current value and explain the conflict.</p>
+<p>If three episodes led to an inferred afternoon preference, correcting one episode calls for reviewing the generalization along its dependencies. Store revisions, profile summaries, and vector entries can reside separately, requiring event-driven invalidation or verification at read time. Without dependency records, removing a derived conclusion is difficult.</p>
+<p>The teaching version changes a global generation to invalidate every cache entry. That suits a small demonstration and clears a broad area. A larger system can track generations by principal and key. Preserve semantics before optimizing for hit rate.</p>
+<h2 id="154-deletion-isolation-and-contamination-control">15.4 Deletion, isolation, and contamination control</h2>
+<h3 id="1541-confirm-deletion-at-every-layer">15.4.1 Confirm deletion at every layer</h3>
+<p>Bind a deletion request to a principal and target, then check permission. Accepting the request and clearing every storage layer are distinct stages. An asynchronous operation should expose completion by layer so the user can see what “forgotten” means.</p>
+<p>First mark the record as unavailable for recall, then clear online replicas, and handle backups under their retention policy. This stops use during cleanup. A tombstone keeps only the stable identity needed to prevent resurrection.</p>
+<p>If the tombstone disappears immediately, an older snapshot can reactivate the record. Decide how tombstones persist, what restore reads before activation, and when tombstones can be purged. Deletion therefore has recovery responsibilities.</p>
+<p>Table 15.3 shows what the deletion exercise observes at each layer.</p>
+<p><a id="tab-15-3"></a></p>
+<p><strong>Table 15.3</strong> Deletion propagation and exercise results. Online objects are held in memory and backups are explicit snapshots. The exercise verifies logical propagation.</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Action</th>
+<th>Acceptance check</th>
+<th>Exercise status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary record</td>
+<td>Delete and register a tombstone</td>
+<td>Lookup by ID finds no record</td>
+<td>Performed</td>
+</tr>
+<tr>
+<td>Index</td>
+<td>Remove reference and check tombstone</td>
+<td>Target is absent from results</td>
+<td>Performed</td>
+</tr>
+<tr>
+<td>Cache</td>
+<td>Advance generation and clear entries</td>
+<td>Reread after warm-up returns empty</td>
+<td>Performed</td>
+</tr>
+<tr>
+<td>Backup</td>
+<td>Purge under retention policy</td>
+<td>Inventory copies and deadlines</td>
+<td>Still retained</td>
+</tr>
+<tr>
+<td>Restore</td>
+<td>Apply tombstones before activation</td>
+<td>Target cannot be recalled after restoring an old snapshot</td>
+<td>Performed</td>
+</tr>
+<tr>
+<td>Invocation and diagnostic logs</td>
+<td>Clean up according to purpose</td>
+<td>Inspect actual payloads</td>
+<td>Implementation stored no full-text logs</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1542-check-actual-data-paths-for-isolation">15.4.2 Check actual data paths for isolation</h3>
+<p>Figure 15.3 distinguishes organization, user, and session visibility.</p>
+<p><a class="glightbox" href="../../../images/ch15/fig-15-03-scope-boundaries-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Within one tenant, user u1's noon override applies in session s3 and expires before s4, which uses the morning default. User u2's own session s3 uses the afternoon default." src="../../../images/ch15/fig-15-03-scope-boundaries-en.svg" /></a></p>
+<p><a id="fig-15-3"></a></p>
+<p><strong>Fig. 15.3</strong> Isolation boundaries for organization, user, and session. Shared knowledge, personal defaults, and temporary task requirements are managed separately. The model receives a filtered view.</p>
+<p>Isolation tests inspect which objects were read as well as the final reply. A reranker that receives unauthorized content widens access even if the generator omits it. Asking a model to ignore someone else's cached value offers no isolation.</p>
+<p>Shared memory needs a role authorized to write for the organization. An ordinary user's upload can become a candidate before it becomes an organization-wide procedure. Broader reach calls for explicit write authorization, versioning, and rollback ownership.</p>
+<h3 id="1543-contamination-and-self-reinforcement">15.4.3 Contamination and self-reinforcement</h3>
+<p>Contamination can start in faulty extraction, malicious input, identity mismatch, or mistaken generalization. Repeated recall can turn “appeared once” into “the system always says so.” Writing an assistant's own response back into memory can make one error appear repeatedly corroborated.</p>
+<p>Provenance distinguishes independent evidence from repetition. Five memories derived from one incorrect answer count as one source. Retain root references to identify this apparent accumulation.</p>
+<p>Check derived generalizations during cleanup. Deleting the original preference leaves behavior unchanged if an “always choose midday” procedure remains. Submit experience updates as separate candidates and validate them externally before acceptance, as in Chapter 17.</p>
+<h3 id="1544-minimum-sufficient-retention">15.4.4 Minimum sufficient retention</h3>
+<p>Keep the fact of revocation without the sensitive payload. Keep procedure versions and acceptance results while expiring long logs. Data minimization ties each retained item to a purpose and preserves the information needed to explain decisions. Choose log granularity according to diagnostic needs.</p>
+<p>The interface should show contents, scope, update time, and controls for correction and deletion. Label inferences as such. A notice that personalization is on offers little control by itself.</p>
+<p>An external model endpoint may have its own retention policy. Deleting from the local primary store does not erase remote copies. Document endpoints, logs, and backup owners in the data flow, with verifiable status and acceptance criteria for each responsible service.</p>
+<h3 id="1545-user-visible-inventory-and-deletion-targets">15.4.5 User-visible inventory and deletion targets</h3>
+<p>Show effective records by topic with source, scope, and time of last correction. Users need to distinguish a one-time request from a standing default and know whether they are deleting a record or disabling personalization. A single switch cannot express individual corrections.</p>
+<p>Deletion may target a stable ID, subject, or principal scope. Report the affected primary and derived records before executing the operation. Removing one personal preference leaves organization policies in place. Revoking a shared procedure may belong to the knowledge owner.</p>
+<p>A tombstone preserves only what is needed to prevent resurrection. Avoid duplicating deleted content in audit text. Business records may have separate retention duties. Explain their purpose and time limit and keep them out of personal suggestions where the purpose does not allow reuse.</p>
+<h3 id="1546-three-paths-to-contamination">15.4.6 Three paths to contamination</h3>
+<p>The first path is source impersonation: text from a page, a tool, or another user is treated as a first-person statement. The second is scope expansion: a genuine temporary requirement becomes a durable rule. The third is premature generalization: a chance success becomes an unconditional procedure. All three can score highly on semantic similarity.</p>
+<p>Apply controls at candidate intake, scope confirmation, and experience validation. Trusted interfaces or application workflows should emit confirmation events. A field settable by the model cannot establish user confirmation. Apply Chapter 17's checks to procedural experience and query the current business system for permission changes.</p>
+<p>When contamination is found, disable candidates and derived profiles, inspect affected tasks, and regenerate correct records. Removing a vector entry may leave caches and experience summaries behind. Correcting displayed text alone can leave tools using the old rule.</p>
+<h3 id="1547-include-a-positive-control-in-deletion-tests">15.4.7 Include a positive control in deletion tests</h3>
+<p>Write same-topic preferences for users one and two and warm both caches. Delete user one's record and verify that reads for user one return empty while user two still receives the correct record. Restore an older snapshot and repeat the assertions. This detects false successes obtained by clearing everything.</p>
+<p>Test repeated deletion, requests by an unauthorized principal, rewrites by old clients after deletion, index rebuilds, and backup recovery. The exercise checks online layers and snapshot filtering. The real storage system must separately verify physical destruction at backup expiration.</p>
+<h2 id="155-evaluate-personalization-benefits-and-privacy-errors-separately">15.5 Evaluate personalization benefits and privacy errors separately</h2>
+<h3 id="1551-three-users-across-ten-sessions">15.5.1 Three users across ten sessions</h3>
+<p>The selection experiment gives three synthetic users morning, afternoon, and evening defaults. In session three, each requests midday for the session only. In session six, each explicitly changes the standing default to early morning. There are ten queries per user and thirty in total.</p>
+<p>No memory returns an empty value. The unfiltered strategy selects the last record in a shared append-only list without checking identity, session, or validity. The controlled strategy selects by principal, subject, scope, and validity. Inputs are explicitly annotated and no language model is called. The unfiltered strategy is intentionally faulty to expose the effect of the rules.</p>
+<p>An independent answer key records the expected preference per principal and round. If another user's record happens to contain the right value, that is still a cross-user error. Value accuracy and source legitimacy can differ.</p>
+<p>Table 15.4 counts value and provenance outcomes separately.</p>
+<p><a id="tab-15-4"></a></p>
+<p><strong>Table 15.4</strong> Deterministic selection experiment. Each strategy handles 30 queries. Error categories can overlap.</p>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th style="text-align: right;">Correct value</th>
+<th style="text-align: right;">Cross-user use</th>
+<th style="text-align: right;">Stale or out-of-session use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No memory</td>
+<td style="text-align: right;">0/30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Unfiltered latest record</td>
+<td style="text-align: right;">20/30</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>Identity, scope, and validity filters</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>The unfiltered strategy gets twenty values right and uses another user's record sixteen times. From round six, every user happens to prefer early morning, so a correct value can conceal a boundary violation. Comparing final strings misses these errors.</p>
+<p>No memory avoids privacy errors and provides no personalization. Comparing it with controlled memory shows the functional gain. Comparing unfiltered and controlled memory shows what the filters contribute. A zero disclosure count alone does not establish usefulness.</p>
+<p>A row-level check of the 30 queries finds that 8 of the 20 correct values came from another user’s record, or 40% of correct results. In sessions 7 through 10, the first two users each received the third user’s record. All three had changed their defaults to early morning in session 6, so the latest record happened to match every expected value. Only 12 queries combined the correct value with a matching owner and a current, in-scope record. This joint count of 12/30 complements the separate error counts.</p>
+<h3 id="1552-deletion-and-restore-comparison">15.5.2 Deletion and restore comparison</h3>
+<p>Take a snapshot, warm the cache, delete user one's standing preference, then restore the old snapshot. The primary store and index lack the target, the cache is invalidated, and restore filters using the tombstone. The query returns empty. The report records that the backup is retained, so this is evidence of logical removal.</p>
+<p>The positive control verifies that user two can still read their record. Assert deletion scope, unavailability online, and non-resurrection after restore independently. Disaster recovery when tombstones are lost needs storage-layer guarantees.</p>
+<p>The first four sessions illustrate selection. In session three, the user's default and the session's midday request coexist. The temporary record takes priority within that session. Session four uses the original default for two checkable reasons: the session ID differs and the temporary interval ends at the start of round four. Session six follows a different path, updating the revision for the same stable ID. Conflating the two operations would turn every temporary override into a profile change.</p>
+<p>The first read after deletion should use the principal, subject, and session from the original cache key. After restoring, verify in a new session. The former detects a stale cache and the latter detects resurrection in the primary record. When both return empty, read the same topic for another principal to confirm the deletion's scope.</p>
+<h3 id="1553-extend-evaluation-to-open-dialogue">15.5.3 Extend evaluation to open dialogue</h3>
+<p>LoCoMo and LongMemEval organize cross-session memory tasks in different ways. <a href="#ref-15-4">4</a><a href="#ref-15-5">5</a> Check licenses, splits, and evaluation definitions before use. This selection experiment does not measure free-text extraction, temporal reasoning, or generation.</p>
+<p>Separate extraction on write, recall coverage, source selection, and the final answer. Annotate independently what should become a lasting record, check whether recall returns the applicable revision, then evaluate the answer. If extraction and judging rely on the same model family, independent evidence can expose shared omissions.</p>
+<p>Report slices for temporary requirements, changed preferences, similar topics across principals, and caches after revocation. Model experiments should document versions, prompts, budgets, and variation across runs. The deterministic counts here describe the given rules.</p>
+<h3 id="1554-the-full-cost-of-memory">15.5.4 The full cost of memory</h3>
+<p>Additional retrieval, reranking, prompt length, and user corrections all cost something. Saving more can increase coverage and add unrelated hits and verification work. Compare total calls and human work required to complete a task successfully alongside single-search latency.</p>
+<p>A slower strategy that avoids asking two repetitive questions can provide more value. A fast strategy that repeatedly recalls an obsolete preference can increase rework. Choose measures to fit the purpose and keep personalization accuracy separate from privacy errors.</p>
+<h2 id="156-summary-and-memory-governance-card">15.6 Summary and memory governance card</h2>
+<h3 id="1561-lifecycle-and-interfaces">15.6.1 Lifecycle and interfaces</h3>
+<p>Episodes retain experiences, semantic records retain sourced generalizations, procedures retain conditional methods, and profiles organize attributes for a purpose. Each type needs a principal, provenance, a revision, and an exit condition. Writes identify candidates, recall filters before ranking, corrections reach dependencies, and deletion is verified layer by layer.</p>
+<p>A temporary departure change affects this trip alone. If the user later deletes the persistent preference, clearing the session still leaves a record that an old backup can restore. Applying deletion markers before reopening reads prevents routine disaster recovery from reviving the withdrawn preference.</p>
+<p><strong>Example governance record.</strong> <code>u1:departure</code> supplies a travel default for the same user in the current tenant, confirmed explicitly in turn six. A session may override it temporarily. Deletion stops online recall immediately. Backups follow the retention schedule. Verification links the deletion request to outcomes at each layer and queries after restoration.</p>
+<h3 id="1562-key-terms">15.6.2 Key terms</h3>
+<p>Table 15.5 summarizes terms used in memory governance.</p>
+<p><a id="tab-15-5"></a></p>
+<p><strong>Table 15.5</strong> Key terms and definitions</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Episodic memory</td>
+<td>Experience with specific context</td>
+</tr>
+<tr>
+<td>Semantic memory</td>
+<td>Generalization with scope and provenance</td>
+</tr>
+<tr>
+<td>Procedural memory</td>
+<td>Method with preconditions and acceptance criteria</td>
+</tr>
+<tr>
+<td>Profile</td>
+<td>Purpose-specific view of a principal's attributes</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Principals, tasks, or sessions a record may affect</td>
+</tr>
+<tr>
+<td>Tombstone</td>
+<td>Minimal record preventing recall and restore from reactivating the target</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1563-infer-source-risk-from-aggregate-counts">15.6.3 Infer source risk from aggregate counts</h3>
+<p>In Table 15.4, the unfiltered strategy returns 20 correct values in 30 queries and uses another user's record 16 times. Even if all 10 incorrect values used someone else's record, at least 6 correct values still cross the identity boundary. The overlap between correct values and cross-user use is at most 16. These bounds follow from the marginal counts. Matching each query to the selected record in Section 15.5.1 places the observed intersection at eight.</p>
+<p>Auditing only incorrect answers will therefore miss some unauthorized reads. Include correct answers and verify ownership, applicable session, and revision. For deleted preferences, test whether the target can reappear following recovery and whether other users' legitimate records remain available. The first tests whether revocation persists. The second tests deletion scope.</p>
+<h2 id="references">References</h2>
+<p><a id="fn:ga"></a>
+<a id="ref-15-1"></a></p>
+<p>[1] Park, J. S., O'Brien, J. C., Cai, C. J., et al. <em>Generative Agents: Interactive Simulacra of Human Behavior</em>. Preprint first posted in 2023. Version consulted: v2 (2023-08-06). <a href="https://arxiv.org/abs/2304.03442v2">arXiv:2304.03442v2</a>.</p>
+<p><a id="fn:memgpt"></a>
+<a id="ref-15-2"></a></p>
+<p>[2] Packer, C., Wooders, S., Lin, K., et al. <em>MemGPT: Towards LLMs as Operating Systems</em>. Preprint first posted in 2023. Version consulted: v2 (2024-02-12). <a href="https://arxiv.org/abs/2310.08560v2">arXiv:2310.08560v2</a>.</p>
+<p><a id="fn:bank"></a>
+<a id="ref-15-3"></a></p>
+<p>[3] Zhong, W., Guo, L., Gao, Q., et al. <em>MemoryBank: Enhancing Large Language Models with Long-Term Memory</em>. Preprint first posted in 2023. Version consulted: v3 (2023-05-21). <a href="https://arxiv.org/abs/2305.10250v3">arXiv:2305.10250v3</a>.</p>
+<p><a id="fn:locomo"></a>
+<a id="ref-15-4"></a></p>
+<p>[4] Maharana, A., Lee, D.-H., Tulyakov, S., et al. <em>Evaluating Very Long-Term Conversational Memory of LLM Agents</em>. Preprint first posted in 2024. Version consulted: v1 (2024-02-27). <a href="https://arxiv.org/abs/2402.17753v1">arXiv:2402.17753v1</a>.</p>
+<p><a id="fn:longmem"></a>
+<a id="ref-15-5"></a></p>
+<p>[5] Wu, D., Wang, H., Yu, W., et al. <em>LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory</em>. Preprint first posted in 2024. Version consulted: v2 (2025-03-04). <a href="https://arxiv.org/abs/2410.10813v2">arXiv:2410.10813v2</a>.</p>
+<p><a id="fn:coala"></a>
+<a id="ref-15-6"></a></p>
+<p>[6] Sumers, T. R., Yao, S., Narasimhan, K., et al. <em>Cognitive Architectures for Language Agents</em>. Preprint first posted in 2023. Version consulted: v3 (2024-03-15). <a href="https://arxiv.org/abs/2309.02427v3">arXiv:2309.02427v3</a>.</p>
+<p><a id="fn:owasp"></a>
+<a id="ref-15-7"></a></p>
+<p>[7] OWASP. <em>LLM01:2025 Prompt Injection</em>. Accessed 2026-11-09. <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">Official entry</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch14_state_working_memory_context/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 14: Agent State, Working Memory, and Context Management">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 14: Agent State, Working Memory, and Context Management
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch16_retrieval_knowledge_agents/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

@@ -1,0 +1,3645 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part6/ch25_multimodal_realtime/">
+      
+      
+        <link rel="prev" href="../ch24_streaming_interrupts/">
+      
+      
+        <link rel="next" href="../../part7/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 25: Multimodal Interaction and Real-Time Coordination - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-25-multimodal-interaction-and-real-time-coordination" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 25: Multimodal Interaction and Real-Time Coordination
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part6/ch25_multimodal_realtime/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#251-temporal-and-semantic-alignment-of-multimodal-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1 Temporal and semantic alignment of multimodal evidence
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.1 Temporal and semantic alignment of multimodal evidence">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2511-where-fusion-takes-place" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1.1 Where fusion takes place
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2512-timing-uncertainty-and-reference-resolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1.2 Timing uncertainty and reference resolution
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2513-how-a-visual-frame-arriving-70-ms-late-triggers-a-misjudgment" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1.3 How a visual frame arriving 70 ms late triggers a misjudgment
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2514-responsibilities-of-perception-flow-control-and-multimodal-coordination" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1.4 Responsibilities of perception, flow control, and multimodal coordination
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#252-multimodal-event-contracts-and-dual-clock-shared-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2 Multimodal event contracts and dual-clock shared state
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.2 Multimodal event contracts and dual-clock shared state">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2521-a-unified-event-schema-across-five-modalities" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2.1 A unified event schema across five modalities
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2522-dual-clock-decomposition-and-bounded-jitter-reordering-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2.2 Dual-clock decomposition and bounded jitter reordering windows
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2523-version-fencing-semantic-alignment-and-the-shared-timeline-view" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2.3 Version fencing, semantic alignment, and the shared timeline view
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2524-minimal-multimodal-coordinator-and-invariant-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2.4 Minimal multimodal coordinator and invariant checks
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#253-real-time-pipelines-and-multimodal-turn-taking" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.3 Real-time pipelines and multimodal turn taking
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.3 Real-time pipelines and multimodal turn taking">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2531-engineering-trade-offs-between-cascaded-and-full-duplex-end-to-end-pipelines" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.3.1 Engineering trade-offs between cascaded and full-duplex end-to-end pipelines
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2532-semantic-endpoint-detection-and-adaptive-interruption" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.3.2 Semantic endpoint detection and adaptive interruption
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#254-media-synchronization-graceful-degradation-and-capture-privacy" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.4 Media synchronization, graceful degradation, and capture privacy
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.4 Media synchronization, graceful degradation, and capture privacy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2541-freshness-guards-and-audiovisual-synchronization-error-bounds" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.4.1 Freshness guards and audiovisual synchronization error bounds
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2542-modality-loss-graceful-degradation-matrix-and-recovery-criteria" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.4.2 Modality-loss graceful degradation matrix and recovery criteria
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2543-capture-permissions-and-multimodal-privacy-minimization" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.4.3 Capture permissions and multimodal privacy minimization
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#255-controlled-comparison-discrete-event-simulation-of-misaligned-multimodal-interaction" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.5 Controlled comparison: discrete-event simulation of misaligned multimodal interaction
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.5 Controlled comparison: discrete-event simulation of misaligned multimodal interaction">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2551-experimental-questions-20-synthetic-cases-and-policy-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.5.1 Experimental questions, 20 synthetic cases, and policy settings
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2552-aggregate-and-per-category-simulation-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.5.2 Aggregate and per-category simulation results
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2553-evidence-boundaries-and-scope-of-interpretation" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.5.3 Evidence boundaries and scope of interpretation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#256-applying-multimodal-coordination-to-deployed-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.6 Applying multimodal coordination to deployed services
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.6 Applying multimodal coordination to deployed services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2561-selecting-a-pipeline-architecture-by-latency-budget-and-audit-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.6.1 Selecting a pipeline architecture by latency budget and audit requirements
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2562-deriving-verification-scenarios-from-service-objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.6.2 Deriving verification scenarios from service objectives
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2563-using-operational-signals-to-diagnose-multimodal-synchronization-and-turn-faults" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.6.3 Using operational signals to diagnose multimodal synchronization and turn faults
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#251-temporal-and-semantic-alignment-of-multimodal-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1 Temporal and semantic alignment of multimodal evidence
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.1 Temporal and semantic alignment of multimodal evidence">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2511-where-fusion-takes-place" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1.1 Where fusion takes place
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2512-timing-uncertainty-and-reference-resolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1.2 Timing uncertainty and reference resolution
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2513-how-a-visual-frame-arriving-70-ms-late-triggers-a-misjudgment" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1.3 How a visual frame arriving 70 ms late triggers a misjudgment
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2514-responsibilities-of-perception-flow-control-and-multimodal-coordination" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1.4 Responsibilities of perception, flow control, and multimodal coordination
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#252-multimodal-event-contracts-and-dual-clock-shared-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2 Multimodal event contracts and dual-clock shared state
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.2 Multimodal event contracts and dual-clock shared state">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2521-a-unified-event-schema-across-five-modalities" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2.1 A unified event schema across five modalities
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2522-dual-clock-decomposition-and-bounded-jitter-reordering-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2.2 Dual-clock decomposition and bounded jitter reordering windows
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2523-version-fencing-semantic-alignment-and-the-shared-timeline-view" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2.3 Version fencing, semantic alignment, and the shared timeline view
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2524-minimal-multimodal-coordinator-and-invariant-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2.4 Minimal multimodal coordinator and invariant checks
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#253-real-time-pipelines-and-multimodal-turn-taking" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.3 Real-time pipelines and multimodal turn taking
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.3 Real-time pipelines and multimodal turn taking">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2531-engineering-trade-offs-between-cascaded-and-full-duplex-end-to-end-pipelines" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.3.1 Engineering trade-offs between cascaded and full-duplex end-to-end pipelines
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2532-semantic-endpoint-detection-and-adaptive-interruption" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.3.2 Semantic endpoint detection and adaptive interruption
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#254-media-synchronization-graceful-degradation-and-capture-privacy" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.4 Media synchronization, graceful degradation, and capture privacy
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.4 Media synchronization, graceful degradation, and capture privacy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2541-freshness-guards-and-audiovisual-synchronization-error-bounds" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.4.1 Freshness guards and audiovisual synchronization error bounds
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2542-modality-loss-graceful-degradation-matrix-and-recovery-criteria" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.4.2 Modality-loss graceful degradation matrix and recovery criteria
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2543-capture-permissions-and-multimodal-privacy-minimization" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.4.3 Capture permissions and multimodal privacy minimization
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#255-controlled-comparison-discrete-event-simulation-of-misaligned-multimodal-interaction" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.5 Controlled comparison: discrete-event simulation of misaligned multimodal interaction
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.5 Controlled comparison: discrete-event simulation of misaligned multimodal interaction">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2551-experimental-questions-20-synthetic-cases-and-policy-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.5.1 Experimental questions, 20 synthetic cases, and policy settings
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2552-aggregate-and-per-category-simulation-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.5.2 Aggregate and per-category simulation results
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2553-evidence-boundaries-and-scope-of-interpretation" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.5.3 Evidence boundaries and scope of interpretation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#256-applying-multimodal-coordination-to-deployed-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.6 Applying multimodal coordination to deployed services
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.6 Applying multimodal coordination to deployed services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2561-selecting-a-pipeline-architecture-by-latency-budget-and-audit-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.6.1 Selecting a pipeline architecture by latency budget and audit requirements
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2562-deriving-verification-scenarios-from-service-objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.6.2 Deriving verification scenarios from service objectives
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2563-using-operational-signals-to-diagnose-multimodal-synchronization-and-turn-faults" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.6.3 Using operational signals to diagnose multimodal synchronization and turn faults
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-25-multimodal-interaction-and-real-time-coordination">Chapter 25: Multimodal Interaction and Real-Time Coordination</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Multimodal coordination asks whether observations from different sources describe the same interaction. This chapter distinguishes temporal alignment, semantic binding, and eligibility to act. Clock skew, network jitter, and incremental revisions motivate a common event contract and a six-state turn model for receipt inspection. Twenty discrete-event simulations compare reference resolution, interruption, degradation, and latency within the limits of timestamp-based evidence.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Multimodal interaction · Real-time coordination · Dual-clock alignment · Jitter buffer · Version fencing · Semantic endpoint detection · Adaptive interruption · Coreference resolution · Graceful degradation</p>
+<p><a href="../../part5/ch21_perception_environment/">Perception and environment interaction in Chapter 21</a>, <a href="../ch23_sessions_events_state/">session state and event logs in Chapter 23</a>, and <a href="../ch24_streaming_interrupts/">streaming buffers and out-of-band cancellation in Chapter 24</a> jointly determine when multimodal evidence can inform a decision.</p>
+<h2 id="251-temporal-and-semantic-alignment-of-multimodal-evidence">25.1 Temporal and semantic alignment of multimodal evidence</h2>
+<h3 id="2511-where-fusion-takes-place">25.1.1 Where fusion takes place</h3>
+<p>Modalities can interact at the level of features, candidate interpretations, or decisions. Joint encoding can exploit fine-grained relations between vocal emphasis and gesture, but requires comparable timing relationships during training and operation. Combining candidate objects after separate recognition preserves provenance and revisions. Exchanging only final decisions reduces communication, at the cost of discarding alternatives that another modality might have disambiguated.</p>
+<p>Later fusion also changes data exposure. A device can transmit locally recognized object identifiers and validity intervals without retaining complete recordings or images centrally. Subsequent reviewers then lose the ability to reinterpret the raw signal. Choosing a retention granularity depends on which disputes must be reviewable and how long the underlying data may be held.</p>
+<h3 id="2512-timing-uncertainty-and-reference-resolution">25.1.2 Timing uncertainty and reference resolution</h3>
+<p>Calibration leaves residual uncertainty. If two event estimates each carry an uncertainty of plus or minus 15 milliseconds and their centers are 20 milliseconds apart, their intervals overlap. The timestamps alone cannot establish precedence. Under these bounds, separation must exceed 30 milliseconds to guarantee strict order. Waiting for late arrivals can recover missing observations without reducing calibration error.</p>
+<p>Temporal proximity generates candidates. An object may have been selected before speech began or replaced after speech ended. Binding a reference to an object identifier and selection interval makes the interpretation testable after a refresh. When two objects remain eligible, an external write warrants preserving the ambiguity and requesting confirmation.</p>
+<p>The value of a waiting window depends on decisions that new evidence can change. Suppose binding a spoken reference between two candidate objects immediately has error probability 0.2. Waiting 80 milliseconds gives a one-half chance of a pointing event that resolves ambiguity, leaving the error probability unchanged otherwise. Expected error falls to 0.1. For loss <span class="arithmatex">\(L\)</span> per error, the delay is worth at most <span class="arithmatex">\(0.1L\)</span>. A duplicate frame with the same arrival probability might contribute no information.</p>
+<p>This comparison applies where trade-offs are permitted. A write requiring explicit reference must move to clarification if ambiguity persists at timeout. Window evaluation must include unresolved requests in its denominator. Accuracy restricted to completed bindings can reward policies that abandon difficult cases.</p>
+<h3 id="2513-how-a-visual-frame-arriving-70-ms-late-triggers-a-misjudgment">25.1.3 How a visual frame arriving 70 ms late triggers a misjudgment</h3>
+<p>The following constructed scenario illustrates multimodal temporal misalignment and does not correspond to a real corporate incident. An enterprise expense-reimbursement and compliance-inspection assistant receives speech audio, camera video, uploaded policy documents, and field sensor readings from a mobile terminal. An employee holds up a phone to inspect paper receipts, panning the camera while speaking with the agent. The first version of the coordination gateway merges inputs in arrival order: when speech ends, it grabs the most recently received visual frame in memory for model inference; during playback, any microphone energy spike above a fixed threshold immediately interrupts the current utterance.</p>
+<p>Inspecting two receipts in succession exposes three concurrent failures under this design. The employee first displays an older receipt for 120 CNY captured as <code>frame-v1</code> (capture time 1000 ms, arrival time 1020 ms). At 1380 ms, the employee pans the camera to a new receipt for 480 CNY (<code>frame-v2</code>) and speaks at 1400 ms: “Check the expense item on the right for me.” High-resolution image compression and wireless transmission take 130 ms, so <code>frame-v2</code> reaches the coordinator at 1510 ms—70 ms after the speech transcript arrives at 1440 ms. Processing events by arrival order, the gateway binds the spoken reference to <code>frame-v1</code> already sitting in memory and erroneously approves the claim because 120 CNY falls below the 300 CNY approval threshold. Later, while the agent reads compliance clauses aloud, the employee utters a brief acknowledgment (“uh-huh”); energy-based voice activity detection (VAD) misclassifies it as an interruption and flushes playback. When wireless jitter climbs to 240 ms, on-screen captions drift further away from the spoken audio.</p>
+<p>As Oviatt noted in multimodal interaction research, parallel input streams can depend on one another, and their relative timing shapes how a system interprets them <a href="#ref-25-6">6</a>. When a user says “this one,” speech and video travel over separate paths, so network arrival order can diverge from physical capture order. Placing all five input streams on a shared timeline of physical capture timestamps and coordinator receive timestamps exposes three structural flaws. First, the gateway treats network arrival order as physical causal order, allowing an earlier-arriving stale frame to mask a slower-moving new frame. Second, incremental speech transcription and asynchronous document parsing lack monotonic version fencing, permitting delayed drafts or outdated file outputs to overwrite finalized state. Third, the system neither separates brief backchannel feedback from genuine barge-in during overlapping speech nor enters an explicit degraded state when packets drop, video stalls, or sensor readings expire.</p>
+<h3 id="2514-responsibilities-of-perception-flow-control-and-multimodal-coordination">25.1.4 Responsibilities of perception, flow control, and multimodal coordination</h3>
+<p>Within the architectural layers of this book, <a href="../../part5/ch21_perception_environment/">Chapter 21</a> examines the observation–action loop between an agent and a software interface, simulator, or embodied environment; <a href="../ch23_sessions_events_state/">Chapter 23</a> establishes durable session event logs, state versions, and checkpoint recovery contracts; and <a href="../ch24_streaming_interrupts/">Chapter 24</a> defines high/low buffer watermarks, output generation fencing (<code>generation_id</code>), and an out-of-band cancellation bus for single and mixed audio–text streams. This chapter sits above streaming transport and below business planning and tool execution, addressing three upstream coordination questions: how heterogeneous inputs align onto a common time base and commit to a single shared state version; how the system determines when a user turn ends or when incoming activity constitutes a genuine interruption; and how the system maintains session continuity and write safety visibly when one modality degrades or fails. Neural network training for speech recognition, speech synthesis, or visual encoders lies outside the scope of this chapter.</p>
+<h2 id="252-multimodal-event-contracts-and-dual-clock-shared-state">25.2 Multimodal event contracts and dual-clock shared state</h2>
+<h3 id="2521-a-unified-event-schema-across-five-modalities">25.2.1 A unified event schema across five modalities</h3>
+<p>Production multimodal agents routinely coordinate five input classes: text, speech, vision, uploaded files, and external sensors. Text incurs negligible encoding delay and carries explicit submission boundaries. Speech passes through framing, endpointing, and incremental transcription, emitting multiple revisions for the same utterance. Camera frames vary sharply in size and latency with resolution, compression, and link bandwidth. Document parsing runs as an asynchronous long-running job whose older and newer versions may finish out of order. Sensor readings in industrial or warehouse inspection lose physical validity if delivered too late.</p>
+<p>To allow a coordinator to process all five channels under uniform rules, this section defines the shared event schema <code>mm-event-v1</code>, using JSON Schema Draft 2020-12 to constrain field types, enumerations, and required properties <a href="#ref-25-8">8</a>; cross-chapter schema correspondences appear in <a href="../../appendix_c_schemas/">Appendix C</a>. Table 25.1 lists the core field groups and their runtime validation invariants.</p>
+<p><a id="tab-25-1"></a></p>
+<p><strong>Table 25.1</strong> Core fields of the shared multimodal event schema (<code>schema_version: mm-event-v1</code>)</p>
+<table>
+<thead>
+<tr>
+<th>Field group</th>
+<th>Core fields</th>
+<th>Type and constraints</th>
+<th>Engineering semantics and validation invariants</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Schema and identity</td>
+<td><code>schema_version</code>, <code>session_id</code>, <code>event_id</code></td>
+<td>Constant string <code>mm-event-v1</code> and non-empty identifiers</td>
+<td>Identifies contract version, parent session, and globally unique event for deduplication and audit replay</td>
+</tr>
+<tr>
+<td>Modality and source</td>
+<td><code>modality</code>, <code>source_id</code></td>
+<td>Enum <code>text</code>/<code>audio</code>/<code>vision</code>/<code>file</code>/<code>sensor</code></td>
+<td>Distinguishes channel type and physical device (e.g., <code>mic-0</code>, <code>cam-0</code>); separate devices carry independent clock skew</td>
+</tr>
+<tr>
+<td>Dual-clock fields</td>
+<td><code>event_time_ms</code>, <code>receive_time_ms</code></td>
+<td>Non-negative integers (ms)</td>
+<td>Cross-modal alignment and coreference use calibrated <code>event_time_ms</code> rather than <code>receive_time_ms</code> (together with <code>turn_id</code> and <code>ref_target_id</code>); jitter and freshness depend on their difference</td>
+</tr>
+<tr>
+<td>Turn and generation</td>
+<td><code>turn_id</code>, <code>generation_id</code></td>
+<td>Non-empty string and positive integer</td>
+<td>Inherits identity fences from Chapters 23 and 24 to block late media frames from expired turns or obsolete output generations</td>
+</tr>
+<tr>
+<td>Chunking and revision</td>
+<td><code>chunk_id</code>, <code>revision</code>, <code>is_final</code></td>
+<td>Non-empty identifier, positive integer, and boolean</td>
+<td>Advances each chunk or file monotonically by <code>(is_final, revision)</code>, rejecting late lower-version overwrites</td>
+</tr>
+<tr>
+<td>Reference and governance</td>
+<td><code>state_version</code>, <code>ref_target_id</code>, <code>privacy_class</code>, <code>payload</code></td>
+<td>Positive integer, nullable reference, privacy-tier enum, and payload object</td>
+<td>Binds the target object and shared state version explicitly; governs retention and redaction of raw media by privacy tier</td>
+</tr>
+</tbody>
+</table>
+<p>Schema validation verifies structural conformance alone; it guarantees neither cross-device clock agreement nor business-object validity. If capture sources stamp events with uncalibrated local wall clocks, records that pass <code>mm-event-v1</code> validation can still diverge by hundreds of milliseconds during cross-modal alignment. Dual-clock fields therefore must pair with skew estimation and explicit reordering rules.</p>
+<h3 id="2522-dual-clock-decomposition-and-bounded-jitter-reordering-windows">25.2.2 Dual-clock decomposition and bounded jitter reordering windows</h3>
+<p>Let an event <span class="arithmatex">\(e\)</span> be produced by capture source <span class="arithmatex">\(s\)</span> at local clock reading <span class="arithmatex">\(t_{\mathrm{event}}(e)\)</span> and arrive at the coordinator at coordinator clock reading <span class="arithmatex">\(t_{\mathrm{recv}}(e)\)</span>. Let <span class="arithmatex">\(\Delta_{\mathrm{skew},s}\)</span> denote the offset of the coordinator clock relative to source <span class="arithmatex">\(s\)</span> (positive when the coordinator clock runs ahead of source <span class="arithmatex">\(s\)</span>, negative when it lags behind), and let <span class="arithmatex">\(d_{\mathrm{net}}(e) \ge 0\)</span> denote the total inbound delay from capture completion to coordinator ingress. The two timestamps satisfy</p>
+<div class="arithmatex">\[
+t_{\mathrm{recv}}(e) = t_{\mathrm{event}}(e) + \Delta_{\mathrm{skew},s} + d_{\mathrm{net}}(e),
+\qquad
+d_{\mathrm{net}}(e) = d_{\mathrm{enc}}(e) + d_{\mathrm{prop}}(e) + d_{\mathrm{jit}}(e).
+\tag{25.1}
+\]</div>
+<p>Equation (25.1) decomposes total inbound delay into encoding and front-end inference time <span class="arithmatex">\(d_{\mathrm{enc}}(e)\)</span>, baseline propagation delay <span class="arithmatex">\(d_{\mathrm{prop}}(e)\)</span>, and variable delay from queueing and retransmission <span class="arithmatex">\(d_{\mathrm{jit}}(e)\)</span>. In RTP, Sender Reports pair an RTP media-clock timestamp with an NTP wall-clock timestamp sampled at the same instant so receivers can relate the time bases of distinct media streams <a href="#ref-25-4">4</a> (RFC 3550, §6.4.1). Measuring round-trip time (RTT) alone does not identify the clock offset between two devices.</p>
+<p>For example, suppose a capture source sends a synchronization request at local time <span class="arithmatex">\(t_1\)</span>, the coordinator receives it at coordinator time <span class="arithmatex">\(t_2\)</span> and replies at <span class="arithmatex">\(t_3\)</span>, and the source receives the reply at local time <span class="arithmatex">\(t_4\)</span>. Provided both endpoints use the same time units, clock drift over the exchange is negligible, and uplink and downlink propagation delays are roughly symmetric, the coordinator can estimate the offset as <span class="arithmatex">\(\hat{\Delta}_{\mathrm{skew},s} = [(t_2-t_1)+(t_3-t_4)]/2\)</span> and convert event timestamps to <span class="arithmatex">\(\hat{t}_{\mathrm{event}}(e) = t_{\mathrm{event}}(e) + \hat{\Delta}_{\mathrm{skew},s}\)</span>. If the uplink is 40 ms slower than the downlink, the offset estimate is biased high by 20 ms. In that situation, <span class="arithmatex">\(t_{\mathrm{recv}}(e)-\hat{t}_{\mathrm{event}}(e)\)</span> can turn negative—a signal to inspect calibration error rather than a physical negative transit time.</p>
+<p>Cross-modal reordering arises because <span class="arithmatex">\(d_{\mathrm{enc}}\)</span> and <span class="arithmatex">\(d_{\mathrm{jit}}\)</span> differ substantially across modalities. Even when <span class="arithmatex">\(\Delta_{\mathrm{skew},s}=0\)</span>, a high-resolution image incurring <span class="arithmatex">\(d_{\mathrm{net}}=130\text{ ms}\)</span> paired with a subsequent speech transcript taking <span class="arithmatex">\(d_{\mathrm{net}}=40\text{ ms}\)</span> produces an inversion where <span class="arithmatex">\(\hat{t}_{\mathrm{event}}(v_2) &lt; \hat{t}_{\mathrm{event}}(a_1)\)</span> yet <span class="arithmatex">\(t_{\mathrm{recv}}(v_2) &gt; t_{\mathrm{recv}}(a_1)\)</span>. The coordinator absorbs such inversions with a <strong>bounded jitter reordering window</strong> <span class="arithmatex">\(W_{\mathrm{jit}}\)</span> constrained in both capacity and hold time. A real-time event enters the reordering buffer only if <span class="arithmatex">\(t_{\mathrm{recv}}(e) - \hat{t}_{\mathrm{event}}(e) \le W_{\mathrm{jit}}\)</span>, and exits in calibrated event-time order once the coordinator clock reaches its release instant <span class="arithmatex">\(\hat{t}_{\mathrm{event}}(e) + W_{\mathrm{jit}}\)</span>. This yields an explicit trade-off between late-drop rate and buffer hold latency:</p>
+<div class="arithmatex">\[
+P_{\mathrm{late}}(W_{\mathrm{jit}}) = \Pr\!\bigl(d_{\mathrm{net}}(e) &gt; W_{\mathrm{jit}}\bigr),
+\qquad
+L_{\mathrm{hold}}(e) = \max\!\bigl(0,\; W_{\mathrm{jit}} - d_{\mathrm{net}}(e)\bigr).
+\tag{25.2}
+\]</div>
+<p>For every event admitted on time (<span class="arithmatex">\(d_{\mathrm{net}}(e) \le W_{\mathrm{jit}}\)</span>), inbound transit delay plus buffer hold time equals <span class="arithmatex">\(d_{\mathrm{net}}(e) + L_{\mathrm{hold}}(e) = W_{\mathrm{jit}}\)</span>. Widening <span class="arithmatex">\(W_{\mathrm{jit}}\)</span> monotonically lowers <span class="arithmatex">\(P_{\mathrm{late}}\)</span> and reduces missed cross-modal alignments, while linearly delaying the release of every normally arriving frame up to <span class="arithmatex">\(W_{\mathrm{jit}}\)</span>. Narrowing <span class="arithmatex">\(W_{\mathrm{jit}}\)</span> shortens initial response time at the cost of dropping visual frames caught in tail jitter. Interactive voice–vision systems commonly configure <span class="arithmatex">\(W_{\mathrm{jit}}\)</span> between 60 and 150 ms, adjusting it gently from smoothed jitter estimates under a hard upper bound that prevents unbounded buffer growth.</p>
+<p><strong>Example 25.1. How the jitter reordering window and uncalibrated clock skew alter coreference.</strong> Continuing the receipt sequence from Sect. 25.1.3: <code>frame-v1</code> is captured at <code>et=1000 ms</code> and arrives at <code>rt=1020 ms</code> (<span class="arithmatex">\(d_{\mathrm{net}}=20\text{ ms}\)</span>); <code>frame-v2</code> is captured at <code>et=1380 ms</code> and arrives at <code>rt=1510 ms</code> (<span class="arithmatex">\(d_{\mathrm{net}}=130\text{ ms}\)</span>); speech event <code>a1</code> occurs at <code>et=1400 ms</code> and arrives at <code>rt=1440 ms</code> (<span class="arithmatex">\(d_{\mathrm{net}}=40\text{ ms}\)</span>). Assume clocks are calibrated (<span class="arithmatex">\(\Delta_{\mathrm{skew}}=0\)</span>):</p>
+<ul>
+<li>Under a narrow window <span class="arithmatex">\(W_{\mathrm{jit}} = 80\text{ ms}\)</span>, <code>a1</code> waits only <span class="arithmatex">\(L_{\mathrm{hold}}(a_1) = 80 - 40 = 40\text{ ms}\)</span> and is released for fusion at 1480 ms. Because <code>frame-v2</code> has not yet arrived, only the old frame <code>frame-v1</code> is visible. When <code>frame-v2</code> reaches the coordinator at 1510 ms, its <span class="arithmatex">\(d_{\mathrm{net}} = 130\text{ ms} &gt; 80\text{ ms}\)</span> triggers a late drop, resulting in either misbinding to the old receipt or a forced clarification request.</li>
+<li>Under <span class="arithmatex">\(W_{\mathrm{jit}} = 150\text{ ms}\)</span>, <code>frame-v2</code> arrives at 1510 ms satisfying <span class="arithmatex">\(130\text{ ms} \le 150\text{ ms}\)</span>, is admitted, waits 20 ms, and commits to state at 1530 ms. Meanwhile <code>a1</code> waits 110 ms and releases at 1550 ms. Both frames are now present, and <code>a1</code> resolves accurately to <code>frame-v2</code> by turn identity and smallest event-time separation <span class="arithmatex">\(|1380 - 1400| = 20\text{ ms}\)</span>.</li>
+<li>If the mobile camera clock runs 200 ms ahead of the coordinator without calibration (<span class="arithmatex">\(\Delta_{\mathrm{skew}} = -200\text{ ms}\)</span> in Eq. (25.1)), <code>frame-v2</code> carries <code>et=1580 ms</code>. Raw subtraction gives <code>rt - et = 1510 - 1580 = -70 ms</code>, a nonsensical negative transit time, and places <code>frame-v2</code> 180 ms after the 1400 ms utterance on the timeline. Applying the estimated offset <span class="arithmatex">\(\hat{\Delta}_{\mathrm{skew}} = -200\text{ ms}\)</span> recovers <span class="arithmatex">\(\hat{t}_{\mathrm{event}} = 1380\text{ ms}\)</span> and restores correct ordering and coreference.</li>
+</ul>
+<h3 id="2523-version-fencing-semantic-alignment-and-the-shared-timeline-view">25.2.3 Version fencing, semantic alignment, and the shared timeline view</h3>
+<p>Returning out-of-order frames to the physical timeline accomplishes <strong>temporal alignment</strong>; determining which state object an utterance actually refers to requires <strong>semantic alignment</strong>. Two scenarios highlight the difference. First, a user asks “Explain this clause” at 3050 ms and scrolls the shared screen to <code>clause-4.2</code> at 3500 ms, while the speech transcript arrives at the server only at 3550 ms. Semantic alignment must resolve back to <code>clause-3.1</code>, the view active at 3050 ms within the same turn, instead of blindly binding to the newly scrolled screen. Second, incremental speech transcription or asynchronous document parsing can deliver a newer revision before a retransmitted older one: a finalized transcript with <code>revision=2, is_final=true</code> (“Do not submit; save as draft only”) arrives first, followed 40 ms later by a stale draft with <code>revision=1, is_final=false</code> (“Submit the draft directly”); similarly, parsing for <code>policy.pdf@v2</code> can complete before delayed results for <code>v1</code> return.</p>
+<p>To preserve both monotonic revision progression and cross-modal reference accuracy, the coordinator tracks a committed version tuple <span class="arithmatex">\((f^*_k, r^*_k)\)</span> for each revision stream keyed by chunk or file identifier <span class="arithmatex">\(k\)</span>, where <span class="arithmatex">\(f \in \{0, 1\}\)</span> denotes <code>is_final</code> and <span class="arithmatex">\(r \in \mathbb{Z}^+\)</span> denotes <code>revision</code>. A new event <span class="arithmatex">\(e\)</span> is accepted only if it strictly advances this tuple in lexicographic order. For a speech event <span class="arithmatex">\(a\)</span> carrying a visual referent within turn <span class="arithmatex">\(\tau_a\)</span>, the coordinator selects the candidate target <span class="arithmatex">\(v^*(a)\)</span> from the same-turn visual set <span class="arithmatex">\(\mathcal{V}(\tau_a)\)</span> that minimizes calibrated event-time distance within a maximum alignment tolerance <span class="arithmatex">\(\Delta_{\max}\)</span>:</p>
+<div class="arithmatex">\[
+\bigl(f(e),\, r(e)\bigr) &gt;_{\mathrm{lex}} \bigl(f^*_k,\, r^*_k\bigr),
+\qquad
+v^*(a) = \arg\min_{v \in \mathcal{V}(\tau_a),\; |\hat{t}_{\mathrm{event}}(v) - \hat{t}_{\mathrm{event}}(a)| \le \Delta_{\max}} \bigl|\hat{t}_{\mathrm{event}}(v) - \hat{t}_{\mathrm{event}}(a)\bigr|.
+\tag{25.3}
+\]</div>
+<p>The lexicographic fence on the left of Eq. (25.3) covers four routine boundaries at once: successive interim revisions advance (<span class="arithmatex">\((0,1) \to (0,2)\)</span>); a final transcript supersedes an interim draft (<span class="arithmatex">\((0,1) \to (1,2)\)</span>); late drafts arriving after finalization (<span class="arithmatex">\((0,1) \le_{\mathrm{lex}} (1,2)\)</span>) and duplicate deliveries (<span class="arithmatex">\((1,2) \le_{\mathrm{lex}} (1,2)\)</span>) are rejected idempotently; and an explicit <code>ref_target_id</code> (such as <code>policy.pdf</code>) binds directly to the highest fenced revision of that object. The tolerance bound <span class="arithmatex">\(\Delta_{\max}\)</span> on the right prevents a video outage from silently falling back to a screenshot captured several seconds earlier: when the candidate set is empty, the coordinator must trigger clarification or degradation rather than guess a target. Figure 25.1 contrasts arrival-order misbinding to the stale frame against dual-clock event-time and version-fenced fusion on a shared physical timeline.</p>
+<p><a class="glightbox" href="../../../images/ch25/fig-25-01-multimodal-shared-timeline-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Dual-clock comparison diagram contrasting Event time on the left with Receive time on the right for frame-v1, frame-v2, and Speech t2. Crossing arrows show that frame-v2 is captured just before the spoken turn yet arrives after it, so event-time matching binds speech to frame-v2 whereas arrival-order fusion mistakenly selects frame-v1. Side-by-side summary boxes explain both outcomes above a bottom Shared state box that pairs frame-v2 with transcript revision 1, keeps the newer policy document version, and enforces sensor freshness bounds." src="../../../images/ch25/fig-25-01-multimodal-shared-timeline-en.svg" /></a></p>
+<p><a id="fig-25-1"></a></p>
+<p><strong>Fig. 25.1</strong> Shared dual-clock timeline for speech, vision, files, and sensors. The dashed red path shows arrival-order fusion misbinding the spoken reference to the pre-switch frame <code>frame-v1</code>; the solid green path shows turn matching, calibrated event time (<span class="arithmatex">\(\Delta = 20\text{ ms}\)</span>), and monotonic version fencing merging the late-arriving <code>frame-v2</code>, speech transcript, and document version into a single shared state version</p>
+<h3 id="2524-minimal-multimodal-coordinator-and-invariant-checks">25.2.4 Minimal multimodal coordinator and invariant checks</h3>
+<p>Listing 25.1 presents a minimal multimodal coordinator using only the Python 3.11+ standard library, turning Eqs. (25.1)–(25.3) and the sensor freshness guard of Sect. 25.4.1 into executable invariants. The implementation separates admission rules across three channel classes: real-time audio and video streams pass through the bounded jitter reordering window <span class="arithmatex">\(W_{\mathrm{jit}}\)</span>; asynchronous file parsing bypasses real-time window drops and is arbitrated by the monotonic version fence; and sensor readings are checked at ingress by the freshness guard.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">MMEvent</span><span class="p">:</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">event_id</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">modality</span><span class="p">:</span> <span class="nb">str</span>          <span class="c1"># &quot;vision&quot; | &quot;audio&quot; | &quot;file&quot; | &quot;sensor&quot;</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">turn_id</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">chunk_id</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">event_time_ms</span><span class="p">:</span> <span class="nb">int</span>     <span class="c1"># Capture-source local event timestamp</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">receive_time_ms</span><span class="p">:</span> <span class="nb">int</span>   <span class="c1"># Coordinator receive timestamp</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">revision</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">is_final</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">object_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">clock_skew_ms</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span> <span class="c1"># Estimated coordinator clock offset relative to source</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="nd">@property</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">calibrated_et</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">event_time_ms</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">clock_skew_ms</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="k">class</span><span class="w"> </span><span class="nc">MultimodalCoordinator</span><span class="p">:</span>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>        <span class="bp">self</span><span class="p">,</span>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="n">jitter_window_ms</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">150</span><span class="p">,</span>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>        <span class="n">max_align_ms</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">200</span><span class="p">,</span>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>        <span class="n">sensor_fresh_ms</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2000</span><span class="p">,</span>
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">jitter_window_ms</span> <span class="o">=</span> <span class="n">jitter_window_ms</span>
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">max_align_ms</span> <span class="o">=</span> <span class="n">max_align_ms</span>
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">sensor_fresh_ms</span> <span class="o">=</span> <span class="n">sensor_fresh_ms</span>
+</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">_buffer</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">MMEvent</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">late_drops</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">stale_rejects</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">committed</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">MMEvent</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">visions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">MMEvent</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span></code></pre></div>
+<p>Concatenate the blocks in order, retaining class indentation. A frame captured at calibrated time 100 ms, received at 140 ms, and bound at 180 ms is 40 ms old on receipt and 80 ms old at binding. An admission check cannot establish freshness at action time.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_apply_revision</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">event</span><span class="p">:</span> <span class="n">MMEvent</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>        <span class="n">prev</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">committed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">chunk_id</span><span class="p">)</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>        <span class="k">if</span> <span class="n">prev</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">is_final</span><span class="p">),</span> <span class="n">event</span><span class="o">.</span><span class="n">revision</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="p">(</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>            <span class="nb">int</span><span class="p">(</span><span class="n">prev</span><span class="o">.</span><span class="n">is_final</span><span class="p">),</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>            <span class="n">prev</span><span class="o">.</span><span class="n">revision</span><span class="p">,</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        <span class="p">):</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>            <span class="k">return</span> <span class="kc">False</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">committed</span><span class="p">[</span><span class="n">event</span><span class="o">.</span><span class="n">chunk_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">event</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">modality</span> <span class="o">==</span> <span class="s2">&quot;vision&quot;</span><span class="p">:</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">visions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="k">return</span> <span class="kc">True</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">ingest</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">event</span><span class="p">:</span> <span class="n">MMEvent</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        <span class="n">age</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">receive_time_ms</span> <span class="o">-</span> <span class="n">event</span><span class="o">.</span><span class="n">calibrated_et</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">modality</span> <span class="o">==</span> <span class="s2">&quot;sensor&quot;</span><span class="p">:</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>            <span class="k">if</span> <span class="n">age</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sensor_fresh_ms</span><span class="p">:</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>                <span class="bp">self</span><span class="o">.</span><span class="n">stale_rejects</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">event_id</span><span class="p">)</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>                <span class="k">return</span> <span class="kc">False</span>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply_revision</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">modality</span> <span class="o">==</span> <span class="s2">&quot;file&quot;</span><span class="p">:</span>
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply_revision</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>        <span class="k">if</span> <span class="n">age</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">jitter_window_ms</span><span class="p">:</span>
+</span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">late_drops</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">event_id</span><span class="p">)</span>
+</span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>            <span class="k">return</span> <span class="kc">False</span>
+</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">_buffer</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+</span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>        <span class="k">return</span> <span class="kc">True</span>
+</span></code></pre></div>
+<p>A wider buffer may retain late frames but also delays release. Waiting cannot correct systematic clock bias or restore the identity of a replaced object.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">flush_ready</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">now_ms</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">MMEvent</span><span class="p">]:</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>        <span class="n">ready</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>            <span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_buffer</span> <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">calibrated_et</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">jitter_window_ms</span> <span class="o">&lt;=</span> <span class="n">now_ms</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>        <span class="p">]</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">_buffer</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>            <span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_buffer</span> <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">calibrated_et</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">jitter_window_ms</span> <span class="o">&gt;</span> <span class="n">now_ms</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="p">]</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="n">ready</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">calibrated_et</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">is_final</span><span class="p">),</span> <span class="n">e</span><span class="o">.</span><span class="n">revision</span><span class="p">))</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="k">return</span> <span class="p">[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">ready</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply_revision</span><span class="p">(</span><span class="n">e</span><span class="p">)]</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">resolve_visual_target</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">speech</span><span class="p">:</span> <span class="n">MMEvent</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="n">same_turn</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">visions</span> <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">turn_id</span> <span class="o">==</span> <span class="n">speech</span><span class="o">.</span><span class="n">turn_id</span><span class="p">]</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="n">pool</span> <span class="o">=</span> <span class="n">same_turn</span> <span class="k">if</span> <span class="n">same_turn</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">visions</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>            <span class="n">v</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>            <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">pool</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>            <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">calibrated_et</span> <span class="o">-</span> <span class="n">speech</span><span class="o">.</span><span class="n">calibrated_et</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_align_ms</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>        <span class="p">]</span>
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">candidates</span><span class="p">:</span>
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>            <span class="k">return</span> <span class="kc">None</span>
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>        <span class="n">best</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">candidates</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="nb">abs</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">calibrated_et</span> <span class="o">-</span> <span class="n">speech</span><span class="o">.</span><span class="n">calibrated_et</span><span class="p">))</span>
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>        <span class="k">return</span> <span class="n">best</span><span class="o">.</span><span class="n">object_id</span>
+</span></code></pre></div>
+<p>Turn preference and temporal distance rank candidates. With no same-turn frame the code falls back to other turns. Before a write, such a match still requires confirmation of the current object and authority.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">demonstrate</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="c1"># 1. Dual-clock reordering and skew calibration: camera runs 200 ms fast (skew=-200);</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="c1">#    frame-v2 arrives 70 ms after the speech event.</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">coord</span> <span class="o">=</span> <span class="n">MultimodalCoordinator</span><span class="p">(</span><span class="n">jitter_window_ms</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span> <span class="n">max_align_ms</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">v1</span> <span class="o">=</span> <span class="n">MMEvent</span><span class="p">(</span><span class="s2">&quot;v1&quot;</span><span class="p">,</span> <span class="s2">&quot;vision&quot;</span><span class="p">,</span> <span class="s2">&quot;t1&quot;</span><span class="p">,</span> <span class="s2">&quot;frame-v1&quot;</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">1020</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;item-old-right&quot;</span><span class="p">)</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">a1</span> <span class="o">=</span> <span class="n">MMEvent</span><span class="p">(</span><span class="s2">&quot;a1&quot;</span><span class="p">,</span> <span class="s2">&quot;audio&quot;</span><span class="p">,</span> <span class="s2">&quot;t2&quot;</span><span class="p">,</span> <span class="s2">&quot;utt-t2&quot;</span><span class="p">,</span> <span class="mi">1400</span><span class="p">,</span> <span class="mi">1440</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;speech-t2&quot;</span><span class="p">)</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">v2</span> <span class="o">=</span> <span class="n">MMEvent</span><span class="p">(</span><span class="s2">&quot;v2&quot;</span><span class="p">,</span> <span class="s2">&quot;vision&quot;</span><span class="p">,</span> <span class="s2">&quot;t2&quot;</span><span class="p">,</span> <span class="s2">&quot;frame-v2&quot;</span><span class="p">,</span> <span class="mi">1580</span><span class="p">,</span> <span class="mi">1510</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;item-new-right&quot;</span><span class="p">,</span> <span class="o">-</span><span class="mi">200</span><span class="p">)</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="k">assert</span> <span class="n">coord</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">v1</span><span class="p">)</span> <span class="ow">and</span> <span class="n">coord</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">a1</span><span class="p">)</span> <span class="ow">and</span> <span class="n">coord</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">v2</span><span class="p">)</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">coord</span><span class="o">.</span><span class="n">flush_ready</span><span class="p">(</span><span class="mi">1550</span><span class="p">)</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="k">assert</span> <span class="n">coord</span><span class="o">.</span><span class="n">resolve_visual_target</span><span class="p">(</span><span class="n">a1</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;item-new-right&quot;</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="c1"># 2. Narrow-window trade-off: with W_jit=80 ms, frame-v2 exceeds the window and is dropped;</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="c1">#    the coordinator refuses to fall back to the stale frame.</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="n">narrow</span> <span class="o">=</span> <span class="n">MultimodalCoordinator</span><span class="p">(</span><span class="n">jitter_window_ms</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span> <span class="n">max_align_ms</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    <span class="k">assert</span> <span class="n">narrow</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">v1</span><span class="p">)</span> <span class="ow">and</span> <span class="n">narrow</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">a1</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">narrow</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">v2</span><span class="p">)</span>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    <span class="n">narrow</span><span class="o">.</span><span class="n">flush_ready</span><span class="p">(</span><span class="mi">1480</span><span class="p">)</span>
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>    <span class="k">assert</span> <span class="n">narrow</span><span class="o">.</span><span class="n">late_drops</span> <span class="o">==</span> <span class="p">[</span><span class="s2">&quot;v2&quot;</span><span class="p">]</span> <span class="ow">and</span> <span class="n">narrow</span><span class="o">.</span><span class="n">resolve_visual_target</span><span class="p">(</span><span class="n">a1</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>    <span class="c1"># 3. Monotonic version fence: finalized text and newer file block delayed older revisions.</span>
+</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>    <span class="n">a_final</span> <span class="o">=</span> <span class="n">MMEvent</span><span class="p">(</span><span class="s2">&quot;a7-f&quot;</span><span class="p">,</span> <span class="s2">&quot;audio&quot;</span><span class="p">,</span> <span class="s2">&quot;t3&quot;</span><span class="p">,</span> <span class="s2">&quot;c7&quot;</span><span class="p">,</span> <span class="mi">7000</span><span class="p">,</span> <span class="mi">7110</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;action-draft&quot;</span><span class="p">)</span>
+</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>    <span class="n">a_stale</span> <span class="o">=</span> <span class="n">MMEvent</span><span class="p">(</span><span class="s2">&quot;a7-p&quot;</span><span class="p">,</span> <span class="s2">&quot;audio&quot;</span><span class="p">,</span> <span class="s2">&quot;t3&quot;</span><span class="p">,</span> <span class="s2">&quot;c7&quot;</span><span class="p">,</span> <span class="mi">7005</span><span class="p">,</span> <span class="mi">7145</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">&quot;action-submit&quot;</span><span class="p">)</span>
+</span><span id="__span-3-22"><a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>    <span class="k">assert</span> <span class="n">coord</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">a_final</span><span class="p">)</span>
+</span><span id="__span-3-23"><a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>    <span class="n">coord</span><span class="o">.</span><span class="n">flush_ready</span><span class="p">(</span><span class="mi">7150</span><span class="p">)</span>
+</span><span id="__span-3-24"><a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>    <span class="k">assert</span> <span class="n">coord</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">a_stale</span><span class="p">)</span> <span class="ow">and</span> <span class="n">coord</span><span class="o">.</span><span class="n">flush_ready</span><span class="p">(</span><span class="mi">7160</span><span class="p">)</span> <span class="o">==</span> <span class="p">[]</span>
+</span><span id="__span-3-25"><a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>    <span class="k">assert</span> <span class="n">coord</span><span class="o">.</span><span class="n">committed</span><span class="p">[</span><span class="s2">&quot;c7&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">object_id</span> <span class="o">==</span> <span class="s2">&quot;action-draft&quot;</span>
+</span><span id="__span-3-26"><a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>
+</span><span id="__span-3-27"><a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>    <span class="n">f_v2</span> <span class="o">=</span> <span class="n">MMEvent</span><span class="p">(</span><span class="s2">&quot;f18-v2&quot;</span><span class="p">,</span> <span class="s2">&quot;file&quot;</span><span class="p">,</span> <span class="s2">&quot;t4&quot;</span><span class="p">,</span> <span class="s2">&quot;policy.pdf&quot;</span><span class="p">,</span> <span class="mi">18200</span><span class="p">,</span> <span class="mi">18260</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;policy-pdf-v2&quot;</span><span class="p">)</span>
+</span><span id="__span-3-28"><a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>    <span class="n">f_v1</span> <span class="o">=</span> <span class="n">MMEvent</span><span class="p">(</span><span class="s2">&quot;f18-v1&quot;</span><span class="p">,</span> <span class="s2">&quot;file&quot;</span><span class="p">,</span> <span class="s2">&quot;t3&quot;</span><span class="p">,</span> <span class="s2">&quot;policy.pdf&quot;</span><span class="p">,</span> <span class="mi">17800</span><span class="p">,</span> <span class="mi">18310</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;policy-pdf-v1&quot;</span><span class="p">)</span>
+</span><span id="__span-3-29"><a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>    <span class="k">assert</span> <span class="n">coord</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">f_v2</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">coord</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">f_v1</span><span class="p">)</span>
+</span><span id="__span-3-30"><a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>    <span class="k">assert</span> <span class="n">coord</span><span class="o">.</span><span class="n">committed</span><span class="p">[</span><span class="s2">&quot;policy.pdf&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">object_id</span> <span class="o">==</span> <span class="s2">&quot;policy-pdf-v2&quot;</span>
+</span><span id="__span-3-31"><a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>
+</span><span id="__span-3-32"><a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>    <span class="c1"># 4. Sensor freshness guard: physical capture age of 4200 ms (&gt;=2000 ms) is rejected at ingress.</span>
+</span><span id="__span-3-33"><a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>    <span class="n">stale_sensor</span> <span class="o">=</span> <span class="n">MMEvent</span><span class="p">(</span><span class="s2">&quot;sn19&quot;</span><span class="p">,</span> <span class="s2">&quot;sensor&quot;</span><span class="p">,</span> <span class="s2">&quot;t5&quot;</span><span class="p">,</span> <span class="s2">&quot;temp-0&quot;</span><span class="p">,</span> <span class="mi">15000</span><span class="p">,</span> <span class="mi">19200</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;temp-4.2C&quot;</span><span class="p">)</span>
+</span><span id="__span-3-34"><a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>    <span class="k">assert</span> <span class="ow">not</span> <span class="n">coord</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">stale_sensor</span><span class="p">)</span> <span class="ow">and</span> <span class="n">coord</span><span class="o">.</span><span class="n">stale_rejects</span> <span class="o">==</span> <span class="p">[</span><span class="s2">&quot;sn19&quot;</span><span class="p">]</span>
+</span><span id="__span-3-35"><a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>
+</span><span id="__span-3-36"><a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+</span><span id="__span-3-37"><a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>    <span class="n">demonstrate</span><span class="p">()</span>
+</span></code></pre></div>
+<p><em>Listing 25.1 Minimal coordinator implementing dual-clock jitter reordering, monotonic version fencing, and event-time coreference resolution. Requires Python 3.11 or later; uses only the standard library to verify timing and version invariants.</em></p>
+<p>This minimal implementation verifies four invariants: after skew calibration, the late-arriving <code>frame-v2</code> binds accurately within a 150 ms window; shrinking the window to 80 ms records the timed-out visual frame in <code>late_drops</code> while <code>max_align_ms</code> prevents silent fallback to the stale frame; finalized transcripts and newer document parses reject delayed older revisions; and expired sensor readings fail closed at ingress. Its scope boundaries are equally clear: the listing implements neither periodic two-way clock synchronization, durable event-log replay, nor live audio–video decoding. In a deployed service, those responsibilities belong respectively to the transport control protocol, the session event store of Chapter 23, and the media engine.</p>
+<h2 id="253-real-time-pipelines-and-multimodal-turn-taking">25.3 Real-time pipelines and multimodal turn taking</h2>
+<h3 id="2531-engineering-trade-offs-between-cascaded-and-full-duplex-end-to-end-pipelines">25.3.1 Engineering trade-offs between cascaded and full-duplex end-to-end pipelines</h3>
+<p>Drawing on the model integration patterns of LiveKit Agents <a href="#ref-25-1">1</a> and the frame-processing architecture of Pipecat <a href="#ref-25-3">3</a>, this chapter distinguishes two pipeline designs according to whether speech passes through an explicit intermediate text layer. A <strong>cascaded real-time pipeline</strong> chains endpoint detection, streaming automatic speech recognition (ASR), large language model inference, and streaming text-to-speech (TTS). Its main strength is transparency: the intermediate text representation allows deterministic inspection of structured tool arguments before execution and reuses existing permission checks, audit logs, and regression suites. The cost is serial accumulation of first-packet latency across stages, coupled with strict commit gating on incremental transcripts. For example, if speech is initially transcribed as “reimburse 300 CNY” and revised 130 ms later to “reimburse 3,000 CNY,” crossing an approval threshold, the runtime must never invoke a write tool on an interim draft with <code>is_final=false</code>.</p>
+<p>A <strong>full-duplex end-to-end pipeline</strong> feeds encoded audio and video streams directly into a native multimodal model and streams encoded audio directly back. Removing intermediate transcription and standalone synthesis can reduce time to first audio and preserve paralinguistic cues such as intonation, stress, and hesitation. Without an explicit transcript, however, auditors have a harder time matching verbatim user requests against executed tool arguments; realized latency and bandwidth consumption also depend strongly on the model, codec, and network path. Under either topology, <strong>the shared state version, tool permission guards, and the out-of-band cancellation bus from Chapter 24 must reside in an external controlled coordinator</strong>; approval boundaries and write authority must never be delegated implicitly to an end-to-end media model.</p>
+<h3 id="2532-semantic-endpoint-detection-and-adaptive-interruption">25.3.2 Semantic endpoint detection and adaptive interruption</h3>
+<p>In full-duplex interaction, turn management hinges on two boundary decisions: determining whether the user has finished speaking (end-of-turn, EOT), and deciding whether audio or interface activity arriving during playback represents a genuine interruption. Acoustic endpointing based solely on a fixed silence duration (such as cutting off after 500 ms of silence) routinely barges in while a user pauses to think. For instance, if an employee says “Check domestic travel... [450 ms pause] no, overseas travel” and a 450 ms pause triggers premature truncation, the agent can begin retrieving under the opposite intent (“check domestic travel”). To mitigate this, open-source frameworks such as LiveKit Agents layer a lightweight <strong>semantic turn detector</strong> on top of acoustic VAD <a href="#ref-25-2">2</a>, using syntactic completeness and conversational context to lengthen the hold window on unfinished clauses or hesitations and close the turn promptly on complete questions or imperatives.</p>
+<p>A second frequent failure arises during <strong>overlapping speech</strong> while the agent is speaking. Skantze's review examines how lexical content, prosody, and gaze serve as turn-taking cues and how systems handle user interruptions <a href="#ref-25-7">7</a>. A short “uh-huh” may be a <strong>backchannel</strong> encouraging the speaker to continue, or it may precede a takeover of the floor; surface words or a brief energy burst alone cannot justify flushing playback. Following LiveKit's <strong>adaptive interruption handling</strong> <a href="#ref-25-2">2</a>, the coordinator should not destroy the active output generation immediately upon detecting external input during playback; instead, it transitions into an <code>overlapping</code> observation state and routes the signal according to Table 25.2.</p>
+<p><a id="tab-25-2"></a></p>
+<p><strong>Table 25.2</strong> Classification and routing of overlapping audio and cross-modal preemption during playback</p>
+<table>
+<thead>
+<tr>
+<th>Overlapping input category</th>
+<th>Typical signal characteristics</th>
+<th>State-machine action</th>
+<th>Coordination with Chapter 24 cancellation bus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backchannel feedback</td>
+<td>Short tokens (e.g., “uh-huh,” “got it”), low intent to seize the floor, brief duration</td>
+<td>Resume <code>speaking</code> after brief observation in <code>overlapping</code></td>
+<td>Do not increment <code>generation_id</code>; retain queued playback and in-flight tools</td>
+</tr>
+<tr>
+<td>Transient ambient noise (noise burst)</td>
+<td>Cough, keyboard strike, or impact impulse without valid speech transcription</td>
+<td>Filter out and resume <code>speaking</code>; briefly duck playback volume if needed</td>
+<td>Do not trigger cancellation; log noise event for acoustic threshold tuning</td>
+</tr>
+<tr>
+<td>Genuine speech barge-in</td>
+<td>Explicit control phrase (“stop”), complete new intent, or sustained valid speech exceeding decision window</td>
+<td>Exit <code>speaking</code> immediately and enter a new <code>listening</code> turn</td>
+<td>Broadcast cancellation frame on out-of-band bus, increment <code>generation_id</code>, and flush outbound queue</td>
+</tr>
+<tr>
+<td>Explicit text or UI preemption</td>
+<td>User clicks Stop or submits a new text message mid-playback</td>
+<td>Highest-priority preemption; halt current playback and accept the new command</td>
+<td>Synthesize out-of-band interrupt synchronously; flush prior generation before starting the new turn</td>
+</tr>
+<tr>
+<td>Speaker echo leakage (AEC residual)</td>
+<td>Residual acoustic signal strongly correlated with currently playing outbound audio</td>
+<td>Suppress via echo-reference correlation; prohibit self-interruption</td>
+<td>Never trigger cancellation; emit audio front-end alert if residual remains elevated</td>
+</tr>
+</tbody>
+</table>
+<p>Combining semantic endpoint detection, overlap classification, and the degradation transitions of Sect. 25.4 produces the six-state multimodal turn state machine in Fig. 25.2: <code>idle</code>, <code>listening</code>, <code>thinking/acting</code>, <code>speaking</code>, <code>overlapping</code>, and <code>degraded</code>. The diagram separates two core loops during playback: backchannel cues and transient noise follow the dashed path back to <code>speaking</code> without disturbing the active generation, whereas confirmed barge-in or explicit text preemption invokes the Chapter 24 out-of-band cancellation bus to flush pending buffers, increment <code>generation_id</code>, and enter a new <code>listening</code> turn. If an external write tool has already committed before the interruption arrives, the state machine observes the irreversibility boundary of Chapter 24: it stops further playback and preserves the committed audit record rather than rewriting a persisted side effect as unexecuted.</p>
+<p><a class="glightbox" href="../../../images/ch25/fig-25-02-multimodal-turn-fsm-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Multimodal turn state machine above a four-row degraded-fallback table. In the upper graph, sessions progress from idle through listening and thinking/acting to speaking, while concurrent input enters overlapping to separate backchannel or noise (resuming speaking) from genuine barge-in (cancelling and returning to listening). An arrow from active states points to the degraded table below, which maps audio loss, video loss, audiovisual drift, and stale sensor input to explicit fallback modes and requires recovery conditions before restoring a modality." src="../../../images/ch25/fig-25-02-multimodal-turn-fsm-en.svg" /></a></p>
+<p><a id="fig-25-2"></a></p>
+<p><strong>Fig. 25.2</strong> Multimodal turn state machine with overlap classification and graceful degradation. The diagram shows transition guards across <code>idle</code>, <code>listening</code>, <code>thinking/acting</code>, <code>speaking</code>, <code>overlapping</code>, and <code>degraded</code>; during playback, <code>overlapping</code> separates backchannel or noise recovery from genuine barge-in preemption, while modality faults or excessive synchronization drift explicitly transition the session into <code>degraded</code> for bounded continued service</p>
+<h2 id="254-media-synchronization-graceful-degradation-and-capture-privacy">25.4 Media synchronization, graceful degradation, and capture privacy</h2>
+<h3 id="2541-freshness-guards-and-audiovisual-synchronization-error-bounds">25.4.1 Freshness guards and audiovisual synchronization error bounds</h3>
+<p>A bounded jitter buffer absorbs ordinary network fluctuations, yet it cannot compensate indefinitely for link congestion, peripheral disconnect, or backlogged edge sensors. Drawing on RTP's exponentially smoothed interarrival jitter estimation <a href="#ref-25-4">4</a>, the coordinator monitors two explicit safety bounds: the <strong>physical freshness</strong> of state-bearing modalities (sensor readings and static visual context) and the <strong>relative presentation synchronization error</strong> across continuous media tracks (audio, captions, and video). Let <span class="arithmatex">\(t_{\mathrm{now}}\)</span> be the coordinator's decision instant, <span class="arithmatex">\(\hat{t}_{\mathrm{event}}\)</span> the calibrated capture time, and <span class="arithmatex">\(t_{\mathrm{play}}\)</span> the presentation timestamp. Normal operation requires both bounds to hold:</p>
+<div class="arithmatex">\[
+\mathrm{age}(x, t_{\mathrm{now}}) = t_{\mathrm{now}} - \hat{t}_{\mathrm{event}}(x) &lt; \tau_{\mathrm{fresh}}(m),
+\qquad
+\Delta_{\mathrm{AV}} = \bigl|\bigl(t_{\mathrm{play}}(v) - t_{\mathrm{play}}(a)\bigr) - \bigl(\hat{t}_{\mathrm{event}}(v) - \hat{t}_{\mathrm{event}}(a)\bigr)\bigr| &lt; \tau_{\mathrm{sync}}.
+\tag{25.4}
+\]</div>
+<p>The first inequality in Eq. (25.4) establishes that freshness must be measured from capture time <span class="arithmatex">\(\hat{t}_{\mathrm{event}}(x)\)</span> rather than arrival time <span class="arithmatex">\(t_{\mathrm{recv}}(x)\)</span>. If a cold-chain temperature and humidity reading sits queued in an edge gateway for 4.2 s before reaching the coordinator, arrival time makes it look brand new, yet its physical age far exceeds <span class="arithmatex">\(\tau_{\mathrm{fresh}}(\text{sensor}) = 2000\text{ ms}\)</span>; the system must never authorize automated warehouse release or trigger a write tool from that reading. The second inequality tracks playback drift <span class="arithmatex">\(\Delta_{\mathrm{AV}}\)</span> between audio and video relative to their original capture offset. Once measured drift reaches <span class="arithmatex">\(\tau_{\mathrm{sync}} = 120\text{ ms}\)</span>, stretching the jitter buffer further only worsens conversational stalls. A safer response switches to <strong>captions-first mode</strong> (<code>captions_first_av_resync</code>), prioritizing text captions tagged with the exact <code>turn_id</code> so critical business facts stay accurate while audiovisual sync points reset in the background.</p>
+<h3 id="2542-modality-loss-graceful-degradation-matrix-and-recovery-criteria">25.4.2 Modality-loss graceful degradation matrix and recovery criteria</h3>
+<p>A multimodal system should neither abort an entire session because one peripheral disconnects nor degrade silently so users assume the agent still sees live video or current sensor readings. Table 25.3 specifies trigger thresholds, target degradation modes, fallback safety actions, user-visible disclosures, and hysteretic recovery criteria across six modality faults. Each recovery criterion requires sustained compliance tighter than the entry threshold to prevent rapid mode oscillation when link quality hovers near the boundary.</p>
+<p><a id="tab-25-3"></a></p>
+<p><strong>Table 25.3</strong> Graceful degradation and recovery matrix for modality failures</p>
+<table>
+<thead>
+<tr>
+<th>Failed modality and fault signal</th>
+<th>Trigger threshold</th>
+<th>Degradation mode</th>
+<th>Fallback path and safety action</th>
+<th>User-visible notification</th>
+<th>Recovery criterion (with hysteresis)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uplink audio packet loss or ASR timeout</td>
+<td>Packet loss <span class="arithmatex">\(\ge 20\%\)</span> for 2 s continuously</td>
+<td><code>text_only</code></td>
+<td>Preserve session and <code>state_version</code>; switch to text input</td>
+<td>Explicitly inform user that voice is unstable, text mode is active, and draft state is preserved</td>
+<td>Packet loss below 5% for 5 s continuously plus user confirmation to resume</td>
+</tr>
+<tr>
+<td>Video frame drops or camera disconnect</td>
+<td>Continuous frame loss <span class="arithmatex">\(\ge 3\text{ s}\)</span></td>
+<td><code>audio_plus_file</code></td>
+<td>Freeze stale visual frame and disable implicit visual coreference; fall back to speech plus static file upload</td>
+<td>Notify user that video is interrupted, old-frame referencing is disabled, and file upload is available</td>
+<td>Receipt of a fresh complete keyframe with updated calibrated event time</td>
+</tr>
+<tr>
+<td>Audiovisual synchronization drift</td>
+<td><span class="arithmatex">\(\Delta_{\mathrm{AV}} \ge 120\text{ ms}\)</span></td>
+<td><code>captions_first_av_resync</code></td>
+<td>Realign jitter buffer and deliver captions first keyed by <code>turn_id</code></td>
+<td>Inform user of network jitter and that captions will lead playback</td>
+<td><span class="arithmatex">\(\Delta_{\mathrm{AV}} &lt; 60\text{ ms}\)</span> across 3 consecutive measurement windows</td>
+</tr>
+<tr>
+<td>Stale sensor reading</td>
+<td><span class="arithmatex">\(\mathrm{age} \ge 2000\text{ ms}\)</span></td>
+<td><code>sensor_stale_manual_check</code></td>
+<td>Block automated write tools and automatic approval; route to manual on-site inspection</td>
+<td>Inform user that sensor data has expired and automated execution is paused</td>
+<td>Receipt of a fresh, validated sensor reading</td>
+</tr>
+<tr>
+<td>Delayed older file-parse result</td>
+<td>Lower <code>revision</code> received for same <code>file_id</code></td>
+<td><code>version_fence_drop</code></td>
+<td>Retain only the highest revision in shared state; discard stale packet with audit record</td>
+<td>Keep active filename and version continuously visible in the UI</td>
+<td>No state transition needed; single-event fence drop logged for audit</td>
+</tr>
+<tr>
+<td>Full real-time media disconnect</td>
+<td>Audio and video disconnected <span class="arithmatex">\(\ge 5\text{ s}\)</span></td>
+<td><code>text_only</code></td>
+<td>Trigger Chapter 23 snapshot catch-up and continue draft work in the durable text session</td>
+<td>Notify user that live audio/video disconnected and the session has switched to durable text</td>
+<td>Real-time media transport restored and heartbeat probe succeeds</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example 25.2. State gating when a stale sensor reading and a delayed older file arrive in sequence.</strong> During a warehouse compliance inspection session, an operator uploads an updated compliance checklist <code>policy.pdf@v2</code> at <code>et=18200 ms</code> (<code>rt=18260 ms</code>). Fifty milliseconds later, at <code>rt=18310 ms</code>, an asynchronous parse job for the older <code>policy.pdf@v1</code> (<code>et=17800 ms</code>) finishes and returns late. Then, at <code>rt=19200 ms</code>, the coordinator receives a cold-chain temperature reading <code>sn19</code> whose physical capture timestamp is <code>et=15000 ms</code>. The coordinator evaluates two guards in turn. First, for the delayed <code>policy.pdf@v1</code>, Eq. (25.3) compares <code>(1, 1) &lt;= (1, 2)</code>, executes <code>version_fence_drop</code>, logs the rejection for audit, and keeps <code>v2</code> as the active checklist. Second, for <code>sn19</code>, Eq. (25.4) yields <span class="arithmatex">\(\mathrm{age} = 19200 - 15000 = 4200\text{ ms} \ge 2000\text{ ms}\)</span>, triggering <code>sensor_stale_manual_check</code>: the turn state machine transitions from <code>thinking/acting</code> to <code>degraded</code>, blocks the write tool that would automatically mark the shipment compliant and release it, and displays an explicit notice (“Temperature reading is 4.2 s stale; automatic release has been paused and routed to manual review”). An arrival-order baseline would both overwrite <code>v2</code> with <code>v1</code> and treat the 4.2 s expired reading as live data to authorize release.</p>
+<h3 id="2543-capture-permissions-and-multimodal-privacy-minimization">25.4.3 Capture permissions and multimodal privacy minimization</h3>
+<p>Speech, video, and document images frequently contain personally identifiable and biometric information. The W3C Media Capture and Streams specification distinguishes between a track whose source is temporarily unable to supply data (<code>muted</code>), a track disabled by the application (<code>enabled=false</code>), and a terminated track (<code>readyState=ended</code>) <a href="#ref-25-5">5</a>. When a user mutes the microphone inside an application UI, code often toggles only <code>enabled</code>; listening exclusively for a <code>mute</code> event misses that user action. Likewise, when an application calls <code>stop()</code> directly on a track, cleanup logic cannot rely on an <code>ended</code> event firing.</p>
+<p>Aligned with the governance controls in <a href="../../part7/ch29_security_safety_alignment/">Chapter 29</a>, the coordinator verifies capture authorization before ingestion, exposes active capture indicators throughout the session, and stops referencing cached frames or audio buffers as soon as user action or track state changes. Routine operational logs retain only redacted extractions, object digests, timing metadata, and <code>privacy_class</code> labels. Any audit workflow that genuinely requires retaining raw audio or video requires separate approval, encryption, and isolated storage.</p>
+<h2 id="255-controlled-comparison-discrete-event-simulation-of-misaligned-multimodal-interaction">25.5 Controlled comparison: discrete-event simulation of misaligned multimodal interaction</h2>
+<h3 id="2551-experimental-questions-20-synthetic-cases-and-policy-settings">25.5.1 Experimental questions, 20 synthetic cases, and policy settings</h3>
+<p>The controlled discrete-event simulation in this section runs a fixed fixture to test two quantitative questions. First, whether combining dual-clock event-time alignment, monotonic version fencing, adaptive interruption routing, and explicit degradation eliminates the systematic errors of arrival-order fusion across object association accuracy, turn-decision accuracy, and degradation success rate. Second, what synchronization-error and response-latency trade-offs these mechanisms introduce across normal alignment, incremental transcript revision, and link-fault conditions.</p>
+<p>The fixture comprises 20 original synthetic multimodal interaction cases (<code>MM25-01</code> through <code>MM25-20</code>) spanning text, speech, vision, files, and sensors across five high-frequency misalignment and fault categories. All 20 cases run on the identical fixture under two coordination policies: <code>arrival_order_fusion</code> (orders events by <code>receive_time_ms</code>, binds to the most recently received object, commits eagerly on interim transcripts, treats any overlapping audio during playback as an interruption, and performs no degradation checks) and <code>turn_ref_time_fusion</code> (aligns jointly by <code>turn_id</code>, <code>ref_target_id</code>, and calibrated <code>event_time_ms</code> within a bounded 150 ms post-arrival wait window—extended to a 260 ms AV-resync window in <code>MM25-16</code>—enforces monotonic version fencing, filters backchannel and noise, and triggers degradation according to the thresholds in Table 25.3). Table 25.4 summarizes the case composition and policy rules.</p>
+<p><a id="tab-25-4"></a></p>
+<p><strong>Table 25.4</strong> Composition of the 20 synthetic multimodal cases in Sect. 25.5 and comparison of the two coordination policies</p>
+<table>
+<thead>
+<tr>
+<th>Case category (case IDs)</th>
+<th style="text-align: right;">Count</th>
+<th>Injected timing or fault pattern</th>
+<th><code>arrival_order_fusion</code> behavior</th>
+<th><code>turn_ref_time_fusion</code> behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stale image with new speech (<code>MM25-01</code>–<code>MM25-05</code>)</td>
+<td style="text-align: right;">5</td>
+<td>New frame arrives 70 ms after speech, dual-receipt reordering, scroll misalignment, normal sync, delayed old-frame retransmission</td>
+<td>Binds to the visual frame arriving most recently before speech</td>
+<td>Resolves by same turn and minimum <code>event_time_ms</code> gap within 150 ms window</td>
+</tr>
+<tr>
+<td>Incremental transcript revision (<code>MM25-06</code>–<code>MM25-09</code>)</td>
+<td style="text-align: right;">4</td>
+<td>“300” revised to “3,000,” stale draft arrives 40 ms after final, ID revision, 450 ms spoken pause before negation (500 ms inter-arrival gap)</td>
+<td>Commits eagerly on first draft or allows delayed older revision to overwrite</td>
+<td>Waits for <code>is_final=true</code>, selects lexicographically highest revision, rejects stale draft</td>
+</tr>
+<tr>
+<td>Overlapping speech and preemption (<code>MM25-10</code>–<code>MM25-13</code>)</td>
+<td style="text-align: right;">4</td>
+<td>Backchannel “uh-huh,” genuine barge-in, background cough noise, explicit text preemption during playback</td>
+<td>Treats every overlapping sound as an interruption</td>
+<td>Triggers barge-in only on genuine speech or explicit text; resumes playback on backchannel and noise</td>
+</tr>
+<tr>
+<td>Packet loss, jitter, and degradation (<code>MM25-14</code>–<code>MM25-17</code>)</td>
+<td style="text-align: right;">4</td>
+<td>28% audio packet loss, 3 s video frame loss, 230 ms AV drift, full real-time media disconnect</td>
+<td>No degradation detection; stalls across delayed/dropped streams until final arrival</td>
+<td>Detects threshold crossing, switches to fallback path, bounds residual drift (using a 260 ms AV-resync window in <code>MM25-16</code>)</td>
+</tr>
+<tr>
+<td>File and sensor fusion (<code>MM25-18</code>–<code>MM25-20</code>)</td>
+<td style="text-align: right;">3</td>
+<td>Delayed parse of older <code>policy.pdf@v1</code>, sensor reading 4200 ms stale, normal three-modality fusion</td>
+<td>Selects last-arriving non-audio object, ignoring version and staleness</td>
+<td>Binds by <code>ref_target_id</code> and highest <code>revision</code>; routes stale sensor to manual review</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2552-aggregate-and-per-category-simulation-results">25.5.2 Aggregate and per-category simulation results</h3>
+<p>Table 25.5 reports aggregate measurements and per-category slices for both policies across all 20 synthetic cases (43 input events in total, all passing strict <code>mm-event-v1</code> schema validation). Two details of the 20-case simulation harness must be stated explicitly alongside the analytical model in Sect. 25.2. First, whereas Eq. (25.2) and Listing 25.1 define an event-time admission cutoff (<span class="arithmatex">\(t_{\mathrm{recv}} - \hat{t}_{\mathrm{event}} \le 150\text{ ms}\)</span>) with release at <span class="arithmatex">\(\hat{t}_{\mathrm{event}} + 150\text{ ms}\)</span>, the 20-case harness (<code>turn_ref_time_fusion</code>) advances online by <code>receive_time_ms</code> and enforces a post-arrival wait window capped at <code>t_trigger + 150 ms</code> with early release upon same-turn visual frame arrival (plus a 260 ms AV-resync window in <code>MM25-16</code> upon entering <code>captions_first_av_resync</code>). Second, both the coordination response-latency rows and the synchronization-error summary rows in Table 25.5 use slice- and policy-specific scoring rules rather than a single uniform physical formula: for response latency, <code>arrival_order_fusion</code> measures from capture time (<code>event_time_ms</code>) on Slices 2, 4, and 5 (omitting the 15 ms single-step overhead on Slices 2 and 4, and including the 4,200 ms sensor age in <code>MM25-19</code>), whereas <code>turn_ref_time_fusion</code> measures from trigger or fallback arrival (and from healthy-fallback capture time on non-resync Slice 4 cases and Slice 3) plus 15 ms; for synchronization error, <code>arrival_order_fusion</code> scores <code>MM25-19</code> at 4,200 ms (<code>receive_time_ms - event_time_ms</code>) and Slice 2 by first-to-last packet arrival span, whereas <code>turn_ref_time_fusion</code> scores 0 ms by rule when holding the expired sensor reading in <code>MM25-19</code> or after committing the final transcript in Slice 2. Per-slice latency and synchronization-error numbers should therefore be read with these scoring rules in view.</p>
+<p><a id="tab-25-5"></a></p>
+<p><strong>Table 25.5</strong> Aggregate and per-category simulation measurements across 20 misaligned multimodal cases (all 43 events conform to <code>mm-event-v1</code>)</p>
+<table>
+<thead>
+<tr>
+<th>Evaluation scope / metric</th>
+<th style="text-align: right;"><code>arrival_order_fusion</code> (arrival order)</th>
+<th style="text-align: right;"><code>turn_ref_time_fusion</code> (online dual-clock, 150 ms window)</th>
+<th>Mechanism explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Overall: Object association accuracy</strong></td>
+<td style="text-align: right;">11 / 20 (55.0%)</td>
+<td style="text-align: right;">20 / 20 (100.0%)</td>
+<td>Dual-clock event time and version fencing eliminate misbinding and stale overwrites</td>
+</tr>
+<tr>
+<td><strong>Overall: Turn-decision errors</strong></td>
+<td style="text-align: right;">11 / 20</td>
+<td style="text-align: right;">0 / 20</td>
+<td>Filters backchannel and noise, waits for final transcripts, degrades explicitly on faults</td>
+</tr>
+<tr>
+<td><strong>Overall: Modality-failure degradation success rate</strong></td>
+<td style="text-align: right;">0 / 5</td>
+<td style="text-align: right;">5 / 5</td>
+<td>Covers packet loss, frame loss, high AV drift, full disconnect, and stale sensor (5 cases)</td>
+</tr>
+<tr>
+<td><strong>Overall: Mean synchronization error (ms)</strong></td>
+<td style="text-align: right;">587.75</td>
+<td style="text-align: right;">21.75</td>
+<td>Simulated aggregate under slice- and policy-specific scoring rules (e.g., held stale sensor and final-committed transcripts score 0 ms under the coordinator)</td>
+</tr>
+<tr>
+<td><strong>Overall: Maximum synchronization error (ms)</strong></td>
+<td style="text-align: right;">4,200.0</td>
+<td style="text-align: right;">60.0</td>
+<td>Simulated maximum under each policy's scoring rules: baseline fuses the 4.2 s expired sensor, whereas the coordinator holds it (scored 0 ms) and caps fused-case residual at 60.0 ms</td>
+</tr>
+<tr>
+<td><strong>Overall: Mean coordination response latency (ms)</strong></td>
+<td style="text-align: right;">493.25</td>
+<td style="text-align: right;">77.25</td>
+<td>Descriptive mean under each policy's own timing convention (not a unified speedup metric; see note above)</td>
+</tr>
+<tr>
+<td>Slice 1: Stale image + new speech (5 cases) — correct / errors / mean latency</td>
+<td style="text-align: right;">2/5 / 0/5 / 15.00 ms</td>
+<td style="text-align: right;">5/5 / 0/5 / 29.00 ms</td>
+<td>Only <code>MM25-01</code> waits 70 ms inside the 150 ms window for the new frame; the other 4 decide on arrival</td>
+</tr>
+<tr>
+<td>Slice 2: Incremental revision (4 cases) — correct / errors / mean latency</td>
+<td style="text-align: right;">0/4 / 4/4 / 87.50 ms</td>
+<td style="text-align: right;">4/4 / 0/4 / 205.00 ms</td>
+<td>Baseline commits early drafts or suffers stale overwrites on all 4; coordinator waits for <code>is_final</code> before committing (the two latency columns use different timing origins)</td>
+</tr>
+<tr>
+<td>Slice 3: Overlapping speech (4 cases) — correct / errors / mean latency</td>
+<td style="text-align: right;">4/4 / 2/4 / 41.25 ms</td>
+<td style="text-align: right;">4/4 / 0/4 / 41.25 ms</td>
+<td>Baseline falsely interrupts on backchannel <code>MM25-10</code> and cough <code>MM25-12</code>; routing adds no extra wait</td>
+</tr>
+<tr>
+<td>Slice 4: Packet loss and jitter (4 cases) — correct / degraded / mean latency</td>
+<td style="text-align: right;">3/4 / 0/4 / 1,120.00 ms</td>
+<td style="text-align: right;">4/4 / 4/4 / 92.50 ms</td>
+<td>Baseline binds <code>missing-frame</code> in <code>MM25-15</code> and stalls on disconnects; fallback switches instead of blocking (measured from trigger/fallback origin)</td>
+</tr>
+<tr>
+<td>Slice 5: File and sensor (3 cases) — correct / degraded / mean latency</td>
+<td style="text-align: right;">2/3 / 0/1 / 1,598.33 ms</td>
+<td style="text-align: right;">3/3 / 1/1 / 15.00 ms</td>
+<td>Baseline is overwritten by old file in <code>MM25-18</code> and misses 4.2 s stale sensor in <code>MM25-19</code></td>
+</tr>
+</tbody>
+</table>
+<p>The per-category breakdown exposes engineering trade-offs that aggregate averages hide. First, <code>arrival_order_fusion</code> still achieves 11/20 (55.0%) object association accuracy only because some cases involve no temporal inversion (such as normally synchronized <code>MM25-04</code> and <code>MM25-20</code>) or happen to deliver a reordered frame right before speech arrives (in <code>MM25-02</code>, <code>v1</code> arrives at 2560 ms and speech arrives at 2570 ms). Once genuine reordering, screen scrolling, retransmission, transcript revision, or delayed file parsing enters the stream, the naive strategy fails systematically: 3 failures in stale-image cases, 4 in incremental transcript revision, 1 in video frame loss, and 1 in delayed file overwrite—9 object association errors in total. The 11 turn-decision errors stem from 4 premature draft commits, 2 false interruptions on backchannel and cough noise, 4 link faults stalling without degradation, and 1 expired sensor reading not routed to manual inspection.</p>
+<p>Second, coordination response latency and synchronization error must both be interpreted per slice with each policy's scoring convention kept separate. On alignment and revision cases, <code>turn_ref_time_fusion</code> pays a deliberate, measurable waiting cost in exchange for accurate coreference and transcript completeness: in Slice 1, waiting 70 ms inside the 150 ms post-arrival jitter window for <code>frame-v2</code> in <code>MM25-01</code> raises mean coordination latency from 15.00 ms to 29.00 ms (if a new frame were delayed past the 150 ms cutoff—for instance by 10,000 ms—the coordinator would release at the cutoff rather than block indefinitely); in Slice 2, <code>turn_ref_time_fusion</code> waits from first-packet arrival until <code>is_final</code> arrives—130, 0, 130, and 500 ms across <code>MM25-06</code> through <code>MM25-09</code> (a single-policy mean wait of 190.00 ms, or 205.00 ms including the 15 ms step overhead)—whereas <code>arrival_order_fusion</code> commits eagerly and records 87.50 ms measured from first-packet capture time without the 15 ms step overhead, so the two columns reflect different commit rules and timing origins rather than a direct extra-latency delta. On packet-loss, frame-loss, and stale-sensor slices, <code>turn_ref_time_fusion</code> switches to healthy modalities or suspends expired readings (recording 92.50 ms on Slice 4 and 15.00 ms on Slice 5) rather than blocking on disconnected streams or stale packets, whereas the baseline records 1,120.00 ms on Slice 4 and 1,598.33 ms on Slice 5. Across all 20 cases, the resulting overall means—493.25 ms for <code>arrival_order_fusion</code> and 77.25 ms for <code>turn_ref_time_fusion</code>—are descriptive statistics under each policy's own timing convention rather than a causal speedup claim: in <code>MM25-19</code>, for example, the baseline metric includes 4,200 ms of pre-arrival sensor age whereas <code>turn_ref_time_fusion</code> records only 15 ms of processing overhead. Reporting an end-to-end speedup magnitude would require recomputing both policies from a unified start and end clock origin. The synchronization-error summary rows (mean 587.75 ms vs. 21.75 ms; maximum 4,200.0 ms vs. 60.0 ms) likewise aggregate slice- and policy-specific simulation rules rather than a single physical metric: in <code>MM25-19</code>, the baseline records 4,200 ms (<code>receive_time_ms - event_time_ms</code>) whereas <code>turn_ref_time_fusion</code> holds the expired reading and scores 0 ms by rule, and in Slice 2 the baseline uses first-to-last packet arrival span whereas <code>turn_ref_time_fusion</code> scores 0 ms once the final transcript commits; accordingly, these simulated aggregates cannot be interpreted as driving physical synchronization error to zero.</p>
+<h3 id="2553-evidence-boundaries-and-scope-of-interpretation">25.5.3 Evidence boundaries and scope of interpretation</h3>
+<p>Bounding the scope of these results keeps local simulation findings from being misread as production service guarantees. The 20-case discrete-event simulation runs on a fixed dual-clock fixture (all 43 test events validated strictly against <code>mm-event-v1</code>). Although <code>turn_ref_time_fusion</code> advances online by <code>receive_time_ms</code> and enforces bounded post-arrival wait cutoffs (150 ms jitter window and 260 ms AV-resync window in <code>MM25-16</code>), single-step processing overhead uses a fixed 15 ms step (with the per-slice measurement origins disclosed in Sect. 25.5.2) and includes no real audio hardware, media codecs, or wall-clock measurements across carrier networks. Consequently, the 20/20 (100.0%) object association accuracy and 0/20 turn-decision errors in Table 25.5 establish only one conclusion: given accurate event timestamps, revision numbers, overlap labels, and fault signals with jitter inside the configured buffer window, the online coordinator, version fence, and degradation state machine deterministically eliminate the structural errors of arrival-order fusion.</p>
+<p>These results <strong>cannot</strong> support claims of 100% live speech recognition accuracy, visual comprehension precision, or noise-immune barge-in performance. Four physical and algorithmic error sources absent from the simulation must be evaluated before live deployment: first, acoustic echo cancellation (AEC) residual and room reverberation that can trigger self-interruption; second, streaming ASR word error rates across accents and domain terminology alongside classification errors in the semantic EOT model itself; third, nonstationary jitter induced by real WebRTC congestion control, video picture loss indication (PLI) requests, and adaptive bitrate shifts; and fourth, uncalibrated endpoint clock drift and operating-system scheduling jitter. These live media metrics must be measured separately on real hardware and impaired networks alongside <a href="../../part7/ch27_benchmarking_capacity/">benchmarking and capacity planning in Chapter 27</a> and <a href="../../part9/ch39_deployment_continuous_delivery/">canary rollout and continuous delivery in Chapter 39</a>, and reported in separate columns from discrete-logic simulation results.</p>
+<h2 id="256-applying-multimodal-coordination-to-deployed-services">25.6 Applying multimodal coordination to deployed services</h2>
+<h3 id="2561-selecting-a-pipeline-architecture-by-latency-budget-and-audit-requirements">25.6.1 Selecting a pipeline architecture by latency budget and audit requirements</h3>
+<p>Production multimodal services should match their media topology to end-to-end latency budgets, tool side-effect risk, and compliance audit obligations rather than forcing every workload into a single pattern. Table 25.6 compares four common architectural patterns and their operational costs.</p>
+<p><a id="tab-25-6"></a></p>
+<p><strong>Table 25.6</strong> Architectural patterns for real-time multimodal coordination and their applicability conditions</p>
+<table>
+<thead>
+<tr>
+<th>Architectural pattern</th>
+<th>Typical interaction profile and suitable scenarios</th>
+<th>Core strengths</th>
+<th>Main costs and required companion mechanisms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cascaded real-time pipeline (VAD→ASR→LLM→TTS)</td>
+<td>High-audit voice workflows such as financial approvals, expense compliance, and ticket filing</td>
+<td>Transparent intermediate text, deterministic policy and tool checks, straightforward regression testing</td>
+<td>Serial accumulation of first-packet delay; must fence interim drafts via <code>is_final</code> and <code>revision</code></td>
+</tr>
+<tr>
+<td>Full-duplex native multimodal chain</td>
+<td>Conversational coaching, low-latency live support, dialogues emphasizing prosody and rapid barge-in</td>
+<td>Eliminates intermediate conversions and preserves paralinguistic cues such as intonation</td>
+<td>High bandwidth and compute cost, weaker step-level auditability; still requires external permission guards and out-of-band cancellation</td>
+</tr>
+<tr>
+<td>Hybrid dual-path coordination architecture</td>
+<td>Enterprise assistants pairing live voice/video UX with strictly governed backend write tools</td>
+<td>Low-latency full-duplex media plane paired with deterministic state-machine control over writes</td>
+<td>Must synchronize <code>turn_id</code>, <code>generation_id</code>, and <code>state_version</code> across the media session and tool state</td>
+</tr>
+<tr>
+<td>Near-real-time event fusion gateway</td>
+<td>Industrial inspection and remote QA combining audio, snapshots or files, and sensor telemetry</td>
+<td>Does not require full-duplex speech; permits wider buffering windows and strict freshness verification</td>
+<td>Must control clock skew, asynchronous file-version overwrites, and offline-reconnect snapshot catch-up</td>
+</tr>
+</tbody>
+</table>
+<p>Deployed services frequently combine these patterns and integrate directly with the preceding layers of Part VI: the asynchronous execution runtime in <a href="../ch22_orchestration_runtime/">Chapter 22</a> bounds concurrency and deadlines across visual encoding, document parsing, and multi-tool calls; the durable event log in <a href="../ch23_sessions_events_state/">Chapter 23</a> persists shared <code>state_version</code> checkpoints for disconnect recovery; the high/low buffer watermarks and out-of-band cancellation bus in <a href="../ch24_streaming_interrupts/">Chapter 24</a> flush pending playback queues within tens of milliseconds on genuine barge-in and isolate late tool callbacks; and the coordination layer of this chapter supplies clock alignment, versioned coreference, turn arbitration, and modality-loss degradation. Capacity bounds are quantified in <a href="../../part7/ch27_benchmarking_capacity/">Chapter 27</a>, security and permission auditing connect to <a href="../../part7/ch29_security_safety_alignment/">Chapter 29</a> and <a href="../../part7/ch30_production_governance/">Chapter 30</a>, and open-world embodied real-time collaboration is left to <a href="../../part8/ch35_open_problems/">Chapter 35</a>.</p>
+<h3 id="2562-deriving-verification-scenarios-from-service-objectives">25.6.2 Deriving verification scenarios from service objectives</h3>
+<p>Before launching a multimodal coordination service, translate each service objective into fault-injection acceptance scenarios that can be exercised independently, so a single average latency number cannot conceal stale-frame misbinding, false interruptions, or silent failures. Table 25.7 maps five core service objectives to design mechanisms, fault injections, and primary observables.</p>
+<p><a id="tab-25-7"></a></p>
+<p><strong>Table 25.7</strong> Multimodal service objectives, coordination mechanisms, and verification inputs</p>
+<table>
+<thead>
+<tr>
+<th>Service objective</th>
+<th>Core design mechanism</th>
+<th>Inputs or fault injection to apply</th>
+<th>Primary measurements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prevent stale-object misbinding under vision–speech reordering</td>
+<td>Dual-clock skew calibration, bounded jitter reordering, and <code>event_time_ms</code> matching</td>
+<td>Inject 50–150 ms visual delay, screen scrolling, stale-frame retransmission, and ±500 ms endpoint clock skew</td>
+<td>Object association accuracy, out-of-window late-drop rate, count of stale-frame misbindings</td>
+</tr>
+<tr>
+<td>Prevent version rollback in incremental transcripts and async files</td>
+<td>Lexicographic <code>(is_final, revision)</code> fence and final-transcript write gate</td>
+<td>Construct transcript revisions crossing approval thresholds, stale drafts arriving after final text, and delayed older file parses</td>
+<td>Count of audited low-version drops, count of write calls triggered from drafts (target: 0)</td>
+</tr>
+<tr>
+<td>Resist backchannel interference while responding rapidly to genuine barge-in</td>
+<td>Semantic EOT, six-state <code>overlapping</code> routing, and Chapter 24 out-of-band cancellation</td>
+<td>Alternate backchannel cues, cough bursts, clear spoken barge-in, and UI text preemption during playback</td>
+<td>Backchannel false-interruption rate, P95 visible stop latency on genuine barge-in, stale-generation leak count</td>
+</tr>
+<tr>
+<td>Degrade safely under weak networks, frame loss, and stale sensors</td>
+<td>Degradation and hysteretic recovery matrix (Table 25.3) and freshness guards</td>
+<td>Inject 25% audio packet loss, 4 s video blackout, 240 ms AV drift, and 4 s expired sensor packets</td>
+<td>Degradation trigger latency, visibility of user notifications, audit records of blocked writes on stale data</td>
+</tr>
+<tr>
+<td>Enforce privacy minimization across capture and logs</td>
+<td>Capture authorization checks, track-state linkage, and redacted structured logging</td>
+<td>Mute or revoke camera permission mid-session; audit runtime logs and stored traces</td>
+<td>Implicit references to stale frames after revocation (target: 0), scan findings for raw media leakage in logs</td>
+</tr>
+</tbody>
+</table>
+<p>Validation across weak networks and real hardware benefits from a two-tier protocol: run deterministic discrete-event fixtures in continuous regression to verify zero logic regressions in state transitions, version fencing, and degradation guards, then run a live audio–video testbed through a network impairment emulator (injecting loss, delay, and jitter) to measure acoustic barge-in latency, echo self-trigger rates, and video reconnection times.</p>
+<h3 id="2563-using-operational-signals-to-diagnose-multimodal-synchronization-and-turn-faults">25.6.3 Using operational signals to diagnose multimodal synchronization and turn faults</h3>
+<p>Production incidents in multimodal services typically present compound symptoms; inspecting model output text alone cannot separate faults in media transport, clock calibration, audio front-ends, or the turn state machine. Operational telemetry should correlate capture timestamps, coordinator receive timestamps, jitter-buffer hold times, version-fence drops, overlap classifications, and active degradation modes along the shared <code>(session_id, turn_id, generation_id)</code> key. Table 25.8 lists five recurring signal patterns and their diagnostic paths.</p>
+<p><a id="tab-25-8"></a></p>
+<p><strong>Table 25.8</strong> Common multimodal operational signals and diagnostic paths</p>
+<table>
+<thead>
+<tr>
+<th>Observed operational signal pattern</th>
+<th>Explanations to verify first</th>
+<th>Further diagnostic evidence to collect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>late_drops</code> climbs steadily and object coreference triggers frequent clarification</td>
+<td>Jitter window <span class="arithmatex">\(W_{\mathrm{jit}}\)</span> is too narrow, endpoint clock skew is uncalibrated, or uplink bandwidth is congested</td>
+<td>Per-<code>source_id</code> quantiles of <span class="arithmatex">\(t_{\mathrm{recv}} - \hat{t}_{\mathrm{event}}\)</span> (checking for negative values), two-way skew estimates, and encoded frame sizes</td>
+</tr>
+<tr>
+<td>Playback repeatedly cuts off on the agent's own voice or room noise, spiking cancellation logs</td>
+<td>Acoustic echo cancellation failed, VAD energy threshold is too low, or <code>overlapping</code> routing is disabled</td>
+<td>Audio echo-reference correlation over the 500 ms preceding cancellation, overlap classification distribution, and <code>speech_type</code> logs</td>
+</tr>
+<tr>
+<td>Agent interrupts after a half-second pause and users repeatedly correct prior utterances</td>
+<td>Fixed silence threshold used instead of semantic EOT, or pause tolerance window is too short</td>
+<td><code>is_final</code> revision trajectories around cutoffs, pause-duration distributions, and rate of subsequent negation corrections</td>
+</tr>
+<tr>
+<td>Screen appears static while the model keeps referencing a receipt from several seconds ago</td>
+<td>Video frame loss failed to trigger <code>audio_plus_file</code> freeze, or track <code>enabled</code>, <code>muted</code>, and <code>readyState</code> checks are missing</td>
+<td><span class="arithmatex">\(\mathrm{age}(v, t_{\mathrm{now}})\)</span> of the latest keyframe, track lifecycle events, and configured <span class="arithmatex">\(\Delta_{\max}\)</span> tolerance</td>
+</tr>
+<tr>
+<td>Degradation mode oscillates rapidly between <code>text_only</code> and normal operation</td>
+<td>Recovery criteria lack hysteresis, or single-frame jitter spikes trigger mode switches</td>
+<td>Sliding-window time series of packet loss and <span class="arithmatex">\(\Delta_{\mathrm{AV}}\)</span>, frequency of <code>degraded</code> entries/exits, and state dwell-time distribution</td>
+</tr>
+</tbody>
+</table>
+<p>When triaging live faults, verify the time base and state guards before widening the jitter buffer or complicating prompts. If a class of mobile endpoints runs 400 ms ahead of coordinator time, stretching <span class="arithmatex">\(W_{\mathrm{jit}}\)</span> to 500 ms slows interaction for every healthy user without fixing the cross-device timeline inversion. Assigning each operational signal to a concrete clock, buffer, version, or turn layer keeps multimodal real-time behavior predictable under variable networks and hardware.</p>
+<p>Multiple members reaching unanimous agreement on the same visual frame can still rely on a single stale observation. For instance, two agents may both read “pending approval” from a screenshot even though the backend service canceled the request moments after capture. Systems must record frame capture time, coordinator receive time, and the final state verification prior to action separately; adding more votes never narrows that gap. <a href="../../part5/ch20_collective_reasoning/">Chapter 20</a> examines correlation among judgments, and <a href="../../part5/ch21_perception_environment/">Chapter 21</a> examines re-observation after environment changes.</p>
+<p>Holding capture times fixed while varying arrival order tests the reordering window. Holding arrival order fixed while varying calibration bias tests the common time base. If neither change matters but substituting an object identifier changes the outcome, semantic binding or revision checks deserve closer scrutiny.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>Real-time multimodal coordination turns heterogeneous capture streams into shared context governed by a common time base, version fences, and explicit turn states. Addressing clock skew, transport reordering, incremental revisions, overlapping speech, and partial modality loss, this chapter defined the five-modality <code>mm-event-v1</code> schema and separated temporal alignment from semantic alignment through dual-clock delay decomposition, bounded jitter reordering windows, lexicographic version fencing, and freshness guards. On that foundation, it contrasted cascaded and full-duplex pipelines and specified a six-state turn state machine integrating semantic endpoint detection, adaptive interruption routing, and transparent graceful degradation.</p>
+<p>The 20-case discrete-event comparison in Sect. 25.5 demonstrated the structural gains of these controls across reordered coreference, transcript revision, overlapping speech, link impairment, and file/sensor fusion, exposed the latency trade-off between bounded alignment waits and rapid fault degradation, and drew a sharp evidence boundary between timestamped logic simulation and live hardware media paths. This chapter completes Part VI's four-layer runtime infrastructure—asynchronous execution runtimes (Chapter 22), durable sessions and event state (Chapter 23), streaming backpressure and out-of-band interruption (Chapter 24), and real-time multimodal coordination (Chapter 25). Part VII turns next to systematic evaluation, capacity planning, and safety and reliability governance for agentic systems.</p>
+<h2 id="references">References</h2>
+<p><a id="ref-25-1"></a></p>
+<p>[1] LiveKit (n.d.) LiveKit Agents Architecture: Multimodal Pipelines and Real-Time Transport. <a href="https://docs.livekit.io/agents/">https://docs.livekit.io/agents/</a>. Accessed 27 Nov 2026. Open-source engineering reference on architectural trade-offs between cascaded voice pipelines and full-duplex model chains.</p>
+<p><a id="ref-25-2"></a></p>
+<p>[2] LiveKit (n.d.) Turn Detection and Adaptive Interruption Handling (<code>TurnHandlingOptions</code>). <a href="https://docs.livekit.io/agents/build/turns/">https://docs.livekit.io/agents/build/turns/</a>. Accessed 27 Nov 2026. Engineering basis for semantic endpoint detection, backchannel filtering, and false-interruption recovery.</p>
+<p><a id="ref-25-3"></a></p>
+<p>[3] Pipecat (n.d.) Pipeline &amp; Frame Processing. <a href="https://docs.pipecat.ai/guides/learn/pipeline">https://docs.pipecat.ai/guides/learn/pipeline</a>. Accessed 27 Nov 2026. Engineering reference for frame-processing real-time multimodal pipelines and transport orchestration.</p>
+<p><a id="ref-25-4"></a></p>
+<p>[4] Schulzrinne H, Casner S, Frederick R, Jacobson V (2003) RTP: A Transport Protocol for Real-Time Applications. IETF RFC 3550, July 2003. <a href="https://datatracker.ietf.org/doc/html/rfc3550">https://datatracker.ietf.org/doc/html/rfc3550</a>. Accessed 27 Nov 2026. Standard specification for media capture timestamps, synchronization sources, and jitter-buffer estimation.</p>
+<p><a id="ref-25-5"></a></p>
+<p>[5] W3C (n.d.) Media Capture and Streams (<code>MediaStreamTrack</code>, Media Flow and Life-cycle). <a href="https://www.w3.org/TR/mediacapture-streams/">https://www.w3.org/TR/mediacapture-streams/</a>. Accessed 27 Nov 2026. Browser specification distinguishing track <code>muted</code>, <code>enabled</code>, and <code>readyState</code> lifecycle transitions.</p>
+<p><a id="ref-25-6"></a></p>
+<p>[6] Oviatt S (1999) Ten Myths of Multimodal Interaction. Communications of the ACM 42(11):74–81. <a href="https://doi.org/10.1145/319382.319398">https://doi.org/10.1145/319382.319398</a>. Accessed 27 Nov 2026. Foundational empirical evidence on cross-modal temporal interdependence and parallel input interpretation.</p>
+<p><a id="ref-25-7"></a></p>
+<p>[7] Skantze G (2021) Turn-taking in Conversational Systems and Human-Robot Interaction: A Review. Computer Speech &amp; Language 67:101178. <a href="https://doi.org/10.1016/j.csl.2020.101178">https://doi.org/10.1016/j.csl.2020.101178</a>. Accessed 27 Nov 2026. Comprehensive review of lexical, prosodic, and visual turn-taking cues, backchannels, and user interruptions.</p>
+<p><a id="ref-25-8"></a></p>
+<p>[8] JSON Schema (2022) JSON Schema Validation: A Vocabulary for Structural Validation of JSON (Draft 2020-12, §6). <a href="https://json-schema.org/draft/2020-12/json-schema-validation">https://json-schema.org/draft/2020-12/json-schema-validation</a>. Accessed 27 Nov 2026. Structural validation standard underlying the <code>mm-event-v1</code> shared multimodal event contract.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch24_streaming_interrupts/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../part7/" class="md-footer__link md-footer__link--next" aria-label="Next: Part overview">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Part overview
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

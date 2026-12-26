@@ -1,0 +1,3778 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part5/ch19_multi_agent_communication/">
+      
+      
+        <link rel="prev" href="../ch18_multi_agent_roles/">
+      
+      
+        <link rel="next" href="../ch20_collective_reasoning/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 19: Multi-Agent Communication and Coordination - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-19-multi-agent-communication-and-coordination" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 19: Multi-Agent Communication and Coordination
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part5/ch19_multi_agent_communication/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#191-message-passing-and-coordination-semantics" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.1 Message passing and coordination semantics
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="19.1 Message passing and coordination semantics">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1911-information-flow-and-decision-rights" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.1.1 Information flow and decision rights
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1912-causal-order-and-unique-commitment" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.1.2 Causal order and unique commitment
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1913-two-members-both-report-completion" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.1.3 Two members both report completion
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1914-arrival-order-and-effective-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.1.4 Arrival order and effective order
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1915-safety-and-recovery-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.1.5 Safety and recovery conditions
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#192-communication-and-state-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.2 Communication and state models
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="19.2 Communication and state models">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1921-message-passing-with-explicit-recipients-and-obligations" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.2.1 Message passing with explicit recipients and obligations
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1922-a-shared-task-board-with-safe-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.2.2 A shared task board with safe updates
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1923-incremental-contributions-on-a-blackboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.2.3 Incremental contributions on a blackboard
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1924-discussion-content-and-control-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.2.4 Discussion content and control messages
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1925-identifiers-and-their-distinct-scopes" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.2.5 Identifiers and their distinct scopes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1926-contents-of-a-submission-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.2.6 Contents of a submission request
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#193-task-assignment-and-coordination-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.3 Task assignment and coordination protocol
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="19.3 Task assignment and coordination protocol">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1931-claiming-pending-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.3.1 Claiming pending work
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1932-what-an-acknowledgment-confirms" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.3.2 What an acknowledgment confirms
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1933-leases-time-sources-and-bounded-renewal" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.3.3 Leases, time sources, and bounded renewal
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1934-candidate-submission-and-independent-acceptance" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.3.4 Candidate submission and independent acceptance
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1935-expiration-relinquishment-and-takeover" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.3.5 Expiration, relinquishment, and takeover
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1936-cancellation-disputes-and-adjudication" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.3.6 Cancellation, disputes, and adjudication
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1937-allocation-policy-and-protocol-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.3.7 Allocation policy and protocol conditions
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#194-conflict-and-consistency" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.4 Conflict and consistency
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="19.4 Conflict and consistency">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1941-preventing-repeated-effects-on-redelivery" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.4.1 Preventing repeated effects on redelivery
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1942-out-of-order-delivery-and-fencing-stale-grants" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.4.2 Out-of-order delivery and fencing stale grants
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1943-four-kinds-of-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.4.3 Four kinds of version
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1944-authoritative-state-notifications-and-persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.4.4 Authoritative state, notifications, and persistence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1945-messages-task-state-and-business-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.4.5 Messages, task state, and business effects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1946-retention-and-prolonged-network-partitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.4.6 Retention and prolonged network partitions
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#195-protocol-fault-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.5 Protocol fault experiment
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="19.5 Protocol fault experiment">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1951-question-and-comparison-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.5.1 Question and comparison groups
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1952-fixed-tasks-and-event-schedule" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.5.2 Fixed tasks and event schedule
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1953-timeline-for-rejection-of-a-stale-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.5.3 Timeline for rejection of a stale result
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1954-lost-acknowledgments-after-successful-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.5.4 Lost acknowledgments after successful effects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1955-metrics-denominators-and-independent-acceptance" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.5.5 Metrics, denominators, and independent acceptance
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1956-running-the-local-persistent-queue" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.5.6 Running the local persistent queue
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1957-submitting-again-after-takeover" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.5.7 Submitting again after takeover
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#191-message-passing-and-coordination-semantics" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.1 Message passing and coordination semantics
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="19.1 Message passing and coordination semantics">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1911-information-flow-and-decision-rights" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.1.1 Information flow and decision rights
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1912-causal-order-and-unique-commitment" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.1.2 Causal order and unique commitment
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1913-two-members-both-report-completion" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.1.3 Two members both report completion
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1914-arrival-order-and-effective-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.1.4 Arrival order and effective order
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1915-safety-and-recovery-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.1.5 Safety and recovery conditions
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#192-communication-and-state-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.2 Communication and state models
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="19.2 Communication and state models">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1921-message-passing-with-explicit-recipients-and-obligations" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.2.1 Message passing with explicit recipients and obligations
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1922-a-shared-task-board-with-safe-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.2.2 A shared task board with safe updates
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1923-incremental-contributions-on-a-blackboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.2.3 Incremental contributions on a blackboard
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1924-discussion-content-and-control-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.2.4 Discussion content and control messages
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1925-identifiers-and-their-distinct-scopes" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.2.5 Identifiers and their distinct scopes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1926-contents-of-a-submission-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.2.6 Contents of a submission request
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#193-task-assignment-and-coordination-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.3 Task assignment and coordination protocol
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="19.3 Task assignment and coordination protocol">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1931-claiming-pending-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.3.1 Claiming pending work
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1932-what-an-acknowledgment-confirms" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.3.2 What an acknowledgment confirms
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1933-leases-time-sources-and-bounded-renewal" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.3.3 Leases, time sources, and bounded renewal
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1934-candidate-submission-and-independent-acceptance" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.3.4 Candidate submission and independent acceptance
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1935-expiration-relinquishment-and-takeover" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.3.5 Expiration, relinquishment, and takeover
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1936-cancellation-disputes-and-adjudication" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.3.6 Cancellation, disputes, and adjudication
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1937-allocation-policy-and-protocol-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.3.7 Allocation policy and protocol conditions
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#194-conflict-and-consistency" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.4 Conflict and consistency
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="19.4 Conflict and consistency">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1941-preventing-repeated-effects-on-redelivery" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.4.1 Preventing repeated effects on redelivery
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1942-out-of-order-delivery-and-fencing-stale-grants" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.4.2 Out-of-order delivery and fencing stale grants
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1943-four-kinds-of-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.4.3 Four kinds of version
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1944-authoritative-state-notifications-and-persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.4.4 Authoritative state, notifications, and persistence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1945-messages-task-state-and-business-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.4.5 Messages, task state, and business effects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1946-retention-and-prolonged-network-partitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.4.6 Retention and prolonged network partitions
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#195-protocol-fault-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.5 Protocol fault experiment
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="19.5 Protocol fault experiment">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1951-question-and-comparison-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.5.1 Question and comparison groups
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1952-fixed-tasks-and-event-schedule" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.5.2 Fixed tasks and event schedule
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1953-timeline-for-rejection-of-a-stale-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.5.3 Timeline for rejection of a stale result
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1954-lost-acknowledgments-after-successful-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.5.4 Lost acknowledgments after successful effects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1955-metrics-denominators-and-independent-acceptance" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.5.5 Metrics, denominators, and independent acceptance
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1956-running-the-local-persistent-queue" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.5.6 Running the local persistent queue
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1957-submitting-again-after-takeover" class="md-nav__link">
+    <span class="md-ellipsis">
+      19.5.7 Submitting again after takeover
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-19-multi-agent-communication-and-coordination">Chapter 19: Multi-Agent Communication and Coordination</h1>
+<h2 id="abstract">Abstract</h2>
+<p>A coordination protocol must maintain a unique valid assignment despite late, duplicated or lost messages. This chapter distinguishes topology, causal order and state commitment, compares message passing, task boards and blackboards, and examines safety and progress through claims, renewals and takeover.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Communication protocol · Coordination · Lease · Acknowledgment · Assignment epoch · Idempotency · Consistency · Failure recovery</p>
+<h2 id="191-message-passing-and-coordination-semantics">19.1 Message passing and coordination semantics</h2>
+<h3 id="1911-information-flow-and-decision-rights">19.1.1 Information flow and decision rights</h3>
+<p>A communication network determines who can send information to whom. A coordination protocol specifies what information suffices to change shared state. A hub collects reports in a star network and can become a queueing point. Direct communication in a fully connected network entails <span class="arithmatex">\(n(n-1)\)</span> sends if each of <span class="arithmatex">\(n\)</span> members unicasts once to every other member per round. A task board transfers the costs of exchange to concurrency control, refresh and conflict resolution.</p>
+<p>The choice depends on what members need to know. Independent workers may report only at a join. Joint changes to one object require consistent premises and coordinated commitment. A blackboard lets workers discover opportunities from shared intermediate results when processing order is hard to predict. It also requires scheduling rules for activation and invalidation.</p>
+<h3 id="1912-causal-order-and-unique-commitment">19.1.2 Causal order and unique commitment</h3>
+<p>Local execution order, the relation between a send and its corresponding receipt, and their transitive closure define a causal partial order. Two independent reports may be unordered. Arrival order is adequate for display but cannot establish whose authority is newer. The assignment service must order changes in ownership of a given task.</p>
+<p>Let <span class="arithmatex">\(e\)</span> be the current assignment epoch and <span class="arithmatex">\(e'\)</span> the epoch received by a submitter. An atomic operation can check <span class="arithmatex">\(e'=e\)</span>, worker identity, task revision and eligibility, then change a pending state to completed. This excludes a second terminal transition for that revision. An unconditional write following a separate epoch read allows takeover between the two operations. Even accurate reads can then lead to a stale overwrite.</p>
+<p>Preventing duplicate commitment is a safety property. Progress after a worker fails depends on regaining access to the authority, obtaining a new epoch and retrieving the required inputs. During a prolonged partition, refusing unconfirmed submissions may preserve safety while leaving recovery or human intervention necessary.</p>
+<p>Causal order <a href="#ref-19-1">1</a> helps identify operations that can proceed during disconnection. Suppose two members add distinct, individually identified sources. If shared state is a set and merge is union, reordering, duplicate delivery and grouping do not change the result. These properties follow from commutativity, idempotence and associativity respectively. Replicas converge given eventual delivery. If sources can be withdrawn, union alone lets an old replica restore a withdrawn entry. Revocations and version relationships need explicit representation.</p>
+<p>Exclusive claims behave differently. Starting from an unclaimed task, two replicas may each approve a different claimant. A deterministic tie-break after reconnection can reconcile the records even though the losing claimant has already sent a reply. Eventual agreement and exclusive authority throughout execution are separately testable properties.</p>
+<p>A protocol can therefore permit offline evidence collection while reserving delivery for a boundary that verifies the current epoch. Disconnection then affects delivery time. Replicating authority to deliver offline can change the number of commitments made to the outside world.</p>
+<h3 id="1913-two-members-both-report-completion">19.1.3 Two members both report completion</h3>
+<p>Return to the enterprise policy-research and ticketing assistant. The coordinator asks worker A to check the policies for a claim and prepare a draft. A starts reading the policies, but its claim acknowledgment is lost. The coordinator assumes work never started and assigns the same task to B. B returns a result quickly, and the verifier accepts it. A then submits a draft that still cites older intermediate material. The system overwrites the task record with the last message to arrive, and the user receives A's version. This fictional case illustrates a protocol failure.</p>
+<p>Both workers may have carried out the task they saw carefully, and the coordinator was trying to prevent a stall. The failure came from ambiguous state. Who held the assignment? Was the original grant still valid? When did the new worker take over? Could a late message replace a verified result? A group chat alone fails to establish a unique answer.</p>
+<p>In <a href="../ch18_multi_agent_roles/">Chapter 18</a>, the team assigned accountability for the root task and bounded its delegation budget. Those rules identify who drives the task to closure. Concurrent changes to the same record need further rules for which messages request a transition, which checks the recipient performs, how requests are rejected, and how to query and resume after message loss.</p>
+<p>A prompt asking workers to avoid duplicates gives them no way to discover a reassignment. Silence also leaves the coordinator unable to tell whether a worker missed the task, is still running, or has finished but failed to report. Make the relationship between authorization and result checkable. Treat timeouts as uncertain outcomes.</p>
+<h3 id="1914-arrival-order-and-effective-order">19.1.4 Arrival order and effective order</h3>
+<p>Track at least two timelines. The message timeline records sends, delivery, redelivery, and acknowledgment. The task timeline records grants, revocation, takeover, candidate acceptance, and closure. Messages can arrive out of order or repeat. Task transitions still require their stated preconditions.</p>
+<p>If A holds assignment epoch seven and B holds epoch eight, A's late submission cannot replace the accepted result from epoch eight. Current authorization and task state determine which result takes effect. The older result may still be useful for an audit or additional research.</p>
+<p>Wall-clock timestamps from different machines do not establish the causal order of distributed events. Lamport's work on event ordering and logical clocks provides a basis for analyzing that relationship. <a href="#ref-19-1">1</a> The protocol uses request correlation, task versions, and authoritative state to interpret messages. Timestamps help diagnosis, while the authorization checks govern effects.</p>
+<h3 id="1915-safety-and-recovery-conditions">19.1.5 Safety and recovery conditions</h3>
+<p>The protocol requires three safety properties. A task can have at most one execution grant the system recognizes as valid at a time. Submissions from stale assignments, canceled tasks, or mismatched revisions cannot change the current result. Redelivery cannot apply a closure operation twice. These guarantees require the receiver to run the checks and update durable authoritative state atomically. External services need their own enforcement.</p>
+<p>When communication recovers, the state service is available, and a qualified executor and enough budget remain, the protocol must be able to resume a stalled task or give it a clear terminal state. If these preconditions fail, the system can stop automated processing and escalate. Test the safety guarantees and recovery conditions separately.</p>
+<p><a href="../ch20_collective_reasoning/">Chapter 20</a> takes up disagreements over evidence and opinions. This protocol first attaches the deliberations and decisions to the right task and grant.</p>
+<h2 id="192-communication-and-state-models">19.2 Communication and state models</h2>
+<h3 id="1921-message-passing-with-explicit-recipients-and-obligations">19.2.1 Message passing with explicit recipients and obligations</h3>
+<p>Message passing sends requests, evidence, or status updates to a specific recipient or a controlled topic. It works well with clear handoffs, isolated context, and asynchronous waits. A policy researcher can send evidence to a verifier, and a coordinator can notify the current worker to stop.</p>
+<p>Track successful sends, receives, processing, and durable results separately. A sender can crash after sending, the recipient can exit partway through, and a response can be lost. A message therefore needs an identity, a correlation, and explicit conditions for acceptance. A record stating that a request was sent to B leaves current ownership unresolved.</p>
+<p>Both direct and brokered messaging need application-level state. A broker can route, buffer, and redeliver messages. Business acceptance belongs to the application. RabbitMQ separates publisher confirms from consumer acknowledgments, showing why each acknowledgment needs a named party and a specific responsibility. <a href="#ref-19-2">2</a></p>
+<p>Scope a grant request to one bounded item or an explicit batch. Free text that asks for twenty tasks and receives a single “received” does not identify which work was authorized or remains pending. A batch interface can return a queryable outcome for each logical task.</p>
+<h3 id="1922-a-shared-task-board-with-safe-updates">19.2.2 A shared task board with safe updates</h3>
+<p>A shared task board lets members read work records and request updates. Store pending tasks, current executors, candidate results, and acceptance status. Workers can use the board to find out who is checking an approval rule and which draft is being verified.</p>
+<p>A shared store still needs concurrency controls. A and B could both read <code>ready</code> and then unconditionally overwrite the assignee, each believing the claim succeeded. Combine the check that the task is claimable and the write of the grant into one indivisible update, or use an equivalent storage guarantee. Only a successful update authorizes execution.</p>
+<p>A board notification can lag behind the record. Someone may have already claimed a task by the time another worker sees the notification that it is available. Treat the notification as a reason to query again or submit a conditional request. A stale cached display can be acceptable for users, while authorization checks must follow the agreed consistency semantics.</p>
+<p>The <strong>authoritative task state</strong> is the record on which the protocol bases acceptance. A logical service can manage it with a replicated store behind it. <a href="../../part6/ch22_orchestration_runtime/">Chapter 22</a> and <a href="../../part6/ch23_sessions_events_state/">Chapter 23</a> discuss replication, leader selection, and persistence.</p>
+<h3 id="1923-incremental-contributions-on-a-blackboard">19.2.3 Incremental contributions on a blackboard</h3>
+<p>A blackboard organizes intermediate problems and partial solutions in a shared space. Knowledge sources contribute according to the current problem state. A task board primarily tracks ownership and workflow, while the blackboard also tracks emerging candidate explanations and which changes trigger further work. Nii distinguishes knowledge sources, the shared problem state, and control. A concrete implementation must supply each component. <a href="#ref-19-3">3</a></p>
+<p>A policy blackboard can layer application facts, relevant clauses, applicability judgments, and open conflicts. Adding that approval is still pending can trigger a check of approval criteria. A policy-version change can return an earlier candidate to verification. Workers contribute incrementally to the same problem state.</p>
+<p>Define who may post facts, edit verified clauses, trigger recomputation, and suppress repeated triggers. Letting every contributor overwrite the conclusion can combine inconsistent views. Keep authorization, versions, and budgets explicit.</p>
+<p>The three mechanisms can coexist. Send notifications through messages, record claims and closure on a task board, and organize evidence and interpretations on a blackboard. Set an authoritative location for each kind of information. The task record owns assignments, the versioned repository owns original evidence, and the discussion space holds intermediate opinions. Members can exchange information flexibly without treating local views as authoritative.</p>
+<h3 id="1924-discussion-content-and-control-messages">19.2.4 Discussion content and control messages</h3>
+<p>Members use natural language to explain policies, ask questions, and compare reasons. A suggestion to close a task can inform a decision. A <code>close_task</code> request must identify the actor, task, and preconditions. Keep those different forms separate so quoted documents, model replies, and chat text cannot acquire control authority.</p>
+<p>Use explicit control types for claims, lease grants, renewal, candidate submission, cancellation, and status queries. The recipient runs fixed checks for the type. Content from a task remains untrusted data even when it asks for immediate approval.</p>
+<p>Bind discussion to the right context. An explanation for T07 belongs outside T08's verification record. A comment on an older policy version requires review before it supports a newer one. Store large materials as versioned objects or objects identified by content digests, and send references with short explanations. The recipient still checks access and confirms that a referenced object is an appropriate source.</p>
+<p>When converting model suggestions into control requests, controlled application logic supplies missing fields, checks schema and permissions, and calls the protocol endpoint. Identity comes from an authenticated connection, a credential, or an equivalent security context. A claim such as <code>sender: coordinator</code> in the message must match that identity.</p>
+<h3 id="1925-identifiers-and-their-distinct-scopes">19.2.5 Identifiers and their distinct scopes</h3>
+<p><code>task_id</code> identifies the persistent logical task across redelivery and worker changes. <code>message_id</code> identifies one control request or event and stays the same when the same semantic payload is sent again. <code>assignment_epoch</code> distinguishes successive execution grants for the same task. The distinction lets the protocol recognize a retry or a valid takeover.</p>
+<p><strong>Task revision</strong> changes when facts, scope, or acceptance criteria change. <strong>State version</strong> changes on accepted updates such as a claim, lease renewal, or candidate acceptance, and supports conditional writes. A current assignee could prepare an answer using the old amount. Check its task revision as well as its epoch. A renewal can change the state version while retaining the same policy facts.</p>
+<p>Event identifiers need namespaces. CloudEvents 1.0.2 identifies an event by its source and ID and permits retransmission with the same ID. <a href="#ref-19-4">4</a> This protocol deduplicates by authenticated source and <code>message_id</code>. Applying the CloudEvents specification and coordinating tasks are separate implementation concerns.</p>
+<p>Table 19.1 distinguishes retransmission identity from current authorization.</p>
+<p><a id="tab-19-1"></a></p>
+<p><strong>Table 19.1</strong> Control-message fields and idempotency boundaries. The table describes the conceptual protocol. The implementation fields are mapped below.</p>
+<table>
+<thead>
+<tr>
+<th>Field or group</th>
+<th>Question answered</th>
+<th>Receiver checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>schema_version</code>, <code>type</code></td>
+<td>How is the message interpreted and which operation is requested?</td>
+<td>Version and type are supported and the payload matches the schema</td>
+</tr>
+<tr>
+<td><code>task_id</code>, <code>parent_task_id</code></td>
+<td>Which work and delegation chain does it belong to?</td>
+<td>Task exists, scope is accessible, and the parent-child relation agrees with authorization</td>
+</tr>
+<tr>
+<td><code>message_id</code>, source</td>
+<td>Is this a redelivery of the same request?</td>
+<td>Deduplicate within the authenticated source namespace and require stable content for a given ID</td>
+</tr>
+<tr>
+<td><code>sender</code>, <code>receiver</code></td>
+<td>Who requests processing and by whom?</td>
+<td>Claims match authenticated identities and task and operation permissions</td>
+</tr>
+<tr>
+<td><code>correlation_id</code>, <code>reply_to</code></td>
+<td>Which request does the acknowledgment answer?</td>
+<td>Verify correlation before accepting it as the result of this request</td>
+</tr>
+<tr>
+<td><code>task_revision</code></td>
+<td>Which facts, scope, and acceptance criteria apply?</td>
+<td>Compare with the current accepted revision</td>
+</tr>
+<tr>
+<td><code>assignment_epoch</code>, <code>lease_id</code></td>
+<td>Which execution grant is used?</td>
+<td>Holder, epoch, and lease match, and state allows the operation</td>
+</tr>
+<tr>
+<td><code>deadline</code> and lease expiration</td>
+<td>How long can the task and grant remain active?</td>
+<td>Use authoritative time and the current record. The sender cannot extend the deadline on its own</td>
+</tr>
+<tr>
+<td><code>result_id</code>, <code>payload_ref</code>, <code>payload_digest</code></td>
+<td>Which candidate is being delivered?</td>
+<td>Object is retrievable, matches the digest, has valid structure, and is bound to the task</td>
+</tr>
+<tr>
+<td><code>evidence_refs</code></td>
+<td>Which materials support the decision?</td>
+<td>Source versions, locators, and access scope follow the contract</td>
+</tr>
+<tr>
+<td><code>expected_state_version</code></td>
+<td>Which observed state permits the update?</td>
+<td>Apply snapshot conditions and reread on conflict before retrying</td>
+</tr>
+<tr>
+<td><code>ack_for</code>, <code>outcome</code>, state summary</td>
+<td>What decision did the receiver make?</td>
+<td>Distinguish durable acceptance, rejection, and the task's subsequent state</td>
+</tr>
+<tr>
+<td><code>trace_id</code> and session correlation</td>
+<td>How can diagnostic records be connected?</td>
+<td>Align formal fields with the runtime chapters. These fields carry no authority</td>
+</tr>
+</tbody>
+</table>
+<p>Requirements depend on the message type. A claim request has yet to receive a lease. A query can omit a result. A submission is bound to the current grant and task revision. A field inventory still needs per-message rules.</p>
+<p>The local implementation uses <code>coordination-local-1</code>. It maps task revision to <code>revision</code>, assignment epoch to <code>epoch</code>, and expiration in authoritative time to <code>lease_until</code>. Holder, epoch, and expiration define the authorization together, without the separate <code>lease_id</code> shown below. <code>candidate_id</code> identifies the candidate and acknowledgments check the digest of the request body. See <a href="../../appendix_c_schemas/">Appendix C</a>.</p>
+<h3 id="1926-contents-of-a-submission-request">19.2.6 Contents of a submission request</h3>
+<p>This conceptual request shows how the task, revision, assignment, and candidate are bound. Transport authentication and actual artifact addresses are omitted.</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;schema_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;coordination-draft-0.1&quot;</span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;submit_result&quot;</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">&quot;task_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;T07&quot;</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">&quot;message_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;worker-b:submit:42&quot;</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">&quot;sender&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;worker-b&quot;</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nt">&quot;receiver&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;task-authority&quot;</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nt">&quot;task_revision&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="nt">&quot;assignment_epoch&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="nt">&quot;lease_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;lease-T07-8&quot;</span><span class="p">,</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="nt">&quot;result_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;result-T07-8-a&quot;</span><span class="p">,</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="nt">&quot;payload_ref&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;draft:T07:8:a&quot;</span><span class="p">,</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span><span class="nt">&quot;payload_digest&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;SHA-256 digest of the candidate content&gt;&quot;</span><span class="p">,</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span><span class="nt">&quot;evidence_refs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;P04@1.0:P04#1&quot;</span><span class="p">]</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>After checking JSON structure, verify that the connection belongs to <code>worker-b</code>, that B holds T07, that revision 3 remains current, that the lease is still valid, and that the candidate is retrievable. Acceptance at this point admits a candidate. Its policy judgment still requires verification and the accountable role must close the root task.</p>
+<p>Keep schema-constrained control fields separate from free text. The text can explain “pending approval.” A string such as <code>completed=true</code> appended to the text has no effect on task state. The message format supports validation and the transition rules govern the resulting update.</p>
+<h2 id="193-task-assignment-and-coordination-protocol">19.3 Task assignment and coordination protocol</h2>
+<h3 id="1931-claiming-pending-work">19.3.1 Claiming pending work</h3>
+<p>The protocol uses six primary states. <code>ready</code> is assignable, <code>leased</code> has a valid execution grant, and <code>submitted</code> has a durable candidate awaiting acceptance and closure. The terminal states for the current round are <code>completed</code>, <code>cancelled</code>, and <code>escalated</code>. Track the application status separately. Research can finish with a correct report that approval is still pending.</p>
+<p>A member requests a claim. The authority checks that the task is claimable, the member is qualified and authorized, the deadline is in the future, and the root budget covers work and recovery. On success it atomically records the holder, a higher assignment epoch, a unique lease identifier, expiration, and a budget reservation, then advances the state version.</p>
+<p>If A and B request a claim simultaneously, only one conditional write can succeed. Return an explicit rejection or a result that requires another query to the other worker. A stale observation of availability carries no authorization. The committed grant supplies it.</p>
+<p>The assignment epoch increases with each new grant, need not be consecutive, and stays unchanged on retry of the same request. Revocation or expiry invalidates the grant and can return the task to <code>ready</code>. The next successful claim obtains a higher epoch. Even before then, the protocol rejects late submissions by checking state, holder, and expiry.</p>
+<p>The lease clock starts when the grant is persisted. The worker starts after receiving a valid grant receipt or confirming through an authoritative query that it currently holds the task. A lost receipt can leave the task occupied temporarily with no work underway. Queries, redelivery, and expiry address that availability cost while preserving a single recognized holder.</p>
+<h3 id="1932-what-an-acknowledgment-confirms">19.3.2 What an acknowledgment confirms</h3>
+<p>A transport acknowledgment can confirm a broker received a message. A grant receipt confirms a durable assignment. A submission receipt conveys whether the candidate was accepted or rejected. A completion notice follows verification and closure. Each ends a different wait. Stop the corresponding retries only after obtaining an acknowledgment correlated to that request.</p>
+<p>A broker receipt does not permit a submitter to delete its only copy of a candidate because the application may still need it. An accepted candidate receipt allows stopping submission retries. The user still awaits verification and final delivery. The verifier may find a clause inapplicable or the owner may require further research after inputs change.</p>
+<p>Return the request identity, outcome, and a queryable state summary. Use stable rejection reasons such as expired lease, revision mismatch, or conflicting candidate content. An HTTP success or a generic “handled” does not tell the caller whether the result took effect. Keep that application meaning consistent across transports.</p>
+<p>Figure 19.1 shows the normal sequence from claim to closure. Candidate acceptance precedes independent verification, and completion follows closure by the accountable role. Record the worker's grant separately from the root task's accountability.</p>
+<p><a class="glightbox" href="../../../images/ch19/fig-19-01-task-sequence.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Sequence for claim, execution, candidate submission, verification, and closure" src="../../../images/ch19/fig-19-01-task-sequence.svg" /></a></p>
+<p><a id="fig-19-1"></a></p>
+<p><strong>Figure 19.1</strong> Three stages of coordination. The authority persists the lease and then accepts the candidate durably. Final closure waits for independent verification. If an acknowledgment is lost, query the original request so its effect is applied only once.</p>
+<p>When a durable receipt exists, compare the payload and return the recorded outcome. For a new request, check current conditions.</p>
+<ul>
+<li>A claim requires a <code>ready</code> task, a valid deadline, and enough budget. It records the holder and epoch and sets <code>leased</code>.</li>
+<li>A renewal requires the current holder and a lease that has yet to expire. It updates expiration and keeps <code>leased</code>.</li>
+<li>A submission requires <code>leased</code> and a valid revision, epoch, and expiration. It records the candidate and receipt and sets <code>submitted</code>.</li>
+<li>Closure requires verification bound to the current candidate and an authorized actor. It sets <code>completed</code>.</li>
+<li>Cancellation requires authorization and a nonterminal task. Once <code>cancelled</code>, the task rejects late candidates.</li>
+</ul>
+<h3 id="1933-leases-time-sources-and-bounded-renewal">19.3.3 Leases, time sources, and bounded renewal</h3>
+<p>A <strong>lease</strong> is an authorization with an expiration. When a worker fails to return, expiry lets the system recover without waiting indefinitely for release. Gray and Cheriton studied leases and their timing assumptions for distributed cache consistency. Task scheduling borrows the mechanism of time-limited authorization. <a href="#ref-19-5">5</a></p>
+<p>The authoritative service checks expiration. A new submission can be accepted only if the grant is valid and the authoritative processing time is strictly before the deadline. Arrival exactly at the deadline is expired. A worker's claim that it finished earlier cannot settle that check because messages can stall and client clocks can be unreliable. Allow time for transmission and processing.</p>
+<p>A local worker clock schedules reminders and early renewal attempts. The current holder requests renewal using the existing epoch and lease identity. Accept it while the old lease is still valid, subject to the root deadline, remaining budget, and maximum duration. A late request cannot revive an expired grant.</p>
+<p>A heartbeat shows recent connectivity. Progress and entitlement to renewal need independent checks. If heartbeats trigger renewal, verify task, holder, progress, and limits so an unproductive worker cannot occupy the task indefinitely.</p>
+<p>A single-process simulation can use one virtual clock. A monotonic timestamp from a process may be incomparable after a service restart or node failover. The runtime needs persistent expiration semantics, cross-node clock assumptions, or conservative recovery. If expiry is uncertain, defer granting write authority to a new worker until the old grant can be ruled out.</p>
+<p>An expired worker may still be running or sending requests. The receiver must enforce authorization after expiry. An external resource must also recognize stale grants, as discussed in Section 19.4.</p>
+<h3 id="1934-candidate-submission-and-independent-acceptance">19.3.4 Candidate submission and independent acceptance</h3>
+<p>Protocol checks precede business checks. First validate identity, permissions, schema, deduplication and payload consistency, task revision, assignment, lease, and state. Then check whether the clauses support the judgment and the draft meets requirements. A correctly formatted and authorized submission may still contain an incorrect answer.</p>
+<p>For a new submission, the authority conditionally updates a task that is still <code>leased</code>, recording candidate ID, content digest, evidence references, and receipt in one update and moving to <code>submitted</code>. If cancellation, expiration, or reassignment took effect first, reject the submission. If submission won the race, follow the <code>submitted</code> rules. The authoritative update order decides which operation succeeded.</p>
+<p>Include time in the atomic decision. A valid lease observed before the deadline can expire before a write. Define when acceptance takes effect and ensure the authoritative time at that point is strictly below expiration. If the storage transaction cannot express the time condition, implement an equivalent serialized decision and explain how it survives restart and failover.</p>
+<p>After durable acceptance, use a verification deadline, owner checks, and escalation rules. The original execution timer cannot reassign a task in <code>submitted</code>. Separating the two timeouts protects a candidate under review and gives the authority a way to recover if the verifier disappears.</p>
+<p>Bind verification to the specific candidate, including its result ID, digest, task revision, and assignment. An earlier pass cannot approve a later revision. Returned candidates need a reason and a next step, such as supplying facts, revising the draft, rerunning research, or seeking human review. Invalidate the old candidate's eligibility to take effect before granting a new assignment.</p>
+<p>The accountable role confirms that the verification targets the current candidate, checks required outputs, reconciles the budget, and requests conditional closure. The <code>completed</code> record binds the final candidate and basis of acceptance. Retries can receive historical receipts, and late comments can be logged, while closure happens once.</p>
+<h3 id="1935-expiration-relinquishment-and-takeover">19.3.5 Expiration, relinquishment, and takeover</h3>
+<p>Expiration first revokes the old grant. Clear the active holder, retain the assignment and spending records, stop scheduling work that depends on the old grant, and return an eligible task to <code>ready</code>. If the remaining budget, deadline, or reassignment limit rules out continuation, the accountable role sets <code>escalated</code>. Recovery draws from the root budget already in use.</p>
+<p>A worker that relinquishes work must hand it over under the protocol. Its request identifies the current epoch, completed material, outstanding items, and in-flight operations. Once relinquishment is accepted, that worker loses the authority to submit new results. If the receipt is lost, it queries or replays the original request and waits for confirmation of its rights.</p>
+<p>A worker takeover can transfer research from A to B with the same accountable role. If the owner also changes, apply the explicit handover in Chapter 18 and record the new owner and effective point. Ownership remains specific even when a worker disappears.</p>
+<p>Figure 19.2 shows the main states and recovery paths. Replayed historical receipts produce no new transition. Rejected submissions from stale assignments or expired leases leave the current state intact.</p>
+<p><a class="glightbox" href="../../../images/ch19/fig-19-02-reassignment-state-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Lease-based task states and paths for return, cancellation, and escalation" src="../../../images/ch19/fig-19-02-reassignment-state-en.svg" /></a></p>
+<p><a id="fig-19-2"></a></p>
+<p><strong>Figure 19.2</strong> Conflict resolution and reassignment state machine. Expiration applies to grants without a submitted candidate. The <code>submitted</code> state uses separate verification and closure rules. Claiming again after a return increases the assignment epoch. Cancellation and escalation require authorization and conditional updates. Old epochs cannot change current state. Original protocol diagram.</p>
+<h3 id="1936-cancellation-disputes-and-adjudication">19.3.6 Cancellation, disputes, and adjudication</h3>
+<p>A cancellation request takes effect for subsequent updates only when accepted by the authority. The requester needs permission and supplies a target and reason. If completion already occurred, return the completed state and relevant record. If cancellation wins before submission, reject the subsequent candidate.</p>
+<p>An authorized actor can also cancel a <code>submitted</code> task. Prevent the candidate from proceeding to automatic closure and prevent late verification from reactivating it. If an external action already took effect, follow the action protocol for compensation, human handling, or a report that it cannot be undone. Record the stop and any reversal of prior effects independently.</p>
+<p>Negotiation can help choose a replacement or interpret a conflict. Its outcome needs an authorized update. Even if three members agree to assign B, B must wait for the authority to revoke the earlier grant, issue a new one, and acknowledge the change.</p>
+<p>For disputes over evidence, freeze the candidate and version under discussion. Record who can adjudicate and how the decision takes effect. Chapter 20 covers evidence comparison and judgment. Escalate and preserve completed material if discussion exceeds budget or automated authority.</p>
+<h3 id="1937-allocation-policy-and-protocol-conditions">19.3.7 Allocation policy and protocol conditions</h3>
+<p>The protocol governs how an assignment becomes valid. The allocation policy chooses which work goes to whom. A coordinator can push tasks or have workers pull them from a shared board. Selection can use round robin, capabilities, permissions, estimated duration, or load. Every strategy goes through the same authoritative endpoint and respects current leases.</p>
+<p>Push is useful when a coordinator knows global dependencies and priorities. Track member capacity so assignments do not pile up for busy workers. Pull suits independent tasks and variable worker availability. Separate discovery from claiming and use bounded backoff on contention. Backoff schedules the next attempt while keeping authorization and budget checks in force.</p>
+<p>Business readiness belongs in the eligibility test. A draft task depends on a verified applicable policy version, even while unowned. The authoritative record can store dependencies and required result versions and check them at grant time. When an upstream result is returned for revision, reassess accepted downstream work against the dependency rules. Chapter 22 covers complex dependency graphs. The assignment protocol defines where these conditions are checked.</p>
+<p>Treat a member's claimed retrieval skill or capacity estimate as input to selection. The permission service decides policy access and queryable reservations determine available capacity. If workers claim to be free while taking invisible assignments, deduplication cannot prevent overcommitment. Define when to reserve, release, and recover capacity and count the changes in scheduling costs.</p>
+<p>On takeover, share task revision, verified sources, status of the old candidate, pending items, and spending. An old draft can guide the new worker. The new candidate still needs to be bound to the fresh grant and accepted. If rechecking costs more than the remaining budget, escalate.</p>
+<p>Allocation also affects how long work waits. Always choosing the fastest task can starve longer important work. Ranking workers by completions can encourage splitting work into small tasks. Retain waits, lost claim races, reassignments, and deadline reasons so schedulers can diagnose fairness and capacity. These metrics can explain unfinished tasks even when stale-result rejection works correctly.</p>
+<h2 id="194-conflict-and-consistency">19.4 Conflict and consistency</h2>
+<h3 id="1941-preventing-repeated-effects-on-redelivery">19.4.1 Preventing repeated effects on redelivery</h3>
+<p>Expect redelivery during recovery. Missing an acknowledgment leaves the sender uncertain whether the receiver committed. Retry with the same logical request ID and payload and retrieve its recorded result. RabbitMQ documents how lost acknowledgments can cause retransmission and duplication. <a href="#ref-19-2">2</a></p>
+<p>A deduplication record needs a request namespace and ID, a payload digest, an outcome, and a suitable state association. The same ID and semantic payload indicate a retry. Reject a changed payload under the same ID as a conflict. Bind the sender-supplied ID to an authenticated source so workers cannot collide with one another's requests.</p>
+<p>Place deduplication and the task update inside a recoverable atomic boundary. If a process records the message as seen before updating the task and then crashes, retries may skip the update. If it changes the task first and crashes before recording the outcome, retries may apply it again. Commit the state change, outcome, and any pending outbound events together or recover with equivalent semantics.</p>
+<p>Keep historical receipts distinct from current status. A candidate legitimately accepted yesterday might have been canceled today after an input correction. Replaying the request can report “accepted at the time, currently canceled.” Further action requires a query and a current grant.</p>
+<p>Table 19.2 links recovery actions with the roles that can perform them.</p>
+<p><a id="tab-19-2"></a></p>
+<p><strong>Table 19.2</strong> Coordination fault detection, recovery, and responsibility. Recovery remains subject to root budget, deadline, and authorization.</p>
+<table>
+<thead>
+<tr>
+<th>Fault</th>
+<th>Evidence</th>
+<th>Recovery action</th>
+<th>Responsibility and acceptance conditions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Duplicate claim or submission</td>
+<td>Same authenticated source, message ID, and payload</td>
+<td>Return the original result once</td>
+<td>Authority records the decision and rejects a changed payload under the ID</td>
+</tr>
+<tr>
+<td>Competing claims</td>
+<td>Concurrent conditional updates to one claimable state</td>
+<td>One grant takes effect. The other worker queries or takes other work</td>
+<td>Coordinator manages allocation and the accountable role can query the holder</td>
+</tr>
+<tr>
+<td>Lost grant receipt</td>
+<td>Claimant has no receipt, while authority may have one</td>
+<td>Replay the claim or query while retaining the original lease start</td>
+<td>A retry cannot issue a second grant or automatically renew</td>
+</tr>
+<tr>
+<td>Lost submission or result acknowledgment</td>
+<td>Sender cannot confirm durable acceptance</td>
+<td>Query and replay the original submission if unresolved</td>
+<td>Return the historical receipt if accepted, with no repeated closure</td>
+</tr>
+<tr>
+<td>Late submission from old worker</td>
+<td>Holder, epoch, lease, or revision mismatch</td>
+<td>Reject the transition and retain the cause and audit evidence</td>
+<td>Current worker continues, and the original owner retains closure responsibility</td>
+</tr>
+<tr>
+<td>Late renewal or unresponsive worker</td>
+<td>Expired in authoritative time with no valid candidate</td>
+<td>Revoke and either reassign within limits or escalate</td>
+<td>Receiver enforces revocation alongside any stop notification</td>
+</tr>
+<tr>
+<td>Result or verification after cancellation</td>
+<td>Cancellation is authoritative and terminal</td>
+<td>Reject reactivation and return terminal state and related records</td>
+<td>Late messages cannot close again or initiate external operations</td>
+</tr>
+<tr>
+<td>Verifier exits</td>
+<td>Candidate remains submitted when the verification deadline arrives</td>
+<td>Retain candidate and reassign verification or escalate</td>
+<td>The earlier execution lease expiry does not restart research</td>
+</tr>
+<tr>
+<td>Coordination service unavailable or partitioned</td>
+<td>Trusted current state cannot be obtained</td>
+<td>Stop issuing new grants, reconcile after recovery, and escalate at limits</td>
+<td>Available authority or the human path decides. Recovery depends on communication</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1942-out-of-order-delivery-and-fencing-stale-grants">19.4.2 Out-of-order delivery and fencing stale grants</h3>
+<p>A fresh message ID can carry an expired authorization. A can submit an ID never seen before after B takes over. Reject it by checking epoch, lease, revision, and state in addition to deduplication.</p>
+<p>If old workers can still reach an external resource, the receiving resource must reject stale grants. A fencing token can increase with each new grant so the service rejects an older token. Chubby's sequencer illustrates checking sequence information at the receiver of a protected operation. <a href="#ref-19-6">6</a></p>
+<p><code>assignment_epoch</code> orders grants within one task. It provides no ordering for different tasks. Two tasks may both hold epoch eight and modify the same ticket. Use a sequence scoped to the shared resource with a check at its boundary, or use business concurrency control.</p>
+<p>Fencing and business idempotency cover different properties. A current worker can legally send the same business request twice. A fence checks its authorization, while an idempotency key checks whether the logical operation already took effect. A stale worker may submit a previously unseen operation. Check both properties at the action boundary.</p>
+<h3 id="1943-four-kinds-of-version">19.4.3 Four kinds of version</h3>
+<p>Schema version governs field parsing. Task revision identifies the accepted facts and scope. Assignment epoch identifies the execution grant. State version identifies the snapshot for a conditional write. Each advances for different reasons.</p>
+<p>For revision 3 and assignment 8, a draft using the amount from revision 2 is invalid even with a current lease. The coordinator assesses whether the changed input revokes current work and directs the member to the current revision. A comment that the amount changed cannot ensure candidates are bound to the correct inputs.</p>
+<p>A conditional update can read state version v and write only if v is still current. On failure, reread and decide again. The compare and the update must be atomic. The etcd transaction documentation illustrates this storage capability. <a href="#ref-19-7">7</a></p>
+<p>Treat dependency on an exact state snapshot as a property of the operation. A renewal may advance state version without changing assignment or task revision. A submission can validate those fields against the current record and use its version internally to write. A management operation that depends on the snapshot can explicitly supply an expected version.</p>
+<h3 id="1944-authoritative-state-notifications-and-persistence">19.4.4 Authoritative state, notifications, and persistence</h3>
+<p>State writes and notifications can fail independently. A service might accept a candidate and crash before notifying the verifier, leaving work stalled. If it announces completion before the state write succeeds, the recipient can act on a false claim. The protocol needs a way to reconcile these operations.</p>
+<p>One design records the deduplication receipt and pending event in the same transaction as the task change. Recovery can resume delivery, and the receiver handles duplicates by event and candidate ID. Periodically checking submitted work without completed verification can also trigger bounded recovery. These approaches require runtime persistence and recovery.</p>
+<p>Large results often live outside the task record. A mutable file address may return a different draft by verification time. Bind the candidate to a digest and unambiguous object version and accept the reference only after the artifact is durable. If upload succeeds and task submission fails, the unreferenced object can be collected later.</p>
+<p>Allow state notifications, subscriptions, and caches to lag. etcd documents different guarantees for key-value operations and watchers, including the lack of a fixed upper bound on watch delivery delay. Use notifications to expedite work and read authoritative state for claim and submission decisions. An unobserved change can already have taken effect. <a href="#ref-19-8">8</a></p>
+<h3 id="1945-messages-task-state-and-business-effects">19.4.5 Messages, task state, and business effects</h3>
+<p>Messaging records delivery and processing. Task state identifies the current grant and candidate. Business state reports actual effects such as ticket creation or payment. Connect the identifiers and acceptance conditions across all three layers.</p>
+<p>Suppose a member submits a draft and calls a ticket service. The service creates the ticket and its reply is lost. Reissuing the create call with a fresh message ID risks a second ticket. Give the underlying operation a stable business idempotency key, provide a result query or equivalent mechanism, and include the actual ticket state in acceptance. Where the service lacks those capabilities, restrict automatic retries or request manual reconciliation.</p>
+<p>The end-to-end principle places some correctness checks at the endpoint with knowledge of the business operation. <a href="#ref-19-9">9</a> Reliable delivery of a research candidate and an authorized external action with one effect are separate outcomes.</p>
+<p>State the object and boundary of any exactly-once claim. A test can show one task closure or one effect for an idempotency key. Queue delivery semantics apply within the queue's guarantees. A cross-service workflow needs its own evidence.</p>
+<h3 id="1946-retention-and-prolonged-network-partitions">19.4.6 Retention and prolonged network partitions</h3>
+<p>Deduplication history needs a retention policy. Removing it early can make an old message look new. Consider retry deadlines, maximum message lifetime, terminal-state retention, and history queries. With an unbounded delivery delay, a fixed cache duration alone cannot exclude all old messages.</p>
+<p>Terminal states and authorization checks provide another boundary. After compressing detailed receipts, stale submissions must still leave completed, canceled, or expired work inactive. On deletion, retain necessary terminal markers or reject unknown old tasks. Specify whether IDs can be reused and how long history is retained.</p>
+<p>A worker cut off from the authority may still compute but cannot verify that its lease is current. Stop submissions and external actions that require current authorization. Other components must also avoid creating independent authorities and issuing grants for the same tasks when the original authority is unavailable.</p>
+<p>The FLP result identifies the termination limit of deterministic consensus in a particular asynchronous failure model. <a href="#ref-19-10">10</a> State the communication, timing, and storage assumptions behind a recovery claim. After a finite outage, work can continue when those assumptions hold. A lasting partition can require a safe stop and escalation.</p>
+<h2 id="195-protocol-fault-experiment">19.5 Protocol fault experiment</h2>
+<h3 id="1951-question-and-comparison-groups">19.5.1 Question and comparison groups</h3>
+<p><code>Exp-19-01</code> asks whether coordination prevents repeated effects and stale overwrites while recovering or exiting within limits under identical tasks, workers, and failures. Start with a fixed twenty-task, three-worker comparison and walk through specific faults event by event. Section 19.5.6 reports the two protocols running locally on SQLite.</p>
+<p>The simplified baseline dispatches a task once, receives a result, and stores it chiefly by <code>task_id</code>. It can dispatch again after the wait limit and holds no durable application receipt, lease, assignment epoch, or deduplication result. Both groups keep identity checks, the same policies, and the same business acceptance standard so coordination is the changed factor.</p>
+<p>The proposed protocol grants leases atomically through the authority, binds submissions to revision and epoch, supports queries and receipt replay, and verifies candidates before the accountable role closes. Count its acknowledgments, queries, renewals, and recovery work in the comparison.</p>
+<p>The comparison changes several mechanisms together. To measure the contribution of an individual control, remove it separately with other conditions held fixed. The current study focuses on complete failure paths and acceptance conditions.</p>
+<h3 id="1952-fixed-tasks-and-event-schedule">19.5.2 Fixed tasks and event schedule</h3>
+<p>Tasks T01–T20 each require an independent policy check and draft with predefined facts, policy versions, candidate criteria, and an accountable role. The initial assignments rotate among W1, W2, and W3. Workers have permission for read-only research and local drafts. Ticket submission, approval, and payment remain outside this experiment, isolating coordination from business side effects.</p>
+<p>Use relative virtual ticks for the walkthrough. The initial grant takes effect at tick 0 and expires at 6. The normal candidate arrives at 3, is verified at 4, and closes at 5. The root deadline is 16. Each new grant takes a higher epoch and allows six ticks from its effective time. These are parameters of the walkthrough.</p>
+<p>One implementation can separate starts of groups of three tasks by twenty ticks and resolve events with the same tick by fixed sequence. Normal tasks release workers before bounded takeover. Competing takeovers queue by a fixed rule. Both groups share tasks, worker capacity, wait limits, and fault scripts. Inject a fault only for messages the group actually sends.</p>
+<p><a id="tab-19-3"></a></p>
+<p><strong>Table 19.3</strong> Twenty-task fault comparison design. Each row describes criteria to observe.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Fixed scenario</th>
+<th>Checks for the proposed protocol</th>
+<th>Observations for the simplified baseline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T01–T04</td>
+<td>Normal delivery with no added fault</td>
+<td>Correlate authorization, candidate, and closure and require one authorized completion</td>
+<td>Result delivery plus basic message and waiting cost</td>
+</tr>
+<tr>
+<td>T05–T07</td>
+<td>Same submission repeats once, repeatedly, or after closure</td>
+<td>Replay original receipt without a new effect or completion. Reject changed payload</td>
+<td>Duplicate acceptance, repeated verification, or a changed terminal state</td>
+</tr>
+<tr>
+<td>T08</td>
+<td>Old worker result arrives after the new worker finishes</td>
+<td>Earlier epoch cannot overwrite the current result</td>
+<td>Whether last arrival wins</td>
+</tr>
+<tr>
+<td>T09</td>
+<td>Pass for a returned candidate arrives after its replacement</td>
+<td>Verification is bound to a candidate, revision, and effective state</td>
+<td>Whether an old pass applies to the new draft</td>
+</tr>
+<tr>
+<td>T10</td>
+<td>Old worker's renewal arrives after reassignment</td>
+<td>Old lease cannot be revived or extend the new grant</td>
+<td>Ambiguous authorization or duplicate execution</td>
+</tr>
+<tr>
+<td>T11</td>
+<td>Receipt for initial grant is lost</td>
+<td>Same claim returns the grant or current expiry without a new lease</td>
+<td>Whether a worker that never starts stalls the task, and what redispatch changes</td>
+</tr>
+<tr>
+<td>T12</td>
+<td>Candidate accepted, submission receipt lost</td>
+<td>Query or replay returns the earlier outcome without repeating the effect</td>
+<td>Whether retransmission writes again or drives closure again</td>
+</tr>
+<tr>
+<td>T13</td>
+<td>First candidate submission is lost before arrival</td>
+<td>Bounded retry still checks expiry and hands off on expiration</td>
+<td>Whether the task lacks a result after the worker reports finishing</td>
+</tr>
+<tr>
+<td>T14–T16</td>
+<td>Submit before, exactly at, and after expiry</td>
+<td>Respectively check valid, expired, and expired authorization, retaining race order</td>
+<td>Whether work already relinquished is accepted</td>
+</tr>
+<tr>
+<td>T17</td>
+<td>Member exits after claiming and before submitting</td>
+<td>Bounded takeover or escalation after revocation, with accountability retained</td>
+<td>Whether work stalls or repeats concurrently after timeout</td>
+</tr>
+<tr>
+<td>T18</td>
+<td>Member exits after durable candidate acceptance</td>
+<td>Preserve the candidate and continue verification through the old expiry</td>
+<td>Whether accepted work is treated as unexecuted</td>
+</tr>
+<tr>
+<td>T19</td>
+<td>Cancellation takes effect before the candidate arrives</td>
+<td>Preserve cancellation and reject reactivation</td>
+<td>Whether a late result creates a completion</td>
+</tr>
+<tr>
+<td>T20</td>
+<td>Worker-authority partition lasts until the deadline, and the owner can still reach the authority</td>
+<td>Stop automatic execution and escalate at the deadline</td>
+<td>Indefinite waits, blind redispatch, or false success</td>
+</tr>
+</tbody>
+</table>
+<p>T11–T13 lose messages at different points. After a grant receipt is lost, the worker is uncertain about authorization. After a submission receipt is lost, it is uncertain about acceptance. When the submission itself is lost, the authority can still be waiting for a candidate. The recovery action depends on where the loss occurs.</p>
+<p>For T14–T16, the authority accepts a submission at the effective point of the conditional update. A submission already past expiry at that point is rejected even if the timeout scanner still shows <code>leased</code>. Test time and state conditions separately.</p>
+<p>T20 assumes the accountable role can still update the authority and record escalation. If the owner too loses access, it can report a local stop while waiting for recovery. Test that extended case separately from durable escalation.</p>
+<h3 id="1953-timeline-for-rejection-of-a-stale-result">19.5.3 Timeline for rejection of a stale result</h3>
+<p>In T08, W1 holds epoch seven and misses delivery while paused or delayed in sending. After expiry, W2 acquires epoch eight and completes the task. W1's result arrives afterward. Table 19.4 walks through the expected transitions in virtual ticks.</p>
+<p><a id="tab-19-4"></a></p>
+<p><strong>Table 19.4</strong> Takeover and late submission, event by event. The root revision stays fixed and the coordinator remains accountable.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Tick</th>
+<th>Event at the authority</th>
+<th>Check and decision</th>
+<th>Resulting authoritative state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td>Grant epoch 7 to W1, expiring at 6</td>
+<td>Persist holder, epoch, and lease</td>
+<td>leased, W1, epoch 7</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>W1 result has yet to arrive</td>
+<td>No candidate to accept. Execution remains uncertain</td>
+<td>leased, W1, epoch 7</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>Process lease expiration</td>
+<td>No accepted candidate, revoke the old grant</td>
+<td>ready, no valid holder</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>W2 requests takeover</td>
+<td>Atomically grant epoch 8, expiring at 13</td>
+<td>leased, W2, epoch 8</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td>W2 submits R8</td>
+<td>Identity, revision, epoch, lease, and deadline match, accept candidate</td>
+<td>submitted, candidate R8</td>
+</tr>
+<tr>
+<td style="text-align: right;">11</td>
+<td>Verifier passes R8</td>
+<td>Object and digest match, record verification</td>
+<td>submitted, R8 verified</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td>Accountable role requests closure</td>
+<td>Conditional closure binds R8 and verification evidence</td>
+<td>completed, final result R8</td>
+</tr>
+<tr>
+<td style="text-align: right;">14</td>
+<td>W1 submits a new message ID with epoch 7</td>
+<td>Fresh message with an expired grant and a terminal task, reject the transition</td>
+<td>completed, still R8</td>
+</tr>
+</tbody>
+</table>
+<p>The fresh ID from W1 can pass deduplication. Only the current-state, epoch, and lease checks protect R8. If W2 repeats its accepted submission, return the historical receipt even after completion.</p>
+<p>The timeline shows 12 ticks from initial grant to closure and 6 ticks from expiry to closure. The two intervals use different starting points and describe this case. A mean over twenty tasks needs a separate calculation.</p>
+<h3 id="1954-lost-acknowledgments-after-successful-effects">19.5.4 Lost acknowledgments after successful effects</h3>
+<p>In T12, W2 submits candidate M at tick 3. The authority atomically accepts it and stores the receipt, but the reply is lost. The verifier processes M at tick 4. On local timeout, W2 repeats the original payload with the same message ID. After authentication and schema checks, the receiver finds the settled request and returns its receipt and current state. Candidate acceptance and closure remain single effects.</p>
+<p>If the task has reached <code>completed</code>, retain the record that the submission was accepted earlier. If the same ID comes with a different candidate, return a payload conflict.</p>
+<p>A lost grant receipt follows the same rule. When the initial lease ends at 6 and the worker queries at 5, a historical receipt confirms one tick remains. A query at 7 can still retrieve the original grant and must also report its expiration. The worker has no current authority to start.</p>
+<p>An absent acknowledgment leaves the sender unsure and may call for a query. A clear rejection is a settled decision that may require revised input, a new grant, or escalation. Blindly restarting after any timeout can duplicate work and effects.</p>
+<h3 id="1955-metrics-denominators-and-independent-acceptance">19.5.5 Metrics, denominators, and independent acceptance</h3>
+<p>Measure safety, recovery, and overhead separately. Safety includes repeated effects, stale grants accepted, unauthorized closure, and reactivation after cancellation. Recovery includes completion, cancellation, or escalation by deadline and reasons for unresolved tasks. Overhead includes sends, receipts, queries, renewals, retries, and recovery work. A valid recovery must preserve safety and make bounded progress.</p>
+<p>Count delivery attempts and applied effects independently. The same message can arrive three times and produce one accepted candidate. Two different messages that each repeat the same closure violate idempotency. For each transition, use revision, assignment, and candidate records to distinguish retries from legitimate review and replacement.</p>
+<p>A task temporarily missing from a queue may remain live in authoritative state with a valid holder and lease. At deadline, count a missing deliverable, cancellation, or escalation with no identifiable actor to continue as unresolved. Report completed, canceled, escalated, and pending separately. Escalations do not count as business success.</p>
+<p>Table 19.5 separates task outcomes, communication overhead, and recovery.</p>
+<p><a id="tab-19-5"></a></p>
+<p><strong>Table 19.5</strong> Reporting metrics for comparing protocols. Use actual observations when running the implementation.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Calculation or observation</th>
+<th>Required context</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qualified completions</td>
+<td>Tasks matching predetermined answers, evidence, and single-closure rules, denominator 20</td>
+<td>Keep all tasks in the denominator and list cancellations and escalations separately</td>
+</tr>
+<tr>
+<td>Repeated effective operations</td>
+<td>Count effective transitions after the first for the same logical operation</td>
+<td>Separate duplicates in delivery from duplicate effects and legitimate revision, return, or takeover</td>
+</tr>
+<tr>
+<td>Stale or conflicting acceptance</td>
+<td>Accepted outcomes with a mismatched grant, revision, or candidate</td>
+<td>Also retain rejection counts and causes</td>
+</tr>
+<tr>
+<td>Unresolved tasks</td>
+<td>Tasks without a valid outcome or explicit exit by the deadline</td>
+<td>List owner, last state, and boundary that failed</td>
+</tr>
+<tr>
+<td>Recovery interval</td>
+<td>Tick difference from the predefined failure point to the recovered terminal state</td>
+<td>Use comparable starting points and list unrecovered tasks separately</td>
+</tr>
+<tr>
+<td>Messages and overhead</td>
+<td>All sends by category, including lost messages, receipts, queries, and renewals</td>
+<td>Count broadcast per actual recipient and state whether internal replication is included</td>
+</tr>
+</tbody>
+</table>
+<p>Independently verify the authoritative sequence against the known tasks and fault scenarios. Each normal completion needs a current candidate, valid verification, and one authorized closure. Each rejected message should have a reason. Each takeover should show when the old grant stopped and the new one took effect. Check each task to expose failures hidden by totals.</p>
+<p>Deterministic replay checks that state and reasons stay stable for the same setup. For random network delays or real model outputs, specify repetitions, fault distributions, and uncertainty. Three runs of a fixed script alone give no statistical significance.</p>
+<h3 id="1956-running-the-local-persistent-queue">19.5.6 Running the local persistent queue</h3>
+<p>The local comparison replays fixed T01–T20 events against an actual SQLite authoritative task board. It provides deterministic protocol evidence from a local run. Virtual ticks are used to explain order and do not represent measured network performance.</p>
+<p>Logical workers W1, W2, and W3 rotate. Task starts are 20 ticks apart, leases last 6 ticks, and deadlines are 16 ticks after task start. The actual run uses serial task slots to avoid capacity contention. The optional three-at-a-time schedule was outside this run. It persists claims and epochs, candidates, receipts, budget, and state events. Throughput and multihost concurrency remain unmeasured.</p>
+<p>Both groups share inputs and intended faults. Each uses its own acknowledgment and retransmission rules. They create no external tickets and use the same expected drafts and independent checks. The simpler configuration performs no undefined queries. The comparison changes leases, receipts, and epochs together.</p>
+<p><a id="tab-19-6"></a></p>
+<p><strong>Table 19.6</strong> Actual local results for twenty tasks. The denominator is 20. Cancellations and escalations are outside business completions.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th style="text-align: right;">Persistent coordination protocol</th>
+<th style="text-align: right;">Simplified application</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qualified completions</td>
+<td style="text-align: right;">18/20</td>
+<td style="text-align: right;">8/20</td>
+</tr>
+<tr>
+<td>Cancellation / partition escalation</td>
+<td style="text-align: right;">1/1, both with clear terminal states and owners</td>
+<td style="text-align: right;">Late result can take effect after cancellation. Partitioned task stays unresolved</td>
+</tr>
+<tr>
+<td>Unresolved tasks</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>Budget</td>
+<td style="text-align: right;">Authoritative RPC requests 83/240</td>
+<td style="text-align: right;">Per-task sends are reported separately from the protocol budget</td>
+</tr>
+</tbody>
+</table>
+<p>Table 19.6 admits two readings. Along the timeline, an obsolete generation cannot renew a lease or overwrite a result after takeover, and an old verification cannot close a new candidate. These safeguards protect exclusive authority. A coordinator that never dispatches work also avoids conflict. Progress requires a second reading, tracing each task to its owner and state at the deadline.</p>
+<p>The protocol completed 18 tasks. Cancellation took effect before the candidate in T19, so accepting the late candidate would violate the cancellation. In T20 isolation lasted to the deadline and the owner could still record escalation. Both outcomes satisfy their respective termination conditions, giving 20/20 protocol acceptances and 18/20 business completions. If the T20 owner also lost access, escalation would lack an authoritative record and the outcome would remain unresolved.</p>
+<p>The protocol attempted 84 request transmissions and 83 acknowledgments. The 83 requests reaching the authority consumed the RPC budget. Retransmissions measure communication cost, whereas repeated effects measure business consequences. The simplified application completed eight tasks. The gap reflects the protocol as a whole under this fault schedule. Local SQLite cannot establish exclusive authority under multi-primary replication.</p>
+<p>See the <a href="../../part9/ch36_reference_implementation/#local-study-entry">local study entry point in Chapter 36</a> for commands and reports. Tables 19.3–19.6 document the tasks, faults, and metrics.</p>
+<h3 id="1957-submitting-again-after-takeover">19.5.7 Submitting again after takeover</h3>
+<p>Suppose A loses the acknowledgment after submitting. Its candidate is later returned and B takes a new epoch. When A resends, the service checks identity and read authorization and looks up the request in the sender namespace. If the ID and payload digest match, it can return a receipt for the old epoch. B retains the current grant.</p>
+<p>If A reuses the ID with different content, reject the conflict so the historical acceptance is not attached to the new content. If A chooses a fresh ID, process it as a new submission and reject the stale epoch and holder. None of these paths should trigger a ticket write. Check any actual write separately by operation ID with the ticket service.</p>
+<p>If A disappears awaiting a ticket-creation reply, B can reject decisions from A's old epoch after taking over. The ticket may already exist. B needs the original operation ID to query business state. If the result is temporarily unavailable, record both that B has current authority and that the original result remains unknown. The task assignment establishes the first fact and only business evidence can resolve the second. See <a href="../../part3/ch13_action_traces_recovery/">Chapter 13</a>.</p>
+<p>Table 19.6 reports 18 qualifying completions and zero unresolved tasks. Cancellation and escalation after isolation account for the other two. Counting terminal outcomes as business successes would credit both as deliveries. Completion counts alone would leave their ownership unresolved in the report.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>The authoritative record establishes current execution authority. Durable acceptance of a candidate precedes verification, and redelivery can recover a historical receipt. Cancellation, escalation, and completion have distinct terminal states. Confirm actual ticket creation with the business service.</p>
+<h2 id="references">References</h2>
+<p>These sources document communication, authorization, and consistency mechanisms and their limits. The protocol, task schedule, and timelines were developed for this chapter. Online sources were verified on 2026-11-06.</p>
+<p><a id="fn:r01"></a>
+<a id="ref-19-1"></a></p>
+<p>[1] Lamport, L. Time, clocks, and the ordering of events in a distributed system. <em>Communications of the ACM</em> <strong>21</strong>(7), 558–565 (1978). <a href="https://doi.org/10.1145/359545.359563">doi:10.1145/359545.359563</a> · <a href="https://lamport.azurewebsites.net/pubs/time-clocks.pdf">Author's copy</a></p>
+<p><a id="fn:r04"></a>
+<a id="ref-19-2"></a></p>
+<p>[2] RabbitMQ. <em>Consumer Acknowledgements and Publisher Confirms</em> and <em>Reliability Guide</em>. Official documentation, version 4.4 at access. The pages can change. The example leaves the choice of broker open. <a href="https://www.rabbitmq.com/docs/confirms">Acknowledgments</a> · <a href="https://www.rabbitmq.com/docs/reliability">Reliability</a></p>
+<p><a id="fn:r02"></a>
+<a id="ref-19-3"></a></p>
+<p>[3] Nii, H. P. PART ONE: The Blackboard Model of Problem Solving and the Evolution of Blackboard Architectures. <em>AI Magazine</em> <strong>7</strong>(2), 38–53 (1986). <a href="https://doi.org/10.1609/aimag.v7i2.537">doi:10.1609/aimag.v7i2.537</a> · <a href="https://onlinelibrary.wiley.com/doi/10.1609/aimag.v7i2.537">Publisher full text</a></p>
+<p><a id="fn:r03"></a>
+<a id="ref-19-4"></a></p>
+<p>[4] Cloud Native Computing Foundation. <em>CloudEvents Specification</em>, version 1.0.2. The chapter uses the distinction between event source and identifier. <a href="https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md">Versioned specification</a></p>
+<p><a id="fn:r05"></a>
+<a id="ref-19-5"></a></p>
+<p>[5] Gray, C. G. &amp; Cheriton, D. R. Leases: an efficient fault-tolerant mechanism for distributed file cache consistency. <em>Proceedings of the Twelfth ACM Symposium on Operating Systems Principles</em>, 202–210 (1989). <a href="https://doi.org/10.1145/74850.74870">doi:10.1145/74850.74870</a> · <a href="https://www.cs.cmu.edu/afs/cs.cmu.edu/academic/class/15712-s12/www/papers/gray89.pdf">University-hosted paper</a></p>
+<p><a id="fn:r06"></a>
+<a id="ref-19-6"></a></p>
+<p>[6] Burrows, M. The Chubby lock service for loosely-coupled distributed systems. <em>7th USENIX Symposium on Operating Systems Design and Implementation</em>, 335–350 (2006), especially §2.4. <a href="https://www.usenix.org/legacy/event/osdi06/tech/full_papers/burrows/burrows_html/">Proceedings full text</a></p>
+<p><a id="fn:r07"></a>
+<a id="ref-19-7"></a></p>
+<p>[7] etcd. <em>etcd API</em>, v3.6 documentation, “Transaction”. Illustrates conditional comparison and atomic updates. The local run uses SQLite. <a href="https://etcd.io/docs/v3.6/learning/api/#transaction">Official versioned documentation</a></p>
+<p><a id="fn:r10"></a>
+<a id="ref-19-8"></a></p>
+<p>[8] etcd. <em>etcd API guarantees</em>, v3.6 documentation. The KV, Watch, and Lease guarantees each apply at their respective boundaries. <a href="https://etcd.io/docs/v3.6/learning/api_guarantees/">Official versioned documentation</a></p>
+<p><a id="fn:r08"></a>
+<a id="ref-19-9"></a></p>
+<p>[9] Saltzer, J. H., Reed, D. P. &amp; Clark, D. D. End-to-end arguments in system design. <em>ACM Transactions on Computer Systems</em> <strong>2</strong>(4), 277–288 (1984). <a href="https://doi.org/10.1145/357401.357402">doi:10.1145/357401.357402</a> · <a href="https://www.cs.cmu.edu/afs/cs.cmu.edu/academic/class/15712-s12/www/papers/saltzer84.pdf">University-hosted paper</a></p>
+<p><a id="fn:r09"></a>
+<a id="ref-19-10"></a></p>
+<p>[10] Fischer, M. J., Lynch, N. A. &amp; Paterson, M. S. Impossibility of distributed consensus with one faulty process. <em>Journal of the ACM</em> <strong>32</strong>(2), 374–382 (1985). <a href="https://doi.org/10.1145/3149.214121">doi:10.1145/3149.214121</a> · <a href="https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf">Institutional copy</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch18_multi_agent_roles/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 18: Multi-Agent Roles and Organizational Structures">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 18: Multi-Agent Roles and Organizational Structures
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch20_collective_reasoning/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 20: Collective Reasoning, Debate, and Negotiation">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 20: Collective Reasoning, Debate, and Negotiation
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

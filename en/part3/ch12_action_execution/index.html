@@ -1,0 +1,3899 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part3/ch12_action_execution/">
+      
+      
+        <link rel="prev" href="../ch11_tool_discovery_calling/">
+      
+      
+        <link rel="next" href="../ch13_action_traces_recovery/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 12: Action Execution and External Operations - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-12-action-execution-and-external-operations" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 12: Action Execution and External Operations
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part3/ch12_action_execution/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#121-effects-and-observability-of-external-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.1 Effects and Observability of External Operations
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.1 Effects and Observability of External Operations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1211-business-intent-delivery-and-commitment" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.1.1 Business Intent, Delivery and Commitment
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1212-repeat-safety-and-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.1.2 Repeat Safety and Recovery
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1213-why-one-ticket-became-two" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.1.3 Why One Ticket Became Two
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1214-call-completion-and-business-completion" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.1.4 Call Completion and Business Completion
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#122-side-effects-and-authorization-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2 Side Effects and Authorization Models
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.2 Side Effects and Authorization Models">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1221-from-tool-names-to-business-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.1 From Tool Names to Business Effects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1222-authorization-must-bind-to-the-action-that-will-actually-execute" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.2 Authorization Must Bind to the Action That Will Actually Execute
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1223-boundaries-for-four-types-of-external-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.3 Boundaries for Four Types of External Operations
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1224-register-side-effects-before-defining-retry-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.4 Register Side Effects Before Defining Retry Policies
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1225-describe-an-action-boundary-with-an-effects-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.5 Describe an Action Boundary with an Effects Checklist
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1226-conditional-updates-protect-the-state-used-for-preview" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.6 Conditional Updates Protect the State Used for Preview
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1227-write-permission-and-verification-permission-need-separate-designs" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.7 Write Permission and Verification Permission Need Separate Designs
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1228-reversibility-requires-an-executable-recovery-condition" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.8 Reversibility Requires an Executable Recovery Condition
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1229-restricting-outputs-and-the-execution-environment-is-also-side-effect-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.9 Restricting Outputs and the Execution Environment Is Also Side-Effect Control
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#123-execution-idempotency-and-transactions" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3 Execution, Idempotency, and Transactions
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.3 Execution, Idempotency, and Transactions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1231-intent-identity-and-delivery-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.1 Intent Identity and Delivery Identity
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1232-key-records-and-side-effects-must-commit-together" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.2 Key Records and Side Effects Must Commit Together
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1233-status-queries-are-a-separate-capability" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.3 Status Queries Are a Separate Capability
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1234-idempotency-is-not-a-permanent-promise-of-repeated-responses" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.4 Idempotency Is Not a Permanent Promise of Repeated Responses
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1235-transaction-boundaries-determine-what-can-be-recovered" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.5 Transaction Boundaries Determine What Can Be Recovered
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1236-check-deduplication-design-with-an-invariant" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.6 Check Deduplication Design with an Invariant
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1237-persist-the-intent-before-sending-the-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.7 Persist the Intent Before Sending the Request
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1238-concurrent-duplicate-requests-must-meet-at-the-commit-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.8 Concurrent Duplicate Requests Must Meet at the Commit Boundary
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1239-a-not-found-query-needs-a-complete-evidence-chain" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.9 A “Not Found” Query Needs a Complete Evidence Chain
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12310-check-the-transaction-implementation-through-four-failure-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.10 Check the Transaction Implementation Through Four Failure Windows
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12311-cleanup-and-backups-must-preserve-associations-not-only-objects" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.11 Cleanup and Backups Must Preserve Associations, Not Only Objects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12312-request-deduplication-and-business-uniqueness-are-different-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.12 Request Deduplication and Business Uniqueness Are Different Constraints
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#124-retry-and-compensation-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4 Retry and Compensation Design
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.4 Retry and Compensation Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1241-retries-are-decisions-constrained-by-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.1 Retries Are Decisions Constrained by Conditions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1242-budget-writes-queries-and-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.2 Budget Writes, Queries, and Time
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1243-saga-handles-partial-completion-with-business-corrections" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.3 Saga Handles Partial Completion with Business Corrections
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1244-compensation-failure-must-be-preserved-as-a-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.4 Compensation Failure Must Be Preserved as a Result
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1245-cancellation-stops-future-work-but-preserves-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.5 Cancellation Stops Future Work but Preserves History
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1246-per-delivery-budget-is-not-the-whole-task-budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.6 Per-Delivery Budget Is Not the Whole Task Budget
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1247-define-compensation-success-in-business-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.7 Define Compensation Success in Business Terms
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1248-choose-between-query-first-and-direct-redelivery" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.8 Choose Between Query-First and Direct Redelivery
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1249-a-stop-path-should-leave-a-task-that-can-be-continued" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.9 A Stop Path Should Leave a Task That Can Be Continued
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#125-external-operation-fault-experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.5 External-Operation Fault Experiments
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.5 External-Operation Fault Experiments">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1251-inputs-groups-and-observation-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.5.1 Inputs, Groups, and Observation Method
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1252-runs-and-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.5.2 Runs and Results
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1253-successful-and-failed-compensation" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.5.3 Successful and Failed Compensation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1254-reference-adapters-for-files-and-a-fixed-program" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.5.4 Reference Adapters for Files and a Fixed Program
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1255-finding-where-guarantees-break-down" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.5.5 Finding Where Guarantees Break Down
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1256-recheck-an-unknown-result-from-primary-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.5.6 Recheck an Unknown Result from Primary Evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1257-from-failure-evidence-to-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.5.7 From Failure Evidence to Design
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#126-summary-and-action-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.6 Summary and Action Checklist
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.6 Summary and Action Checklist">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1261-key-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.6.1 Key Terms
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1262-limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.6.2 Limitations
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#121-effects-and-observability-of-external-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.1 Effects and Observability of External Operations
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.1 Effects and Observability of External Operations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1211-business-intent-delivery-and-commitment" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.1.1 Business Intent, Delivery and Commitment
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1212-repeat-safety-and-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.1.2 Repeat Safety and Recovery
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1213-why-one-ticket-became-two" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.1.3 Why One Ticket Became Two
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1214-call-completion-and-business-completion" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.1.4 Call Completion and Business Completion
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#122-side-effects-and-authorization-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2 Side Effects and Authorization Models
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.2 Side Effects and Authorization Models">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1221-from-tool-names-to-business-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.1 From Tool Names to Business Effects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1222-authorization-must-bind-to-the-action-that-will-actually-execute" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.2 Authorization Must Bind to the Action That Will Actually Execute
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1223-boundaries-for-four-types-of-external-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.3 Boundaries for Four Types of External Operations
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1224-register-side-effects-before-defining-retry-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.4 Register Side Effects Before Defining Retry Policies
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1225-describe-an-action-boundary-with-an-effects-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.5 Describe an Action Boundary with an Effects Checklist
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1226-conditional-updates-protect-the-state-used-for-preview" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.6 Conditional Updates Protect the State Used for Preview
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1227-write-permission-and-verification-permission-need-separate-designs" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.7 Write Permission and Verification Permission Need Separate Designs
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1228-reversibility-requires-an-executable-recovery-condition" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.8 Reversibility Requires an Executable Recovery Condition
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1229-restricting-outputs-and-the-execution-environment-is-also-side-effect-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.2.9 Restricting Outputs and the Execution Environment Is Also Side-Effect Control
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#123-execution-idempotency-and-transactions" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3 Execution, Idempotency, and Transactions
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.3 Execution, Idempotency, and Transactions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1231-intent-identity-and-delivery-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.1 Intent Identity and Delivery Identity
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1232-key-records-and-side-effects-must-commit-together" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.2 Key Records and Side Effects Must Commit Together
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1233-status-queries-are-a-separate-capability" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.3 Status Queries Are a Separate Capability
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1234-idempotency-is-not-a-permanent-promise-of-repeated-responses" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.4 Idempotency Is Not a Permanent Promise of Repeated Responses
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1235-transaction-boundaries-determine-what-can-be-recovered" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.5 Transaction Boundaries Determine What Can Be Recovered
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1236-check-deduplication-design-with-an-invariant" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.6 Check Deduplication Design with an Invariant
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1237-persist-the-intent-before-sending-the-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.7 Persist the Intent Before Sending the Request
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1238-concurrent-duplicate-requests-must-meet-at-the-commit-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.8 Concurrent Duplicate Requests Must Meet at the Commit Boundary
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1239-a-not-found-query-needs-a-complete-evidence-chain" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.9 A “Not Found” Query Needs a Complete Evidence Chain
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12310-check-the-transaction-implementation-through-four-failure-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.10 Check the Transaction Implementation Through Four Failure Windows
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12311-cleanup-and-backups-must-preserve-associations-not-only-objects" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.11 Cleanup and Backups Must Preserve Associations, Not Only Objects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12312-request-deduplication-and-business-uniqueness-are-different-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.3.12 Request Deduplication and Business Uniqueness Are Different Constraints
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#124-retry-and-compensation-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4 Retry and Compensation Design
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.4 Retry and Compensation Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1241-retries-are-decisions-constrained-by-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.1 Retries Are Decisions Constrained by Conditions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1242-budget-writes-queries-and-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.2 Budget Writes, Queries, and Time
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1243-saga-handles-partial-completion-with-business-corrections" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.3 Saga Handles Partial Completion with Business Corrections
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1244-compensation-failure-must-be-preserved-as-a-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.4 Compensation Failure Must Be Preserved as a Result
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1245-cancellation-stops-future-work-but-preserves-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.5 Cancellation Stops Future Work but Preserves History
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1246-per-delivery-budget-is-not-the-whole-task-budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.6 Per-Delivery Budget Is Not the Whole Task Budget
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1247-define-compensation-success-in-business-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.7 Define Compensation Success in Business Terms
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1248-choose-between-query-first-and-direct-redelivery" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.8 Choose Between Query-First and Direct Redelivery
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1249-a-stop-path-should-leave-a-task-that-can-be-continued" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.4.9 A Stop Path Should Leave a Task That Can Be Continued
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#125-external-operation-fault-experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.5 External-Operation Fault Experiments
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.5 External-Operation Fault Experiments">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1251-inputs-groups-and-observation-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.5.1 Inputs, Groups, and Observation Method
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1252-runs-and-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.5.2 Runs and Results
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1253-successful-and-failed-compensation" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.5.3 Successful and Failed Compensation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1254-reference-adapters-for-files-and-a-fixed-program" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.5.4 Reference Adapters for Files and a Fixed Program
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1255-finding-where-guarantees-break-down" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.5.5 Finding Where Guarantees Break Down
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1256-recheck-an-unknown-result-from-primary-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.5.6 Recheck an Unknown Result from Primary Evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1257-from-failure-evidence-to-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.5.7 From Failure Evidence to Design
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#126-summary-and-action-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.6 Summary and Action Checklist
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.6 Summary and Action Checklist">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1261-key-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.6.1 Key Terms
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1262-limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      12.6.2 Limitations
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-12-action-execution-and-external-operations">Chapter 12: Action Execution and External Operations</h1>
+<h2 id="abstract">Abstract</h2>
+<p>A business operation can span multiple deliveries, and client responses may omit effects that have already committed. This chapter explains unknown outcomes through execution histories and observable state. It examines the scope of transactions, idempotency, conditional writes and compensation. Faults in a SQLite ticket service and a quota ledger expose the business consequences of duplicate delivery, lost receipts and failed compensation.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Action execution · Side effect · Idempotency · Status verification · Transaction boundary · Compensation</p>
+<h2 id="121-effects-and-observability-of-external-operations">12.1 Effects and Observability of External Operations</h2>
+<h3 id="1211-business-intent-delivery-and-commitment">12.1.1 Business Intent, Delivery and Commitment</h3>
+<p>An agent handing a goal to an external system encounters at least three separately countable events. Business intent identifies the change requested on a particular occasion. Delivery attempts count requests crossing the interface. The system responsible for business state determines commitment. A batch interface can carry several intents in one delivery. Measuring duplicate effects therefore requires specifying which objects, changes and time interval belong to one intent.</p>
+<p>Within a transaction, the commit point separates tentative changes that the transaction can roll back from changes that have taken effect. A client may receive acknowledgment later. If the transaction records a pending notification, the database can commit the business record and the pending entry together. Delivery of the notification still depends on another system. A single operation can therefore have a committed business record and an unknown notification outcome.</p>
+<p>Let <span class="arithmatex">\(h\)</span> denote a possible execution history, <span class="arithmatex">\(o(h)\)</span> the events observable by the caller, and <span class="arithmatex">\(C(h)\)</span> whether a specified effect has committed. Suppose two histories satisfy</p>
+<div class="arithmatex">\[
+o(h_1)=o(h_2),\qquad C(h_1)\ne C(h_2).
+\tag{12.1}
+\]</div>
+<p>A judgment based solely on these observations cannot be correct in both histories. A request that never reached the service and a committed request whose receipt was lost can both yield a client timeout. A longer wait may reveal a late response, but another expired deadline alone cannot distinguish these histories. An unknown outcome describes the observer’s information. It can coexist with a definitive commit record at the service.</p>
+<h3 id="1212-repeat-safety-and-recovery">12.1.2 Repeat Safety and Recovery</h3>
+<p>Idempotency concerns the intended effect of repeated requests <a href="#ref-12-1">1</a>. With identical parameters and no intervening changes, an operation <span class="arithmatex">\(f\)</span> satisfying <span class="arithmatex">\(f(f(s))=f(s)\)</span> on the specified business state produces the same state after one or two applications. Setting a switch to off has this property. Toggling it generally does not. Even an idempotent setting can overwrite a newer decision if another operator turns the switch back on between attempts. An expected-version check protects against that intervening change.</p>
+<p>Creation operations often require a stable intent identifier for service-side duplicate detection <a href="#ref-12-2">2</a>. Preventing duplicate effects is a safety property. Eventual fulfillment of a valid intent also depends on service recovery, scheduling, continuing permission and a sufficient retry budget. An executor that never sends anything achieves zero duplicates while completing no tasks. Evaluation must count incomplete work, duplicate effects and unresolved intents together.</p>
+<p>Preview and confirmation bind user approval to specific arguments. They do not provide atomic commitment across services. If one service commits and another declines, business rules determine whether to complete the remaining actions or correct earlier effects through separately authorized compensation <a href="#ref-12-6">6</a>. Compensation itself can time out and needs its own identity and query path.</p>
+<h3 id="1213-why-one-ticket-became-two">12.1.3 Why One Ticket Became Two</h3>
+<p>In a simulated policy review, a user asks the assistant to create a ticket awaiting approval for an internal policy exception. The tool-selection module finds the correct creation tool, parameters pass schema validation, and pre-call authorization allows a draft to be created. After sending the request, the executor waits two seconds without receiving a response. It records “creation failed” and sends a second request. The second request returns a ticket number, so the assistant tells the user that the ticket was created. Later, an approver sees two identical tickets.</p>
+<p>The initial assumption is that a timeout means the server did not complete the operation. The client log records only the send time and timeout event, so it cannot support that assumption. The server business table shows that the first ticket was already committed. What was lost was the post-commit response. The second call used a new business-request identity, so the server had no reason to treat it as a duplicate. The fix must change both execution semantics and evidence. Keep an idempotency key for the original business intent, query the result with that key, and record the timeout as an uncertain observation instead of an immediate business failure. This is a typical problem addressed by idempotent APIs <a href="#ref-12-1">1</a>, <a href="#ref-12-2">2</a>.</p>
+<p>Fig. 12.1 separates the moment the server commits the transaction from the moment the client receives a response; after the response is lost in step 4, steps 5–7 can still query by the original key.</p>
+<p><a id="fig-12-1"></a></p>
+<p><a class="glightbox" href="../../../images/ch12/figures/Fig-12-01-EN.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Ticket 1 commits before its response is lost. A lookup by tenant and original key confirms creation without a second write." src="../../../images/ch12/figures/Fig-12-01-EN.svg" /></a></p>
+<p><strong>Fig. 12.1</strong> A committed write with a lost response</p>
+<p>The problem must be understood on two timelines. The server's critical moment is transaction commit. The client's critical moment is obtaining enough evidence to judge the result. These moments often differ. A disconnect before commit, a disconnect after commit, and a client that stops waiting while the service is still processing can all appear as similar timeout exceptions. From the exception type alone, the executor cannot infer which moment the server reached.</p>
+<p>For that reason, this chapter separates operation results into at least “observed committed,” “supported evidence of not committed,” “unknown,” and “request rejected.” Unknown is business information that must be preserved. It forbids creating a new intent, triggers a query budget, and opens a path for human reconciliation. If it is compressed into failure too early, later retries and replanning may create a second side effect.</p>
+<h3 id="1214-call-completion-and-business-completion">12.1.4 Call Completion and Business Completion</h3>
+<p>An HTTP status expresses the semantics of one protocol exchange. In particular, <code>202 Accepted</code> means that processing has been accepted. It does not promise that processing has completed, and the response should provide current status or a status-monitoring entry point <a href="#ref-12-1">1</a>. Even when an endpoint returns <code>201 Created</code>, it states only that a resource was created within its contract. “Approval obtained,” “policy compliant,” and “the user's goal completed” are separate acceptance conditions. The executor must retain the resource reference and readback evidence for Chapter 13 to judge later business results.</p>
+<p>Conversely, an error response cannot be interpreted as zero side effects in every case. Stripe's official documentation explicitly requires some <code>500</code> results to be treated as uncertain and reconciled through object state, request records, or events. Trying with a new idempotency key may create the business object again <a href="#ref-12-5">5</a>. This chapter uses that material to explain the boundary of error semantics. It does not connect to Stripe or apply its behavior to other services.</p>
+<p>The fix in this case is not “add a retry loop.” The repaired executor must know which intent is being redelivered, which evidence is sufficient to stop writing, and which queries still cannot remove uncertainty. The local experiment later retains a sample in which querying is unavailable. A ticket really exists in the business table, yet the client must still report <code>unknown</code>. This shows that observation capability and the state of the real world can be separate.</p>
+<h2 id="122-side-effects-and-authorization-models">12.2 Side Effects and Authorization Models</h2>
+<h3 id="1221-from-tool-names-to-business-effects">12.2.1 From Tool Names to Business Effects</h3>
+<p>A side effect is a change to externally observable state. Creating a record, changing a file, reserving quota, and sending a notification are typical side effects. A read can also create an audit entry, incur billing, or leave an access trace. HTTP safe methods and idempotent methods are different concepts. A safe method is primarily expected to read, while idempotency compares the expected effect of one execution with multiple executions. A log entry may be added for every request without automatically making the requested business effect non-idempotent <a href="#ref-12-1">1</a>.</p>
+<p>Risk classification must follow the actual business object. Marking a tool <code>write=true</code> tells the executor that a write occurs, but does not decide authorization or recovery. Changing an unpublished draft and changing a published decision both modify a record, yet have different consequences. “Reversible” must name who can restore which state, within what period, and under which preconditions. Without those conditions, “supports undo” is not an executable description.</p>
+<p>Table 12.1 classifies operations by whether their prior state can be restored after execution.</p>
+<p><a id="tab-12-1"></a></p>
+<p><strong>Table 12.1</strong> Operation risks and control gates</p>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Example</th>
+<th>Authorization and preview</th>
+<th>Execution condition</th>
+<th>Remaining limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read-only</td>
+<td>Policy search, ticket query</td>
+<td>Limit tenant, index, fields, and purpose. Use least query privilege.</td>
+<td>Check result version, sensitive fields, and call budget.</td>
+<td>Reads may create audit or billing traces. Stale results may mislead later actions.</td>
+</tr>
+<tr>
+<td>Reversible write</td>
+<td>Create a draft, reserve simulated quota, replace a recoverable export</td>
+<td>Preview target, parameters, version, and compensation. Bind approval.</td>
+<td>Idempotency and status query. Keep a backup or old version when needed, and reserve compensation budget.</td>
+<td>Concurrent changes, external notifications, or compensation faults may prevent recovery.</td>
+</tr>
+<tr>
+<td>Irreversible operation</td>
+<td>Send an external notification, permanently delete an object without backup</td>
+<td>State the impact and irreversibility. Add a human gate proportional to risk.</td>
+<td>Execute only within the authorized scope. Never bypass an unknown result with a new key.</td>
+<td>Disseminated information and completed external effects may be impossible to retract.</td>
+</tr>
+</tbody>
+</table>
+<p>These classes must not be mechanically equated with an HTTP method. <code>DELETE</code> can be idempotent in protocol semantics, while its business consequence may remain irreversible. Repeating deletion of an object has no additional expected effect, but does not restore the deleted data. A draft can often be closed as business compensation, yet explicit idempotency is still needed for safe redelivery.</p>
+<h3 id="1222-authorization-must-bind-to-the-action-that-will-actually-execute">12.2.2 Authorization Must Bind to the Action That Will Actually Execute</h3>
+<p>Chapter 11 handles tool selection, parameter validation, and pre-call authorization. This chapter consumes that decision and checks at actual delivery time that it still applies. Tool descriptions, model explanations, and guesses about what the user would probably approve cannot replace trusted authorization. A concrete confirmation should identify at least the principal, tenant, resource, operation type, key parameters, version, maximum call budget, possible side effects, and irreversible boundary.</p>
+<p>“Allow ticket creation” must not be expanded into “allow any number of tickets and notifications to external recipients.” The local case creates only a pending record. It does not mean that approval was granted or that a notification was sent. If a later plan adds notification, it is another action with separate authorization. Retries must not exceed the authorized count. Redelivery of one intent can seek the original one effect, but cannot silently become a second business intent.</p>
+<p>Authorization is also constrained by time and version. A file version, ticket state, or policy version can change after preview and before execution. The executor must use a conditional update or recheck before delivery. It must not obtain approval using old parameters and then execute against new parameters. An authorization fingerprint can bind stable normalized business parameters, but a hash is not authentication and does not prove that the issuer is trusted or replace server-side permission checks.</p>
+<p>The example <code>Grant</code> binds tenant, action fingerprint, stable key, and expiry. Tests or trusted calling code construct it. It cannot be deserialized directly from model output and treated as approval. <code>Action</code> accepts only the specified tool version and a title between 1 and 200 characters. Identity fields are limited to 1–128 characters. This demonstrates input allowlists and authorization binding. It does not implement a complete identity service, signed approval credentials, a revocation list, or a real clock service. These limits must be read together with the passing tests.</p>
+<h3 id="1223-boundaries-for-four-types-of-external-operations">12.2.3 Boundaries for Four Types of External Operations</h3>
+<p><strong>APIs and search.</strong> For read-only policy retrieval, the boundary includes tenant, index, query length, returned fields, and resource budget. A read-only label does not exempt data-access permission. For a ticket-creation API, the executor also carries a stable business intent, an allowed target, the tool version, and a status-query method. The server should return an operation or resource reference so the original request remains findable after a timeout. Do not judge an effect solely by the word “success” in response text.</p>
+<p><code>LocalTicketAPI</code> is a local-method API that uses deterministic exceptions to simulate transport faults. It opens no HTTP port and does not validate TLS, proxy behavior, HTTP connection pools, or real network timeouts. A real adapter must map endpoint-specific receipt, commit, rate-limit, and query semantics into the executor. It must not map every <code>OSError</code> to “not sent.”</p>
+<p><strong>Files.</strong> A file-write boundary includes allowed directories, file names, maximum data, overwrite rules, and recovery. The example permits <code>tickets.json</code> only in the experiment’s exclusive directory, rejects traversal and identified symlink targets, writes a temporary file first, and replaces the target. This avoids exposing partial JSON. It does not make the database and export file one transaction or prove power-loss durability.</p>
+<p>Path normalization solves only part of the problem. If an untrusted process can modify the directory, a link can still be replaced between checking and opening. The usable condition here is an experiment-exclusive directory, a fixed file name, and no malicious concurrent process. A production file adapter needs OS-supported directory handles, permissions, and stronger creation constraints. The example rejects arbitrary user paths and never recursively deletes a user directory.</p>
+<p><strong>Databases.</strong> SQL parameter binding and database permissions have different jobs. Binding prevents data from becoming SQL syntax. Permissions limit which tables and rows the connection can operate on. The example fixes table and SQL statements, binds business values through placeholders, and isolates idempotency with a unique <code>(tenant, key)</code> constraint. SQLite is a local file database, and the experiment process owns that file. This does not prove permission isolation for a multi-tenant production database. A real database normally uses a dedicated account and endpoint and prevents a model from composing arbitrary administrative statements.</p>
+<p><strong>Code execution.</strong> An executor can inherit files, network, environment variables, and child-process capabilities. Setting <code>cwd</code> to a temporary directory does not revoke those capabilities. The example starts only a fixed trusted Python program, reads a fixed export, and counts rows. It uses an argument list and <code>shell=False</code>, and runs no user code, batch file, or arbitrary command. Python documentation explains the escaping responsibility introduced by explicit shell invocation and the special behavior of Windows batch files. A Boolean flag alone cannot form a secure sandbox <a href="#ref-12-9">9</a>.</p>
+<p>If untrusted code must run, the execution boundary also needs operating-system or container controls for identity, mounts, network, credentials, process count, memory, and time, together with verification of process-tree termination. This chapter does not implement that boundary. It demonstrates the narrower policy of allowing only fixed trusted tasks. A file written or request sent before a child process is terminated does not disappear automatically, which is the same issue raised by cancellation semantics later.</p>
+<h3 id="1224-register-side-effects-before-defining-retry-policies">12.2.4 Register Side Effects Before Defining Retry Policies</h3>
+<p>Before configuring “retry three times” for a tool, complete the side-effect register. State the business effect, idempotency scope, source of readback state, errors that clearly did not commit, errors whose result is unknown, compensation, and the owner of a failed compensation. If the register lacks a trusted status-query path and an explicit redelivery contract, the executor has no basis for wrapping write failures in a generic retry loop. The accompanying <code>side_effect_register.md</code> supplies completed examples for the local ticket, simulated ledger, export file, and fixed program. Later recovery material can connect to these entries by their evidence.</p>
+<h3 id="1225-describe-an-action-boundary-with-an-effects-checklist">12.2.5 Describe an Action Boundary with an Effects Checklist</h3>
+<p>Before execution, expand a tool name into a checkable effects list. “Submit a policy-exception application” may create a draft, upload an attachment, name an approver, and send a notification. These appear to be one user task but involve different resources, permissions, and recovery abilities. If a creation endpoint sends a notification automatically, the register must include that observable effect. It may determine whether automatic retry is allowed.</p>
+<p>This chapter recommends four checklist groups: target object, possible changes, quantity limit, and external propagation. The target specifies which tenant and resource can change. Possible changes distinguish creation, overwrite, append, and state transition. A quantity limit states how many objects one action can affect. External propagation says whether other people or systems will see the result. The list need not predict every internal log record. It makes the business consequences that a trusted adapter must declare visible to the caller.</p>
+<p>For a draft ticket, the allowed target can be the current tenant’s application queue, the expected effect one pending ticket, the quantity limit one, and the propagation scope no external notification. If the service also reserves quota, that reservation belongs in the list. Conversely, finding a record afterward does not prove that the whole list is satisfied. The record may exist while the attachment upload failed. The executor should report each fact and leave complete-goal acceptance to the later verifier.</p>
+<p>Quantity limits must be enforced at the actual execution boundary. “Create only one” in model output is not an implementation. The example uses a stable key and database record so redelivery remains associated with the original resource. A batch call can affect hundreds of objects even when it is one network request. It needs a fixed object set or reviewable selection condition, a maximum impact count, and per-item states for partial success.</p>
+<h3 id="1226-conditional-updates-protect-the-state-used-for-preview">12.2.6 Conditional Updates Protect the State Used for Preview</h3>
+<p>Authorization can bind the right parameters while execution still targets the wrong object state. Suppose an operator previews version v7 and approves changing title A to B. Another user then changes the title to C. An executor that checks only modification permission may overwrite C with B, even though the approver never saw C. This is stale preview state, not duplicate delivery. An idempotency key prevents one intent from producing two effects, but cannot by itself stop different intents from overwriting one another.</p>
+<p>The service should test the write precondition and perform the write together. A database can require resource ID, tenant, and expected version to match, then increment the version on success. Zero affected rows must not be interpreted as completion. HTTP can use <code>If-Match</code> when supported. RFC 9110 explains that it matches the entity tag of the current representation to prevent an accidental concurrent overwrite <a href="#ref-12-1">1</a>. The version field here is illustrative and does not claim that every API accepts the same field.</p>
+<p>When a precondition fails, the executor should read the current state, form a new preview, and determine whether fresh approval is required. It must not update the expected version to the latest value and continue automatically. That would solve a technical conflict while bypassing the business condition bound to approval. Nor should it generate new keys repeatedly to evade a version check. A new key cannot turn stale authorization into new authorization.</p>
+<p>The local ticket example implements creation only. Passing same-database deduplication tests is not evidence that concurrent updates cannot overwrite data. A future modification adapter would need separate tests for conditional-update failure, re-preview and re-approval, and redelivery of the same modification intent. Two invariants must hold: old approval cannot overwrite new state, and one intent cannot execute twice.</p>
+<h3 id="1227-write-permission-and-verification-permission-need-separate-designs">12.2.7 Write Permission and Verification Permission Need Separate Designs</h3>
+<p>Permission to create a ticket does not imply permission to read every ticket in the tenant. Yet without any verification permission, a client cannot confirm an original request after a lost response. Engineering needs a narrow operation-query capability. It should query only the authorized intent and return its commit status and necessary resource reference, rather than exposing arbitrary search.</p>
+<p>This capability can bind a trusted principal, tenant, and operation identity. A client key locates a record but does not prove ownership of the business object. The server must check that the querying principal may observe the operation. Otherwise, anyone who guesses or obtains the key may read another party’s result. Hashing a title into a key does not automatically solve sensitivity. Low-entropy parameters can be guessed and logs can correlate business activity over time.</p>
+<p>The local <code>Grant</code> demonstrates delivery authorization only. A trusted local process performs status queries, without an independent query-credential service. A real integration must define the scope and expiry of both permissions. After write approval expires, a restricted read-only reconciliation permission may still be needed for the original operation. The model cannot extend it. Cancellation and revocation must also distinguish stopping new writes from retaining necessary audit observation.</p>
+<h3 id="1228-reversibility-requires-an-executable-recovery-condition">12.2.8 Reversibility Requires an Executable Recovery Condition</h3>
+<p>Calling an operation a reversible write must identify the recovery object, permitted window, dependent state, and completion evidence. Closing an unprocessed draft may require only that it remain a draft. Closing a ticket already handled by an approver may require another business procedure. Both may appear as “cancel” in a UI but have different recovery conditions. Without the distinction in the tool contract, an executor may attach a generic delete compensation to every creation.</p>
+<p>A recovery action can change visible history. Closing a draft leaves an audit record, and readers do not forget that they saw it. Recovery should therefore target an acceptable current business state rather than claim that time ran backward. The simulated quota case defines recovery as “the original reservation no longer consumes quota and its processing record remains queryable.” It does not require deleting the reservation or treat historical records as compensation failure.</p>
+<p>Recovery can also overwrite a legitimate change made by another party. If a reservation was consumed later, releasing the original amount may corrupt quota. If a ticket changed, restoring an old snapshot may erase work. Recovery must execute with a current-state precondition and pause for reconciliation when it does not hold. Backups and compensation functions are recovery materials, not proof that recovery is allowed.</p>
+<p>For an irreversible step, design can reduce early exposure by producing a reviewable preview, completing required checks, and submitting only while approval remains valid. This does not remove risk. It places the irreversible effect after an explicit authorization gate. The final action still needs stable identity, status verification, and failure handoff.</p>
+<h3 id="1229-restricting-outputs-and-the-execution-environment-is-also-side-effect-control">12.2.9 Restricting Outputs and the Execution Environment Is Also Side-Effect Control</h3>
+<p>File and code tools often restrict the input command while leaving output destinations broad. A task that can read arbitrary environment variables, send to any network destination, or write unlimited data still has a wide capability surface. Resource boundaries must cover readable material, writable locations, output size, process and network capability, and ownership of artifacts after execution.</p>
+<p>The example lets a fixed program read fixed JSON and return only a count on standard output. It does not expose ticket titles or a database path. This narrows the example’s permission surface but is not a general code sandbox. <code>shell=False</code> prevents one command-interpreter path. It does not stop the program from using file or network APIs, and Python isolation is not an operating-system security boundary <a href="#ref-12-9">9</a>.</p>
+<p>File replacement also separates atomic visibility from recovery. A reader may see an old or new snapshot and still need to know which database read produced it. If export fails, recovery should regenerate a snapshot from confirmed business state rather than create another ticket. A downstream reader of the old snapshot will not have its later action undone by the new export. Registering the file artifact as a separate effect exposes this limit during design.</p>
+<h2 id="123-execution-idempotency-and-transactions">12.3 Execution, Idempotency, and Transactions</h2>
+<h3 id="1231-intent-identity-and-delivery-identity">12.3.1 Intent Identity and Delivery Identity</h3>
+<p>Idempotency first answers which two requests should be treated as the same event. Identical content does not necessarily represent the same business intent. A user may legitimately create two tickets with the same title for different purposes. Conversely, after queue redelivery or runtime recovery, the same intent may arrive at a different time over a different connection, yet it should still create only one ticket. The deduplication key must therefore express the caller-confirmed business intent, rather than substituting a hash of the parameter contents. AWS engineering material likewise distinguishes caller-provided request identity from intent inferred from content <a href="#ref-12-2">2</a>.</p>
+<p>The example uses <code>(tenant, key)</code> as the idempotency scope and a separate fingerprint that binds the task, tool identifier, tool version, and business parameters. The fingerprint is not the idempotency key. The key says “this is the same intent”, while the fingerprint checks whether that intent was silently changed. The same tenant, key, and fingerprint return the original resource. The same key with a different fingerprint returns a conflict. The same key under another tenant belongs to another scope. Every retry reuses the original key. Delivery counts are recorded separately from the original action identity so that one business effect can be explained as the result of multiple requests.</p>
+<p>An idempotency key must not be generated randomly for every call, because a retry would then be mistaken for a new intent. A safer flow allocates and persists the key before a write is allowed, associates it with the plan version and approved action, and carries it through every delivery path. The example inputs use stable <code>Ch12-local-*</code> IDs and contain no names, email addresses, or policy text. Persistence across multiple instances or runtime restarts belongs to Chapter 23. The local server in this chapter persists keys, while client-side plan state is not yet connected to the runtime.</p>
+<h3 id="1232-key-records-and-side-effects-must-commit-together">12.3.2 Key Records and Side Effects Must Commit Together</h3>
+<p>A seemingly reasonable but dangerous implementation is “look up the key, create the ticket, then store the key”. If the process exits after creating the ticket, the business effect exists while the deduplication record is missing, so the next request creates another ticket. Reversing the order to “store the key first, then create” does not remove the gap. A failure can leave an occupied key without the business effect. AWS material treats the key record and the mutation as jointly subject to an atomic commit requirement <a href="#ref-12-2">2</a>.</p>
+<p><code>TicketStore.create</code> checks the unique key, inserts the ticket, and records the operation in one SQLite transaction. The transaction acquires write access with <code>BEGIN IMMEDIATE</code>. The primary key prevents two rows for the same tenant and key in that database. The algorithm takes a validated Action and an optional idempotency key and returns a resource ID or an explicit conflict. The blind-retry baseline group deliberately omits the key. The idempotency-plus-query group always supplies the original key and checks the operation status first when a timeout leaves the outcome uncertain.</p>
+<p>The following excerpt illustrates the transaction in <code>TicketStore.create</code>.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>BEGIN IMMEDIATE
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>old = lookup(tenant, key)
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>if old exists:
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    if old.fingerprint != current.fingerprint: reject conflict
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    else: return old.ticket_id without inserting another ticket
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>else:
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    insert ticket
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    insert operation(tenant, key, fingerprint, ticket_id)
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>COMMIT
+</span></code></pre></div>
+<p>The guarantee depends on a single database, a unique constraint, a common key space, and consistent use of the transaction. SQLite’s account of atomic commit specifies underlying assumptions about locks, file systems, and disk writes <a href="#ref-12-8">8</a>. An ordinary exception rollback test cannot validate every hardware failure. Here an exception after ticket insertion but before key insertion checks that neither commits. The test neither simulates sudden power loss nor establishes disk controller behavior.</p>
+<p>A preliminary client lookup that finds no record cannot rule out races. Two calls may both observe an empty result. Enforce mutual exclusion and uniqueness at the service boundary that produces the effect. The test uses 4 threads to deliver 12 requests with one key, then reopens the database. All calls must return the same ticket ID and the business table must contain one row. This supports the local SQLite deduplication invariant without establishing equivalent guarantees for a multiregion remote service.</p>
+<p>Key records have a cost. With K retained intents and fixed-size fingerprints and resource references, storage grows linearly with K. A primary key index supports lookup, but lock waits, hot keys, and connection costs require measurement. The example reports neither throughput nor tail latency. Moving to remote storage requires a fresh justification of atomic scope, conflict policy, and retention, even if the class name stays the same.</p>
+<h3 id="1233-status-queries-are-a-separate-capability">12.3.3 Status Queries Are a Separate Capability</h3>
+<p>A query should locate the original operation identity whenever possible, rather than perform a fuzzy title search. A title search may mistake another legitimate ticket and cannot reliably distinguish “not created” from “not yet indexed”. The example <code>query</code> operation looks up the operation table by tenant and key and compares the fingerprint again. Thus even the query path cannot disguise a same-key, different-parameter request as a success.</p>
+<p>A query result must also state its authority. Failure to find a key in the local database can support the conclusion that the local atomic operation has not committed. In a remote system, replica lag, insufficient query permission, retention cleanup, and asynchronous acceptance can all prevent a <code>404</code> from supporting the same conclusion. The adapter must distinguish “authoritatively confirmed as not committed” from “no record is visible to me yet”. The latter remains unknown and requires further read-only verification or escalation.</p>
+<p>A query confirming commitment establishes only that the operation had produced the associated resource at observation time. The resource may later change, and cross-step acceptance remains separate. If a retry returns a historical response after another legitimate operation has closed the resource, preserve the creation history and read the current state. AWS’s discussion of late arrivals illustrates why response semantics and resource lifecycles must be defined together <a href="#ref-12-2">2</a>.</p>
+<p>This chapter returns <code>resource_id</code>, query count, write-attempt count, the termination reason, and event excerpts. A production adapter should also provide observation time, state version, and evidence references. Downstream readers use these fields to judge whether a record belongs to the same operation and whether it is sufficiently fresh.</p>
+<h3 id="1234-idempotency-is-not-a-permanent-promise-of-repeated-responses">12.3.4 Idempotency Is Not a Permanent Promise of Repeated Responses</h3>
+<p>A service may cache the initial response, or it may guarantee only that the business effect is not duplicated. These choices produce different recovery experiences. Stripe API v1 documentation states that the same key can return the initial result during its retention period, including some <code>500</code> responses. Validation failures and concurrent conflicts that occur before endpoint execution have different retention behavior <a href="#ref-12-4">4</a>. Therefore, “try again until a successful response arrives” cannot be an unconditional algorithm.</p>
+<p>When keys have a retention period, queue delay, offline clients, and backup recovery must also be considered. Stripe API v1 gives cleanup after at least 24 hours as a concrete example and states that reusing a key after cleanup creates a new request <a href="#ref-12-4">4</a>. That number is a contract for a particular service, not a default for every idempotency implementation. The local example never cleans up keys. It demonstrates stable deduplication without claiming to solve storage governance for indefinite retention.</p>
+<p>If recovery may redeliver a very old operation, it should first check the retention window or use a durable business uniqueness constraint, operation archive, and human reconciliation. A missing or expired key must not automatically mean that rebuilding the effect is safe. Likewise, a backup that restores the business table but omits the deduplication table can still break the original invariant. Disaster recovery must treat these records as associated assets.</p>
+<h3 id="1235-transaction-boundaries-determine-what-can-be-recovered">12.3.5 Transaction Boundaries Determine What Can Be Recovered</h3>
+<p>The local transaction covers only tickets and operation records in the same SQLite database. Exporting a JSON file is a later independent action, and reading it from a child process is another action. Putting these steps in one Python function does not enlarge the database transaction. If export fails after the database commits, the correct record is “ticket created, export pending recovery”. Re-running the whole function without distinguishing the boundary turns a local file failure into a duplicate business write.</p>
+<p>Isolation levels address concurrent visibility, but they do not replace cross-system transactions. PostgreSQL documentation distinguishes Read Committed, Repeatable Read, and Serializable, and requires applications to handle serialization failures and retry the complete transaction from the beginning when necessary <a href="#ref-12-7">7</a>. This does not mean that external notifications carried inside a transaction can be resent unconditionally. A database rollback cannot retract a message already received by another system.</p>
+<p>One design stores the business write and the intent to send in the local transaction, then lets a sender deliver it while the receiver deduplicates by stable identity. This requires a durable queue, send records, and a consumer protocol. This chapter does not implement a complete transactional outbox and does not present it as a validated feature. The design reminds readers to model “local commit” and “remote observation” separately. The next section uses Saga and compensation to explain the recovery boundary across services.</p>
+<h3 id="1236-check-deduplication-design-with-an-invariant">12.3.6 Check Deduplication Design with an Invariant</h3>
+<p>For a fixed tenant t, intent key k, and fingerprint f, let R be the set of ticket resources eventually associated with repeated deliveries. Local creation deduplication aims to maintain this invariant: while the original key record remains valid and the server has not bypassed the deduplication path, R contains at most one resource. The invariant constrains the business effect, not the number of requests, and does not require every delivery to receive a response. R may be empty if the business operation has not committed. If the client cannot obtain evidence, its observed state may remain <code>unknown</code>.</p>
+<p>A second invariant is also required. A key in the same scope must not be interpreted as two different fingerprints. Otherwise the first request creates A, while the second returns the original resource and silently swallows the caller’s belief that it was executing B. Returning “already processed” is insufficient. The server must reject the intent conflict and let the caller determine which approval and parameters should continue. AWS’s discussion of one request identity with different intents describes this boundary <a href="#ref-12-2">2</a>.</p>
+<p>Two legitimate, different intents must not be forced together even when their titles and other parameters are identical. Experiment B12-02 uses two keys with the same title and obtains two tickets and two operation records. This is the correct result because the input explicitly expresses two intents. It rejects the simplification that a hash of identical parameters is automatically the business deduplication key. The rule for deciding duplication comes from the business identity contract and cannot be chosen by the executor from textual similarity.</p>
+<h3 id="1237-persist-the-intent-before-sending-the-request">12.3.7 Persist the Intent Before Sending the Request</h3>
+<p>Server-side persistence of deduplication records solves only part of the problem after a request arrives. If the client generates key K before the first send, crashes, forgets K, and uses K2, the server still treats the requests as two events. Intent assignment must therefore precede the first delivery and enter recoverable task state. The system can first create an immutable action snapshot containing the task and plan versions, tool and catalog versions, normalized parameters, approval reference, and key, and only then allow the executor to send.</p>
+<p>Here, “immutable” means that once delivery is allowed, the parameters used for the decision do not change in place for the same intent. Otherwise authorization may inspect one title while serialization reads another. A real execution boundary should copy and freeze the request snapshot or use a synchronization mechanism with the same guarantee. The example implementation assumes a trusted caller does not mutate the payload concurrently during execution. It does not turn Python dictionary mutability into a production guarantee.</p>
+<p>Request snapshots and diagnostic information should also be separate. Retry counts, connection IDs, and timestamps usually change per delivery and must not be added casually to the business fingerprint, or every retry becomes a conflicting parameter set. Fields that change the business interpretation should be bound, such as tool and catalog versions. If a newer tool changes a default, an old request must not be reinterpreted merely because its field names match. Defaults for omitted parameters should be fixed before approval so that approval and execution do not use different behavior.</p>
+<p>This distinction is especially important during plan revision. Chapter 10 may change steps that have not executed, but an action that may already have produced an effect must retain its original intent and be checked before recovery. Revised parameters must not be written back into the original object and replayed. If the business really decides to perform a different action, it must explicitly close or hand off the old intent and obtain authorization for the new action. The new intent does not erase the fact that the old intent remains unresolved.</p>
+<h3 id="1238-concurrent-duplicate-requests-must-meet-at-the-commit-boundary">12.3.8 Concurrent Duplicate Requests Must Meet at the Commit Boundary</h3>
+<p>Consider two workers delivering the same key at the same time. If both first cache an in-process “not found” result, create tickets independently, and write the key asynchronously, both effects may be produced. An in-process lock constrains only callers that share that lock. Another process, standby instance, or worker after restart may not be controlled by it. The constraint that prevents duplicate effects must therefore sit at the boundary where the service commits the effect, rather than only in the client retry loop.</p>
+<p>The example starts with <code>BEGIN IMMEDIATE</code>, then checks the primary key, inserts the ticket, and writes the operation record in one transaction. SQLite documentation states that IMMEDIATE immediately attempts to start a write transaction, and another active write transaction may cause <code>SQLITE_BUSY</code>. It is not a cost-free or conflict-free concurrency scheme <a href="#ref-12-10">10</a>. The wait time configured on the local connection is an implementation setting, not a promise that every write completes under every load.</p>
+<p>A lock-wait failure must not be unconditionally converted into “the business operation did not happen”. The adapter must know which attempt and transaction phase failed, and whether an earlier delivery remains unresolved. A new connection’s inability to acquire the write lock supports only the conclusion that this connection has not performed a controlled write. It does not prove that another worker did not process the original key. When possible, the service should query the original operation instead of hiding hot-key contention by increasing the lock wait.</p>
+<p>If the design first records “in progress” in another table and then calls a remote service, the transaction boundary changes again. Completing the record does not mean that the remote effect completed. A recovery worker sees a record without a terminal state and needs to know whether the original executor is still working, how to obtain the server result, and how to prevent two recovery workers from writing at the same time. Such a design usually also requires durable ownership and a server-side constraint. Adding only a timeout lease field cannot invalidate a request already in flight from the old executor. This chapter does not implement that recovery protocol and does not generalize the local SQLite serial-write result to it.</p>
+<h3 id="1239-a-not-found-query-needs-a-complete-evidence-chain">12.3.9 A “Not Found” Query Needs a Complete Evidence Chain</h3>
+<p>For a query result to support re-execution, it must answer at least three questions. Is the query about the original intent? Does it cover a state source that could have received the original request? Does the observation time allow the original request still to be in flight? A title search does not satisfy the first question. An asynchronous search index does not necessarily satisfy the second. An empty result observed while the original request may still be queued does not satisfy the third. If any one of these is unclear, the empty result means only that this observation found no object.</p>
+<p>A finding of <code>not_committed</code> needs evidence. A <code>404</code> alone is insufficient. A real service might expose an explicit operation state, a rejection record, or a mechanism preventing the original request from committing later. The endpoint contract determines what suffices. In this example no other path can commit asynchronously for the same intent before the local transaction returns. Reading the same database by the original key therefore has a narrow but clear meaning. The result depends on that synchronous assumption.</p>
+<p>B12-03 deliberately misclassifies a stale read as <code>not_committed</code>. The executor dispatches once more, but reuse of the original key leaves one ticket after two service requests. Server-side deduplication limits some consequences of a faulty query policy without validating it. The same mistake could still create inconsistencies if the key expired, a request bypassed deduplication, or a later action prematurely released resources based on the wrong state.</p>
+<p>Even when a query confirms commitment, retain the original key, fingerprint, resource reference, and observation location to establish the link to this intent. Finding a similar ticket is weaker evidence than finding that key K maps to resource 1. Caching that mapping as an immutable account of current state would overlook later closure or revision. Represent historical commitment separately from current resource state.</p>
+<h3 id="12310-check-the-transaction-implementation-through-four-failure-windows">12.3.10 Check the Transaction Implementation Through Four Failure Windows</h3>
+<p>Trace four failure windows during creation. First, a failure before the database transaction starts leaves storage untouched. Second, if the ticket has been inserted but the key has not, the code must end the transaction with neither committed. Third, after <code>COMMIT</code> but before response delivery, the effect exists and the client must verify it by key. Fourth, if the client obtained a resource reference but has yet to record it in task state, recovery must retrieve the original intent without creating a new one.</p>
+<p>The existing rollback test covers the second window. The lost-response experiment covers the third. Persisting client task state is an integration requirement for Chapter 23. The runtime implementation is absent, so the fourth window remains unverified. Specifying coverage shows what the tests contribute and prevents a test count from being mistaken for coverage of every crash window.</p>
+<p>Python connection management also affects the reliability of this check. <code>with connection</code> commits or rolls back a transaction without automatically closing the connection. The official documentation recommends <code>contextlib.closing</code> when closure must be managed <a href="#ref-12-11">11</a>. The example explicitly closes connections in the store and simulated ledger to avoid relying on garbage collection. Releasing a connection does not undo a business operation. A committed ticket should survive closure.</p>
+<p>Interpret database exceptions according to the interface. SQLite explains that some errors may undo the current statement or roll back the entire transaction. Applications need to determine whether the transaction remains active <a href="#ref-12-10">10</a>. The example’s create method explicitly rolls back and rethrows exceptions without automatically marking them safe to retry. Any finer classification needs evidence specific to the adapter’s driver and transaction controls.</p>
+<h3 id="12311-cleanup-and-backups-must-preserve-associations-not-only-objects">12.3.11 Cleanup and Backups Must Preserve Associations, Not Only Objects</h3>
+<p>An idempotency record can look like a temporary cache, but it identifies redeliveries. Suppose ticket 1 survives cleanup while its operation record disappears. The current implementation treats a redelivery with the same key as unprocessed and creates ticket 2. B12-04 deliberately deletes the operation record from a fresh experimental database and observes the ticket count rise from 1 to 2. This boundary counterexample implements no legitimate time-to-live (TTL) cleanup feature.</p>
+<p>Retention must cover the longest possible redelivery window unless another stable business constraint prevents duplicates after cleanup. If deduplication is guaranteed only for a stated period, recovery needs that window and must route older requests to reconciliation. A system that erases verifiable identity history cannot promise every offline client that old keys will always be safe. Stripe’s retention guidance and AWS’s discussion of late arrivals illustrate this limit <a href="#ref-12-2">2</a>, <a href="#ref-12-4">4</a>.</p>
+<p>Backup restoration poses the same risk. Restoring tickets without their matching operation records preserves business objects but changes how redelivery is interpreted. B12-05 uses Python’s <code>Connection.backup</code> to copy the local database, then deliberately removes operation records from one copy. After redelivery the paired copy still has one ticket and the mismatched copy has two <a href="#ref-12-11">11</a>. This is a local counterexample involving record associations. It certifies neither production disaster recovery nor crash consistency.</p>
+<p>Treat business effects and deduplication evidence as linked recovery objects. Check snapshot times, schema versions, and event positions. Migrations must specify how to interpret old keys and fingerprints. A new normalization algorithm that cannot recognize historical fingerprints may report false conflicts. Ignoring every difference may swallow a genuinely new intent. Store the version explicitly and test migrations without relaxing comparisons ad hoc in exception handlers.</p>
+<h3 id="12312-request-deduplication-and-business-uniqueness-are-different-constraints">12.3.12 Request Deduplication and Business Uniqueness Are Different Constraints</h3>
+<p>Same-key deduplication prevents repeated effects from redelivery of one intent. Business uniqueness determines whether distinct intents may coexist. A rule might allow only one active ticket per application number. If two operators assign different keys to the same application, the idempotency layer sees two intents. A business uniqueness constraint or state check must decide whether to reject the second ticket. The keys alone cannot detect the conflict.</p>
+<p>Establish the application identity recognized by the business, then associate action identities with it. The application may span creation, additional materials, and withdrawal. Each action still needs its own idempotency identity. Using the application ID as every action’s key may cause a document update to collide with the creation record. Changing the application ID for each action defeats the business constraint. Define object, intent, and delivery separately.</p>
+<p>Database constraints should reflect this distinction. If only one active ticket is permitted per application, enforce the rule on the controlled commit path and specify whether reapplication is allowed after closure or withdrawal. Never return the original ticket indiscriminately on conflict. It may belong to a different legitimate process that the caller cannot read. Return conflict information within the caller’s permissions and leave the next decision to the business layer. The example has no application number field and tests only request deduplication, leaving stronger domain uniqueness untested.</p>
+<p>Acceptance should distinguish two failures. Two tickets under one key indicate failed request deduplication. Two different keys violating the one-ticket-per-application rule indicate a failed business constraint. Both can look like duplicate tickets, but they require different fixes. Check key stability, retention, and atomic recording in the first case, then business object identity and concurrency constraints in the second. Longer retry intervals rarely explain or resolve either identity error.</p>
+<h2 id="124-retry-and-compensation-design">12.4 Retry and Compensation Design</h2>
+<h3 id="1241-retries-are-decisions-constrained-by-conditions">12.4.1 Retries Are Decisions Constrained by Conditions</h3>
+<p>An error code answers only part of the question. The executor must assess outcome certainty, whether the fault may be transient, whether redelivery is safe, and whether authorization and budget remain valid. First determine what the evidence establishes about the original operation. Then decide whether the remaining resources permit another action. Never bypass an unknown outcome by generating a new intent.</p>
+<p>Table 12.2 maps delivery evidence and side-effect certainty to the next execution action.</p>
+<p><a id="tab-12-2"></a></p>
+<p><strong>Table 12.2</strong> Retry decisions</p>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Certainty about the business outcome</th>
+<th>Verification</th>
+<th>Next action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trusted adapter proves dispatch never occurred</td>
+<td>Confirmed uncommitted</td>
+<td>No inference from a timeout is necessary</td>
+<td>Retry with the same key within the authorization, write limit, and deadline</td>
+</tr>
+<tr>
+<td>Timeout or disconnect after sending</td>
+<td>Unknown</td>
+<td>Check the original operation without creating a new intent</td>
+<td>Stop if committed. Preserve uncertainty if unresolved. Retry under policy once noncommitment is confirmed</td>
+</tr>
+<tr>
+<td>Query timeout or replica returns <code>404</code></td>
+<td>Unknown</td>
+<td>Authoritative read or later reconciliation</td>
+<td>When the query budget runs out, flag for verification without recreating the object</td>
+</tr>
+<tr>
+<td><code>429</code> or <code>503</code></td>
+<td>Depends on endpoint semantics</td>
+<td>Determine whether the service may have accepted the request</td>
+<td>Follow service retry guidance and budget limits. The status code alone is insufficient</td>
+</tr>
+<tr>
+<td>Invalid arguments or different arguments under the same key</td>
+<td>Rejection or conflict</td>
+<td>Inspect the original request, preview, and existing record</td>
+<td>Revise the plan and renew authorization. Never mask a conflict by changing keys</td>
+</tr>
+<tr>
+<td>Service replays a cached <code>500</code></td>
+<td>Possibly committed</td>
+<td>Reconcile the business object, request, or event</td>
+<td>The same key may still return <code>500</code>. Never gamble on a second attempt under a new key</td>
+</tr>
+<tr>
+<td>Cancellation arrives while the operation may be in flight</td>
+<td>Unknown or committed</td>
+<td>Perform necessary read-only checks</td>
+<td>Halt further dispatches. Reversal requires a separately authorized action</td>
+</tr>
+</tbody>
+</table>
+<p>Services may give specific instructions, such as Stripe’s <code>Stripe-Should-Retry</code> header. Let the adapter interpret them. A single hard-coded list of status codes cannot apply to all services <a href="#ref-12-5">5</a>. Authentication failures, different arguments under one key, and program defects usually require a change in conditions. Repeating the same request cannot repair them automatically.</p>
+<p>The local code catches only two defined transport faults. <code>NotSubmitted</code> means the adapter knows delivery did not occur. <code>AmbiguousTimeout</code> means the outcome is unknown. Treating general program exceptions as retryable could conceal missing fields or database corruption in a loop and amplify side effects when outcomes are uncertain.</p>
+<h3 id="1242-budget-writes-queries-and-time">12.4.2 Budget Writes, Queries, and Time</h3>
+<p>Set separate limits on write attempts, queries, and total elapsed time. Count the initial dispatch as a write attempt. A three-attempt cap does not allow three retries after the first attempt. Each delivery here allows up to 3 write attempts and 2 queries under a shared logical deadline of 10 seconds. A runtime would need to persist the aggregate budget across calls. The example totals usage only in the report and enforces no global task allowance.</p>
+<p>Backoff increases the interval between attempts. Jitter prevents many clients from resending at once. The local executor illustrates full jitter with capped exponential backoff. After failure n, the delay ranges from 0 to <code>min(cap, base × 2^(n-1))</code>. Skip the next write if the wait would cross the deadline. For reproducibility the experiment sets base to 0 and uses a fixed logical clock. Results exclude real waits, network latency, and production retry performance.</p>
+<p>AWS engineering guidance explains that independent retries at several layers can multiply downstream requests. Combine backoff with local rate limits and budgets <a href="#ref-12-3">3</a>. If the model’s tool layer, SDK, and queue retry independently, a three-attempt limit at one layer may not explain actual traffic. Specify which layer controls retries and which redeliveries share a business identity and total budget. An outer loop limit alone is insufficient.</p>
+<p>Interpret <code>Retry-After</code> as a relative delay in seconds or an HTTP date according to the specification, then reconcile it with the local deadline <a href="#ref-12-1">1</a>. Resending after that deadline violates the user’s time budget. The example neither parses HTTP headers nor implements real request timeouts. It cannot interrupt an arbitrary blocked low-level call. A real adapter must propagate the remaining time to connection and read timeouts and verify the outcome after a timeout.</p>
+<h3 id="1243-saga-handles-partial-completion-with-business-corrections">12.4.3 Saga Handles Partial Completion with Business Corrections</h3>
+<p><strong>Policy rejection after a simulated quota reservation.</strong> The example uses a local ledger with no payment processing. T1 reserves 10 units and commits. T2 receives a definitive policy rejection before creating the ticket. T1 has ended, so its database transaction can no longer roll back. The system issues C1 to release the original reservation and restore a state in which work can proceed.</p>
+<p>The original Saga paper divides a long transaction into subtransactions that can interleave with other transactions and provides compensation for partial completion. Compensation corrects the original operation semantically. Other transactions may have observed or changed intermediate state, so the database need not return to its initial state <a href="#ref-12-6">6</a>. Here releasing quota reduces the allocation from 10 to 0 while retaining ledger evidence of both reservation and release.</p>
+<p>In Fig. 12.2, execution enters the reservation-release branch only after confirming that the second step did not commit.</p>
+<p><a id="fig-12-2"></a></p>
+<p><a class="glightbox" href="../../../images/ch12/figures/Fig-12-02-EN.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="A confirmed failure permits an authorized release of the reservation. An unknown outcome requires a lookup before further writes." src="../../../images/ch12/figures/Fig-12-02-EN.svg" /></a></p>
+<p><strong>Fig. 12.2</strong> Compensation after a reservation</p>
+<p>Compensation is itself an action with authorization, identity, timeout, query, and retry concerns. Releasing a reservation requires a stable compensation identity linked to the original step. Repeated releases must never drive the allocation below zero. The example links the reservation through <code>saga_id</code> and changes only <code>reserved</code> to <code>released</code> under a state condition. Subsequent calls report that release has already occurred. Recovery must use current ledger state. Sending a compensation request alone cannot establish completion.</p>
+<p>Compensation in reverse order is common when steps have ordering dependencies, but not every operation has an acceptable inverse. Sent notifications, data already downloaded by external users, and actions beyond a revocation window may allow only an explanatory or corrective follow-up. Before execution, designers must decide which steps may later be compensated, which should be deferred, and who owns disposition when recovery is incomplete. Naming a function <code>rollback</code> does not create these capabilities.</p>
+<h3 id="1244-compensation-failure-must-be-preserved-as-a-result">12.4.4 Compensation Failure Must Be Preserved as a Result</h3>
+<p>Inject a failure into C1. The business still has 10 units allocated. The system must neither mark the Saga rolled back nor retry indefinitely until the logs look successful. The example retains the <code>reserved</code> record and writes <code>manual_review / C1_unavailable</code>. The operator receives the reservation identity, remaining quota, compensation error, and verification method and can resume under the original compensation identity once conditions recover. Here <code>manual_review</code> is a local proposal, outside the book’s shared enumerations.</p>
+<p>Compensation could fail long before modern APIs existed. In “Other Errors,” the original Saga paper discusses errors in compensation code that prevent further progress and suggests alternative code or human intervention <a href="#ref-12-6">6</a>. This limitation rules out any promise of automatic recovery for every cross-service transaction. A production coordinator also needs durable progress records, ownership of recovery, and concurrency control. The function here illustrates one known failed step and its compensation branch. It implements none of those coordinator features.</p>
+<p>If T2 times out instead of definitively rejecting the operation, releasing T1 immediately may leave a created ticket without its required reservation. Verify the original step before triggering compensation. For an unknown T2 outcome, retain the original reservation and association and query the ticket operation. Proceed only when a known state and the business rules permit compensation. An unresolved record reflects the business facts more faithfully than an apparently tidy ending unsupported by evidence.</p>
+<h3 id="1245-cancellation-stops-future-work-but-preserves-history">12.4.5 Cancellation Stops Future Work but Preserves History</h3>
+<p>A cancellation signal and business compensation are different. Cancellation may ask the executor to stop deliveries that have not started, stop later plan steps, or stop showing stale results to the user. It does not make a committed transaction disappear. If cancellation arrives while a request is in flight, an authorized read-only check may still be needed to determine what side effects occurred before deciding whether to request revocation or compensation.</p>
+<p>The example checks cancellation before dispatching a write. After a lost response following commitment, it permits necessary status queries even if the caller cancels at that point. The test explicitly requires the ticket to survive. In a deployed system, the runtime must coordinate the scope of cancellation, event ordering and authorization for status queries. This chapter supplies consumer requirements without introducing public event names. Compensation after cancellation still depends on business authorization. Cancellation grants no blanket permission to reverse operations.</p>
+<h3 id="1246-per-delivery-budget-is-not-the-whole-task-budget">12.4.6 Per-Delivery Budget Is Not the Whole Task Budget</h3>
+<p>Suppose each execute call allows 3 attempts and the queue delivers the same task 4 times. Resetting the counter on each call permits up to 12 attempts. In boundary case B12-06, every attempt fails before transmission. The service receives 0 requests, yet the client consumes 12 write attempts. Even with no business effects, this shows why a per-call budget cannot bound recovery costs for the entire task. More generally, if each delivery resets a per-call cap of <span class="arithmatex">\(m\)</span> attempts, <span class="arithmatex">\(d\)</span> deliveries can accumulate up to <span class="arithmatex">\(dm\)</span> write attempts.</p>
+<p>A production runtime must persist budget ownership alongside the business identity and update the remaining allowance before allocating another attempt. Workers need a shared, auditable total. Each cannot assume it still has three attempts. These semantics must align with runtime scheduling, cancellation, and recovery mechanisms. Automatically granting a fresh budget on client restart or a change of plan version would undermine the original cost limit.</p>
+<p>Time limits also have different scopes. The user task deadline, authorization expiry, service request timeout, and query waiting period may all differ. The next write must satisfy every applicable limit. Time left on the task does not imply that approval remains valid. A separate policy determines whether read-only verification may continue after write authorization expires. When the outcome is uncertain, stopping writes leaves a duty to reconcile. Hand off the remaining observations with the original identity.</p>
+<h3 id="1247-define-compensation-success-in-business-terms">12.4.7 Define Compensation Success in Business Terms</h3>
+<p>A successful compensation response does not necessarily show that the business state has recovered. For the quota mock, acceptance requires the original reservation to reach <code>released</code> with zero occupancy. If compensation was only accepted by a queue, state verification must still wait. Likewise, adding a “cancelled” note to a ticket may not change its current state. Compensation acceptance must read the affected business object, rather than relying on a function name or log wording.</p>
+<p>Multistep compensation may have dependencies. If T2 consumed T1’s reservation, releasing T1 before checking T2 could invalidate a completed step’s precondition. Identify these dependencies before choosing an order when outcomes are unknown. Saga permits compensation to interleave with other transactions. The original paper offers no guarantee that other observers cannot see intermediate states <a href="#ref-12-6">6</a>. Designers therefore need to examine what other operations saw during recovery as well as whether the final total returned to its original value.</p>
+<h3 id="1248-choose-between-query-first-and-direct-redelivery">12.4.8 Choose Between Query-First and Direct Redelivery</h3>
+<p>The idempotency-plus-query group queries first after a timeout to make the relationship between observation evidence and side effects explicit. It does not claim that every unknown result must be handled through a query. If an endpoint guarantees that replaying the same key will not add the intended effect, the key remains valid, and parameters and authorization are unchanged, a client may replay the original key within budget. RFC retry semantics for idempotent methods and AWS guidance on caller request identity support this conditional approach <a href="#ref-12-1">1</a>, <a href="#ref-12-2">2</a>.</p>
+<p>The choice depends on the service’s actual capabilities. A query endpoint may be independently available, cheaper, and able to return a clear terminal state, making it useful for avoiding another write. A service may instead provide reliable same-key replay while queries are temporarily unavailable, in which case waiting for a query is not the only way to make progress. Both paths depend on the original intent identity. “Direct redelivery” must not be replaced with “try again with a new key.”</p>
+<p>If the service replays a cached <code>500</code>, another call with the same key may add neither side effects nor business evidence. Further spending of the write budget may be pointless. Reconcile objects or events instead <a href="#ref-12-4">4</a>, <a href="#ref-12-5">5</a>. Once the key falls outside its retention window, the earlier safety assumption also lapses. Past support for idempotency cannot justify continued replay. Assess safety and the ability to make progress separately.</p>
+<p>Accordingly, this chapter’s implementation uses the conservative query-first strategy and stops when the query remains unknown. It is a narrowly defined execution strategy. An extension that replays the same key after a query failure must state the endpoint guarantee and key-retention conditions, add budget and cached-error tests, and report observations separately. An unexecuted local path cannot be used to explain existing experimental output.</p>
+<h3 id="1249-a-stop-path-should-leave-a-task-that-can-be-continued">12.4.9 A Stop Path Should Leave a Task That Can Be Continued</h3>
+<p>Budget exhaustion, expired authorization, a key conflict, and failed compensation can all halt automation. Each requires a different handoff. For an unknown outcome with no budget left, provide the original intent, write and query counts, and the next verification entry point. If authorization expires before a confirmed nondelivery, retain the preview for a fresh, valid approval. For a key conflict, show how the two request versions relate without silently choosing one set of arguments.</p>
+<p>“Please retry” is an inadequate handoff. The operator needs to know which facts are established, which states remain beyond the client’s view, and whether the next step could produce another side effect. If the original ticket was committed, the operator may only need to confirm it and resume approval. If compensation left 10 units allocated, the operator must also check the original reservation and release conditions. A generic failure message erases those distinctions.</p>
+<p>A record that allows work to resume should carry as little sensitive data as possible. Resource references, fingerprints, essential versions, error classes, and evidence locations usually suffice. There is no need to copy entire policies or credentials. Business and governance policies still determine retention and access. Chapter 12 supplies action facts. Chapter 13 uses them with task acceptance criteria to select a recovery path. This handoff neither permits the executor to declare an unknown outcome successful nor obliges it to continue indefinitely whenever a stop condition occurs.</p>
+<h2 id="125-external-operation-fault-experiments">12.5 External-Operation Fault Experiments</h2>
+<h3 id="1251-inputs-groups-and-observation-method">12.5.1 Inputs, Groups, and Observation Method</h3>
+<p>The first experiment compares the blind-retry baseline group with the idempotency-plus-query group. The 5 original local tasks each represent one business intent to register a single draft ticket with status <code>open</code>. This experiment checks ticket counts and write state; whether approval has been granted must be read separately from the approval record. Each group receives 7 deliveries, including one duplicate each for two tasks. The task IDs run from <code>Ch12-local-001</code> through <code>005</code>. Do not pool them directly with other chapters’ task sets to compute a success rate.</p>
+<p>Both groups use the same <code>TicketStore</code> implementation and fault script, with separate fresh databases. The blind-retry baseline group deliberately sends no idempotency key and performs no state query, continuing after the specified transport error. The idempotency-plus-query group carries the original key and queries state first after an uncertain timeout. The comparison is between two execution strategies, not separate estimates of the causal contribution of the key and the query. Separating those contributions would require an additional idempotency-only group and a separately documented design.</p>
+<p>The fault script injects failures at commit boundaries. <code>after_commit</code> raises after the database commit to simulate a lost response. <code>before_send</code> fails before storage is called and provides trusted evidence of non-delivery. Duplicate deliveries reuse the original business intent. The unavailable-query sample makes both state queries return <code>unknown</code>. The script does not cut a real network and does not involve a model. SQLite writes, queries, file export, and fixed-program reads do run locally.</p>
+<p>Each delivery allows at most 3 write attempts, 2 queries, and 10 logical seconds. Test faults incur no real wait. The logical clock stays at 0 and the backoff base is 0. The budget therefore tests call counts and decision paths and yields no measurement of actual timeout latency. A separate test advances the clock to check that dispatch stops at the deadline. It does not measure the ability to interrupt requests.</p>
+<p>Observe executor returns and business effects separately. After each sample, the program independently queries SQL for the actual row count in the business table. A return of <code>status == committed</code> alone cannot establish uniqueness. The numerator for tasks with exactly one effect counts tasks with precisely one ticket in the table. The denominator is fixed at 5 intents per group. Extra effects sum <code>max(ticket count−1, 0)</code> over intents. Duplicate service requests sum <code>max(requests actually received by the service−1, 0)</code> over intents. Write attempts include failures before transmission and must be distinguished from requests the service receives. Unknown outcomes are counted per delivery, with 7 deliveries per group.</p>
+<h3 id="1252-runs-and-results">12.5.2 Runs and Results</h3>
+<p>The local simulation ran on November 2, 2026, on Windows 10 build 19045 with Python 3.11.11 and SQLite 3.45.3. Each condition used a separate database. The experiment recorded return values and database observations separately.</p>
+<p>Each run used a separate directory to keep database state isolated.</p>
+<p>Table 12.3 reports observed local output by business intent; ticket counts were read back separately for each of the 5 intents, with duplicate deliveries sharing a single denominator.</p>
+<p><a id="tab-12-3"></a></p>
+<p><strong>Table 12.3</strong> Business effects by fault scenario</p>
+<table>
+<thead>
+<tr>
+<th>Task scenario</th>
+<th style="text-align: right;">Blind-retry baseline group (tickets)</th>
+<th style="text-align: right;">Idempotency-plus-query group (tickets)</th>
+<th>Idempotency-plus-query group (observed state)</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001 Lost response after commit</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td><code>committed</code></td>
+<td>One write and one query recovered the original result in the idempotency-plus-query group</td>
+</tr>
+<tr>
+<td>002 Duplicate delivery</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td><code>committed</code> twice</td>
+<td>Both requests returned the same ticket</td>
+</tr>
+<tr>
+<td>003 Confirmed unsent</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td><code>committed</code></td>
+<td>The first attempt never reached the service. Both groups continued within budget</td>
+</tr>
+<tr>
+<td>004 Lost response and unavailable queries</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td><code>unknown</code></td>
+<td>The idempotency-plus-query group neither creates a second ticket nor falsely reports success</td>
+</tr>
+<tr>
+<td>005 Lost response and duplicate delivery</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td><code>committed</code> twice</td>
+<td>The status query and the later duplicate delivery returned the same ticket</td>
+</tr>
+</tbody>
+</table>
+<p>In aggregate, only 1/5 intents in the blind-retry baseline group produced a unique effect, with 5 extra effects. The idempotency-plus-query group achieved 5/5 with 0 extra effects. The blind-retry baseline group made 11 write attempts. The service received 10 requests, including 5 duplicates under the definition above. The idempotency-plus-query group made 8 write attempts and 4 queries. The service received 7 write requests, including 2 duplicates. The idempotency-plus-query group retained an <code>unknown</code> outcome for 1/7 deliveries. Every delivery in the blind-retry baseline group eventually received a success response, yet duplicate tickets still appeared.</p>
+<p>The two observations for scenario 004 come from different permission boundaries: a post-hoc reviewer can read the database directly, whereas the executor at runtime could only gather evidence through the unavailable query interface. Even if the Chapter 22 runtime cancels the wait at that point, Chapter 23’s event log must still retain the original operation key and pending state so recovery can reconcile against them. A response-only success metric would reward the wrong strategy. The idempotency-plus-query group’s <code>unknown</code> result does not mean that no ticket exists in the business table; it indicates insufficient client evidence for completion. Report side-effect uniqueness, observation certainty, and budgets together, with explicit denominators. These five fault inputs demonstrate mechanisms. They are not a random sample and support no calculation of model capability, confidence intervals, or external service reliability.</p>
+<h3 id="1253-successful-and-failed-compensation">12.5.3 Successful and Failed Compensation</h3>
+<p>The compensation experiment uses separate simulated ledgers for successful and failed compensation. Each fixed scenario runs once. Both reserve 10 units and receive a policy rejection at T2 before ticket creation. Only C1 availability differs. SQL readback of the original reservation and durable handling record determines success independently of whether the function returns.</p>
+<p>Successful compensation yielded <code>released</code> and <code>compensated / C1_release_committed</code>, with 0 units allocated. The failure branch yielded <code>reserved</code> and <code>manual_review / C1_unavailable</code>, with 10 still allocated. The raw JSON and respective SQLite databases preserve both results. The failure provides expected fault evidence. Retain it in the summary and never count it as a successful rollback.</p>
+<p>A unit test also induces a compensation failure in the same ledger, simulates a repair, and repeats the release. It checks that the final allocation is 0 with no double deduction. This supports idempotency of the local state update. It cannot establish correctness of a full Saga coordinator under crashes, competing recovery workers, or cross-service delays. The original implementation has no recovery scheduler, human ticketing system, or unbounded background retries.</p>
+<h3 id="1254-reference-adapters-for-files-and-a-fixed-program">12.5.4 Reference Adapters for Files and a Fixed Program</h3>
+<p>The experiment also creates one original ticket and exports it to a fixed <code>tickets.json</code> for a fixed trusted subprocess to read. Actual output was <code>{"ticket_rows": 1}</code>. A path traversal test requires rejection of <code>../escape.json</code> before writing. A midtransaction failure must leave neither ticket nor key. Concurrent redelivery must still leave just one effect after reopening the database.</p>
+<p>These assertions check the implementation against business invariants. They help expose implementation errors early and cannot replace review or an independent reproduction in a clean environment. The code sandbox illustrates only a narrowly authorized entry point and documented resource boundaries. The tests did not cover untrusted program isolation, malicious link races, surviving subprocess trees, real network timeouts, power loss, or long-term key cleanup. Success with a fixed program says nothing about those cases.</p>
+<h3 id="1255-finding-where-guarantees-break-down">12.5.5 Finding Where Guarantees Break Down</h3>
+<p>The first two experiments illustrated protection and compensation under controlled conditions. Six fixed inputs probe the limits of those conditions. Each uses a fresh local database. Abnormal queries and missing records are explicit fault injections. Operation records are deleted only in this run’s directory. This is no storage cleanup API and touches no existing user business data.</p>
+<p>The first input makes the first query after a timeout inconclusive and restores the second. The trace contains one dispatch, one timeout, and two queries yielding <code>unknown</code> then <code>committed</code>. The business and operation tables each contain one row. No extra write occurs. The added opportunity to observe is budgeted. This case uses one more query than 001. Unlike 004, query service recovers before budget exhaustion. Treating all three as a single “timeout success” would obscure these differences.</p>
+<p>The second input uses the same title for two explicit business intents. SQL shows two tickets and two operation records with distinct resource IDs. This tests the definition of identity. An acceptance script that always demanded one ticket per title would reject a legitimate request. The number of intents determines the criterion. Deduplicate one intent across deliveries and allow distinct intents to complete independently.</p>
+<p>The third input deliberately makes the query adapter incorrectly report confirmed noncommitment. The executor sends a second request with the same key. The service receives two requests, yet the business table contains only one ticket. This sample preserves evidence of both an adapter defect and server-side protection. It cannot justify driving recovery from stale queries. It shows only that another constraint blocked duplicate creation on this local path while the key remained valid.</p>
+<p>The fourth input creates one ticket normally, loses the key record, and redelivers under the original key. The result is two tickets and one new operation record. The client can still receive <code>committed</code> even though the original guarantee of a unique effect has failed. Checking only the returned status or the absence of duplicate primary keys in the operations table misses the problem. The business effect was duplicated without violating the primary key constraint.</p>
+<p>The fifth input checks whether restored data remain paired. The program makes two copies of the same committed database, keeps one intact, injects a missing operation record into the other, and redelivers to each. The intact copy retains one ticket. The mismatched copy has two. Recovery acceptance must include redelivery. Opening the backup or checking that ticket rows survived is insufficient. The test did not simulate power loss, cross-machine transfer, or concurrent backup loads, so its conclusions cannot extend to those settings.</p>
+<p>The sixth input calls the executor four times, each time failing before dispatch. Raw output shows 12 write attempts, 0 service receipts, and 0 business effects. The reset exposes a scope problem. Every call respects its three-attempt cap while the task as a whole exceeds three attempts. This counterexample informs the contract requirement for a runtime-defined budget across deliveries. Changing the reporting denominator to “per call” would conceal the cumulative cost.</p>
+<p>Table 12.4 summarizes the six boundary inputs, their observed outcomes, and the scope of conclusions they support.</p>
+<p><a id="tab-12-4"></a></p>
+<p><strong>Table 12.4</strong> Boundary cases and the limits of the evidence</p>
+<table>
+<thead>
+<tr>
+<th>Boundary input</th>
+<th>Observed business outcome</th>
+<th>Supported conclusion</th>
+<th>Unsupported conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B12-01 Query recovery</td>
+<td>1 ticket, 2 queries</td>
+<td><code>unknown</code> can become <code>committed</code> within budget</td>
+<td>Probability of real network recovery</td>
+</tr>
+<tr>
+<td>B12-02 New intent with identical arguments</td>
+<td>2 tickets, 2 key records</td>
+<td>Identical arguments do not establish identical intent</td>
+<td>Reliable deduplication by arbitrary text similarity</td>
+</tr>
+<tr>
+<td>B12-03 Misleading stale read</td>
+<td>2 service receipts, 1 ticket</td>
+<td>Server deduplication under the same key limits some consequences</td>
+<td>Stale queries are authoritative evidence</td>
+</tr>
+<tr>
+<td>B12-04 Lost key record</td>
+<td>2 tickets, 1 new key record</td>
+<td>The guarantee depends on retaining identity history</td>
+<td>The example implements safe TTL cleanup</td>
+</tr>
+<tr>
+<td>B12-05 Mismatched restored records</td>
+<td>1 ticket in the intact copy, 2 in the mismatched copy</td>
+<td>Recovery must check the link between business records and keys</td>
+<td>Production disaster recovery has passed acceptance</td>
+</tr>
+<tr>
+<td>B12-06 Budget reset across deliveries</td>
+<td>12 attempts across 4 calls</td>
+<td>A per-call budget cannot represent the task total</td>
+<td>A durable global budget is implemented</td>
+</tr>
+</tbody>
+</table>
+<p>The six records are linked to the databases used for this run. Each fixed input ran once. A counterexample that behaves as predicted does not count as business success. Keep these inputs separate from the five intents in Section 12.5.1. Review each input, business table, and scope of inference. In particular, retain evidence of failures such as B12-04/05, where a response arrived despite duplicate effects.</p>
+<h3 id="1256-recheck-an-unknown-result-from-primary-evidence">12.5.6 Recheck an Unknown Result from Primary Evidence</h3>
+<p>In reviewing the results, distinguish what the runner observed from what the acceptance script permits one to infer. For the original run of scenario 004 in the idempotency-plus-query group, first check the JSON for just one write attempt, two queries, and a final <code>unknown</code> result. Then use the recorded database path to read the business table. Finding one ticket is consistent with the client’s <code>unknown</code> result. The reviewer with local database access obtained evidence that the client lacked at the time.</p>
+<p>An independent check uses a read-only database connection without importing the executor. It checks 10 input/group pairs and two Saga branches, verifies that 004 retains <code>unknown</code>, and checks the write and query budgets for each call.</p>
+<p>Ticket counts come directly from the database. The script compares observed values against the prespecified fault criteria without inferring counts from the JSON effects field. Missing inputs, duplicate report rows, or unexpected business table counts trigger errors. For the Saga branches it compares the original reservation state, remaining allocation, and durable handling records to avoid relying on a single return code.</p>
+<p>This check assumes that the reviewer can read the local experimental database and that no other program modifies it during verification. It provides no side channel for querying remote services. Ordinary model calls must never receive this local read access. Moving a report to another machine requires transferring the associated databases and updating explicit path mappings. JSON alone cannot reproduce SQL evidence. Delivering evidence access alongside the execution environment gives independent reviewers readable objects to inspect.</p>
+<h3 id="1257-from-failure-evidence-to-design">12.5.7 From Failure Evidence to Design</h3>
+<p>The comparison does not justify applying this executor to every write API. The service must support verifiable intent identity, the local key and effect must commit in a controlled transaction, queries must distinguish unknown from absent, and authorization and budget must remain valid before redelivery. If any condition is missing, the safe choice may be to stop automated writes and preserve a record for reconciliation.</p>
+<p>The chapter makes no claim of inherent remote exactly-once execution. Duplicate deliveries still occur, effect deduplication depends on specific storage and contracts, and observations may remain inconclusive. Before deployment, repeat these fault paths with real adapters, verify service versions, concurrency, key retention, and recovery semantics, then obtain independent review and security assessment.</p>
+<p>Cases 004 and 005 in Table 12.3 each leave one ticket in the idempotency-plus-query group. In 004, queries are unavailable and the client must retain an <code>unknown</code> result. In 005, duplicate deliveries can be linked to the original resource. Inferring client success in both cases from identical database counts would give the executor knowledge available only in retrospect. Applying Eq. (12.1) requires specifying the observer and the decision time.</p>
+<h2 id="126-summary-and-action-checklist">12.6 Summary and Action Checklist</h2>
+<p>The execution layer turns authorized intent into an observable external action that can be constrained and handed off. A reliable final state may be committed, explicitly uncommitted, in conflict, or awaiting reconciliation. Preserving uncertainty prevents retries, plan recovery, and human intervention from producing mutually contradictory accounts of the same operation.</p>
+<p>For each new tool, inspect the side-effect register. Are the resource and tenant explicit? Is the preview bound to the actual arguments? Does the idempotency key identify the original intent? Is the status query authoritative? Do retries share a budget? Is there a durable record of residual effects after failed compensation? Response text alone, without an object that can be read back, gives insufficient evidence of business completion. If cancellation follows commitment, hand off the actual effects before considering reversal.</p>
+<p>Give <a href="../ch13_action_traces_recovery/">Chapter 13</a> the original action, tool version, business key, events, resources, and verification outcomes for cross-step acceptance and recovery decisions. Convey durable event and recovery deduplication requirements to <a href="../../part6/ch23_sessions_events_state/">Chapter 23</a> and align cancellation with <a href="../../part6/ch24_streaming_interrupts/">Chapter 24</a>. <a href="../../part7/ch28_reliability_failure/">Chapter 28</a> extends fault coverage. <a href="../../part7/ch29_security_safety_alignment/">Chapter 29</a> covers permissions and isolation of untrusted code.</p>
+<h3 id="1261-key-terms">12.6.1 Key Terms</h3>
+<p>Table 12.5 summarizes key terms and common distinctions used when auditing action records.</p>
+<p><a id="tab-12-5"></a></p>
+<p><strong>Table 12.5</strong> Key terms and common distinctions</p>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Technical term</th>
+<th>Meaning and common pitfalls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Observable change</td>
+<td>side effect</td>
+<td>A change to externally observable state. Even a read may create an audit or billing record</td>
+</tr>
+<tr>
+<td>Repeat behavior</td>
+<td>idempotency</td>
+<td>Repeating the same request adds no intended business effect. Responses may differ in wording</td>
+</tr>
+<tr>
+<td>Logical operation</td>
+<td>business intent</td>
+<td>One operation the user wants to occur, distinct from each network delivery</td>
+</tr>
+<tr>
+<td>Intent identifier</td>
+<td>idempotency key</td>
+<td>A stable key identifying the same intent within the agreed scope and retention period</td>
+</tr>
+<tr>
+<td>Insufficient evidence</td>
+<td>unknown outcome</td>
+<td>Current evidence cannot establish commitment. Failure has not been established either</td>
+</tr>
+<tr>
+<td>Atomic scope</td>
+<td>transaction boundary</td>
+<td>The scope a particular storage system commits or rolls back as a unit</td>
+</tr>
+<tr>
+<td>Corrective action</td>
+<td>compensation</td>
+<td>A later semantic correction to an already committed effect. The original world state may be unrecoverable</td>
+</tr>
+<tr>
+<td>Resource allowance</td>
+<td>retry budget</td>
+<td>Explicit limits on writes, queries, time, and other resources</td>
+</tr>
+<tr>
+<td>Stop request</td>
+<td>cancellation</td>
+<td>A request to halt subsequent work. Historical side effects remain</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1262-limitations">12.6.2 Limitations</h3>
+<p>The fault-injecting transport is a deterministic mock. Persistent business writes, files, and fixed programs use local reference adapters. There are no actual model measurements or external production data. Input size and fault coverage cannot support inferences about production reliability. The experiments excluded real HTTP faults, process crashes or power loss, multiregion concurrency, actual TTL cleanup and production disaster recovery, a full Saga coordinator, and an untrusted-code sandbox. Key loss and mismatched backups were local injections only. A fixed logical clock cannot establish real latency bounds, and ordinary file replacement cannot establish cross-resource transactions.</p>
+<p>The example uses the Chapter 11 identifier <code>ticket.create@1.0 / ch11-v1</code>. Downstream verification and runtime consumers (Chapters 13 and 23) have not yet validated this local business-outcome schema or key-based lookup interface.</p>
+<p>Within one database, a unique constraint can limit concurrent inserts for a business key to one row. If a service commits and the reply is lost, local uniqueness says nothing about the remote effect. Acceptance must preserve the operation identity, unresolved outcome and owner of the next inquiry. A finding of commitment or explicit refusal needs authoritative evidence tied to this operation. A missing receipt alone cannot authorize a second write.</p>
+<h2 id="references">References</h2>
+<p><a id="ref-12-1"></a></p>
+<p>[1] Fielding R T, Nottingham M, Reschke J. <em>HTTP Semantics</em>. RFC 9110, 2022. DOI: 10.17487/RFC9110. See §9.2.1–2, §10.2.3, §13.1.1, and §15.3.2–3.</p>
+<p><a id="ref-12-2"></a></p>
+<p>[2] Featonby M. <em>Making retries safe with idempotent APIs</em>. Amazon Builders’ Library. See caller request identity, ACID, semantic equivalence, late arrivals, and differing intents.</p>
+<p><a id="ref-12-3"></a></p>
+<p>[3] Brooker M. <em>Timeouts, retries, and backoff with jitter</em>. AWS. The official redirect page gives 2019-12-05. See multilayer retries, local budgets, and jitter in the official documentation.</p>
+<p><a id="ref-12-4"></a></p>
+<p>[4] Stripe. <em>Idempotent requests</em>. API Reference, continuously updated. See the official API v1 discussion of caching, parameter comparison, retention, and when execution begins.</p>
+<p><a id="ref-12-5"></a></p>
+<p>[5] Stripe. <em>Advanced error handling</em>. Continuously updated official English documentation. See Network errors, Server errors, Idempotency, and Stripe-Should-Retry.</p>
+<p><a id="ref-12-6"></a></p>
+<p>[6] Garcia-Molina H, Salem K. <em>Sagas</em>. Proceedings of ACM SIGMOD, 1987:249–259. DOI: 10.1145/38713.38742. See compensation and intermediate visibility on printed page 250 and Other Errors on pages 254–255. Sources include the DOI and a publicly available university scan.</p>
+<p><a id="ref-12-7"></a></p>
+<p>[7] PostgreSQL Global Development Group. <em>PostgreSQL 18 Documentation: 13.2. Transaction Isolation</em>. See isolation levels and transaction retries after serialization failures in the official documentation.</p>
+<p><a id="ref-12-8"></a></p>
+<p>[8] SQLite. <em>Atomic Commit In SQLite</em>. Continuously updated official documentation. See §1, §2, §3, and §9. The explanation here concerns rollback mode and cannot be read as WAL implementation details.</p>
+<p><a id="ref-12-9"></a></p>
+<p>[9] Python Software Foundation. <em>subprocess — Subprocess management</em>. Official Python 3.11 documentation. The retrieved page displayed 3.11.18. See the run timeout and Security Considerations.</p>
+<p><a id="ref-12-10"></a></p>
+<p>[10] SQLite. <em>Transaction</em>. See read and write transactions and IMMEDIATE in §2.1–2.2 and error handling within transactions in §3 of the official documentation.</p>
+<p><a id="ref-12-11"></a></p>
+<p>[11] Python Software Foundation. <em>sqlite3 — DB-API 2.0 interface for SQLite databases</em>. Official Python 3.11 documentation. See Connection.backup, the connection context manager, and transaction control.</p>
+<p>Online documentation was accessed on November 2, 2026. Check the applicable version when integrating a live service.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch11_tool_discovery_calling/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 11: Tool Discovery, Selection, and Calling">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 11: Tool Discovery, Selection, and Calling
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch13_action_traces_recovery/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 13: Action Traces, Verification, and Recovery">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 13: Action Traces, Verification, and Recovery
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

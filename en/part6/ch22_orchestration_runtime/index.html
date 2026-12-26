@@ -1,0 +1,3665 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part6/ch22_orchestration_runtime/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../ch23_sessions_events_state/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 22: Agent Orchestration and Execution Runtimes - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-22-agent-orchestration-and-execution-runtimes" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 22: Agent Orchestration and Execution Runtimes
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part6/ch22_orchestration_runtime/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#221-task-dependencies-and-resource-scheduling" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.1 Task dependencies and resource scheduling
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="22.1 Task dependencies and resource scheduling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2211-from-dependencies-to-feasible-schedules" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.1.1 From dependencies to feasible schedules
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2212-equal-opportunities-and-equal-resource-shares" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.1.2 Equal opportunities and equal resource shares
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2213-congestion-under-fan-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.1.3 Congestion under fan-out
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2214-responsibilities-of-orchestration-scheduling-and-the-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.1.4 Responsibilities of orchestration, scheduling, and the runtime
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#222-the-execution-lifecycle-and-fault-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.2 The execution lifecycle and fault boundaries
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="22.2 The execution lifecycle and fault boundaries">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2221-from-ready-nodes-to-controlled-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.2.1 From ready nodes to controlled execution
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2222-adapters-and-resource-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.2.2 Adapters and resource ownership
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2223-scheduling-resource-and-business-invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.2.3 Scheduling, resource, and business invariants
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#223-deriving-concurrency-limits-queue-sizes-and-budgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.3 Deriving concurrency limits, queue sizes, and budgets
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="22.3 Deriving concurrency limits, queue sizes, and budgets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2231-service-demand-and-capacity" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.3.1 Service demand and capacity
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2232-queueing-backpressure-and-admission" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.3.2 Queueing, backpressure, and admission
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2233-bounded-workers-and-structured-concurrency" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.3.3 Bounded workers and structured concurrency
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2234-propagating-deadlines-and-budgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.3.4 Propagating deadlines and budgets
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#224-tenant-isolation-cancellation-and-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.4 Tenant isolation, cancellation, and recovery
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="22.4 Tenant isolation, cancellation, and recovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2241-resource-allocation-and-fairness-across-tenants" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.4.1 Resource allocation and fairness across tenants
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2242-cancellation-propagation-and-resource-cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.4.2 Cancellation propagation and resource cleanup
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2243-cancellation-and-external-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.4.3 Cancellation and external effects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2244-leases-execution-generations-and-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.4.4 Leases, execution generations, and recovery
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#225-comparison-of-resource-bounds-and-task-service-levels" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.5 Comparison of resource bounds and task service levels
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="22.5 Comparison of resource bounds and task service levels">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2251-experimental-questions-and-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.5.1 Experimental questions and design
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2252-results-and-the-trade-off-between-resource-use-and-rejection" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.5.2 Results and the trade-off between resource use and rejection
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2253-interpreting-cancellation-and-recovery-within-the-measured-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.5.3 Interpreting cancellation and recovery within the measured scope
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2254-checking-results-and-designing-subsequent-comparisons" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.5.4 Checking results and designing subsequent comparisons
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2255-availability-of-materials-and-limits-to-reproduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.5.5 Availability of materials and limits to reproduction
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#226-applying-runtime-design-to-deployed-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.6 Applying runtime design to deployed services
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="22.6 Applying runtime design to deployed services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2261-selecting-an-implementation-by-task-lifetime-and-recovery-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.6.1 Selecting an implementation by task lifetime and recovery needs
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2262-deriving-verification-scenarios-from-service-objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.6.2 Deriving verification scenarios from service objectives
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2263-using-operational-signals-to-locate-bottlenecks" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.6.3 Using operational signals to locate bottlenecks
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#221-task-dependencies-and-resource-scheduling" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.1 Task dependencies and resource scheduling
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="22.1 Task dependencies and resource scheduling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2211-from-dependencies-to-feasible-schedules" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.1.1 From dependencies to feasible schedules
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2212-equal-opportunities-and-equal-resource-shares" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.1.2 Equal opportunities and equal resource shares
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2213-congestion-under-fan-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.1.3 Congestion under fan-out
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2214-responsibilities-of-orchestration-scheduling-and-the-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.1.4 Responsibilities of orchestration, scheduling, and the runtime
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#222-the-execution-lifecycle-and-fault-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.2 The execution lifecycle and fault boundaries
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="22.2 The execution lifecycle and fault boundaries">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2221-from-ready-nodes-to-controlled-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.2.1 From ready nodes to controlled execution
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2222-adapters-and-resource-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.2.2 Adapters and resource ownership
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2223-scheduling-resource-and-business-invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.2.3 Scheduling, resource, and business invariants
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#223-deriving-concurrency-limits-queue-sizes-and-budgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.3 Deriving concurrency limits, queue sizes, and budgets
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="22.3 Deriving concurrency limits, queue sizes, and budgets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2231-service-demand-and-capacity" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.3.1 Service demand and capacity
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2232-queueing-backpressure-and-admission" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.3.2 Queueing, backpressure, and admission
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2233-bounded-workers-and-structured-concurrency" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.3.3 Bounded workers and structured concurrency
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2234-propagating-deadlines-and-budgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.3.4 Propagating deadlines and budgets
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#224-tenant-isolation-cancellation-and-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.4 Tenant isolation, cancellation, and recovery
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="22.4 Tenant isolation, cancellation, and recovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2241-resource-allocation-and-fairness-across-tenants" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.4.1 Resource allocation and fairness across tenants
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2242-cancellation-propagation-and-resource-cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.4.2 Cancellation propagation and resource cleanup
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2243-cancellation-and-external-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.4.3 Cancellation and external effects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2244-leases-execution-generations-and-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.4.4 Leases, execution generations, and recovery
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#225-comparison-of-resource-bounds-and-task-service-levels" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.5 Comparison of resource bounds and task service levels
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="22.5 Comparison of resource bounds and task service levels">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2251-experimental-questions-and-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.5.1 Experimental questions and design
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2252-results-and-the-trade-off-between-resource-use-and-rejection" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.5.2 Results and the trade-off between resource use and rejection
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2253-interpreting-cancellation-and-recovery-within-the-measured-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.5.3 Interpreting cancellation and recovery within the measured scope
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2254-checking-results-and-designing-subsequent-comparisons" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.5.4 Checking results and designing subsequent comparisons
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2255-availability-of-materials-and-limits-to-reproduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.5.5 Availability of materials and limits to reproduction
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#226-applying-runtime-design-to-deployed-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.6 Applying runtime design to deployed services
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="22.6 Applying runtime design to deployed services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2261-selecting-an-implementation-by-task-lifetime-and-recovery-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.6.1 Selecting an implementation by task lifetime and recovery needs
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2262-deriving-verification-scenarios-from-service-objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.6.2 Deriving verification scenarios from service objectives
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2263-using-operational-signals-to-locate-bottlenecks" class="md-nav__link">
+    <span class="md-ellipsis">
+      22.6.3 Using operational signals to locate bottlenecks
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-22-agent-orchestration-and-execution-runtimes">Chapter 22: Agent Orchestration and Execution Runtimes</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Orchestration specifies dependencies, scheduling allocates scarce resources, and the runtime governs execution and cancellation. This chapter derives concurrency and queueing constraints from readiness conditions and service demand and analyzes tenant isolation, deadlines, and failure takeover. A local asynchronous simulation of 50 tasks for two tenants illustrates the trade-offs among completion, occupancy, and tail latency. Task termination, resource release, and reversal of external effects require separate evidence.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Asynchronous runtime · Backpressure · Structured concurrency · Tenant isolation · Cancellation propagation · Failure recovery</p>
+<p>The <a href="../../part3/ch09_task_decomposition_planning/">task graph in Chapter 9</a> defines execution dependencies, and the <a href="../../part3/ch12_action_execution/">external action semantics in Chapter 12</a> define business effects. The runtime implements both within resource and lifecycle constraints. This chapter develops the design, then uses a Python standard-library simulation to examine resource limits and outcomes when local scheduling interacts with tool waits.</p>
+<h2 id="221-task-dependencies-and-resource-scheduling">22.1 Task dependencies and resource scheduling</h2>
+<h3 id="2211-from-dependencies-to-feasible-schedules">22.1.1 From dependencies to feasible schedules</h3>
+<p>A task graph admits a family of execution orders. A node requiring all predecessor results becomes ready when the last input arrives. A node accepting any qualifying result may proceed as soon as one input passes validation. Identical edges can therefore imply different degrees of parallelism and different waiting times. The second rule leaves the system responsible for outstanding branches, particularly those that have already issued external requests.</p>
+<p>The ready set describes work that could logically begin. The scheduler selects a feasible subset under resource constraints. A request may require a connection, tenant quota, and a tool permit simultaneously. If workers acquire connections before queueing for permits, the wait contributes to connection occupancy. The position of the admission point changes the demand observed by downstream components.</p>
+<h3 id="2212-equal-opportunities-and-equal-resource-shares">22.1.2 Equal opportunities and equal resource shares</h3>
+<p>Alternating between two tenants can give each the same number of starts. Suppose requests hold an exclusive device for 10 and 90 milliseconds respectively. After ten rounds the tenants have occupied it for 100 and 900 milliseconds. A service priced by device time should account for this difference in its measure of fairness. A strict waiting limit for short requests also requires examining arrivals immediately after a long request starts.</p>
+<p>Charging estimated cost against a quota can regulate long-run shares, but estimation errors accumulate. A scheduler can reconcile balances against actual usage on completion and limit the length of a single nonpreemptible operation. Reconciliation changes subsequent allocations. The second control bounds the time until the current holder yields the device. Long-run shares alone say little about individual deadlines.</p>
+<p>The unit of service changes the interpretation of fairness. For two equally weighted tenants with continuous backlogs and service allocations <span class="arithmatex">\(x_1,x_2\)</span>, Jain's index <a href="#ref-22-1">1</a> is <span class="arithmatex">\(J=(x_1+x_2)^2/[2(x_1^2+x_2^2)]\)</span>. Over the ten rounds above, counting starts gives <span class="arithmatex">\(J=1\)</span>. Counting device time gives <span class="arithmatex">\(J=1000^2/[2(100^2+900^2)]\approx0.61\)</span>. The same trace supports different conclusions depending on what the provider promised to allocate.</p>
+<p>With reservations, service time can first be divided by the contracted share. A tenant with insufficient demand may leave its reservation unused without experiencing exclusion. Conversely, giving each tenant one millisecond also yields an index of 1. Ready backlog, total service, and longest uninterrupted wait supply separate evidence about demand, utilization, and starvation.</p>
+<h3 id="2213-congestion-under-fan-out">22.1.3 Congestion under fan-out</h3>
+<p>Consider a hypothetical enterprise policy assistant serving two tenants. Alpha mostly submits individual travel queries. Beta compares multiple policies in batches at month end. The engineering team replaces the synchronous loop with asynchronous calls so a slow tool will no longer block other requests. In a demonstration, a single task can consult five sources in parallel, substantially reducing its wait.</p>
+<p>Concurrent arrivals change the result. Beta submits eight audits in succession. After planning, each issues five queries, making forty steps ready. Some wait for a legacy enterprise resource planning (ERP) interface and keep connections occupied. Alpha's short queries queue behind this work. When an employee presses Cancel, the application places the cancellation message at the back of the same queue. The interface says “Stopping” while execution continues.</p>
+<p><strong>Fan-out changes the unit of resource demand.</strong> Ingress monitoring sees eight requests and downstream systems see forty calls. Retrying each failed branch once can increase the attempt count further. Tasks, steps, attempts, and active calls describe different properties and need separate measures.</p>
+<p>An asynchronous coroutine can yield its thread while waiting for input or output. The connection, quota, downstream service capacity, and task state can remain occupied. Switching a blocking call to <code>async</code> reduces one local cost of waiting and leaves external capacity unchanged. If cancellation shares the congested data path, the system may also lose a timely means of reducing load.</p>
+<h3 id="2214-responsibilities-of-orchestration-scheduling-and-the-runtime">22.1.4 Responsibilities of orchestration, scheduling, and the runtime</h3>
+<p>Orchestration specifies relationships among steps, such as consulting five policies before synthesizing a conclusion. Scheduling assigns resources to ready steps, such as admitting alpha's short queries first. The runtime manages the execution lifecycle, including connections, deadlines, cancellation, exceptions, state handoff, and cleanup. Each function depends on the other two and handles a different decision.</p>
+<p>A statically valid directed acyclic graph (DAG) establishes valid dependencies and leaves the timing of resource allocation open. A tightly bounded thread pool restricts concurrent execution but has no knowledge of which business steps may be canceled, which failures can be retried, or whether a write took effect. The runtime design has to connect task semantics to resource constraints.</p>
+<p>Table 22.1 distinguishes the objects involved.</p>
+<p><a id="tab-22-1"></a></p>
+<p><strong>Table 22.1</strong> Objects from business request through execution</p>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Example</th>
+<th>Typical counts</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task</td>
+<td>A policy audit request</td>
+<td>Received, accepted, completed, and rejected tasks</td>
+<td>Did the system achieve the user's goal?</td>
+</tr>
+<tr>
+<td>Step</td>
+<td>Look up one policy or create one ticket</td>
+<td>Ready, waiting, and active steps</td>
+<td>Which dependencies are satisfied and which resources are available?</td>
+</tr>
+<tr>
+<td>Attempt</td>
+<td>First call and retry of one step</td>
+<td>Attempts, error classes, and budget consumed</td>
+<td>Is this a new effect or a retry of the same one?</td>
+</tr>
+<tr>
+<td>Execution resource</td>
+<td>Connection, slot, or sandbox</td>
+<td>Current and peak occupancy</td>
+<td>Who holds it and when must it be released?</td>
+</tr>
+<tr>
+<td>External business effect</td>
+<td>Ticket record, email, or payment</td>
+<td>Committed, unknown, and compensated effects</td>
+<td>What persists after the local task ends?</td>
+</tr>
+</tbody>
+</table>
+<p>The design and experiments keep these categories separate. A task rejected for overload may have completed planning or earlier work before requesting resources for a later fan-out. Rejection metrics must identify which stage rejected the work.</p>
+<h2 id="222-the-execution-lifecycle-and-fault-boundaries">22.2 The execution lifecycle and fault boundaries</h2>
+<h3 id="2221-from-ready-nodes-to-controlled-execution">22.2.1 From ready nodes to controlled execution</h3>
+<p>A minimal executor repeatedly identifies nodes whose dependencies are satisfied, executes them, stores results, and updates successors. In serial execution, controlling the number of resources is straightforward. When several nodes are ready simultaneously, the executor also needs a policy for allocating resources.</p>
+<p>Consider a task that reads an assignment, consults five policies in parallel, and combines the results. After reading, five queries become ready. With two tool slots, two can run and three wait. As a query completes, the scheduler releases its slot and selects the next ready node. The join step waits until all five predecessors reach the specified completion state. If one source fails, the task contract determines whether the system may combine the remaining four. A free slot does not authorize skipping a dependency.</p>
+<p>Three states follow from this distinction. Nodes with unmet dependencies are ineligible for scheduling. Ready nodes without resources wait for scheduling. Nodes with resources enter execution. Recording all three as pending obscures dependency delay, queue time, and service time, and makes it harder to locate where cancellation occurred.</p>
+<p>The executor also needs a control path that can change the lifecycle. On user cancellation, a deadline, or service shutdown, it should stop issuing new work and handle waiting and running nodes. If cancellation queues behind the five queries, heavier load delays stopping precisely when the control path is most needed. Reserve a separate queue or scheduling opportunity for the control plane, with model and tool calls on the data plane.</p>
+<p>Figure 22.1 shows the responsibilities and interfaces of the orchestrator, scheduler, execution domain, and control plane.</p>
+<p><a class="glightbox" href="../../../images/ch22/fig-22-01-runtime-fault-domains-sample-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Three-tier runtime architecture stacking Control plane (Tenant admission, Cancellation bus, Service registry), Orchestration and scheduling (DAG scheduler, Tenant queues, Worker pool), and Execution and storage (Model adapter, Tool executor, Durable state). Tasks flow from admission through the scheduler, bounded queues, and worker pool to execution, while an out-of-band cancellation path bypasses queued work straight to active workers. A bottom note clarifies that the local simulation uses an in-memory ledger and cancellation cannot reverse a committed write." src="../../../images/ch22/fig-22-01-runtime-fault-domains-sample-en.svg" /></a></p>
+<p><a id="fig-22-1"></a></p>
+<p><strong>Fig. 22.1</strong> Runtime components and control paths. The orchestrator tracks dependencies, the scheduler allocates resources, the execution domain manages calls, and the control plane carries cancellation and administrative events. Persistence and cross-worker takeover require additional recovery design</p>
+<p>Choose the isolation shown in Fig. 22.1 according to the required fault tolerance. If both queues share an event loop, a long synchronous operation can block both. To tolerate an unresponsive execution process, move supervision to an independent process that can terminate workers and query state. A component diagram assigns responsibilities. Deployment determines which common failures those components can withstand.</p>
+<h3 id="2222-adapters-and-resource-ownership">22.2.2 Adapters and resource ownership</h3>
+<p>Model and tool adapters translate external protocol outcomes into internal results such as success, explicit denial, rate limiting, timeout, or unknown outcome. Turning every exception into an empty string leaves the scheduler without the information needed to decide whether to retry or reconcile state. The adapter should declare connection lifetime, call timeouts, and which operations can have external effects.</p>
+<p>Assign resource lifetimes to explicit owners. Request-scoped objects should be released when the request ends. The service should own its shared pools. Write receipts should remain available until outcome reconciliation is complete. A single task object that owns all three can close shared connections or erase recovery evidence on cancellation. Clear ownership limits cleanup to the resources that belong to the relevant scope.</p>
+<p>For a shared tool adapter, the service creates the pool at startup and registers its shutdown callback. Tasks borrow connections and return them when done. On shutdown the service stops accepting new work, waits for or cancels existing calls, and then closes the pool. If a callback fails, allow other cleanup steps to run and aggregate exceptions.</p>
+<p>A service registry can register, look up, and replace adapters. Removing an entry leaves open the question of what to do with connections still in use. The registry describes access to an object. The ownership protocol decides when it may be closed.</p>
+<h3 id="2223-scheduling-resource-and-business-invariants">22.2.3 Scheduling, resource, and business invariants</h3>
+<p>A cancellable runtime should satisfy three observable invariants. A new step may start only if its dependencies have been met and the task is still active. Every acquired resource has a release path. Task termination must preserve records of effects that occurred or whose outcomes are unknown.</p>
+<p>Each invariant needs distinct evidence. Step start times show whether dispatch continued after termination. Acquisition and release records reveal leaks. Stable operation IDs and external lookups establish business effects. A locally canceled task should retain links to pending remote outcomes so later handling can verify them.</p>
+<h2 id="223-deriving-concurrency-limits-queue-sizes-and-budgets">22.3 Deriving concurrency limits, queue sizes, and budgets</h2>
+<h3 id="2231-service-demand-and-capacity">22.3.1 Service demand and capacity</h3>
+<p>First define the resource boundary. Consider execution slots for one tool. A call holds a slot until it receives a response or finishes local cleanup. Let <span class="arithmatex">\(\lambda_{\mathrm{task}}\)</span> be the task arrival rate into this workload and <span class="arithmatex">\(M\)</span> the number of attempts using this tool per task, including retries. If attempt <span class="arithmatex">\(j\)</span> occupies a slot for <span class="arithmatex">\(S_j\)</span>, total service demand per task is <span class="arithmatex">\(D_{\mathrm{task}}=\sum_{j=1}^{M}S_j\)</span>. For <span class="arithmatex">\(C\)</span> equivalent slots, estimate the mean utilization as follows.</p>
+<div class="arithmatex">\[
+\rho=\frac{\lambda_{\mathrm{task}}\,\mathbb E[D_{\mathrm{task}}]}{C}
+\approx\frac{\lambda_{\mathrm{task}}\,\mathbb E[M]\,\mathbb E[S]}{C}.
+\tag{22.1}
+\]</div>
+<p>The approximation factors demand into a representative mean attempt count and a representative service time. If slower tasks retry more often and the factorization is unreliable, estimate total demand directly. Tasks per second multiplied by slot-seconds per task yields mean demand in slots. Dividing by available slots gives dimensionless <span class="arithmatex">\(\rho\)</span>. This estimates mean load and provides no tail latency prediction.</p>
+<p><strong>Example 22.1. Capacity under fan-out and retries.</strong> At 2 tasks per second, an average of 3 attempts per task occupying a slot for 0.2 s each needs about 1.2 slots. With 2 slots, <span class="arithmatex">\(\rho\approx0.6\)</span>. At 8 attempts per task, the requirement rises to 3.2 slots and <span class="arithmatex">\(\rho\approx1.6\)</span>. If the system continues to admit work at the same rate without drops or degradation and the service rate is unchanged, backlog grows. The ingress task rate has stayed the same while average service demand has exceeded capacity.</p>
+<p>Even <span class="arithmatex">\(\rho&lt;1\)</span> cannot guarantee a service deadline. Bursts, long-tailed service times, resource contention, and correlated retries can produce large tail delays. Measure service times and quotas separately for models, read interfaces, and write interfaces. One concurrency limit rarely represents all these constraints.</p>
+<p>Little's law relates the mean number of requests, effective arrival rate, and time in a stable system <a href="#ref-22-3">3</a>.</p>
+<div class="arithmatex">\[
+L=\lambda_{\mathrm{eff}}W.
+\tag{22.2}
+\]</div>
+<p>If the boundary includes queueing and service, <span class="arithmatex">\(L\)</span> is the mean number of requests within that boundary and <span class="arithmatex">\(W\)</span> the mean total time there. For only the waiting queue, use its mean size and waiting time. Where the system rejects requests, <span class="arithmatex">\(\lambda_{\mathrm{eff}}\)</span> must correspond to the requests crossing the measured boundary. Total ingress rate and mean time among completed requests may describe different populations. A growing backlog also invalidates a steady-state capacity argument.</p>
+<p>Concurrency and rate represent independent limits. The second case in Example 22.1 requires 16 calls per second. With a downstream quota of 10 per second, even ten local slots cannot sustain all of that demand. Concurrency limits simultaneous occupancy. Rate limits bound calls issued per window. Tokens, bytes, and money can impose additional budgets.</p>
+<h3 id="2232-queueing-backpressure-and-admission">22.3.2 Queueing, backpressure, and admission</h3>
+<p>A bounded queue absorbs brief bursts. When the service rate stays below the arrival rate, the designer must still choose among rejection, delay, degradation, rate limiting, and capacity expansion. Unbounded waiting postpones that decision until user timeouts or memory exhaustion.</p>
+<p>Choose queue capacity alongside deadlines. In a simplified workload with similar service times, 12 steps ahead, 3 slots, and a mean service time of 0.2 s imply a rough wait of <span class="arithmatex">\(12 \times 0.2 / 3 = 0.8\,\mathrm{s}\)</span>. Bursts and slow steps can alter it, and it gives no 95th-percentile (P95) guarantee. If only 0.3 s remain, admission may be futile even with space in the queue.</p>
+<p>Backpressure conveys a downstream limit to producers. A bounded queue can make a producer wait for space. If ingress can create unlimited producers waiting to enqueue, backlog moves outside the queue. An admission policy needs joint limits on ingress, queued work, and work in progress, with an explicit stage for rejection.</p>
+<p><strong>Example 22.2. How a larger queue changes completions.</strong> Six tasks J1–J6 arrive at 0 ms. Each occupies one tool slot for 100 ms. There are two equivalent slots, served in arrival order with task IDs breaking ties, no preemption or retries, and negligible scheduling overhead. The scheduler fills idle slots first, allows two more tasks to wait, and immediately rejects requests beyond that limit.</p>
+<p>J1 and J2 run during 0–100 ms, and J3 and J4 during 100–200 ms. J5 and J6 are rejected at ingress. Four complete, two are rejected, and the peak queue depth is two. With four waiting positions, all six are admitted and the last pair runs during 200–300 ms. The queue increases the number that can wait, while the service rate remains two completions per 100 ms.</p>
+<p>With a deadline of 250 ms from arrival, the last two admitted requests still miss it. Under these simplified conditions the system can reject tasks whose predicted completion exceeds the deadline or send them to a background job. A real prediction needs a margin for variability. Queue space and time to completion are separate admission criteria.</p>
+<p>Retries also change the arrival process. Suppose attempts independently encounter retryable failure with probability <span class="arithmatex">\(p\)</span>, and at most <span class="arithmatex">\(r\)</span> retries are allowed. The expected number of attempts is</p>
+<div class="arithmatex">\[
+\mathbb E[A]=1+p+\cdots+p^r
+=\frac{1-p^{r+1}}{1-p},\qquad 0\leq p&lt;1.
+\tag{22.3}
+\]</div>
+<p>For <span class="arithmatex">\(p=0.2\)</span> and at most two retries, the mean is 1.24. If overload increases <span class="arithmatex">\(p\)</span> to 0.8, the mean rises to 2.44. Failures during actual overload are often correlated, so Eq. (22.3) illustrates the scale rather than establishing a prediction. Exponential backoff and jitter spread attempts over time. Caps on attempts, deadlines, and idempotent write semantics still matter to prevent overload from amplifying itself.</p>
+<p>Table 22.2 describes several responses to queue overload.</p>
+<p><a id="tab-22-2"></a></p>
+<p><strong>Table 22.2</strong> Responses to queue overload</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>When it fits</th>
+<th>Related behavior to specify</th>
+<th>Risk to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reject immediately</td>
+<td>Interactive workload with upstream coordination of retries</td>
+<td>Explicit errors, suggested retry time, and idempotency</td>
+<td>Synchronized retries create another burst</td>
+</tr>
+<tr>
+<td>Wait with a deadline</td>
+<td>Brief burst and a caller that can tolerate delay</td>
+<td>Waiting deadline and cancellation while queued</td>
+<td>Unbounded buildup of waiting requests</td>
+</tr>
+<tr>
+<td>Defer as a background job</td>
+<td>Large batches suitable for asynchronous delivery</td>
+<td>Job ID, status query, and durable storage</td>
+<td>Users infer the job has already finished</td>
+</tr>
+<tr>
+<td>Degrade or reduce work</td>
+<td>The business allows partial sources or lower precision</td>
+<td>Disclose omissions and changes in quality</td>
+<td>Omit required evidence without informing the user</td>
+</tr>
+</tbody>
+</table>
+<p>Distinguish required dependencies from optional enrichment. If two of five searches provide background only, a tight budget may justify omitting them. If all five correspond to required legal jurisdictions, a full queue does not justify reporting the task complete without them. The scheduler needs these semantics from the task design.</p>
+<h3 id="2233-bounded-workers-and-structured-concurrency">22.3.3 Bounded workers and structured concurrency</h3>
+<p>A semaphore around tool calls can bound active calls while tens of thousands of coroutines wait. Connections remain bounded while coroutines, request bodies, and context can consume increasing memory. A stronger local design uses finitely many workers and a bounded queue. The producer waits or rejects work when the queue is full, and all child tasks belong to a scope that can shut down as a unit.</p>
+<p>Structured concurrency nests child lifetimes inside a parent scope. Normal exit waits for children. An error that requires stopping cancels sibling tasks and waits for cleanup. Python 3.11's <code>asyncio.TaskGroup</code> implements this structure <a href="#ref-22-4">4</a> <a href="#ref-22-5">5</a>. Application code still decides which business failures should stop execution and how to handle already committed remote effects. A local failure that permits continuation should be represented explicitly as a business result.</p>
+<p>Listing 22.1 implements a self-contained bounded worker pool. <code>Queue(maxsize=3)</code> bounds waiting items, two workers bound concurrent execution, and a full queue applies backpressure to the producer. The example illustrates resource and scope relationships without multi-tenancy, persistence, deadlines, or write semantics.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">bounded_map</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">operation</span><span class="p">):</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">queue</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Queue</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">stop</span> <span class="o">=</span> <span class="nb">object</span><span class="p">()</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">consume</span><span class="p">():</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>            <span class="n">item</span> <span class="o">=</span> <span class="k">await</span> <span class="n">queue</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>            <span class="k">try</span><span class="p">:</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>                <span class="k">if</span> <span class="n">item</span> <span class="ow">is</span> <span class="n">stop</span><span class="p">:</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>                    <span class="k">return</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>                <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="k">await</span> <span class="n">operation</span><span class="p">(</span><span class="n">item</span><span class="p">))</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>            <span class="k">finally</span><span class="p">:</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>                <span class="n">queue</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="k">async</span> <span class="k">with</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">TaskGroup</span><span class="p">()</span> <span class="k">as</span> <span class="n">group</span><span class="p">:</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>            <span class="n">group</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">consume</span><span class="p">())</span>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>            <span class="k">await</span> <span class="n">queue</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>            <span class="k">await</span> <span class="n">queue</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">stop</span><span class="p">)</span>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="k">return</span> <span class="n">results</span>
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">demonstrate</span><span class="p">():</span>
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="n">active</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    <span class="n">peak</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>
+</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">work</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>        <span class="k">nonlocal</span> <span class="n">active</span><span class="p">,</span> <span class="n">peak</span>
+</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>        <span class="n">active</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>        <span class="n">peak</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">peak</span><span class="p">,</span> <span class="n">active</span><span class="p">)</span>
+</span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>        <span class="k">try</span><span class="p">:</span>
+</span><span id="__span-0-36"><a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>            <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.001</span><span class="p">)</span>
+</span><span id="__span-0-37"><a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>            <span class="k">if</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="__span-0-38"><a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;injected failure&quot;</span><span class="p">)</span>
+</span><span id="__span-0-39"><a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>            <span class="k">return</span> <span class="n">value</span> <span class="o">*</span> <span class="n">value</span>
+</span><span id="__span-0-40"><a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>        <span class="k">finally</span><span class="p">:</span>
+</span><span id="__span-0-41"><a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>            <span class="n">active</span> <span class="o">-=</span> <span class="mi">1</span>
+</span><span id="__span-0-42"><a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>
+</span><span id="__span-0-43"><a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>    <span class="n">values</span> <span class="o">=</span> <span class="k">await</span> <span class="n">bounded_map</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span> <span class="n">work</span><span class="p">)</span>
+</span><span id="__span-0-44"><a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>    <span class="k">assert</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">25</span><span class="p">]</span>
+</span><span id="__span-0-45"><a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>    <span class="k">assert</span> <span class="n">peak</span> <span class="o">&lt;=</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">active</span> <span class="o">==</span> <span class="mi">0</span>
+</span><span id="__span-0-46"><a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>
+</span><span id="__span-0-47"><a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>    <span class="n">failed</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="__span-0-48"><a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a>    <span class="k">try</span><span class="p">:</span>
+</span><span id="__span-0-49"><a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a>        <span class="k">await</span> <span class="n">bounded_map</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="n">work</span><span class="p">)</span>
+</span><span id="__span-0-50"><a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a>    <span class="k">except</span><span class="o">*</span> <span class="ne">ValueError</span><span class="p">:</span>
+</span><span id="__span-0-51"><a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a>        <span class="n">failed</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span id="__span-0-52"><a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a>    <span class="k">assert</span> <span class="n">failed</span> <span class="ow">and</span> <span class="n">active</span> <span class="o">==</span> <span class="mi">0</span>
+</span><span id="__span-0-53"><a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a>
+</span><span id="__span-0-54"><a id="__codelineno-0-54" name="__codelineno-0-54" href="#__codelineno-0-54"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+</span><span id="__span-0-55"><a id="__codelineno-0-55" name="__codelineno-0-55" href="#__codelineno-0-55"></a>    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">demonstrate</span><span class="p">())</span>
+</span></code></pre></div>
+<p><em>Listing 22.1 A bounded queue, two workers, and cleanup after failure. Requires Python 3.11 or later. Results arrive in completion order, so the assertion sorts them.</em></p>
+<p>Three waits explain the bounds. While the producer is blocked on <code>queue.put()</code>, it creates no new consumers. Consumers waiting at <code>queue.get()</code> hold no tool execution slots. At most two consumers can enter <code>operation()</code> concurrently. If a consumer raises an unhandled exception other than cancellation, <code>TaskGroup</code> cancels remaining tasks and waits for them to exit before propagating the corresponding exception. <code>CancelledError</code> does not trigger the same sibling-failure handling. The <code>finally</code> block releases local resource accounting, but exit still depends on coroutines responding to cancellation. Synchronous blocking or code that suppresses cancellation can delay the entire scope.</p>
+<p>Bounded workers do not establish a total memory bound. <code>results</code> grows with completions, and <code>items</code> can already be a large list. A streaming memory bound needs lazy input and a bounded output channel. Worker counts bound parallel work. Input, queue, and output storage determine the overall memory requirement.</p>
+<p>The negative-value test checks that the parent scope exits after a failure and releases resources acquired inside <code>work()</code>. It does not show that unstarted work persists or that each input runs once. A durable job system needs those semantics separately. Parent cancellation also requires a separate test. Cancel while work is queued, executing, or being collected, then check child exit, resource release, and propagation of cancellation. A negative argument triggers a different path.</p>
+<h3 id="2234-propagating-deadlines-and-budgets">22.3.4 Propagating deadlines and budgets</h3>
+<p>Within a common monotonic clock domain, a task ending at deadline <span class="arithmatex">\(D\)</span> with current time <span class="arithmatex">\(t\)</span> has <span class="arithmatex">\(\max(0,D-t)\)</span> time left for all later steps. Monotonic readings on separate hosts cannot be directly subtracted. Pass the remaining budget or use an explicit clock conversion protocol, accounting for transmission time. That budget covers queueing, connection acquisition, calls, retries, and result processing. If every retry receives the full original allowance, locally valid timeouts can still exceed the user's overall deadline.</p>
+<p>Suppose 600 ms remain and 100 ms are reserved for verification and cleanup. The next tool call and its queue wait share at most 500 ms. After 200 ms of queueing, the call has 300 ms. If it consumes those 300 ms, the controller should reconcile the outcome or stop. A retry is eligible only when time remains and the error class permits one.</p>
+<p>Cost and call counts can propagate the same way. Reserve a budget before starting a branch and settle it against realized usage. Coordinate reservations across branches so each cannot claim the entire remainder. Billing after remote cancellation depends on the service protocol. The ledger should record the actual charge rather than inferring it from local status.</p>
+<p>While awaiting human approval, save the task and release its execution slot. On resumption, recheck remaining time, current data, and authorization. This separates lengthy business waits from scarce compute resources and gives recovery a defined point of entry.</p>
+<h2 id="224-tenant-isolation-cancellation-and-recovery">22.4 Tenant isolation, cancellation, and recovery</h2>
+<h3 id="2241-resource-allocation-and-fairness-across-tenants">22.4.1 Resource allocation and fairness across tenants</h3>
+<p>A global limit protects shared capacity. A per-tenant limit prevents one tenant from monopolizing it. Both limits must account for queued work as well as running tasks. A semaphore per tenant alone leaves a scheduling problem. If tasks acquire a global slot before waiting for a tenant slot, a tenant already at its limit can tie up global capacity while its tasks sit idle. Inconsistent acquisition orders across resources can also lead to deadlock.</p>
+<p>Within a single process, the runtime can impose a common acquisition order and ensure that every cancellation path releases the first permit once acquired. A scheduler can avoid holding one resource while waiting for another by checking the full set of required resources before allocating any of them. For tasks that use several tools, separate limits per downstream service can keep a slow enterprise resource planning (ERP) call from tying up unrelated model capacity.</p>
+<p>Static limits leave open the question of weighted fairness. When tenant alpha is idle, can beta borrow its reserved capacity? Should an expensive task count as much as a short query? Choosing among round-robin scheduling, weighted queues, and separate pools requires comparing demand served, resource consumption, and waiting time in light of business priorities.</p>
+<p>Jain's index summarizes how evenly a nonnegative quantity is distributed <a href="#ref-22-1">1</a>. For <span class="arithmatex">\(n\)</span> tenants, let <span class="arithmatex">\(x_i\)</span> be the service delivered to tenant <span class="arithmatex">\(i\)</span>, measured in the same units over the same time window. For a nonzero denominator,</p>
+<div class="arithmatex">\[
+J(x_1,\ldots,x_n)=\frac{\left(\sum_{i=1}^{n}x_i\right)^2}
+{n\sum_{i=1}^{n}x_i^2},\qquad \frac1n\leq J\leq1.
+\tag{22.4}
+\]</div>
+<p>Suppose two tenants receive 30 and 10 slot-seconds of execution time. Then <span class="arithmatex">\(J=0.8\)</span>. If the agreed service weights are 3:1, dividing each allocation by its weight gives 10 and 10, and the index becomes 1. Whether the allocation is fair depends on the objective specified in advance. Even an index close to 1 says little about service quality unless the report identifies what went into the calculation, such as throughput, execution time, or the fraction of demand served.</p>
+<p>Tenants can experience similar latencies while receiving inadequate service. Both may be slow, or the system may reject most of one tenant's tasks. Comparing tail latency only among completed tasks can then give an impression of parity. An evaluation should report demand, completions, rejection rates, and latency distributions together for each tenant. Section 22.5 illustrates this point using results from a single simulation.</p>
+<h3 id="2242-cancellation-propagation-and-resource-cleanup">22.4.2 Cancellation propagation and resource cleanup</h3>
+<p>Cancellation takes time. Let <span class="arithmatex">\(t_0\)</span> be the instant the user requests cancellation, <span class="arithmatex">\(t_1\)</span> the instant the runtime receives the signal, <span class="arithmatex">\(t_2\)</span> the point at which it stops initiating new actions, and <span class="arithmatex">\(t_3\)</span> the completion of local cleanup. With all four timestamps in the same clock domain, the elapsed time decomposes as follows.</p>
+<div class="arithmatex">\[
+T_{\mathrm{cancel}}=t_3-t_0
+=(t_1-t_0)+(t_2-t_1)+(t_3-t_2).
+\tag{22.5}
+\]</div>
+<p>The three intervals measure signal propagation, the time to stop launching actions, and cleanup of work already in progress. Across processes, the clocks must be comparable or each interval must be measured separately. A timer that starts when the cancellation token is set omits earlier transmission and queueing delays. A remote transaction may continue after the client disconnects, so reaching <span class="arithmatex">\(t_3\)</span> locally establishes nothing about reversal of the remote effect.</p>
+<p>Cancellation should remove a queued task from consideration for dispatch. Otherwise it may acquire resources later and start running. For a running task, the runtime must wake or interrupt blocked calls and allow cleanup to run. Setting an <code>Event</code> does not automatically interrupt another coroutine blocked on <code>Semaphore.acquire()</code> or a network read. The implementation can wait for either the cancellation event or the resource, cancel the corresponding task, or use a cancellable queue. Each design needs to account for the interval in which the task holds a tenant permit but has yet to acquire a global permit.</p>
+<p>Suppose task A occupies the only global slot. Task B holds a tenant permit and is waiting for that slot when a cancellation request arrives for B. The runtime should withdraw B's pending request for the global slot and release its tenant permit in a <code>finally</code> block. B has yet to issue a tool request, so there is no tool call to clean up. When A releases the slot, the scheduler should assign it to another eligible waiter.</p>
+<p>If the runtime merely sets a flag, B may remain blocked until A finishes. If B then issues a call immediately, it initiates a new action after cancellation. If it checks the flag and raises an exception but fails to release the tenant permit, subsequent requests from that tenant may remain blocked. A test must inspect both the call log and the availability of the permit for reuse to catch both failures. This intermediate state also explains the need for a consistent acquisition order and an explicit assignment of cleanup responsibilities.</p>
+<p>An out-of-band control channel reduces the risk that ordinary work will delay the signal. Cleanup can still take time because of synchronous blocking, the cancellation behavior of third-party libraries, or the cleanup operations themselves. If the cleanup deadline expires, the runtime can isolate the worker process or close the connection and record unconfirmed effects as unknown. A client disconnect supplies no evidence that the remote transaction rolled back.</p>
+<h3 id="2243-cancellation-and-external-effects">22.4.3 Cancellation and external effects</h3>
+<p>Suppose a service receives a request to create a ticket and commits the transaction, but the reply is lost. The user then cancels. From the client's perspective, the outcome remains unknown. The runtime should stop subsequent steps and flag the operation for verification. Recovery should query the service using the original stable operation ID. If the record exists, the system should report that the ticket was created and apply the business rules for compensation or human intervention.</p>
+<p>Table 22.3 relates the timing of cancellation to what the system can establish about the operation.</p>
+<p><a id="tab-22-3"></a></p>
+<p><strong>Table 22.3</strong> What the system knows when cancellation arrives</p>
+<table>
+<thead>
+<tr>
+<th>Point of cancellation</th>
+<th>Known facts</th>
+<th>Next action</th>
+<th>Claim or action to avoid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before the write request leaves the client</td>
+<td>No remote call was made for this operation</td>
+<td>Withdraw the pending action and release resources</td>
+<td>Claiming a rollback occurred</td>
+</tr>
+<tr>
+<td>After dispatch, with the result unknown</td>
+<td>The write may have committed</td>
+<td>Retain the operation ID and query the outcome</td>
+<td>“The timeout proves the write failed”</td>
+</tr>
+<tr>
+<td>After receipt of commit evidence</td>
+<td>The effect has occurred</td>
+<td>Stop new actions and compensate or hand off according to policy</td>
+<td>“Cancellation automatically reverses all effects”</td>
+</tr>
+<tr>
+<td>After compensation also fails</td>
+<td>Both the original effect and compensation status require verification</td>
+<td>Escalate to a human with a traceable case record</td>
+<td>Simply marking the operation as never executed</td>
+</tr>
+</tbody>
+</table>
+<p>The business contract defines these semantics. The runtime should retain the facts the contract requires and invoke the appropriate interfaces. <a href="../../part3/ch12_action_execution/">Chapter 12</a> covers idempotency, compensation, and write outcomes. <a href="../ch23_sessions_events_state/">Chapter 23</a> addresses events and recovery points. The runtime connects these mechanisms to the execution lifecycle.</p>
+<h3 id="2244-leases-execution-generations-and-recovery">22.4.4 Leases, execution generations, and recovery</h3>
+<p>A lease lets a scheduler reassign a task after losing contact with a worker. A crash, a network partition, and a long process pause can all look alike to the scheduler. The original worker may still be running. If W2 takes over when the lease expires and W1 subsequently resumes, both may believe they have authority to execute the step.</p>
+<p>One common safeguard assigns a monotonically increasing <em>fencing token</em> at each takeover. The protected storage system or resource service checks the token and rejects requests from older generations. Suppose W1 holds generation 7 and W2 receives generation 8 at takeover. Once the service has accepted 8, it rejects 7. The distinction between granting the lease and recording the token at the resource is critical. During the intervening interval, the resource may still accept an old request. The incoming worker must therefore reconcile effects that may already have occurred.</p>
+<p>Tokens must be comparable within the scope of the protected resource or execution authority. Keeping a number in worker memory provides no protection unless the resource checks it. Business operations still need distinct idempotency keys so that the service can distinguish a retry of the same operation from a new action.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>T0  W1 acquires authority to run the step (generation 7).
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>T1  Contact with W1 is lost. The outcome of an external write is unknown.
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>T2  The coordinator verifies lease expiry and grants generation 8 to W2.
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>T3  The resource records generation 8. W2 looks up the operation ID
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    before deciding whether to reuse the result or retry.
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>T4  W1 resumes and sends a write with generation 7. The resource
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    rejects it because it has already recorded generation 8.
+</span></code></pre></div>
+<p>A paused leaseholder can resume after expiry and issue a late write <a href="#ref-22-2">2</a>. If the external application programming interface (API) supports neither fencing nor stable idempotency keys, a local lease alone cannot prevent duplicate effects. A controlled proxy, an operation ledger, or manual reconciliation can reduce the risk. The design must state the limits of each safeguard. Raising an exception, waiting, and retrying within a single process exercises the exception handler. It cannot reproduce contention between two workers that both believe they hold the lease.</p>
+<p>Figure 22.2 places dependency scheduling for a directed acyclic graph (DAG), takeover, and cancellation on a common timeline. The takeover protocol requires the resource to reject stale generations.</p>
+<p><a class="glightbox" href="../../../images/ch22/fig-22-02-dag-queue-worker-timeline-sample-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Vertical five-step sequence diagram labeled t0 through t4 tracing a planned DAG lifecycle: t0 expands a ready node into five branches, t1 queues them within global and tenant limits, t2 illustrates lease expiry and worker takeover with a new fencing token and prior-effect check, t3 dispatches out-of-band cancellation outside the work queue, and t4 releases local handles while reconciling committed external writes separately. A bottom note clarifies that markers indicate order only and the local simulation omits cross-host heartbeats, lease transfer, and resource-side fencing." src="../../../images/ch22/fig-22-02-dag-queue-worker-timeline-sample-en.svg" /></a></p>
+<p><a id="fig-22-2"></a></p>
+<p><strong>Fig. 22.2</strong> Design sequence for DAG scheduling, takeover, and cancellation. The timeline illustrates the intended protocol. Cross-worker takeover requires an authoritative lease, resource-side fencing, and outcome reconciliation. The local simulation implements neither cross-host heartbeats nor fencing</p>
+<h2 id="225-comparison-of-resource-bounds-and-task-service-levels">22.5 Comparison of resource bounds and task service levels</h2>
+<h3 id="2251-experimental-questions-and-design">22.5.1 Experimental questions and design</h3>
+<p>Runtime design often seeks lower latency, higher throughput, and reduced resource occupancy. These goals can conflict at fixed capacity. This experiment uses a two-tenant asynchronous workload to ask whether concurrency and queue limits actually bound active resources, and how completion, cancellation, and rejection change together once the limits are imposed. The experiment simulates tool service times using the standard library and contacts no real model, ERP service, or database. It examines local scheduling.</p>
+<p>Each tenant submits 25 of the 50 tasks. Alpha has 17 regular tasks, 4 whose first write attempt raises an exception, and 4 canceled tasks. Beta has 12 regular tasks, 8 with five-way fan-out, and 5 that use slow tools. The task graphs, scheduled arrivals, and service time parameters are fixed. Actual coroutine interleavings depend on the event loop and host load, so runtimes, rejection counts, and activity peaks may differ across runs.</p>
+<p>The three policies share the workload fixture. The serial policy uses one execution slot. The unbounded policy applies no concurrency semaphore. The bounded policy imposes global and per-tenant limits on active and queued steps and enables the cancellation control channel option. Concurrent changes to execution, queueing, and control make this a comparison of policy bundles. Isolating the cause of a latency difference would require holding the other settings fixed.</p>
+<p>Table 22.4 gives the parameters of the local asynchronous simulation.</p>
+<p><a id="tab-22-4"></a></p>
+<p><strong>Table 22.4</strong> Policy settings in the local asynchronous simulation</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Serial</th>
+<th>Unbounded</th>
+<th>Bounded</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Global active step limit</td>
+<td>1</td>
+<td>No semaphore limit</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Active step limit per tenant</td>
+<td>No separate limit</td>
+<td>No separate limit</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Global queue limit</td>
+<td>No rejection threshold</td>
+<td>No rejection threshold</td>
+<td>40</td>
+</tr>
+<tr>
+<td>Queue limit per tenant</td>
+<td>No rejection threshold</td>
+<td>No rejection threshold</td>
+<td>18 for each tenant</td>
+</tr>
+<tr>
+<td>Cancellation control channel option</td>
+<td>Off</td>
+<td>Off</td>
+<td>On</td>
+</tr>
+</tbody>
+</table>
+<p>Explicit implementation parameters drive the experiment. The accompanying <code>runtime_config.yaml</code> illustrates a declarative configuration. The simulator does not load it, and deployment settings that have yet to be implemented do not apply to this run. Table 22.4 reflects the actual invocation. Arrivals follow a fixed schedule. Overload checks apply to ready steps, so a parent task can execute some predecessors before being rejected at a later fan-out. Its executed steps and simulated effects remain in the records.</p>
+<h3 id="2252-results-and-the-trade-off-between-resource-use-and-rejection">22.5.2 Results and the trade-off between resource use and rejection</h3>
+<p>Table 22.5 reports measurements from one run. Throughput divides completed tasks by the makespan for that policy. Latency percentiles include completed tasks only. Section 22.5.3 defines the interval for cancellation. Resources are measured as active steps and simulated adapter handles, independent of the number of operating system processes.</p>
+<p>Percentiles use linear interpolation between sorted observations at zero-based position <span class="arithmatex">\((n-1)p\)</span>, for <span class="arithmatex">\(n\)</span> observations and <span class="arithmatex">\(p=0.95\)</span> for P95. The policies complete 46, 46, and 37 tasks, respectively, and each has 4 cancellation observations. Cancellation P95 is determined largely by the two largest observations and describes this run only. It cannot establish a production tail latency or a service-level commitment.</p>
+<p><a id="tab-22-5"></a></p>
+<p><strong>Table 22.5</strong> Local asynchronous simulation measurements for 50 tasks</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align: right;">Serial</th>
+<th style="text-align: right;">Unbounded concurrency</th>
+<th style="text-align: right;">Bounded concurrency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Completed / canceled / rejected for overload</td>
+<td style="text-align: right;">46 / 4 / 0</td>
+<td style="text-align: right;">46 / 4 / 0</td>
+<td style="text-align: right;">37 / 4 / 9</td>
+</tr>
+<tr>
+<td>Simulated retries after exception</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>Simulated committed effects retained among canceled tasks</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>Makespan (ms)</td>
+<td style="text-align: right;">3,611.45</td>
+<td style="text-align: right;">213.83</td>
+<td style="text-align: right;">418.34</td>
+</tr>
+<tr>
+<td>Effective throughput (tasks/s)</td>
+<td style="text-align: right;">12.74</td>
+<td style="text-align: right;">215.12</td>
+<td style="text-align: right;">88.44</td>
+</tr>
+<tr>
+<td>Completed-task latency P50 / P95 / P99 (ms)</td>
+<td style="text-align: right;">2,358.67 / 3,507.13 / 3,513.55</td>
+<td style="text-align: right;">37.61 / 94.89 / 96.57</td>
+<td style="text-align: right;">203.09 / 328.45 / 336.85</td>
+</tr>
+<tr>
+<td>Peak active steps / peak adapter handles</td>
+<td style="text-align: right;">1 / 1</td>
+<td style="text-align: right;">27 / 27</td>
+<td style="text-align: right;">6 / 6</td>
+</tr>
+<tr>
+<td>Peak queue depth</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">32 observed, below the global limit of 40</td>
+</tr>
+<tr>
+<td>Token set to task exit P95 (ms)</td>
+<td style="text-align: right;">296.32</td>
+<td style="text-align: right;">8.62</td>
+<td style="text-align: right;">27.34</td>
+</tr>
+<tr>
+<td>Tenant alpha completed / rejected for overload</td>
+<td style="text-align: right;">21 / 0</td>
+<td style="text-align: right;">21 / 0</td>
+<td style="text-align: right;">21 / 0</td>
+</tr>
+<tr>
+<td>Tenant beta completed / rejected for overload</td>
+<td style="text-align: right;">25 / 0</td>
+<td style="text-align: right;">25 / 0</td>
+<td style="text-align: right;">16 / 9</td>
+</tr>
+<tr>
+<td>Active handles remaining at shutdown</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>The bounded policy limited peak active steps and handles to 6, compared with 27 for the unbounded policy. This shows that the concurrency bound took effect in the simulation. The experiment does not establish that a real service would fail at 27 concurrent calls. Without real downstream rate limits or contention, the unbounded policy was faster under the simulated service times. Production selection needs evidence under operating constraints.</p>
+<p>Consider the resource savings alongside all task outcomes. Serial and unbounded policies each completed 46/50, or 92%, with 4 cancellations. The bounded policy completed 37/50, or 74%, canceled 4, and rejected 9, or 18%. The bounded policy's P95 of 328.45 ms applies to a smaller set of completed tasks than the serial P95 of 3,507.13 ms. Their ratio cannot show end-to-end speedup at the same service level. Rejection can be clearer to a user than a timeout and still leaves a request unfulfilled.</p>
+<p>The breakdown by tenant adds detail. Under the bounded policy, alpha completed 21/25 and had 0/25 rejections. Beta completed 16/25 and had 9/25 rejections. Beta's fan-out increased step-level queue pressure and it incurred more rejections. Even similar tail latencies for completed tasks would leave a large difference in service received. To test isolation, hold alpha's task distribution and arrival rate fixed, then increase beta's load and measure whether alpha still meets completion and tail latency targets.</p>
+<p>To attribute a disadvantage to scheduler starvation would require the set of ready tenants at each dispatch and service time allocated to each. Completion counts cannot distinguish waiting on a dependency from repeatedly losing a dispatch opportunity while ready.</p>
+<p>Resource bounds expose overload through explicit states. Appropriate limits still depend on deadlines, rejection costs, and downstream capacity. When a limit changes, compare the full outcome distribution to see which tasks bear the cost.</p>
+<h3 id="2253-interpreting-cancellation-and-recovery-within-the-measured-scope">22.5.3 Interpreting cancellation and recovery within the measured scope</h3>
+<p>Equation (22.5) gives the full cancellation interval. This experiment measures from setting the cancellation token to task exit. Policies with the control channel option off include a simulated wait before the token is set. Table 22.5 shows exit response after that point. Measuring the delay perceived by the user requires recording when the cancellation was issued and when the runtime received it.</p>
+<p>The location of a wait explains some of the delay. The current path checks cancellation as steps advance. Changing the flag does not wake a coroutine waiting for a semaphore. In the bounded run, active work and resource waits both affected exit time. The case of task B in Sect. 22.4.2 shows what to improve. Make the wait itself cancellable and verify that the exit path returns permits already acquired.</p>
+<p>Recovery here covers exception handling in one process and an in-memory effect ledger. The fault fixture makes the first write step throw before commit. The runtime waits briefly and retries in the same process, retaining committed effects under stable keys. The experiment does not wait a full lease interval or transfer a task to another process. Process loss, takeover, and resource-side fencing need a separate fault environment. Use the results to check local cleanup, retries, and effect records. Apply the execution authority conditions in Sect. 22.4.4 when designing distributed recovery.</p>
+<p>This fixed workload with simulated tool service times changes several policies together and reveals associations between resource limits and outcomes. A follow-up can hold cancellation fixed and vary queue capacity, then hold scheduling parameters fixed and vary cancellation propagation. A study of real downstream capacity should introduce server rate limits and resource contention and report completions, rejections, timeouts, and latency distributions across repeated runs.</p>
+<h3 id="2254-checking-results-and-designing-subsequent-comparisons">22.5.4 Checking results and designing subsequent comparisons</h3>
+<p>Checking saved records establishes whether a table was computed from observations as stated. Rerunning the workload tests whether the mechanism holds under new interleavings. A check should inspect per-task outcomes, events, and aggregate metrics. Verify that task counts reconcile, peak steps satisfy the limit, and handles return to zero before examining time and tenant distributions.</p>
+<p>A rerun introduces different timings and event orderings. Exact agreement to every decimal place is an inappropriate reproduction criterion. When service times, arrival patterns, or cancellation points change, retain the configuration and apply the same measurement definitions to subsequent comparisons.</p>
+<h3 id="2255-availability-of-materials-and-limits-to-reproduction">22.5.5 Availability of materials and limits to reproduction</h3>
+<p>The companion repository includes the simulator, individual outcomes, event stream, and summary metrics for the 50 tasks. These support checking counts, percentiles, and throughput in Table 22.5. The table records one local run. Host load and coroutine interleaving can affect times and rejection counts on a rerun, so these observations provide no performance guarantee. The listing in Sect. 22.3.3 illustrates a local concurrency mechanism. The full simulator and a separate distributed fault test are needed to investigate behavior beyond that mechanism.</p>
+<h2 id="226-applying-runtime-design-to-deployed-services">22.6 Applying runtime design to deployed services</h2>
+<h3 id="2261-selecting-an-implementation-by-task-lifetime-and-recovery-needs">22.6.1 Selecting an implementation by task lifetime and recovery needs</h3>
+<p>Two decisions guide runtime selection. Can the task be recomputed after the process exits? Can existing business effects be independently verified? A short read-only query can typically start with a single event loop, a bounded worker pool, and deadlines. A process that waits hours for approval needs durable progress independent of compute resources.</p>
+<p>Table 22.6 describes candidate implementation patterns.</p>
+<p><a id="tab-22-6"></a></p>
+<p><strong>Table 22.6</strong> Runtime implementation patterns and their conditions</p>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Suitable workload</th>
+<th>Mechanisms and costs to specify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In-process event loop and bounded workers</td>
+<td>Short I/O tasks that can be recomputed after failure</td>
+<td>Ingress and queue limits and cancellation cleanup. Process exit loses progress that has not been persisted</td>
+</tr>
+<tr>
+<td>Durable queue with workers</td>
+<td>Asynchronous jobs with queryable status</td>
+<td>Acknowledgment, redelivery, deduplication, and result storage. The application coordinates step state</td>
+</tr>
+<tr>
+<td>Durable workflow or explicit state machine</td>
+<td>Multi-step processes with long waits and checkpoint recovery</td>
+<td>State transitions, timers, correlation of external events, and versioning of workflow definitions</td>
+</tr>
+<tr>
+<td>Execution coordinated across workers</td>
+<td>Large fan-out or recovery across hosts</td>
+<td>Sharding, execution authority, leases, and rejection of obsolete generations. Coordination and network failures become possible</td>
+</tr>
+<tr>
+<td>Separate process or sandbox</td>
+<td>User code, blocking libraries, or tools that must be forcibly stopped</td>
+<td>Resource quotas, process cleanup, and reconciliation across boundaries. Isolation and communication add cost</td>
+</tr>
+</tbody>
+</table>
+<p>Patterns can be combined. A durable workflow may advance business state, dispatch a step into a sandbox, and use an in-process pool for short calls inside the step. At every layer, specify what is retained, when completion is acknowledged, and who retries after a failure. A queue can redeliver a message if the handler finished but its acknowledgment was lost. External effects need stable business IDs and reconciliation. The messaging layer cannot infer whether a repeated request represents the same business action.</p>
+<p>A long-running task may outlive its workflow definition. A new version could deploy while an approval is pending. On resumption, recover the original workflow and schema versions and decide whether to continue as defined, migrate explicitly, or hand off. Executing old state with new code can skip conditions left open under the previous definition. Persistence includes a contract for interpreting earlier state in later software.</p>
+<p>Scaling across hosts requires both capacity and coordination. Additional workers help with parallel work, while shared databases, model quotas, and downstream rate limits may remain bottlenecks. A local semaphore constrains one worker's calls. Shared quotas require centralized admission, allocated shares, or another coordination mechanism and a policy for new requests when coordination fails. <a href="../../part7/ch27_benchmarking_capacity/">Chapter 27</a> discusses capacity and <a href="../../part7/ch30_production_governance/">Chapter 30</a> discusses deployment and operations.</p>
+<p>Isolation follows the faults to be tolerated. Short, trusted network calls can share an event loop. Tools that can block synchronously or run untrusted code need a separate execution domain. A host can reclaim resources after terminating a process, while the system still has to verify remote effects. Choose according to task lifetime, recovery commitments, external interfaces, and operating costs.</p>
+<h3 id="2262-deriving-verification-scenarios-from-service-objectives">22.6.2 Deriving verification scenarios from service objectives</h3>
+<p>The two-tenant service introduced in Sect. 22.1.3 has three objectives. It must bound downstream demand, keep short queries available, and let users stop unnecessary work. Separate experiments can examine these objectives so one aggregate performance table does not carry the full argument.</p>
+<p>Table 22.7 links objectives to mechanisms, faults, and observables.</p>
+<p><a id="tab-22-7"></a></p>
+<p><strong>Table 22.7</strong> Service objectives, mechanisms, and verification inputs</p>
+<table>
+<thead>
+<tr>
+<th>Service objective</th>
+<th>Mechanism</th>
+<th>Input or fault</th>
+<th>Main measurements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bound downstream work</td>
+<td>Slots, rate limits, and admission control</td>
+<td>Increase arrivals and fan-out per task</td>
+<td>Active calls, waits, rejections, and cost</td>
+</tr>
+<tr>
+<td>Keep batch work from delaying short requests indefinitely</td>
+<td>Tenant quotas, scheduling weights, or separate pools</td>
+<td>Hold short query load fixed while increasing batch demand</td>
+<td>Completion, tail latency, and resource share by tenant</td>
+</tr>
+<tr>
+<td>Stop new work and release local resources on cancellation</td>
+<td>Cancellable waits and scoped cleanup</td>
+<td>Cancel during queueing, permit acquisition, and tool calls</td>
+<td>Time of last new call, permit reuse, and cleanup time</td>
+</tr>
+<tr>
+<td>Resume after restart without duplicating effects</td>
+<td>Durable state, idempotency, and reconciliation</td>
+<td>Lose the response after commit, then restart the executor</td>
+<td>Operation ID, external outcome, and recovery trace</td>
+</tr>
+<tr>
+<td>Reject writes from a stale worker after takeover</td>
+<td>Resource-side checks of execution generation</td>
+<td>Pause an old worker, transfer authority, then resume it</td>
+<td>Resource-side accept and reject records</td>
+</tr>
+</tbody>
+</table>
+<p>If a larger queue raises both completion and timeout rates, review admission deadlines. If tenant limits leave global capacity idle while short queries wait, inspect scheduling and the permit acquisition order. Effective iteration links a change in a metric to an execution path that can be investigated and revised.</p>
+<h3 id="2263-using-operational-signals-to-locate-bottlenecks">22.6.3 Using operational signals to locate bottlenecks</h3>
+<p>Separate dependency wait, admission queueing, resource acquisition, tool service, and cleanup in runtime records. End-to-end time alone cannot reveal whether delay came from a slow tool, another tenant holding resources, or an unfinished predecessor. Correlate task, step, and attempt IDs across these intervals. Log a retry as a new attempt and preserve the link to the original business operation.</p>
+<p>Table 22.8 summarizes common combinations of signals and where to investigate.</p>
+<p><a id="tab-22-8"></a></p>
+<p><strong>Table 22.8</strong> Operational signals and diagnostic evidence</p>
+<table>
+<thead>
+<tr>
+<th>Signals</th>
+<th>Explanation to check</th>
+<th>Further evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queue grows while active slots are full</td>
+<td>Tools have slowed, or fan-out or retries have increased demand</td>
+<td>Arrival rate, attempt counts, per-tool service times, and rejections</td>
+</tr>
+<tr>
+<td>Queue grows while active slots remain idle</td>
+<td>Dependencies are unmet, permits are acquired in the wrong order, or scheduling is blocked</td>
+<td>Predecessor state, permit acquisition and release, and event-loop stalls</td>
+</tr>
+<tr>
+<td>Cancellation token is set but the task stays active</td>
+<td>A resource wait was not interrupted, a call ignores cancellation, or cleanup is blocked</td>
+<td>Signal propagation, last new call, and durations of cleanup phases</td>
+</tr>
+<tr>
+<td>Duplicate external records appear after a restart</td>
+<td>Redelivery was treated as a new action, or commit was not reconciled</td>
+<td>Stable operation ID, acknowledgments, external lookups, and retry trace</td>
+</tr>
+<tr>
+<td>Global metrics are healthy while one tenant fails frequently</td>
+<td>Aggregation hides differences in demand, rejection, or scheduling</td>
+<td>Demand, completions, rejections, resource shares, and latency by tenant</td>
+</tr>
+</tbody>
+</table>
+<p>These signals support hypotheses to verify. Idle slots can indicate a scheduling fault or simply that every task is still waiting for a legitimate predecessor. Check correlated records before tuning. Diagnose at the layer where the failure occurs to avoid hiding slow tools with a larger queue or amplifying downstream overload with more workers.</p>
+<p>When one tenant completes fewer tasks in the simulation, its ready set at each scheduling decision matters. Having no eligible work and having eligible work denied a permit can give identical completion counts. Matching each grant to the candidates available at that instant separates dependency delays from admission limits and scheduling choices.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>The runtime turns task dependencies into execution subject to resource and lifecycle constraints. Readiness, queueing, and running reflect dependency checks, scheduling waits, and resource occupancy. Fan-out and retries drive step-level service demand, while queues and admission determine how the system handles bursts and sustained overload. Deadlines travel with the task and cover waiting, calls, and cleanup.</p>
+<p>Cancellation, recovery, and scaling involve both execution state and external effects. In-process pools, durable queues, workflows, and isolated execution domains solve different parts of the problem. State the recovery commitments and interface conditions for any combination. The controlled comparison illustrates the trade-off among peak resource use, completion, and rejection. Phase-specific records and fault scenarios let engineers verify these designs in deployed services. The next chapter examines how sessions, events, and state machines preserve lifecycle information.</p>
+<h2 id="references">References</h2>
+<p><a id="ref-22-1"></a></p>
+<p>[1] Jain R, Chiu D-M, Hawe W R (1984) A Quantitative Measure of Fairness and Discrimination for Resource Allocation in Shared Computer Systems. DEC Research Report TR-301. Digital Equipment Corporation. <a href="https://arxiv.org/abs/cs/9809099">Public preprint</a>.</p>
+<p><a id="ref-22-2"></a></p>
+<p>[2] Kleppmann M (2017) Designing Data-Intensive Applications. O'Reilly Media, Sebastopol. ISBN 9781449373320. See also the author's <a href="https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html">technical note on distributed locking and fencing tokens</a>.</p>
+<p><a id="ref-22-3"></a></p>
+<p>[3] Little J D C (1961) A Proof for the Queuing Formula: L = λW. Operations Research 9(3):383–387. <a href="https://doi.org/10.1287/opre.9.3.383">https://doi.org/10.1287/opre.9.3.383</a>.</p>
+<p><a id="ref-22-4"></a></p>
+<p>[4] Python Software Foundation (n.d.) Coroutines and Tasks. Python 3.11.18 documentation. <a href="https://docs.python.org/3.11/library/asyncio-task.html">Official documentation</a>. Accessed 13 Dec 2026.</p>
+<p><a id="ref-22-5"></a></p>
+<p>[5] Smith N J (2018) Notes on Structured Concurrency, or: Go Statement Considered Harmful. <a href="https://vorpus.org/blog/notes-on-structured-concurrency-or-go-statement-considered-harmful/">Author's technical essay</a>. Accessed 13 Dec 2026.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Part overview">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Part overview
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch23_sessions_events_state/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 23: Sessions, Events, and State Machines">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 23: Sessions, Events, and State Machines
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

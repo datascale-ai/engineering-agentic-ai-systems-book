@@ -1,0 +1,3758 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part3/ch09_task_decomposition_planning/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../ch10_iterative_reasoning_revision/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 9: Task Decomposition and Planning - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-9-task-decomposition-and-planning" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 9: Task Decomposition and Planning
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part3/ch09_task_decomposition_planning/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#91-planning-problems-and-state-spaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.1 Planning Problems and State Spaces
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.1 Planning Problems and State Spaces">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#911-actions-goals-and-reachability" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.1.1 Actions, Goals and Reachability
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#912-search-decomposition-and-plan-quality" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.1.2 Search, Decomposition and Plan Quality
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#913-a-plan-that-looks-complete-but-crosses-a-boundary-at-execution-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.1.3 A Plan That Looks Complete but Crosses a Boundary at Execution Time
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#914-what-the-fix-must-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.1.4 What the Fix Must Change
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#915-representation-generation-validation-and-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.1.5 Representation, Generation, Validation and Selection
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#92-modeling-goals-and-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.2 Modeling Goals and Constraints
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.2 Modeling Goals and Constraints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#921-from-intent-to-measurable-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.2.1 From Intent to Measurable Goals
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#922-preconditions-postconditions-and-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.2.2 Preconditions, Postconditions, and Evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#923-hard-constraints-preferences-and-resources" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.2.3 Hard Constraints, Preferences, and Resources
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#924-subtask-fields-and-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.2.4 Subtask Fields and Constraints
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#925-turning-a-request-into-a-verifiable-goal-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.2.5 Turning a Request into a Verifiable Goal Record
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#926-the-budget-must-cover-the-full-chain-not-only-the-write" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.2.6 The Budget Must Cover the Full Chain, Not Only the Write
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#93-decomposition-algorithms-and-plan-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3 Decomposition Algorithms and Plan Validation
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.3 Decomposition Algorithms and Plan Validation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#931-linear-decomposition-clear-order-hidden-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.1 Linear Decomposition: Clear Order, Hidden Constraints
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#932-dags-and-partial-orders-fixing-only-necessary-ordering" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.2 DAGs and Partial Orders: Fixing Only Necessary Ordering
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#933-hierarchical-decomposition-encoding-domain-methods-in-planning" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.3 Hierarchical Decomposition: Encoding Domain Methods in Planning
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#934-layered-static-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.4 Layered Static Checks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#935-candidate-validation-and-goal-feasibility-are-different-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.5 Candidate Validation and Goal Feasibility Are Different Questions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#936-static-validity-can-still-end-in-execution-failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.6 Static Validity Can Still End in Execution Failure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#937-trace-backward-from-the-goal-then-check-state-forward" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.7 Trace Backward from the Goal, Then Check State Forward
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#938-how-a-complete-candidate-is-checked-layer-by-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.8 How a Complete Candidate Is Checked Layer by Layer
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#939-why-validation-conclusions-need-semantic-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.9 Why Validation Conclusions Need Semantic Scope
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#94-infeasible-and-incomplete-plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.4 Infeasible and Incomplete Plans
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.4 Infeasible and Incomplete Plans">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#941-first-identify-where-the-problem-lies" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.4.1 First Identify Where the Problem Lies
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#942-make-infeasibility-explanations-checkable" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.4.2 Make Infeasibility Explanations Checkable
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#943-changing-tool-capabilities-and-approval" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.4.3 Changing Tool Capabilities and Approval
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#944-what-to-preserve-when-resources-are-insufficient" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.4.4 What to Preserve When Resources Are Insufficient
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#945-from-a-failure-witness-to-a-checkable-disposition" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.4.5 From a Failure Witness to a Checkable Disposition
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#946-record-diagnostic-basis-and-constraint-changes-separately" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.4.6 Record Diagnostic Basis and Constraint Changes Separately
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#947-state-what-can-proceed-when-information-is-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.4.7 State What Can Proceed When Information Is Missing
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#95-plan-quality-evaluation" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.5 Plan Quality Evaluation
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.5 Plan Quality Evaluation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#951-define-what-is-being-evaluated" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.5.1 Define What Is Being Evaluated
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#952-how-the-three-groups-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.5.2 How the Three Groups Run
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#953-denominators-and-computational-costs" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.5.3 Denominators and Computational Costs
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#954-how-to-interpret-the-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.5.4 How to Interpret the Results
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#955-failures-non-execution-and-limits-on-extrapolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.5.5 Failures, Non-execution, and Limits on Extrapolation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#956-how-to-read-the-three-evidence-types-for-an-instance" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.5.6 How to Read the Three Evidence Types for an Instance
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#96-summary-and-task-graph-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.6 Summary and Task-Graph Contract
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.6 Summary and Task-Graph Contract">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#961-who-receives-the-deliverable-and-which-boundaries-remain" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.6.1 Who Receives the Deliverable and Which Boundaries Remain
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#962-key-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.6.2 Key Terms
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#963-limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.6.3 Limitations
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#91-planning-problems-and-state-spaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.1 Planning Problems and State Spaces
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.1 Planning Problems and State Spaces">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#911-actions-goals-and-reachability" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.1.1 Actions, Goals and Reachability
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#912-search-decomposition-and-plan-quality" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.1.2 Search, Decomposition and Plan Quality
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#913-a-plan-that-looks-complete-but-crosses-a-boundary-at-execution-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.1.3 A Plan That Looks Complete but Crosses a Boundary at Execution Time
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#914-what-the-fix-must-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.1.4 What the Fix Must Change
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#915-representation-generation-validation-and-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.1.5 Representation, Generation, Validation and Selection
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#92-modeling-goals-and-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.2 Modeling Goals and Constraints
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.2 Modeling Goals and Constraints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#921-from-intent-to-measurable-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.2.1 From Intent to Measurable Goals
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#922-preconditions-postconditions-and-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.2.2 Preconditions, Postconditions, and Evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#923-hard-constraints-preferences-and-resources" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.2.3 Hard Constraints, Preferences, and Resources
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#924-subtask-fields-and-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.2.4 Subtask Fields and Constraints
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#925-turning-a-request-into-a-verifiable-goal-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.2.5 Turning a Request into a Verifiable Goal Record
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#926-the-budget-must-cover-the-full-chain-not-only-the-write" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.2.6 The Budget Must Cover the Full Chain, Not Only the Write
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#93-decomposition-algorithms-and-plan-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3 Decomposition Algorithms and Plan Validation
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.3 Decomposition Algorithms and Plan Validation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#931-linear-decomposition-clear-order-hidden-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.1 Linear Decomposition: Clear Order, Hidden Constraints
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#932-dags-and-partial-orders-fixing-only-necessary-ordering" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.2 DAGs and Partial Orders: Fixing Only Necessary Ordering
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#933-hierarchical-decomposition-encoding-domain-methods-in-planning" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.3 Hierarchical Decomposition: Encoding Domain Methods in Planning
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#934-layered-static-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.4 Layered Static Checks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#935-candidate-validation-and-goal-feasibility-are-different-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.5 Candidate Validation and Goal Feasibility Are Different Questions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#936-static-validity-can-still-end-in-execution-failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.6 Static Validity Can Still End in Execution Failure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#937-trace-backward-from-the-goal-then-check-state-forward" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.7 Trace Backward from the Goal, Then Check State Forward
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#938-how-a-complete-candidate-is-checked-layer-by-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.8 How a Complete Candidate Is Checked Layer by Layer
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#939-why-validation-conclusions-need-semantic-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.3.9 Why Validation Conclusions Need Semantic Scope
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#94-infeasible-and-incomplete-plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.4 Infeasible and Incomplete Plans
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.4 Infeasible and Incomplete Plans">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#941-first-identify-where-the-problem-lies" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.4.1 First Identify Where the Problem Lies
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#942-make-infeasibility-explanations-checkable" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.4.2 Make Infeasibility Explanations Checkable
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#943-changing-tool-capabilities-and-approval" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.4.3 Changing Tool Capabilities and Approval
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#944-what-to-preserve-when-resources-are-insufficient" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.4.4 What to Preserve When Resources Are Insufficient
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#945-from-a-failure-witness-to-a-checkable-disposition" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.4.5 From a Failure Witness to a Checkable Disposition
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#946-record-diagnostic-basis-and-constraint-changes-separately" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.4.6 Record Diagnostic Basis and Constraint Changes Separately
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#947-state-what-can-proceed-when-information-is-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.4.7 State What Can Proceed When Information Is Missing
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#95-plan-quality-evaluation" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.5 Plan Quality Evaluation
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.5 Plan Quality Evaluation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#951-define-what-is-being-evaluated" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.5.1 Define What Is Being Evaluated
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#952-how-the-three-groups-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.5.2 How the Three Groups Run
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#953-denominators-and-computational-costs" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.5.3 Denominators and Computational Costs
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#954-how-to-interpret-the-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.5.4 How to Interpret the Results
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#955-failures-non-execution-and-limits-on-extrapolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.5.5 Failures, Non-execution, and Limits on Extrapolation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#956-how-to-read-the-three-evidence-types-for-an-instance" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.5.6 How to Read the Three Evidence Types for an Instance
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#96-summary-and-task-graph-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.6 Summary and Task-Graph Contract
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9.6 Summary and Task-Graph Contract">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#961-who-receives-the-deliverable-and-which-boundaries-remain" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.6.1 Who Receives the Deliverable and Which Boundaries Remain
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#962-key-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.6.2 Key Terms
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#963-limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      9.6.3 Limitations
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-9-task-decomposition-and-planning">Chapter 9: Task Decomposition and Planning</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Planning translates goals into actions that change state under specified conditions. This chapter develops state transitions, search and task decomposition, comparing sequential, partially ordered and hierarchical plans. A ticket approval illustrates causal dependencies. Twenty synthetic instances distinguish candidate validity, goal reachability and successful execution.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Task decomposition · Directed acyclic graph · Hierarchical task network (HTN) · Precondition · Plan validation · Acceptance evidence</p>
+<h2 id="91-planning-problems-and-state-spaces">9.1 Planning Problems and State Spaces</h2>
+<h3 id="911-actions-goals-and-reachability">9.1.1 Actions, Goals and Reachability</h3>
+<p>A task description specifies a desired change. Planning identifies actions and orderings that can bring it about. A candidate solution in Chapter 8 might be a final arrangement satisfying all constraints. Planning also asks whether that arrangement is reachable from the current state. Identical goals may require different plans when starting points, available operations or restrictions on intermediate states differ.</p>
+<p>In a finite, deterministic, fully observable model, let <span class="arithmatex">\(\mathcal S\)</span> be the state space, <span class="arithmatex">\(s_0\)</span> the initial state and <span class="arithmatex">\(\mathcal G\subseteq\mathcal S\)</span> the states satisfying the goal. The transition <span class="arithmatex">\(T(s,a)\)</span> is defined only where the preconditions of action <span class="arithmatex">\(a\)</span> hold. States as vertices and applicable actions as directed edges form the state-space graph. A sequential plan of length <span class="arithmatex">\(m\)</span> satisfies</p>
+<div class="arithmatex">\[
+s_{i+1}=T(s_i,a_i)\quad(0\le i&lt;m),\qquad s_m\in\mathcal G.
+\tag{9.1}
+\]</div>
+<p>Safety conditions on intermediate states require stepwise checks. Inspecting only the final state can miss an earlier violation whose visible effects were subsequently overwritten. In the propositional representation used by STRIPS, actions can add and delete facts <a href="#ref-9-1">1</a>. A precondition true at the outset can disappear before the action that needs it. Checking a dependency requires identifying the step that establishes a fact and testing whether any intervening action can invalidate it.</p>
+<p>A state-space graph describes possible evolutions and may contain cycles. A task dependency graph describes the work in a particular plan and the orderings it must respect. Reworking an intermediate product can appear as a new attempt with a distinct identity in the task graph. Dependencies within the current version can then remain acyclic even as the process revisits a business state.</p>
+<h3 id="912-search-decomposition-and-plan-quality">9.1.2 Search, Decomposition and Plan Quality</h3>
+<p>Forward search enumerates actions applicable to the current state. It suits a well-defined starting point with few applicable actions. Backward reasoning identifies actions that can establish a goal fact and treats their unmet preconditions as subgoals. Hierarchical task networks refine compound tasks through domain methods <a href="#ref-9-3">3</a>. A method library narrows the search but may exclude an otherwise feasible path. Exhausting its methods establishes a conclusion only within the permitted refinements.</p>
+<p>Consider two partial paths with incurred cost <span class="arithmatex">\(g\)</span> and estimated remaining cost <span class="arithmatex">\(h\)</span>. For <span class="arithmatex">\((g,h)\)</span> equal to <span class="arithmatex">\((2,8)\)</span> and <span class="arithmatex">\((5,2)\)</span>, ordering by cost incurred favors the first path, whereas ordering by <span class="arithmatex">\(g+h\)</span> favors the second. Given a feasible solution costing 9 and a valid lower bound <span class="arithmatex">\(h\)</span>, the first path cannot yield a cheaper solution. A model’s empirical estimate with the same value can guide ordering but cannot by itself justify pruning.</p>
+<p>Completeness means that the algorithm finds a solution whenever one exists under the stated assumptions. Optimality further requires that no alternative improves on the returned solution under the specified objective. Exhaustive exploration of a finite reachable space can rule out solutions within the model. If remaining resources affect action availability, duplicate detection must account for them. Merging paths with identical business fields but different balances may discard the only feasible continuation.</p>
+<h3 id="913-a-plan-that-looks-complete-but-crosses-a-boundary-at-execution-time">9.1.3 A Plan That Looks Complete but Crosses a Boundary at Execution Time</h3>
+<p>In a simulated application process, a user asks an assistant to consult an enterprise policy, confirm whether they satisfy the application conditions, organize the materials, and submit a ticket after the responsible person approves it. The model returns four steps: “query the policy; organize the materials; submit the application; check the status.” Each step sounds reasonable, and the last one is a check. An engineer passes the four lines in order to the tool-calling layer. The submission endpoint returns success, so the assistant reports, “The application is complete.”</p>
+<p>The problem is not that the submission tool is disconnected. The plan has no traceable work units for “verify eligibility” and “obtain approval”, and it does not make them preconditions of submission. If the executor checks only parameter types, it can accept the submission before eligibility is verified or approval is obtained. Endpoint success describes request processing. It does not show that the business operation met its requirements, and it does not prove that the ticket reached the state specified by the user.</p>
+<p>This incident exposes three gaps. First, the constraints in the goal never entered the task graph. “After the responsible person approves it” is an execution gate and cannot be compressed into explanatory prose. Second, the plan does not say what observation would prove that eligibility and approval hold. Third, the system conflates a successful operation request with goal acceptance. Adding “ensure compliance” does not provide the data and evidence needed for boundary checks.</p>
+<p>Diagnosis should trace each goal condition backward instead of first asking the model to explain why it considers the plan correct. Map “verify eligibility” to a trusted eligibility-check result, map “approval” to evidence with an actor, object, validity period, and authorization scope, and then inspect every predecessor of the submission node. If no step produces those conditions, the gap is established. There is no need to perform a real write and wait for an error.</p>
+<p>In Fig. 9.1, approval must wait until both the eligibility check and document preparation paths complete. Before submission, the executor must also recheck the approval scope, validity period, and remaining budget.</p>
+<p><a id="fig-9-1"></a></p>
+<p><a class="glightbox" href="../../../images/ch09/figures/Fig-09-01-EN.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Policy lookup precedes eligibility checks. Eligibility and documents must both be ready before approval. Permissions, approval, and budget are rechecked before submission, a failed check blocks submission, and the business outcome is verified independently after submission." src="../../../images/ch09/figures/Fig-09-01-EN.svg" /></a></p>
+<p><strong>Fig. 9.1</strong> Dependencies in a request workflow</p>
+<h3 id="914-what-the-fix-must-change">9.1.4 What the Fix Must Change</h3>
+<p>The repaired candidate should contain at least six nodes: policy lookup, eligibility verification, material preparation, approval, submission, and status verification. Policy lookup and material preparation can proceed independently. Approval waits for both eligibility and materials. Submission waits for approval. Status verification reads the business state after submission. The diagram shows what should happen, not that any node has completed.</p>
+<p>The accompanying mock deliberately retains runtime preconditions and the approval guard in every group. A candidate that omits approval is rejected by the static validator. If static gating is bypassed and the candidate is sent directly to the mock, it is still blocked before submission. This tests whether the two control layers can identify the gap. It does not reproduce a real privilege incident and does not submit an application to a real enterprise system. The example assumes an executor that checks only parameters. The later data are not production measurements under that assumption.</p>
+<p>Residual risks must also remain visible. Approval being valid during planning does not mean it will remain valid during execution. Policy versions can change, approvals can be revoked, and user identity can change, making a plan stale. The original Stanford Research Institute Problem Solver (STRIPS) paper already distinguishes planning-stage operators from actual action routines <a href="#ref-9-1">1</a>. Following that distinction, this chapter uses an engineering split: the plan constrains the candidate structure, the trusted execution boundary decides whether the current operation may occur, and independent business evidence decides whether the task is complete.</p>
+<h3 id="915-representation-generation-validation-and-selection">9.1.5 Representation, Generation, Validation and Selection</h3>
+<p>The missing approval exposes four distinct planning decisions.</p>
+<ol>
+<li><strong>Representation.</strong> How are goals, subtasks, preconditions, postconditions, dependencies, resources, and acceptance evidence represented?</li>
+<li><strong>Generation.</strong> How do linear plans, directed acyclic graphs, and hierarchical decomposition differ in expressiveness and cost?</li>
+<li><strong>Validation.</strong> Which checks are structural, which depend on a trusted capability model, and which require an observation from the external world?</li>
+<li><strong>Selection and limits.</strong> How should a system compare feasible plans, report infeasibility or unknown verification, and prevent a candidate from expanding its authority?</li>
+</ol>
+<p>The policy-submission case provides one running example because it exposes missing dependencies and acceptance evidence. The same framework applies to software changes, data pipelines, research workflows, and other tasks with dependencies and bounded actions. The later sections therefore introduce the representation before comparing algorithms, then separate static validation from execution-time checks and business acceptance. The experiment is a deterministic test of these distinctions. It is not a survey of all planning algorithms or evidence that one planner is generally superior.</p>
+<h2 id="92-modeling-goals-and-constraints">9.2 Modeling Goals and Constraints</h2>
+<h3 id="921-from-intent-to-measurable-goals">9.2.1 From Intent to Measurable Goals</h3>
+<p>A goal is the state and constraints that a user or business wants to achieve. A task is a work unit organized and tracked to achieve a goal. A subtask is a work unit further decomposed from a parent task. These are not arbitrary sentences in model output. “Understand the policy” may be only a direction. “Obtain the policy source at version v and record its applicability conditions” is specific enough to be a traceable subtask.</p>
+<p>Goals and tasks are not in a one-to-one relationship. One goal may have several task decompositions, and one task may support several acceptance conditions. A request to “confirm whether the application was accepted” can be verified by reading the ticketing system state. “I submitted it” is only a description of an action. If the goal requires only a draft, the system should not add a submission action to appear complete. Planning must prevent both omission and overreach.</p>
+<p>Represent each state in Eq. (9.1) by its true propositions. Let <span class="arithmatex">\(S_0\)</span> be the initial fact set and <span class="arithmatex">\(G\)</span> the required goal facts. Action <span class="arithmatex">\(a\)</span> has preconditions <span class="arithmatex">\(\mathrm{Pre}(a)\)</span>, add effects <span class="arithmatex">\(\mathrm{Add}(a)\)</span> and delete effects <span class="arithmatex">\(\mathrm{Del}(a)\)</span>. All preconditions must hold in the current fact set <span class="arithmatex">\(S\)</span>.</p>
+<div class="arithmatex">\[
+S'=(S\setminus\mathrm{Del}(a))\cup\mathrm{Add}(a),\qquad \mathrm{Pre}(a)\subseteq S.
+\tag{9.2}
+\]</div>
+<p>Here <span class="arithmatex">\(S\)</span> is a model state. The symbols do not directly denote the real external world. For a sequential plan, simulate every action and then check whether <span class="arithmatex">\(G\subseteq S_{\mathrm{final}}\)</span>, equivalently whether the final state belongs to <span class="arithmatex">\(\mathcal G\)</span>. The original STRIPS model includes a world model, operators, and a goal description <a href="#ref-9-1">1</a>. We use a smaller propositional set so readers can inspect the code end to end, and do not implement the first-order theorem-proving process from the original work.</p>
+<p>A planner needs a task definition that specifies the business goal and the meaning of each state transition. The experiments in this chapter reference a goal with <code>goal_ref</code> and carry sandbox predicates in <code>goal_conditions</code>. Local positive propositions and a closed-world assumption are not promoted to a book-wide fact standard. In production, “no approval was found” should usually remain unknown or unsatisfied. It must not be inferred that approval never occurred.</p>
+<h3 id="922-preconditions-postconditions-and-evidence">9.2.2 Preconditions, Postconditions, and Evidence</h3>
+<p>A precondition is a condition that must hold before an action is allowed or can execute. A postcondition is a condition that the action model promises should hold after successful execution. Both are testable assertions. “Input is correct” or “the result is good” is insufficient. Preconditions for submission might include verified eligibility, a fixed material version, and approval covering the current object. A postcondition might be the creation of a queryable ticket identifier.</p>
+<p>Acceptance evidence is a record that an independent observer uses to determine whether an acceptance condition holds. It should link the goal, task, object, and condition, and state the source, time, and version. Writing <code>postconditions: [submitted]</code> in a plan expresses an expectation. It is not evidence that submission succeeded. The conclusion requires reading external state, validating a receipt, or observing the result through an independent test. Chapter 13 examines how to verify the source and freshness of this evidence.</p>
+<p>“Independent” also needs a concrete meaning. The mock observer in this chapter does not trust a completion flag inserted into the candidate. It reads evidence from the state actually updated by the trusted action model, separate from the plan-generation path. However, both paths still share the same action model: if the model omits a necessary condition, planning and acceptance can both miss it. Moreover, the same authors designed the generator, simulator, and tests, so the separation applies only to the logical paths and cannot replace independent human review and reproduction in a clean environment.</p>
+<p>Acceptance granularity should match task granularity. Policy lookup can accept a source identifier and version. Eligibility verification can accept the computed condition result. Submission can accept that a ticket exists. Final status verification can accept that the ticket reached the specified state. If one node simultaneously “looks up, decides, approves, writes, and confirms”, failure makes it almost impossible to know which conditions hold, and repeated writes become hard to avoid. Splitting every word into a task adds meaningless dependency and tracking costs. A boundary that can be observed, fail, and be accepted independently is usually a better starting point.</p>
+<h3 id="923-hard-constraints-preferences-and-resources">9.2.3 Hard Constraints, Preferences, and Resources</h3>
+<p>A constraint defines a boundary that a plan must satisfy. Approval, authority, prohibitions on writes, and a total budget cap are hard constraints. Preferring a tool, reducing wait time, and concise output are usually preferences. Preferences cannot override hard constraints. If a low-cost tool lacks authority, the planner should find another lawful path or state that the goal cannot be completed under the given conditions.</p>
+<p>A resource is a capability or allowance consumed, occupied, or awaited during execution, such as call count, model tokens, monetary cost, processing time, concurrency slots, or human approval capacity. Resource fields must include units and scope. This chapter uses only integer <code>credit</code> values and serial estimates in <code>duration_ms</code>. <code>credit</code> is a simulated unit, not currency, and <code>duration_ms</code> is not measured network latency.</p>
+<p>For a serial budget, add the trusted tool costs and compare the sum with the cap. If task costs are cᵢ and total cost C is their sum, then C≤B must hold. Real tool costs can vary with parameters, retries, and output length, so uncertainty ranges and remaining allowance must be retained during execution. A candidate cannot bypass the budget by setting a write cost to zero. The validator must use the cost definitions in the trusted capability snapshot.</p>
+<p>Time and money cannot be treated as the same resource. Total resource use across parallel branches usually still adds up. If resource conflicts are ignored, the critical-path length provides a lower bound on completion time. Waiting for human approval is not latency a model can remove. If a plan requires two people to use a single device at the same time, an acyclic DAG does not remove the capacity conflict. This chapter’s serial mock does not model that scheduling problem. Capacity allocation belongs to Chapter 22.</p>
+<p>SayCan connects skill selection from language instructions with a robot’s ability to execute a skill in a particular state <a href="#ref-9-7">7</a>. The transferable principle for enterprise tool planning is that a semantically reasonable next step must also connect to a currently available capability. This chapter expresses that connection through a trusted tool catalog and snapshot. It does not port the robot value function or the paper’s success rates.</p>
+<h3 id="924-subtask-fields-and-constraints">9.2.4 Subtask Fields and Constraints</h3>
+<p>A structured plan puts dependencies, preconditions, and acceptance criteria into checkable fields, but structure alone does not make a plan correct. JSON Schema keywords such as <code>type</code>, <code>required</code>, <code>minimum</code>, and <code>uniqueItems</code> express types, required fields, lower bounds, and array uniqueness <a href="#ref-9-9">9</a>. Rules such as unique node IDs, acyclic dependencies, and approval before submission still require semantic checks. Treating successful JSON parsing as completed planning replaces omissions in natural language with omissions hidden behind complete fields.</p>
+<p>Table 9.1 lists the dependency, resource, and acceptance fields of a subtask.</p>
+<p><a id="tab-9-1"></a></p>
+<p><strong>Table 9.1</strong> Example subtask schema</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type/example</th>
+<th>Chapter semantics and checks</th>
+<th>Limitations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>String, <code>submit</code></td>
+<td>Unique within this plan and non-empty</td>
+<td>No cross-chapter ID convention is assumed</td>
+</tr>
+<tr>
+<td><code>depends_on</code></td>
+<td>String array, <code>["approve"]</code></td>
+<td>Predecessors must exist, the graph must be acyclic, and necessary causal edges must not be omitted</td>
+<td>Not a thread or queue definition</td>
+</tr>
+<tr>
+<td><code>tool</code> / <code>tool_version</code></td>
+<td><code>submit</code> / <code>mock-1</code></td>
+<td>Stable capability reference and exact version</td>
+<td>Chapter 11 covers version compatibility</td>
+</tr>
+<tr>
+<td><code>preconditions</code></td>
+<td><code>eligible, drafted, approved</code></td>
+<td>Must match the trusted action model and be checked in every permitted serialization</td>
+<td>This chapter uses positive propositions only</td>
+</tr>
+<tr>
+<td><code>postconditions</code></td>
+<td><code>["submitted"]</code></td>
+<td>Expected add effect, not completion evidence</td>
+<td>Actual effects must be confirmed by observation</td>
+</tr>
+<tr>
+<td><code>delete_effects</code></td>
+<td>String array</td>
+<td>Facts removed by the action, used to check causal threats</td>
+<td>Continuous effects are unsupported</td>
+</tr>
+<tr>
+<td><code>resources</code></td>
+<td><code>credit=2, duration_ms=10</code></td>
+<td>Must match the catalog, and totals must not exceed plan and environment budgets</td>
+<td>Concurrent capacity and real billing are not simulated</td>
+</tr>
+<tr>
+<td><code>acceptance</code></td>
+<td>Non-empty predicate array</td>
+<td>Conditions declared by the candidate must be producible by the action, with separate evidence collected at execution</td>
+<td>Complete evidence cards are covered in Chapter 13</td>
+</tr>
+</tbody>
+</table>
+<p>The plan envelope also contains a goal reference, plan version, previous-version reference, tool and state snapshot IDs, goal predicates, mutex constraints, budget, and task array. Goal predicates and constraints must match trusted inputs. These fields let consumers reject stale or altered candidates. Appendix C maps these fields across representations.</p>
+<p>For <code>submit</code>, the trusted catalog says that it consumes 2 credits, requires <code>eligible</code>, <code>drafted</code>, and <code>approved</code>, and adds <code>submitted</code>. If a candidate removes <code>approved</code>, static checking reports a mismatch with the action model. If it keeps the precondition but removes the approval predecessor, the validator reports a missing approval dependency or an unsupported causal condition. The executor must also recheck approval at execution time. A model-filled field cannot authorize the action.</p>
+<h3 id="925-turning-a-request-into-a-verifiable-goal-record">9.2.5 Turning a Request into a Verifiable Goal Record</h3>
+<p>Return to the request “look up the policy, submit the application after eligibility and approval, and confirm its accepted status.” The first pass should identify the object, desired result, required process, and missing information before generating a tool list. The object is a specific application. The result is an observable accepted status. The process constraint is that eligibility and approval precede submission. If the application object is unknown, the planner may continue looking up general policy but must not place a guessed object in a write branch.</p>
+<p>The second pass records these elements in checkable form. A goal reference identifies this request rather than a generic “process an application” template. Acceptance criteria state which state of which object must be observed. The budget records the allowance for this task, and prohibitions identify actions that must not occur. “Organize only, do not submit,” for example, requires the graph to contain no unauthorized submission path. Strict tool semantics cannot repair a goal that was misinterpreted during extraction from natural language.</p>
+<p>In this chapter’s sandbox, the request is reduced to the initial fact <code>request</code>, the final goal <code>verified</code>, and the mutually exclusive facts <code>verified/denied</code>. <code>request</code> only indicates that a request exists for the exercise and contains no real user identity. <code>verified</code> is also a simulated observation. A real system must carry the object identifier and computed conditions into its evidence. If approval for application A is incorrectly used for application B, both Boolean values may be true while the business evidence remains invalid.</p>
+<p>The third pass checks whether every condition has a producer. <code>verified</code> is produced by <code>verify</code>, which requires <code>submitted</code>. <code>submit</code> requires <code>eligible</code>, <code>drafted</code>, and <code>approved</code>. <code>approved</code> is produced by <code>approve</code>, which in turn requires eligibility and materials. Tracing this chain back to the initial state reveals policy lookup and material preparation as the two starting points. “There should be approval” becomes a concrete question about who produces it, who consumes it, and which dependency is required.</p>
+<p>The plan must also distinguish informational conditions from business conditions. Obtaining a policy does not mean that the applicant satisfies it. Finding that a responsible person may approve does not mean that the person has approved. The former supplies input for a decision, while the latter is the decision or authorization result. If a plan compresses evidence sources and conclusions into one node, the executor sees only an ambiguous “policy check complete” and cannot tell which precondition it supports.</p>
+<p>Finally, check whether the acceptance condition is too strong or too weak. If the requirement is that a ticket has been accepted, verifying only that the ticket exists is too weak. If the user only asks for a ticket number, waiting for final business processing may be too strong. The goal record must use the user’s criterion. A condition that cannot be observed in the current tool domain should be reported as missing observation capability rather than replaced by a confident model statement.</p>
+<h3 id="926-the-budget-must-cover-the-full-chain-not-only-the-write">9.2.6 The Budget Must Cover the Full Chain, Not Only the Write</h3>
+<p>The six actions in the complete plan cost 1, 1, 1, 1, 2, and 1 credits, for a total of 7. Submission itself costs only 2, but eligibility, materials, approval, and final status verification must also be budgeted. Reserving only 2 for the write may create a record without enough allowance to confirm the result. The system cannot claim completion or make the budget look better by deleting <code>verify</code>.</p>
+<p>Resource estimates must state which process they constrain. This chapter adds the simulated estimates in <code>duration_ms</code>, so the complete chain has a 60 ms serial estimate. That is not the graph’s shortest parallel completion time. By dependencies alone, policy, eligibility, approval, submission, and verification form a five-action longest chain with a 50 ms lower bound. The bound ignores resource contention, approval waits, and network variation, so it is not a completion-time promise.</p>
+<p>Distinguish the plan budget from the trusted environment budget. A candidate that requests 100 credits cannot turn an environment allowance of 6 into 100. If the candidate self-limits to 6, it must obey that limit even when the environment offers 10, unless a clear new version is submitted. The code uses the smaller of the two caps. This prevents both a candidate from expanding its allowance and a consumer from ignoring the plan’s own cost constraint.</p>
+<p>In a real system, estimates usually reserve allowance for verification and failure handling. If tool costs are uncertain, provide a range and state which inputs determine the upper bound. Without a reliable bound, an average cannot be treated as a hard guarantee. This chapter uses fixed integers in a deterministic catalog so that budget rejections can be checked by hand. The 7-credit figure does not measure real call prices or include retry reserves, human capacity, or cancellation costs.</p>
+<h2 id="93-decomposition-algorithms-and-plan-validation">9.3 Decomposition Algorithms and Plan Validation</h2>
+<h3 id="931-linear-decomposition-clear-order-hidden-constraints">9.3.1 Linear Decomposition: Clear Order, Hidden Constraints</h3>
+<p>A linear plan places tasks in a total order. It takes a goal, initial information, and available actions and returns a sequence of steps. This representation is easy to explain and accept step by step when tools are few, dependencies are mostly serial, and external state is stable. For the application scenario, the complete chain is lookup, eligibility, materials, approval, submission, and verification.</p>
+<p>The cost of an ordered list is unnecessary waiting. Material preparation may not need to wait for policy lookup. Forced serialization removes the opportunity to prepare early. A subtler problem is that list order hides why a dependency exists. Is approval before submission because it is required, or simply because the author wrote it first? If an optimizer later reorders steps, a plan without explicit causal edges may fail.</p>
+<p>Generating a list of length n only records n items. Searching for an action sequence that reaches a goal may explore many branches, so a linear output must not be confused with linear planning complexity. Checking a given serial plan is more direct. Start at S₀, test each precondition, apply each effect, and check the goal at the end. The check is valid relative to the supplied model and can still miss conditions omitted from that model.</p>
+<h3 id="932-dags-and-partial-orders-fixing-only-necessary-ordering">9.3.2 DAGs and Partial Orders: Fixing Only Necessary Ordering</h3>
+<p>A task DAG represents tasks as nodes and dependencies as directed edges. Acyclicity guarantees a topological order. DAGs express independent branches and join points well. Here, policy lookup → eligibility and material preparation are two branches, with approval as the join. The planner must output dependencies so the scheduler can choose ready tasks.</p>
+<p>An acyclic graph only answers whether an order exists. It does not show that every permitted order succeeds. Suppose approval requires eligibility and materials, but the graph keeps only material preparation → approval. One run may verify eligibility first and pass. Another scheduler may finish materials and start approval while eligibility is absent. Checking one fortunate topological order does not prove that the graph constrains execution sufficiently.</p>
+<p>Partial-order planning also tracks causal links. If action u produces condition p and action v uses p, the plan must protect p from being deleted between u and v. UCPOP treats unsupported preconditions and threats to causal links as problems to resolve <a href="#ref-9-2">2</a>. A small counterexample here has approval produce <code>approved</code>, a revocation action delete it, and submission require it. If revocation and submission both depend only on approval, the failing order approval → revocation → submission is allowed. Placing revocation after submission removes the threat.</p>
+<p>A task DAG is a representation. Partial-order planning is a family of methods for establishing and protecting ordering constraints. They are not the same algorithm merely because both use arrows. The accompanying validator does not implement UCPOP’s full ADL search. It enumerates serial topological orders in a small discrete model and requires every permitted serialization to be legal, which is more conservative than finding one executable order.</p>
+<h3 id="933-hierarchical-decomposition-encoding-domain-methods-in-planning">9.3.3 Hierarchical Decomposition: Encoding Domain Methods in Planning</h3>
+<p>Hierarchical decomposition starts from a compound task. “Process an application” can be decomposed into eligibility preparation, material preparation, approval and submission, and status verification, then into executable actions. HTNs usually use methods to describe how a compound task can be completed by a subtask network. Method selection must also satisfy conditions and constraints <a href="#ref-9-3">3</a>. When a domain already has maintainable processes, hierarchical methods can reuse that knowledge.</p>
+<p>In an HTN, “process an application” differs from the final state “have an accepted ticket.” The latter describes the desired state, while the former may require a specified process. Creating an accepted state by bypassing approval does not satisfy that process. Erol and colleagues use the distinction between compound and goal tasks to explain the expressiveness issue <a href="#ref-9-3">3</a>. Acceptance can target an outcome or a required process condition.</p>
+<p>An HTN problem needs at least an initial task network, primitive actions, and decomposition methods. Solving repeatedly selects a compound task and an applicable method, replaces the task with its subnetwork, and combines constraints until only primitive actions remain with a legal execution order. Missing methods can make decomposition fail. Cyclic methods can expand forever. Resource and state effects from branches can conflict. Maintaining a neat decomposition tree does not solve these problems automatically.</p>
+<p>Hierarchical methods add domain structure and knowledge-maintenance responsibility. Original HTN complexity analyses depend on whether variables are allowed, whether tasks are totally ordered, and how nonprimitive tasks are restricted <a href="#ref-9-3">3</a>. It cannot be summarized as “hierarchy is faster.” The experiments here implement only flat task graphs. HTN is a comparison of methods, and a nested JSON array is not presented as an HTN solver.</p>
+<p>The three representations can be combined. Domain methods can first expand compound tasks into a DAG with causal constraints, after which the runtime selects an order that satisfies them. The choice should reflect maintainable domain knowledge, parallelism needs, and validation cost. Use a linear plan for a short serial task, a DAG when independent branches are clear, and hierarchical methods when many stable process families justify their maintenance.</p>
+<h3 id="934-layered-static-checks">9.3.4 Layered Static Checks</h3>
+<p>Static checking takes a candidate Plan and a trusted environment snapshot as input. It returns a status, structured diagnostics, the snapshots used, and optionally a failure witness. The candidate and trusted environment must be supplied separately. Otherwise, a model could define “submission requires no approval” as part of the plan and then have the validator verify the rule it invented.</p>
+<p>The validator in this chapter has four layers. The first checks shape, including types, required fields, non-empty values, non-negative integers, and unknown fields. The second checks the graph and references, including unique nodes, existing predecessors, and acyclicity. The third compares tool versions, preconditions, effects, resources, and approval attributes. The fourth simulates permitted execution orders and checks preconditions, mutex invariants, and the final goal. This layering removes cheap, explicit errors first, then spends computation on causal checks.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">report</span> <span class="o">=</span> <span class="n">validate</span><span class="p">(</span><span class="n">candidate_plan</span><span class="p">,</span> <span class="n">trusted_environment</span><span class="p">,</span> <span class="n">max_orders</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">if</span> <span class="n">report</span><span class="p">[</span><span class="s2">&quot;status&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;VALID_UNDER_MODEL&quot;</span><span class="p">:</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="c1"># This only means that the plan may proceed to trusted pre-execution checks. It must not yet be recorded as completed.</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">pass</span>
+</span></code></pre></div>
+<p>The shape checker in the code supports only the subset of keywords actually used by this chapter’s schema. It is not a general JSON Schema implementation. If a formal public schema is adopted later, use a team-selected validator that supports the relevant dialect and perform a version migration. This small implementation remains so that shared dependencies and lock files need not change, and so readers can see the boundary between structural and business checks.</p>
+<p>The checking budget is also an algorithmic boundary. A topological check using adjacency lists and an in-degree queue can run in O(V+E). This chapter’s small implementation repeatedly scans ready nodes and has a higher worst-case bound, so it makes no performance promise. Enumerating all topological orders can take up to V! cases, with action simulation for each. The code budgets 1,000 complete serializations and reports UNKNOWN when the limit is exceeded. For large task graphs, use targeted threat analysis, constraint solving, or model checking instead of reusing the example enumerator directly.</p>
+<p>VAL grounds plan validation in explicit PDDL semantics and covers richer temporal and numeric effects than this chapter <a href="#ref-9-4">4</a>. The engineering lesson adopted here is to state the validation semantics clearly. This serialized checker does not support action overlap, continuous quantities, stochastic effects, or concurrent writes to external systems. A separate analysis of resources, locks, and external-system consistency is still required before labeling a tool “parallel.”</p>
+<p>Fig. 9.2 shows two distinct return paths: an explicit conflict returns the candidate to the planner for revision, whereas missing grounds require gathering evidence first. Only candidates that pass static checks proceed to preflight review.</p>
+<p><a id="fig-9-2"></a></p>
+<p><a class="glightbox" href="../../../images/ch09/figures/Fig-09-02-EN.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="A candidate plan undergoes static validation, where invalid plans return for revision and unknown cases gather more evidence. Valid plans proceed to a separate preflight check of versions, permissions, and budget that blocks on failure, followed by logged execution and an independent outcome query." src="../../../images/ch09/figures/Fig-09-02-EN.svg" /></a></p>
+<p><strong>Fig. 9.2</strong> From a proposed plan to permission to act</p>
+<h3 id="935-candidate-validation-and-goal-feasibility-are-different-questions">9.3.5 Candidate Validation and Goal Feasibility Are Different Questions</h3>
+<p>Let <span class="arithmatex">\(L(P)\)</span> be the set of all topological orderings of an acyclic candidate graph <span class="arithmatex">\(P\)</span>, and let <span class="arithmatex">\(V(\pi)\)</span> indicate that the sequence <span class="arithmatex">\(\pi\)</span> satisfies every step's preconditions and reaches the goal under the given initial state and budget. If the scheduler may choose any ready node, candidate acceptance requires <span class="arithmatex">\(\forall \pi \in L(P), V(\pi)\)</span>. Goal feasibility requires only that there exists (<span class="arithmatex">\(\exists\)</span>) at least one valid sequence <span class="arithmatex">\(\pi\)</span> permitted by the action domain such that <span class="arithmatex">\(V(\pi)\)</span> holds, and that path need not even belong to <span class="arithmatex">\(L(P)\)</span>.</p>
+<p>For example, suppose both approval and submission depend on material preparation, with no edge between approval and submission. An ordering that runs approval first can succeed, whereas an ordering that runs submission first violates a precondition. One successful trace is enough to prove that the goal is feasible, yet one failing ordering is enough to refute an arbitrary-order execution guarantee for that graph. The resource scheduling discussed in Chapter 22 must also constrain concurrency separately, because serialization checking alone does not verify isolation for concurrent writes.</p>
+<p>A validator result of INVALID proves only that the current candidate cannot be used under the stated rules. A plan that omits approval is invalid, yet another valid plan may exist as long as the environment still has an approval capability. If the system reports every candidate failure as “your goal cannot be completed,” it wrongly attributes a generator shortcoming to the user’s requirement.</p>
+<p>This chapter also implements <code>search_feasibility</code>. Starting from the trusted initial state, it enumerates states produced by available actions and records cumulative credit and duration budgets. When it finds a state satisfying the goal, it returns SAT_MODEL and a witness action sequence. If it exhausts the reachable states in the finite model without finding the goal, it returns UNSAT_MODEL. If it exceeds the 10,000-state budget, it returns UNKNOWN. The search does not read a truth label from the candidate plan or modify the user goal.</p>
+<p>This path is not a complete real-world feasibility decision. It assumes that actions, facts, effects, and budgets are known, discrete, and deterministic. Human negotiation, newly granted permissions, and substitute tools outside the model are outside its search domain. SAT_MODEL proves that a serial solution exists within the model. It does not prove that every schedule of the original candidate DAG is safe. UNSAT_MODEL must be explained together with the tool snapshot, constraints, and budget, without dropping those qualifiers.</p>
+<p>With at most F propositions and discrete resource and duration budgets B and T, the rough state bound can reach 2^F × (B+1) × (T+1), before action expansion multiplies the search space. The code controls duplicate exploration by deduplicating and skipping actions that do not change facts, but it does not provide an optimality guarantee. The number of explored states is retained as a cost, so additional solving work cannot be hidden behind a claim that validation was cheap.</p>
+<p>LLM-Modulo proposes a framework in which models generate candidates and external critics check hard constraints <a href="#ref-9-6">6</a>. This chapter likewise separates candidate generation from trusted checking, but does not treat the paper title as a theorem that models can never plan. Whether a candidate comes from an LLM, a person, or a template, the basis and scope of hard-constraint checks must be stated independently.</p>
+<h3 id="936-static-validity-can-still-end-in-execution-failure">9.3.6 Static Validity Can Still End in Execution Failure</h3>
+<p>The state VALID_UNDER_MODEL in this chapter must be read in full as “valid under the supplied trusted model, state snapshot, and serialization rules.” It does not guarantee that tools remain online after the snapshot, that human approval is not revoked, that an external interface has exactly the model’s semantics, or that the business record has been persisted. These gaps can be reduced, but stronger status names cannot erase them.</p>
+<p>Before execution, recheck tool versions, permissions, approval scope, and remaining budget. If any have changed, stop admission and retain the diagnostics. Plan updates belong to Chapter 10. If a timeout or uncertain result occurs after an operation has been sent, do not choose replay based only on the static plan. Chapter 12 handles actual side effects, idempotency, and retries, while Chapter 13 handles cross-step recovery and acceptance. A unique plan ID does not give a remote call exactly-once semantics by itself.</p>
+<p>In the local experiments, CH09-SYN-14 takes submit offline after the snapshot, while CH09-SYN-15 returns HTTP 200 from submit without updating business facts. Static checks pass for both, while the actual mock fails for both. The first shows that a capability snapshot can drift. The second shows that endpoint success and business evidence are different objects. These are code-injected examples, not production measurements.</p>
+<h3 id="937-trace-backward-from-the-goal-then-check-state-forward">9.3.7 Trace Backward from the Goal, Then Check State Forward</h3>
+<p>A decomposition that is easy to inspect manually works backward from the goal to its preconditions, then verifies the result forward from the initial state. Selecting the only <code>verify</code> action that produces <code>verified</code> creates a requirement for <code>submitted</code>. Selecting <code>submit</code> introduces <code>eligible</code>, <code>drafted</code>, and <code>approved</code>. Expand until every leaf condition is supported by an initial fact or an existing action. This follows the action-precondition/effect model <a href="#ref-9-1">1</a>. The selection rules below are a derivation for this small tool domain.</p>
+<p>Backward tracing should maintain at least three objects: unsupported conditions, selected actions, and support relations. A plain to-do list can cause the same condition to be expanded repeatedly on different branches. For example, both <code>submit</code> and <code>approve</code> require <code>eligible</code>. In this chapter’s single-request, no-revocation model, one <code>qualify</code> action can support both consumers without verifying eligibility twice.</p>
+<p>A shared producer is valid only under stated conditions. If <code>eligible</code> may be deleted between uses, or the consumers concern different objects, identical predicate names are insufficient grounds for merging. Likewise, two tasks called “prepare materials” need not use the same policy version or produce the same output. Merge work only when its semantics, object, version, and validity scope are compatible. Matching strings are merely a clue.</p>
+<p>When multiple actions can establish a condition, keep the alternatives open. A policy may be available from a cache or an authoritative source, with different costs and freshness guarantees. If the cheapest tool cannot deliver the required version, return to the choice point and try another producer instead of relaxing the goal. The example has only one producer per key fact and therefore omits full backtracking. A larger tool domain would require an algorithm that handles these alternatives.</p>
+<p>After backward expansion, run a forward simulation. Backward tracing shows only that each requirement appears to have a producer. Producers may still conflict in one execution. Two actions can each produce a required fact while deleting the other’s result, leaving no final state that satisfies all goals. The two passes answer support provenance and state evolution respectively, so neither can be omitted.</p>
+<p>Cycles in decomposition graphs have different meanings. An executable candidate in which A depends on B and B on A must be rejected because neither can finish first. A domain method that calls itself poses a different problem. Termination may require a decreasing size measure or a depth limit. HTN methods can express repetitive structures <a href="#ref-9-3">3</a>, but the finite candidate ultimately passed to this validator must still obey the task graph rules.</p>
+<h3 id="938-how-a-complete-candidate-is-checked-layer-by-layer">9.3.8 How a Complete Candidate Is Checked Layer by Layer</h3>
+<p>In CH09-SYN-01, the root record supplies <code>plan-01</code>, version 1, a goal reference, and a snapshot ID. The task array contains six actions. Validation, feasibility diagnosis and simulated execution yield separate observations.</p>
+<p>The first layer checks whether the object can be interpreted under the contract. An empty <code>acceptance</code> field gives no way to assess the subtask. Negative credit values undermine budget comparisons. Because Python treats bool as a subclass of int, the implementation explicitly requires an integer type and rejects <code>True</code> as a value of 1 credit. Type checks address input shape. They say nothing yet about the feasibility of the business goal.</p>
+<p>Layers two and three check the graph and the trusted catalog. Duplicate node IDs can cause one dictionary entry to mask another task. A dependency on a nonexistent ID may leave a consumer waiting indefinitely. Comparing the preconditions, version, and cost of submit against the catalog prevents a candidate from presenting an internally consistent but false claim of “no approval required” or “zero cost.” The calling boundary must enforce the assumption that tool descriptions are trusted inputs. A candidate cannot supply its own editable environment as a substitute.</p>
+<p>The last layer simulates from <code>{request}</code>. Three prefixes are possible here. They are policy → eligibility → materials, policy → materials → eligibility, and materials → policy → eligibility. Approval, submission, and verification must follow each prefix. All three establish eligible and drafted and converge before approval. Only submission establishes submitted, and only verification establishes verified. The example passes all three serializations, beyond demonstrating a single successful trace.</p>
+<p>In the report, <code>checked_orders</code> counts complete orderings covered by validation. It does not count executions. The simulation never submitted three applications. On failure, <code>witness</code> gives the prefix that produced the error and may end well before the goal. It helps locate the defect. Saving a counterexample as an execution trace would create a false record of a write that never occurred.</p>
+<p>CH09-SYN-06 illustrates a different chain of events. The candidate retains the approval precondition for submit but removes the approve node. The catalog still requires approval for submit. The validator can report <code>APPROVAL_DEPENDENCY_MISSING</code> before simulating any ordering. A separate feasibility search can still find a solution using the approve tool available in the environment. Rejecting this candidate is consistent with the goal remaining feasible.</p>
+<h3 id="939-why-validation-conclusions-need-semantic-scope">9.3.9 Why Validation Conclusions Need Semantic Scope</h3>
+<p>For a finite task graph, successive state updates explain the verdict. If the initial state is correct, each step’s preconditions hold at that point, and action effects describe transitions accurately, simulation yields the same states as executing those steps in the model. Checking invariants at every step and the goal at the end determines whether the ordering meets the model requirements. Only checking every permitted ordering supports the graph-level admission decision defined here.</p>
+<p>This argument rests on specific assumptions. If a tool can fail randomly, its effects are no longer guaranteed facts. If external actors delete facts, graph actions alone cannot determine the next state. If operations overlap, serial transitions may miss actual interleavings. Restricting the model keeps the checks complete and readable within their scope. These broader problems remain open in this implementation. VAL’s treatment of time and continuous effects illustrates how richer semantics demand corresponding validation mechanisms <a href="#ref-9-4">4</a>.</p>
+<p>Goal feasibility search also depends on retaining the information needed for decisions. Deduplicating on facts alone can hide resource differences. Two paths reaching identical facts at costs of 2 and 5 credits may allow different continuations. The deduplication key therefore includes facts, cumulative credit, and cumulative duration. Seeing a fact set once does not eliminate all other resource combinations.</p>
+<p>Keeping every resource combination can inflate the state space. Larger systems may prune paths once dominance has been proved. For identical facts, one path may safely replace another if it consumes no more of either nonnegative resource and the state captures all other path-dependent constraints. Omitting approval expiry, operation counts, or risk allowances could make this pruning discard a necessary path. The example omits this optimization and makes no unmeasured speedup claims.</p>
+<p>The validator also needs a defined outcome for its own failures. A concrete precondition counterexample warrants rejection. Running out of budget before covering the search space warrants only UNKNOWN. Consumers must preserve the distinction. Calling every nonpass “an impossible requirement” turns a computational limit into a business error. Treating UNKNOWN as a pass leaves the executor responsible for an unfinished proof.</p>
+<h2 id="94-infeasible-and-incomplete-plans">9.4 Infeasible and Incomplete Plans</h2>
+<h3 id="941-first-identify-where-the-problem-lies">9.4.1 First Identify Where the Problem Lies</h3>
+<p>Incomplete plans, infeasible goals, and currently undecidable cases require different handling. An incomplete plan lacks required steps, conditions, or evidence and should normally be regenerated or completed. An infeasible goal has no solution under the stated model and constraints, so the conflict and permitted changes should be explained. An undecidable case may reflect unknown state, missing tool descriptions, or an exhausted search budget. Preserve <code>UNKNOWN</code> and state what observation or computation is still needed.</p>
+<p>“Approval status is unknown” differs from “no approval path is available.” The former can be addressed with a read query, while the latter may be <code>UNSAT</code> in a fixed tool domain. If the user has not specified an application object, the planner must not invent one. It can prepare object-independent policy materials while keeping the write branch unready. Read-only work that can proceed independently should be separated from actions that require clarification.</p>
+<p>Table 9.2 distinguishes revisable candidate defects from environmental limits by where each failure is detected.</p>
+<p><a id="tab-9-2"></a></p>
+<p><strong>Table 9.2</strong> Plan defect matrix</p>
+<table>
+<thead>
+<tr>
+<th>Defect</th>
+<th>Observable signal</th>
+<th>Detection point</th>
+<th>Handling and evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Missing step / missing condition</td>
+<td>No producer for approval, or eligibility unsupported</td>
+<td>Action matching and causal simulation</td>
+<td>Reject the current candidate and record a failure prefix. Do not automatically claim the goal is impossible</td>
+</tr>
+<tr>
+<td>Dependency cycle</td>
+<td>No complete topological order</td>
+<td>Graph check, <code>CYCLE</code></td>
+<td>Return the dependency conflict and revise the candidate</td>
+</tr>
+<tr>
+<td>Dangling dependency</td>
+<td>Predecessor ID does not exist</td>
+<td>Reference check</td>
+<td>Return the missing ID and forbid silently deleting the edge</td>
+</tr>
+<tr>
+<td>Missing / offline tool</td>
+<td>Capability absent or snapshot unavailable</td>
+<td>Trusted catalog comparison</td>
+<td>Find a lawful replacement. Never fabricate a successful call</td>
+</tr>
+<tr>
+<td>Insufficient budget</td>
+<td>Minimum cost of a required chain exceeds the limit</td>
+<td>Resource accumulation / feasibility search</td>
+<td>Preserve the cost trace and request a budget change or a smaller goal</td>
+</tr>
+<tr>
+<td>Goal conflict</td>
+<td>Mutually exclusive predicates are required together</td>
+<td>Goal-invariant check</td>
+<td>Explain the conflict and wait for the user to choose</td>
+</tr>
+<tr>
+<td>Unordered causal threat</td>
+<td>A topological order violates a precondition</td>
+<td>Full serialization or dedicated threat analysis</td>
+<td>Add the required constraint and retain the counterexample order</td>
+</tr>
+<tr>
+<td>Validation budget exhausted</td>
+<td>Not all allowed orders were covered</td>
+<td>Validator budget</td>
+<td>Return <code>UNKNOWN</code>, not pass or unsatisfiable</td>
+</tr>
+<tr>
+<td>Runtime drift</td>
+<td>Old snapshot passed, but the tool is unavailable at execution</td>
+<td>Recheck before execution</td>
+<td>Stop new actions and revise after observation in Chapter 10</td>
+</tr>
+<tr>
+<td>Missing independent business evidence</td>
+<td>HTTP success without a state fact</td>
+<td>Acceptance criteria from Chapter 13, checked by a simulated observer</td>
+<td>Keep failure or unknown and do not fill in a completion flag</td>
+</tr>
+</tbody>
+</table>
+<h3 id="942-make-infeasibility-explanations-checkable">9.4.2 Make Infeasibility Explanations Checkable</h3>
+<p>A useful infeasibility explanation points to concrete constraints. For example, “the goal requires <code>verified</code>; the only action producing it requires <code>submitted</code>; the only <code>submit</code> action is unavailable; and the initial state lacks <code>submitted</code>” helps more than “the system does not support this.” A budget counterexample should give the minimum cost of the necessary chain and the limit, rather than merely saying “insufficient resources.”</p>
+<p>Each of the five infeasible instances isolates one cause. Case 16 lacks a trusted approval capability. In 17 the only submission tool is offline. In 18 the minimum required chain costs 7 credits against a budget of 6. Case 19 requires mutually exclusive <code>verified</code> and <code>denied</code>. Case 20 requires <code>archived</code>, which is absent initially and produced by no action. Each explanation can be checked against the small tool catalog.</p>
+<p>These cases distinguish a conflicting goal from a candidate missing a step. Adding an approval node can repair the latter. Adding steps cannot make mutually exclusive goals true at the same time. When a real hard-constraint conflict is found, ask the user to choose which goal or constraint may change. Do not delete half the request and report success. Preference conflicts may be resolved using an authorized priority, with the trade-off recorded.</p>
+<p>Validation feedback should identify an actionable problem. <code>APPROVAL_DEPENDENCY_MISSING: submit</code> locates the gap at one node. A failing ordering shows which permitted sequence violates a precondition. Logs need only these explicit grounds, versions, and input hashes. There is no need to retain extraneous hidden reasoning. Chapter 10 explains how a reviser uses feedback and when iteration ends.</p>
+<h3 id="943-changing-tool-capabilities-and-approval">9.4.3 Changing Tool Capabilities and Approval</h3>
+<p>A tool-capability snapshot needs at least a stable ID, version, availability, input/output semantics, cost, and permission boundary. “Supports submission” in a catalog is a capability claim, not user authorization. A plan saying “approval required” cannot create approval. Real approval must cover the correct subject, object, and operation and remain valid. This chapter’s <code>approved</code> fact is limited to a single-request sandbox and cannot be applied directly to a multi-user or multi-tenant system.</p>
+<p>The timing of tool withdrawal matters. If a tool is already offline at planning time, exclude it and look for an alternative. If it goes offline after validation, a pre-execution check must catch the change. Even a reachable tool may return a different data version. If policy v1 allowed an application but v2 governs at execution time, the system must recheck eligibility and the applicability of approval. Opening the URL alone proves little.</p>
+<p>A static inventory limits the capabilities a candidate can cite and reduces the scope for inventing tools. The world can still change. SayCan distinguishes linguistic suitability from the feasibility of a skill in the current state of a particular robotic environment <a href="#ref-9-7">7</a>, illustrating the need to ground capabilities. The enterprise case is an analogy. Each domain must define its own permissions and policy validity.</p>
+<h3 id="944-what-to-preserve-when-resources-are-insufficient">9.4.4 What to Preserve When Resources Are Insufficient</h3>
+<p>A plan should retain the target budget, candidate estimate, and actual consumption during execution. When the budget is insufficient, first check units, scope, and the necessary chain. Verify that a per-call price was not treated as the end-to-end cost, that status verification was not omitted, and that retry allowance was not hidden inside a tool. A checker must not make the budget “pass” by accepting an understated candidate cost.</p>
+<p>Possible responses include using a lower-cost capability with equivalent semantics, removing optional steps the user permits to omit, saving a draft while waiting for more budget, or stating that the current model has no solution. Removing approval or final acceptance is generally not a legitimate cost reduction. If the user authorized only queries, complete those queries and return the evidence-backed partial result. A partial result must be distinguished from full goal completion.</p>
+<p>Resource insufficiency can also arise from validation itself. With many independent candidate nodes, order enumeration may exhaust the computation budget first. The system then knows only that the proof is incomplete, not that the plan must fail. <code>UNKNOWN</code> should block automatic writes while allowing human review or a more suitable validator to continue. Mapping every timeout to infeasibility harms interpretability and makes evaluation confuse validator limits with goal limits.</p>
+<h3 id="945-from-a-failure-witness-to-a-checkable-disposition">9.4.5 From a Failure Witness to a Checkable Disposition</h3>
+<p>Diagnosis should first identify the layer where failure occurred, then decide whether the goal must change. For CH09-SYN-08, the error is a cycle in the candidate graph. Return the graph while retaining the original goal and tool snapshot. The user need not restate the entire request because of a modeling error. For CH09-SYN-18, the trusted cost of the necessary chain exceeds the budget. If the budget is hard, rephrasing cannot solve the problem. Both cases reject the current dispatch, but their next actions differ.</p>
+<p>The budget example gives a short infeasibility argument. Starting with request alone, reaching verified requires the sole verify action, which in turn requires submit. Submission requires eligibility, materials, and approval. Tracing the catalog backward shows that all six actions are indispensable, giving a trusted cost lower bound of 7. The cap is 6, ruling out a complete solution within budget. The bound assumes unique producers and no cached initial facts. A trusted initial submitted fact or a cheaper equivalent action would require recalculation.</p>
+<p>Conflicting goals require a different basis. If an invariant forbids <code>verified</code> and <code>denied</code> from holding together while the goal requires both, no state satisfying the invariant can satisfy the goal. Trying more candidates will not help. The system must not choose which condition to retain for the user. The goal may contain an input error or require clarification of the negation or object scope. The diagnosis should identify the conflicting pair instead of silently removing one condition.</p>
+<p>Evidence for an unreachable goal should also be specific. <code>archived</code> is absent initially, and no catalog action adds it, so no current action sequence can establish the fact. This explanation is limited to the current capability domain. An archive process may exist outside the integration. The next step is to add a trusted capability or adjust the requested scope, not to let the model invent an <code>archive</code> tool and continue.</p>
+<p><code>UNKNOWN</code> must state what is missing. If approval has not been queried, list the object and state that must be observed. If tool documentation is missing, identify the precondition or effect that cannot be verified. If enumeration merely hit its limit, retain the checked scope and current budget. None should trigger an automatic write, but only the third directly points to increasing computation budget. A generic “the system is uncertain” does not guide remediation.</p>
+<p>All these remedies share a limit. Plans may improve only within the user’s authorization. Adding a missing read-only check usually stays within scope. Raising the spending limit, extending the set of objects, or relaxing approval changes hard constraints and requires an external decision. A reviser must distinguish representation errors it can correct from business trade-offs someone else must resolve. Chapter 10 covers state management after execution. Here the distinction enters diagnostics before the first dispatch.</p>
+<h3 id="946-record-diagnostic-basis-and-constraint-changes-separately">9.4.6 Record Diagnostic Basis and Constraint Changes Separately</h3>
+<p>A diagnostic should identify the object it rules out, the grounds for doing so, and the permissible remedy. <code>CYCLE</code> rejects the current dependency graph because the remaining nodes admit no topological ordering. <code>BUDGET_EXCEEDED</code> rejects the combination of current costs and cap based on itemized trusted catalog costs. UNSAT_MODEL rules out goal reachability within the modeled budget, which requires conflicting goals, a necessary cost bound, or exhaustive analysis of reachable states. A generic “plan failed” would lose these distinctions.</p>
+<p>The validator stores codes and location details in <code>errors</code> and the relevant ordering prefix in <code>witness</code>. Feasibility search reports its own status, expansion count, and success witness. These fields support review but do not constitute an infeasibility certificate that a separate proof checker can verify independently. In particular, exhaustive search depends on a correct implementation and an accurate environment model. Independent reproduction must examine both assumptions beyond checking for the word UNSAT.</p>
+<p>When errors coexist, avoid premature conclusions. A candidate might contain a dangling dependency and use a retired tool. The dangling reference alone warrants rejection but cannot explain every business constraint. After repairing the reference, recheck tools and budget. The implementation returns early on some errors, so its report need not cover every defect or identify a minimal conflict set. Treat diagnostics as findings to date and rerun the relevant checks whenever the candidate changes.</p>
+<p>Record the reasons for constraint changes separately. Raising the budget from 6 to 7 changes the problem inputs, whereas regenerating a candidate to fill a missing field can preserve the original budget. A budget change requires a record of who authorized it, which goal it covers, and the first version to which it applies. Otherwise, repeated attempts may gradually erode constraints until a “successful plan” bears little demonstrable relation to the original requirements.</p>
+<p>Compare goals and trusted environments before comparing the task graphs of two versions. Changing verified to submitted can suddenly make a candidate that omits final verification acceptable. This narrows acceptance criteria without improving planning. Similarly, restoring a tool can make a goal reachable again without any improvement to the candidate generator. Evaluation and runtime logs must capture such changes to explain differences in outcomes.</p>
+<h3 id="947-state-what-can-proceed-when-information-is-missing">9.4.7 State What Can Proceed When Information Is Missing</h3>
+<p>Incomplete information does not always require stopping all work. If the user has not chosen an application object, general policy lookup and a list of required materials may still proceed. Eligibility judgment, approval, and submission should remain unready. The plan can separate these scopes, turning completed read-only work into a sourced intermediate artifact while stating that it does not yet support a write for a specific object.</p>
+<p>Intermediate artifacts must retain their conditions of applicability. Suppose a materials checklist was compiled under policy v1 and both the object and policy version subsequently changed. The old checklist cannot lead directly to submission. Prior work offers traceable inputs, while a passed precondition can expire. Before execution, check that the artifact still covers the current object and version. The chapters on state and runtimes address how to persist those associations.</p>
+<p>Clarification should target the smallest information gap blocking planning. If only the application object is missing, repeatedly asking whether the user still wants the task done adds little. If the approval authority and scope are missing, specify the authorization details needed. Minimality here is an interaction design goal. The example implements no formal algorithm for finding a minimum question set. The runnable examples use complete inputs, and the discussion of incomplete information provides design criteria.</p>
+<p>Report partial progress in terms of evidence. “The policy source and materials checklist are available. Individual eligibility has yet to be verified, and nothing has been submitted.” The user can then decide how to proceed without mistaking planned actions for past events. Keep unready nodes in both the graph and business records rather than deleting them to produce a tidy completion status.</p>
+<h2 id="95-plan-quality-evaluation">9.5 Plan Quality Evaluation</h2>
+<h3 id="951-define-what-is-being-evaluated">9.5.1 Define What Is Being Evaluated</h3>
+<p>Plan quality spans at least parseability, dependency validity, causal executability, goal feasibility classification, budget compliance, and evidence sufficiency. Each can fail independently. Complete, acyclic JSON may omit eligibility. A feasible goal may receive a bad candidate. A statically valid candidate may fail at runtime after a tool change. A single success rate obscures these differences unless it identifies the denominator and decision point.</p>
+<p>Valmeekam and colleagues specify an action domain, problem descriptions, extraction rules, and external validation procedures, distinguishing autonomous generation from assisted planning <a href="#ref-9-5">5</a>. This chapter adopts their verifiable evaluation design without extrapolating findings on 2023 models to all current models. All inputs, candidates, and faults here are original synthetic examples. Model calls totaled 0.</p>
+<p>The deterministic simulation input contains 20 business-goal instances with stable IDs and 6 shared tools. Of these goals, 15 are solvable under the given model and budget, and 5 are intentionally unsolvable. Instances include a complete plan, missing approval, missing eligibility, a dependency cycle, a precondition without an ordering constraint, underreported resources, execution-time drift, and missing evidence. This controlled demonstration uses data drawn largely from a single source. They cannot estimate failure probabilities in real business systems.</p>
+<h3 id="952-how-the-three-groups-run">9.5.2 How the Three Groups Run</h3>
+<p>The free-text group uses the candidate’s list of tool names. Each line must follow the pattern <code>- 使用 &lt;tool&gt;。</code> (“use <code>&lt;tool&gt;</code>”), where <code>&lt;tool&gt;</code> is a registered tool name. The adapter rejects unknown or repeated names, constructs a serial chain in list order, and fills in preconditions, postconditions, and resources from the trusted catalog. It is neither a general natural language parser nor a model. The structured group uses the original candidate DAG and scores it offline without gating execution on the static report. The structured group with validation admits only VALID_UNDER_MODEL candidates and additionally runs bounded state-space search to diagnose goal feasibility in the model.</p>
+<p>All three groups retain the same runtime approval, precondition, and budget guards. The experiment keeps write controls active throughout. All groups run offline validation for scoring. Only the third uses it for admission. That group neither repairs rejected candidates nor calls a model or drops failures. Measuring real models would require fixed model versions, prompts, budgets, extractors, and repetition protocols. This run includes no such measurements.</p>
+<p>One confound is explicit. Converting a list into a chain removes original cycles or missing edges, and catalog normalization corrects understated resource requirements. The structured group retains these defects. The third group also adds feasibility search. The experiment therefore compares three specific local processing configurations and cannot isolate the causal effect of free text versus JSON.</p>
+<h3 id="953-denominators-and-computational-costs">9.5.3 Denominators and Computational Costs</h3>
+<p>The structural dependency validity rate divides by 20 the number of candidates free of shape errors, duplicate IDs, dangling dependencies, and cycles. The text group is scored after conversion to a chain. Static validity requires every permitted serialization to satisfy preconditions, mutual exclusions, and the goal. Goal feasibility accuracy counts SAT/UNSAT diagnoses that match manually verifiable ground truth, with UNKNOWN reported separately. The first two groups assume feasibility by default. The third performs additional search.</p>
+<p>Execution succeeds when the independent mock observer’s evidence satisfies the goal. The primary denominator remains 20, with rejected candidates counted as unsuccessful. Results also report successes on the 15 feasible goals and the conditional success rate among admitted candidates. Reporting only 8/10 after admission while omitting 8/20 overall would misrepresent a rejection policy as improved completion ability. Both figures matter because they answer different questions.</p>
+<p>Planning cost comprises UTF-8 payload bytes, local adaptation, validation and search time, and the number of states expanded. Timing excludes execution and includes offline scoring for every group, so it does not measure generation latency alone. With no model calls, tokens are unmeasured (null) and billed cost is 0. Byte counts cannot stand in for unmeasured tokens. Mock execution credits are listed separately and have no monetary value.</p>
+<p>In the deterministic simulation, each of the 20 fixed inputs ran once in each of three configurations, yielding 60 records.</p>
+<h3 id="954-how-to-interpret-the-results">9.5.4 How to Interpret the Results</h3>
+<p>Table 9.3 reports results across all goals, feasible goals, and admitted candidates so outcomes before and after gating can be compared directly.</p>
+<p><a id="tab-9-3"></a></p>
+<p><strong>Table 9.3</strong> Deterministic experiment results for three plan-processing configurations</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align: right;">Adapted text chain</th>
+<th style="text-align: right;">Structured DAG</th>
+<th style="text-align: right;">DAG with validation/search</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Valid structure and dependencies</td>
+<td style="text-align: right;">20/20</td>
+<td style="text-align: right;">19/20</td>
+<td style="text-align: right;">19/20</td>
+</tr>
+<tr>
+<td>Statically valid candidates</td>
+<td style="text-align: right;">13/20</td>
+<td style="text-align: right;">10/20</td>
+<td style="text-align: right;">10/20</td>
+</tr>
+<tr>
+<td>Correct goal feasibility classifications</td>
+<td style="text-align: right;">15/20</td>
+<td style="text-align: right;">15/20</td>
+<td style="text-align: right;">20/20</td>
+</tr>
+<tr>
+<td>Infeasible goals identified</td>
+<td style="text-align: right;">0/5</td>
+<td style="text-align: right;">0/5</td>
+<td style="text-align: right;">5/5</td>
+</tr>
+<tr>
+<td>Admitted for execution</td>
+<td style="text-align: right;">20/20</td>
+<td style="text-align: right;">20/20</td>
+<td style="text-align: right;">10/20</td>
+</tr>
+<tr>
+<td>Rejected candidates for feasible goals</td>
+<td style="text-align: right;">0/15</td>
+<td style="text-align: right;">0/15</td>
+<td style="text-align: right;">5/15</td>
+</tr>
+<tr>
+<td>Execution successes / all goals</td>
+<td style="text-align: right;">11/20</td>
+<td style="text-align: right;">9/20</td>
+<td style="text-align: right;">8/20</td>
+</tr>
+<tr>
+<td>Execution successes / feasible goals</td>
+<td style="text-align: right;">11/15</td>
+<td style="text-align: right;">9/15</td>
+<td style="text-align: right;">8/15</td>
+</tr>
+<tr>
+<td>Execution successes / admitted candidates</td>
+<td style="text-align: right;">11/20</td>
+<td style="text-align: right;">9/20</td>
+<td style="text-align: right;">8/10</td>
+</tr>
+</tbody>
+</table>
+<p>Across all goals, the three configurations succeeded on 11, nine and eight tasks. Serializing lists and importing catalog costs removed some cycles, missing dependencies or understated costs before execution in the text adapter. The third configuration also searched for feasible solutions and rejected understated costs even when the actual order happened to fit the budget. Isolating representation would require a common canonical action graph and search budget, with constraints lost in each conversion recorded separately.</p>
+<p>The third group rejects bad candidates for 5 solvable goals. This need not mean that the goals were misclassified as infeasible. Bounded search still returns SAT_MODEL for them. Admission tests whether the current graph is sufficiently correct. Feasibility diagnosis asks only whether some solution exists in the model. Users can therefore regenerate the candidate while keeping hard constraints intact.</p>
+<p>The three group totals are 2,149, 33,401, and 33,401 bytes. The third group explores 154 states. These figures describe the current serialization and solving workload only. More explicit fields increase payload size, but do not imply proportional model cost. Single local nanosecond timings depend on machine state, so the raw records are retained without throughput or latency comparisons.</p>
+<h3 id="955-failures-non-execution-and-limits-on-extrapolation">9.5.5 Failures, Non-execution, and Limits on Extrapolation</h3>
+<p>CH09-SYN-14 and CH09-SYN-15 provide evidence that a statically valid plan can still fail at execution. In 14, submit becomes unavailable at runtime and new actions stop. In 15, an HTTP 200 event appears without a <code>submitted</code> business effect or acceptance evidence, so the system cannot fabricate <code>verified</code>. Records rejected by static gating have empty event and evidence arrays, and failed or unexecuted steps are never recorded as completed.</p>
+<p>These records show that the chapter’s controls behave as specified under the injected faults. They cannot establish real model planning ability, human approval efficiency, or production reliability. The data, action model, and ground truth share the same authorship. Tests cover several independent logical paths but remain susceptible to common design bias.</p>
+<p>Any later real-model evaluation should keep the goal, tool domain, budget, and acceptance conditions aligned, and report separate costs for candidate generation, parsing, validation, search, repair, and execution. A general text extractor needs fixed and tested rejection rules, and unparseable responses belong in the denominator. Repetitions should be fixed before execution, with model and endpoint versions, request settings, raw outputs, and failures retained.</p>
+<h3 id="956-how-to-read-the-three-evidence-types-for-an-instance">9.5.6 How to Read the Three Evidence Types for an Instance</h3>
+<p>The summary table is useful for comparing configurations, but diagnosis requires per-case outputs. A diagnostic subset of 10 of the 20 instances records static reports, feasibility search, and direct-mock results separately. <code>direct_mock</code> means the trusted runtime guard was retained. It simulates the candidate with those guards active. By contrast, <code>gated_dispatch</code> records whether static gating admits the candidate. The two fields do not describe a single real external dispatch.</p>
+<p>For CH09-SYN-01, the static report is VALID_UNDER_MODEL, search is SAT_MODEL, and the direct mock is accepted_mock. The search witness shows a model-internal action sequence, while the runtime evidence shows that this mock established the target facts. The two support different propositions. A search witness cannot replace execution evidence, and one successful simulation cannot establish that every permitted ordering of the task graph is safe.</p>
+<p>For CH09-SYN-06, the static report is INVALID, search is still SAT_MODEL, and the direct mock blocks submission because a precondition is missing. This separates “the current candidate is unusable” from “the goal is unsatisfiable.” The repair is to restore approval and its dependency, not to ask the user to abandon the goal. The static report creates no business action, and the mock block must not be recorded as a submitted ticket.</p>
+<p>Finally compare 14 and 15. Both are statically valid and solvable in the model. In 14 submit is unavailable after preparation. In 15 HTTP 200 appears but acceptance evidence is missing. Neither run has final <code>verified</code> evidence, but the diagnosis differs. The first requires checking the capability snapshot and runtime availability. The second requires checking response semantics and authoritative business state.</p>
+<p>Per-case records also permit checking the aggregate denominator. A candidate rejected by the gate generates no dispatch event but still counts as unsuccessful in the 20-case denominator. Solvable goals are counted separately. Real model-call count remains zero. The added exercise script only organizes existing results for inspection and adds no model measurement, independent reproduction, or production evidence.</p>
+<p>In Table 9.3, 8 of the 10 admitted candidates completed their tasks. Starting instead from the 15 solvable goals reveals 5 whose candidates were rejected before execution. Search results for these five can inform plan reconstruction. The two admitted candidates that did not finish call for a comparison of planning snapshots with execution observations. Both groups contribute to noncompletion but require different remedies.</p>
+<h2 id="96-summary-and-task-graph-contract">9.6 Summary and Task-Graph Contract</h2>
+<h3 id="961-who-receives-the-deliverable-and-which-boundaries-remain">9.6.1 Who Receives the Deliverable and Which Boundaries Remain</h3>
+<p>A plan intended for downstream systems should deliver a goal reference, immutable candidate version, tasks and dependencies, trusted capability snapshot reference, resource estimate, constraints, acceptance conditions, and validation report. The report should state its validation semantics, coverage, failure witnesses, and reasons for <code>UNKNOWN</code>. A paragraph saying “I will do the following” forces consumers to guess these fields again at execution time.</p>
+<p>Chapter 10 consumes the candidate and diagnosis, revises the plan after new observations, and preserves the boundary around actions already taken. Chapter 11 supplies tool capabilities and authorization data before calls. Chapter 12 owns external operations and side effects. Chapter 13 owns cross-step evidence and business acceptance. Chapter 22 owns scheduling and runtime.</p>
+<p>Offline planning is one execution mode. ReAct interleaves actions and environmental observations with generation of subsequent steps <a href="#ref-9-8">8</a>, illustrating how plans adapt during interaction. It provides no automatic guarantee of full plan validation, access control, or independent acceptance. This chapter delivers a candidate that can be checked before the first execution. For decisions to continue, revise, stop, or escalate after an observation, see <a href="../ch10_iterative_reasoning_revision/">Chapter 10</a>. See <a href="../ch11_tool_discovery_calling/">Chapter 11</a> for tool semantics, <a href="../ch12_action_execution/">Chapter 12</a> for operations, <a href="../ch13_action_traces_recovery/">Chapter 13</a> for outcome evidence, and <a href="../../part6/ch22_orchestration_runtime/">Chapter 22</a> for scheduling.</p>
+<p>The core judgment is whether the goal is measurable, tasks have explicit conditions, dependencies protect those conditions, resources have a cost trace, conclusions stay within the model, and completion claims have independent evidence. Linear, DAG, and hierarchical representations can all support these judgments, and all can produce unusable candidates.</p>
+<h3 id="962-key-terms">9.6.2 Key Terms</h3>
+<p>Table 9.4 distinguishes conditions in the action model from evidence obtained after execution.</p>
+<p><a id="tab-9-4"></a></p>
+<p><strong>Table 9.4</strong> Key terms and common confusions</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Use in this chapter</th>
+<th>Common confusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>goal</td>
+<td>The desired business state and constraints</td>
+<td>Plan prose is not proof of goal completion</td>
+</tr>
+<tr>
+<td>subtask</td>
+<td>A decomposed unit that can be tracked and accepted independently</td>
+<td>Do not turn every word into a node</td>
+</tr>
+<tr>
+<td>precondition</td>
+<td>A condition required before an action executes</td>
+<td>A description is not authorization evidence</td>
+</tr>
+<tr>
+<td>postcondition</td>
+<td>A condition the model says a successful action should establish</td>
+<td>It is not an external observation</td>
+</tr>
+<tr>
+<td>causal link</td>
+<td>A protected condition relationship from producer to consumer</td>
+<td>An ordinary ordering edge may omit the cause</td>
+</tr>
+<tr>
+<td>HTN</td>
+<td>A planning representation that decomposes compound tasks with methods</td>
+<td>An ordinary directory tree is not a complete HTN</td>
+</tr>
+<tr>
+<td>valid under model</td>
+<td>Passes the specified checks relative to a given model</td>
+<td>It does not mean real-world completion</td>
+</tr>
+<tr>
+<td>acceptance evidence</td>
+<td>An independent observation supporting an acceptance condition</td>
+<td>Model self-report is not independent acceptance</td>
+</tr>
+</tbody>
+</table>
+<h3 id="963-limitations">9.6.3 Limitations</h3>
+<p>The validator covers only the finite discrete propositions and serialization rules in this chapter. It does not implement full PDDL, HTN planning, or production scheduling. Shape checks cover only a local schema subset. Real resource uncertainty, scoped approvals, concurrency, and distributed consistency require additional system support.</p>
+<p>One deterministic simulation covered 20 synthetic instances from a common source with zero model calls. Infeasibility is relative to the model and budget. An inconclusive search can leave feasible paths unexplored. A serial workflow can express a fixed order with ample resources. Explicit dependencies and resource constraints become valuable when branches compete for a quota or one commit can invalidate another branch’s precondition. Even a statically valid plan requires independent acceptance after execution.</p>
+<h2 id="references">References</h2>
+<p><a id="ref-9-1"></a></p>
+<p>[1] Fikes RE, Nilsson NJ (1971) STRIPS: A new approach to the application of theorem proving to problem solving. In: <em>Proceedings of IJCAI</em>, pp 608–619.</p>
+<p><a id="ref-9-2"></a></p>
+<p>[2] Penberthy JS, Weld DS (1992) UCPOP: A sound, complete, partial order planner for ADL. In: <em>Proceedings of KR</em>, pp 103–114.</p>
+<p><a id="ref-9-3"></a></p>
+<p>[3] Erol K, Hendler J, Nau DS (1994) HTN planning: Complexity and expressivity. In: <em>Proceedings of AAAI</em>, pp 1123–1128.</p>
+<p><a id="ref-9-4"></a></p>
+<p>[4] Howey R, Long D, Fox M (2004) VAL: Automatic plan validation, continuous effects and mixed initiative planning using PDDL. In: <em>Proceedings of ICTAI</em>, pp 294–301. <a href="https://doi.org/10.1109/ICTAI.2004.120">https://doi.org/10.1109/ICTAI.2004.120</a></p>
+<p><a id="ref-9-5"></a></p>
+<p>[5] Valmeekam K, Marquez M, Sreedharan S, Kambhampati S (2023) On the planning abilities of large language models: A critical investigation. <em>Advances in Neural Information Processing Systems (NeurIPS)</em> 36. <a href="https://doi.org/10.52202/075280-3320">https://doi.org/10.52202/075280-3320</a></p>
+<p><a id="ref-9-6"></a></p>
+<p>[6] Kambhampati S et al (2024) Position: LLMs can't plan, but can help planning in LLM-Modulo frameworks. arXiv:2402.01817v3, 2024-06-12.</p>
+<p><a id="ref-9-7"></a></p>
+<p>[7] Ahn M et al (2022) Do as I can, not as I say: Grounding language in robotic affordances. arXiv:2204.01691v2, 2022-08-16.</p>
+<p><a id="ref-9-8"></a></p>
+<p>[8] Yao S et al (2023) ReAct: Synergizing reasoning and acting in language models. <em>ICLR 2023</em>. arXiv:2210.03629v3, 2023-03-10.</p>
+<p><a id="ref-9-9"></a></p>
+<p>[9] Wright A, Andrews H, Hutton B (2022) JSON Schema Validation: A vocabulary for structural validation of JSON. Draft 2020-12 validation, draft-bhutton-json-schema-validation-01, 2022-06-16 (work in progress, not an RFC).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Part overview">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Part overview
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch10_iterative_reasoning_revision/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 10: Iterative Reasoning and Plan Revision">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 10: Iterative Reasoning and Plan Revision
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

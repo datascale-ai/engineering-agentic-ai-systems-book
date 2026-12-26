@@ -1,0 +1,3466 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part9/ch36_reference_implementation/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../ch37_agent_testing/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-36-reference-implementation-architecture-configuration-and-reproducible-environments" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part9/ch36_reference_implementation/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#361-reproducibility-and-experiment-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.1 Reproducibility and experiment identity
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="36.1 Reproducibility and experiment identity">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3611-experimental-conditions-individual-runs-and-comparison-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.1.1 Experimental conditions, individual runs and comparison rules
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3612-two-successful-runs-can-be-different-experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.1.2 Two successful runs can be different experiments
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3613-the-reference-implementation-as-a-checkable-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.1.3 The reference implementation as a checkable baseline
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3614-distinguishing-creation-from-recovery-by-receipt" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.1.4 Distinguishing creation from recovery by receipt
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#362-repository-and-module-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.2 Repository and module boundaries
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="36.2 Repository and module boundaries">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3621-reading-responsibilities-from-the-directory-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.2.1 Reading responsibilities from the directory structure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3622-defining-minimum-input-and-explicit-execution-authorization" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.2.2 Defining minimum input and explicit execution authorization
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3623-the-minimum-execution-path-through-business-facts" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.2.3 The minimum execution path through business facts
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3624-narrow-extensions-for-the-three-project-entry-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.2.4 Narrow extensions for the three project entry points
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3625-separate-stores-preserve-the-inconsistency-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.2.5 Separate stores preserve the inconsistency window
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3626-replacing-the-model-adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.2.6 Replacing the model adapter
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3627-mapping-concepts-from-earlier-chapters-to-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.2.7 Mapping concepts from earlier chapters to modules
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#363-configuration-data-and-environment-manifests" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.3 Configuration, data, and environment manifests
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="36.3 Configuration, data, and environment manifests">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3631-project-declaration-lock-and-run-manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.3.1 Project declaration, lock, and run manifest
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3632-input-templates-and-resolved-run-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.3.2 Input templates and resolved run records
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3633-making-input-limitations-visible-in-a-data-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.3.3 Making input limitations visible in a data card
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3634-using-content-digests-to-locate-drift-including-line-endings" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.3.4 Using content digests to locate drift, including line endings
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3635-locking-dependencies-and-rebuilding-virtual-environments" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.3.5 Locking dependencies and rebuilding virtual environments
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3636-secret-inputs-through-trusted-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.3.6 Secret inputs through trusted boundaries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3637-validating-structure-and-meaning-during-configuration-parsing" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.3.7 Validating structure and meaning during configuration parsing
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#364-from-a-clean-checkout-to-a-reproducible-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.4 From a clean checkout to a reproducible run
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="36.4 From a clean checkout to a reproducible run">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3641-establishing-provenance-and-prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.4.1 Establishing provenance and prerequisites
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3642-producing-inspectable-results-with-the-same-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.4.2 Producing inspectable results with the same commands
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3643-comparing-business-invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.4.3 Comparing business invariants
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3644-diagnosing-the-first-boundary-that-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.4.4 Diagnosing the first boundary that failed
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3645-reading-the-post-commit-recovery-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.4.5 Reading the post-commit recovery report
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3646-recording-actual-checks-in-the-environment-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.4.6 Recording actual checks in the environment matrix
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#365-change-governance-and-maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.5 Change governance and maintenance
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="36.5 Change governance and maintenance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3651-reviewing-four-kinds-of-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.5.1 Reviewing four kinds of changes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3652-version-numbers-as-compatibility-information" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.5.2 Version numbers as compatibility information
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3653-leaving-reviewable-maintenance-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.5.3 Leaving reviewable maintenance evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3654-rolling-back-software-and-business-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.5.4 Rolling back software and business effects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3655-providing-checkable-materials-for-handoff" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.5.5 Providing checkable materials for handoff
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#361-reproducibility-and-experiment-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.1 Reproducibility and experiment identity
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="36.1 Reproducibility and experiment identity">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3611-experimental-conditions-individual-runs-and-comparison-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.1.1 Experimental conditions, individual runs and comparison rules
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3612-two-successful-runs-can-be-different-experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.1.2 Two successful runs can be different experiments
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3613-the-reference-implementation-as-a-checkable-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.1.3 The reference implementation as a checkable baseline
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3614-distinguishing-creation-from-recovery-by-receipt" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.1.4 Distinguishing creation from recovery by receipt
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#362-repository-and-module-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.2 Repository and module boundaries
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="36.2 Repository and module boundaries">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3621-reading-responsibilities-from-the-directory-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.2.1 Reading responsibilities from the directory structure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3622-defining-minimum-input-and-explicit-execution-authorization" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.2.2 Defining minimum input and explicit execution authorization
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3623-the-minimum-execution-path-through-business-facts" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.2.3 The minimum execution path through business facts
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3624-narrow-extensions-for-the-three-project-entry-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.2.4 Narrow extensions for the three project entry points
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3625-separate-stores-preserve-the-inconsistency-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.2.5 Separate stores preserve the inconsistency window
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3626-replacing-the-model-adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.2.6 Replacing the model adapter
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3627-mapping-concepts-from-earlier-chapters-to-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.2.7 Mapping concepts from earlier chapters to modules
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#363-configuration-data-and-environment-manifests" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.3 Configuration, data, and environment manifests
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="36.3 Configuration, data, and environment manifests">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3631-project-declaration-lock-and-run-manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.3.1 Project declaration, lock, and run manifest
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3632-input-templates-and-resolved-run-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.3.2 Input templates and resolved run records
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3633-making-input-limitations-visible-in-a-data-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.3.3 Making input limitations visible in a data card
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3634-using-content-digests-to-locate-drift-including-line-endings" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.3.4 Using content digests to locate drift, including line endings
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3635-locking-dependencies-and-rebuilding-virtual-environments" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.3.5 Locking dependencies and rebuilding virtual environments
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3636-secret-inputs-through-trusted-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.3.6 Secret inputs through trusted boundaries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3637-validating-structure-and-meaning-during-configuration-parsing" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.3.7 Validating structure and meaning during configuration parsing
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#364-from-a-clean-checkout-to-a-reproducible-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.4 From a clean checkout to a reproducible run
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="36.4 From a clean checkout to a reproducible run">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3641-establishing-provenance-and-prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.4.1 Establishing provenance and prerequisites
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3642-producing-inspectable-results-with-the-same-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.4.2 Producing inspectable results with the same commands
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3643-comparing-business-invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.4.3 Comparing business invariants
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3644-diagnosing-the-first-boundary-that-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.4.4 Diagnosing the first boundary that failed
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3645-reading-the-post-commit-recovery-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.4.5 Reading the post-commit recovery report
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3646-recording-actual-checks-in-the-environment-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.4.6 Recording actual checks in the environment matrix
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#365-change-governance-and-maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.5 Change governance and maintenance
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="36.5 Change governance and maintenance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3651-reviewing-four-kinds-of-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.5.1 Reviewing four kinds of changes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3652-version-numbers-as-compatibility-information" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.5.2 Version numbers as compatibility information
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3653-leaving-reviewable-maintenance-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.5.3 Leaving reviewable maintenance evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3654-rolling-back-software-and-business-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.5.4 Rolling back software and business effects
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3655-providing-checkable-materials-for-handoff" class="md-nav__link">
+    <span class="md-ellipsis">
+      36.5.5 Providing checkable materials for handoff
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-36-reference-implementation-architecture-configuration-and-reproducible-environments">Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Reproducibility depends on experimental conditions, run records and prespecified comparisons. This chapter distinguishes environment declarations, resolved dependencies and effective inputs, then examines drift, isolation and compatibility. Three project slices of a local ticket assistant exercise content checks, interruption after commit and durable recovery. The evidence covers same-host verification.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Reference implementation · Reproducible environment · Run manifest · Configuration drift · Content digest · Dependency locking · Provenance · Independent acceptance</p>
+<p>The code and data are in <code>examples/ch36/</code>, and the tests are in <code>examples/ch37/</code>. Code, original fixtures, and original figures use the repository's MIT license.</p>
+<h2 id="361-reproducibility-and-experiment-identity">36.1 Reproducibility and experiment identity</h2>
+<h3 id="3611-experimental-conditions-individual-runs-and-comparison-rules">36.1.1 Experimental conditions, individual runs and comparison rules</h3>
+<p>An experiment specifies a question and the conditions allowed to vary. A run instantiates those conditions at a particular time. Runs can differ in process identifier, directory and start time while answering the same question. Conversely, two processes reading the same configuration file may conduct different experiments if dependency resolution or persistent state differs.</p>
+<p>Let <span class="arithmatex">\(P\)</span> represent the program and dependencies, <span class="arithmatex">\(I\)</span> the input and effective configuration, <span class="arithmatex">\(S\)</span> the initial state and <span class="arithmatex">\(E\)</span> the sequence of external events. Write the observable record as <span class="arithmatex">\(R(P,I,S,E)\)</span>. Studying one configuration change requires an account of how the other conditions are controlled. A lockfile constrains part of <span class="arithmatex">\(P\)</span> and a data manifest describes part of <span class="arithmatex">\(I\)</span>. Neither establishes whether a transaction already exists or what a service returned during a wait. Records must cover the conditions that actually affect the outcome <a href="#ref-36-1">1</a>.</p>
+<p>On deterministic paths, a projection <span class="arithmatex">\(\pi\)</span> can extract business fields for comparison of <span class="arithmatex">\(\pi(R)\)</span> across runs under fixed conditions. In stochastic systems, fixing a single random sequence helps locate divergence but cannot estimate the probability of reproducing a result with fresh samples. That question calls for repetitions across seeds or tasks and a prespecified tolerance. The two designs support incident reconstruction and population estimation respectively.</p>
+<p>This chapter uses the first design. Empty storage exposes initial submission. An existing receipt exposes recovery. Both conditions are reproducible and deserve separate records. Without that distinction, two successful returns leave write behavior unresolved.</p>
+<h3 id="3612-two-successful-runs-can-be-different-experiments">36.1.2 Two successful runs can be different experiments</h3>
+<p>An enterprise policy assistant receives an expense request for 250. Developer A uses <code>P20-A@2.0</code>, under which a domestic claim with a valid receipt and amount up to 300 can enter the basic write flow. Developer B still has an older policy and has changed the default retry allowance from 2 to 5. They run the same script and see “completed.” A later check shows differences in the decision inputs, call limits, and output directories. B also read a ticket left by a previous run.</p>
+<p>This constructed case illustrates common drift. Identical filenames and commands can hide different inputs. A script can resolve data relative to the current directory, let environment variables override configuration, download the latest policy, or reuse an old output. Run records make it possible to trace differences to the algorithm, conditions, or residual state.</p>
+<p>Define the reproducibility target first. On the basic path, the same application should create exactly one ticket with the required fields under a specified policy and approval scope, leaving inspectable state and events. Terminal output and SQLite bytes can vary while the target object, business fields, count of effects, and final state meet the same acceptance criteria. Latency or real-model quality studies need additional timing rules, tasks, and statistical methods.</p>
+<h3 id="3613-the-reference-implementation-as-a-checkable-baseline">36.1.3 The reference implementation as a checkable baseline</h3>
+<p>A <strong>reference implementation</strong> makes interfaces and required behaviors concrete so readers can run a baseline and compare it with alternatives. Specify input format, control flow, rejection conditions, and independent checks. A small example can fulfill this purpose if its claimed paths run with the supplied files and environment.</p>
+<p>Reproducible computation requires tracing outcomes to the program version, inputs, parameters, and steps. Sandve et al. emphasize retaining process information and linking written claims to particular results. <a href="#ref-36-1">1</a> For agents, also record model configuration, knowledge version, tool semantics, and external state. Those can change with no source edit. The chapter fixes the local factors it controls and identifies the evidence needed for other parts.</p>
+<p>A seed controls only the designated random source. Remote models, external databases, hardware, and numerical libraries can still differ. The fixed stand-in here reduces model variability so readers can focus on configuration, state, and recovery. Its fixed responses measure control behavior. Real-model accuracy and reasoning require separate evaluation.</p>
+<p>Chapter 37 checks the results with independent assertions. Chapters 38 and 39 connect the checks to fault regression and release gates.</p>
+<h3 id="3614-distinguishing-creation-from-recovery-by-receipt">36.1.4 Distinguishing creation from recovery by receipt</h3>
+<p>Before a run, look up the request’s operation identifier and record whether a receipt exists. One ticket after a clean start indicates creation. If the database already held the same receipt and still holds one ticket, service events distinguish reuse from deletion followed by recreation. A final database digest alone loses that distinction.</p>
+<p>Consider two ticket receipts. Fresh databases may assign different internal identifiers to the same business object. A file comparison flags a difference, while dropping every identifier could conceal duplicate writes. Linking applications and receipts by business operation allows comparison of distinct ticket counts, ownership and final states. Internal identifiers can be renamed while reference relationships and cardinalities remain invariant.</p>
+<p>To localize variation, repeat the run in independent empty directories with identical materials, then replace one dependency or setting at a time. Business differences in the first comparison warrant investigation of residual state, implicit defaults and unrecorded inputs. Differences appearing only after substitution call for both resolved environments and the earliest divergence point.</p>
+<h2 id="362-repository-and-module-boundaries">36.2 Repository and module boundaries</h2>
+<h3 id="3621-reading-responsibilities-from-the-directory-structure">36.2.1 Reading responsibilities from the directory structure</h3>
+<p>The shared core lives in <code>examples/ch36/src/book_reference/</code>. <code>contracts.py</code> defines tasks, proposals, policy decisions, and approval scope. <code>adapters.py</code> supplies the fixed model and controlled clock. <code>storage.py</code> implements client session storage and the local ticket service. <code>engine.py</code> coordinates these components, and <code>cli.py</code> handles manifests, content verification, outputs, and reproduction commands. <code>run.py</code> is a stable entry point to that core.</p>
+<p>Tests are in <code>examples/ch37/tests/</code> and fixed behavior fixtures in <code>examples/ch37/fixtures/</code>. Tests invoke the shared core and independently read durable results using business requirements. Separate directories alone are insufficient. If implementation and verification use the same erroneous field mapping, both can be wrong while the tests pass.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>examples/
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── ch36/
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│   ├── run.py / run_study.py
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│   ├── run_manifest.toml
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│   ├── pyproject.toml / uv.lock / asset_inventory.json
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│   ├── fixtures/                  # Policies, tasks, fixed proposals, and manual expectations
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│   └── src/book_reference/        # Shared execution core
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>└── ch37/
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    ├── fixtures/cases.jsonl        # 30 fixed behavior fixtures
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    ├── tests/                     # Contract, integration, and local end-to-end tests
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    └── regression_probe.py        # Controlled defect comparison
+</span></code></pre></div>
+<p><a class="glightbox" href="../../../images/ch36/fig-36-01-module-dependencies.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Module dependencies and independent tests for the shared reference implementation" src="../../../images/ch36/fig-36-01-module-dependencies.svg" /></a></p>
+<p><a id="fig-36-1"></a></p>
+<p><strong>Figure 36.1</strong> The baseline entry point and engineering extension share a business core. The baseline demonstrates sequential work and process recovery. The engineering extension adds a persistent task board and independent role processes.</p>
+<p>Direct dependencies toward stable contracts. The engine needs the proposal, prior operation state, and verification result. An adapter translates external responses into the contract and preserves rejection, timeout, and unknown outcomes. This concentrates the checks for a replacement model or tool at one boundary.</p>
+<h3 id="3622-defining-minimum-input-and-explicit-execution-authorization">36.2.2 Defining minimum input and explicit execution authorization</h3>
+<p>A basic task requires <code>schema_version</code>, <code>task_id</code>, <code>tenant</code>, <code>revision</code>, <code>assignment_epoch</code>, amount, domestic flag, receipt flag, and policy version. Validate against an allowlist and reject old versions, unknown fields, and wrong types. Use a strict integer check because Python booleans are integer subclasses. Bind identity and revision so a new task cannot attach to the old state during recovery.</p>
+<p>The fixed model supplies <code>decision</code> and clause references, which are wrapped as a proposal for the current task. Execution checks task identity, revision, epoch, and message ID, then independently compares the judgment with deterministic policy rules. The presence of a clause reference is a minimum structure check. An actual system must verify that the cited evidence supports the claim.</p>
+<p>The local driver constructs a separate <code>Approval</code> grant that binds tenant, target payload digest, expiration, and permission. The service checks those values before any new write. A model claim of approval leaves the grant untouched. The example uses a trusted object in memory to demonstrate role separation. Real deployments need their own authentication and authorization service.</p>
+<p>Keep task, operation, and run identity distinct. <code>task_id</code> identifies the business task and <code>operation_id</code> a logical action, while the output directory identifies a run record. Several runs during recovery can refer to one action. Replacing those identifiers on every start can break recovery and deduplication. Reusing an operation ID for a different intent can incorrectly suppress a new action.</p>
+<h3 id="3623-the-minimum-execution-path-through-business-facts">36.2.3 The minimum execution path through business facts</h3>
+<p>Validate the task, accept and check the proposal, and persist an intent only if the policy permits the operation. The intent binds a payload and stable operation ID. Look it up in the ticket service. When a trusted lookup finds no prior effect and the remaining time and attempts allow, ask to create the ticket. Finally verify stored fields and approval digest before saving session state <code>completed</code>. Every unmet condition has a distinguishable rejection or waiting outcome.</p>
+<p>The fictional policy limits applications to domestic expenses with valid receipts and amounts no greater than 500. Above 300 requires separate supervisor approval. The base path returns <code>needs_approval</code> in that branch and has no process for acquiring supervisor approval. Before a new effect, the policy and the authorization for that write must both pass.</p>
+<p>The following excerpt shows the critical ordering. Consult the source for the complete exception paths.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">store</span><span class="o">.</span><span class="n">transition</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="s2">&quot;pending&quot;</span><span class="p">,</span> <span class="s2">&quot;intent_saved&quot;</span><span class="p">,</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>                         <span class="n">operation_id</span><span class="o">=</span><span class="n">operation_id</span><span class="p">,</span> <span class="n">payload_json</span><span class="o">=</span><span class="n">payload_json</span><span class="p">)</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">ticket_id</span> <span class="o">=</span> <span class="n">service</span><span class="o">.</span><span class="n">lookup</span><span class="p">(</span><span class="n">task</span><span class="p">[</span><span class="s2">&quot;tenant&quot;</span><span class="p">],</span> <span class="n">operation_id</span><span class="p">,</span> <span class="n">payload</span><span class="p">)</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">if</span> <span class="n">ticket_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">ticket_id</span> <span class="o">=</span> <span class="n">service</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">task</span><span class="p">[</span><span class="s2">&quot;tenant&quot;</span><span class="p">],</span> <span class="n">operation_id</span><span class="p">,</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>                               <span class="n">payload</span><span class="p">,</span> <span class="n">approval</span><span class="p">,</span> <span class="n">clock</span><span class="o">.</span><span class="n">now_ms</span><span class="p">)</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">if</span> <span class="n">service</span><span class="o">.</span><span class="n">verify</span><span class="p">(</span><span class="n">task</span><span class="p">[</span><span class="s2">&quot;tenant&quot;</span><span class="p">],</span> <span class="n">ticket_id</span><span class="p">,</span> <span class="n">payload</span><span class="p">):</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">store</span><span class="o">.</span><span class="n">transition</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="s2">&quot;completed&quot;</span><span class="p">,</span> <span class="s2">&quot;completed&quot;</span><span class="p">,</span> <span class="n">ticket_id</span><span class="o">=</span><span class="n">ticket_id</span><span class="p">)</span>
+</span></code></pre></div>
+<p>The excerpt shows durable intent, lookup before creation, and independent verification. The full implementation also covers budget, timeout, cancellation, and interruption. A missing row under the local <code>lookup</code> contract permits continued evaluation for creation. A lookup timeout leaves the answer unknown. On timeout, <code>Engine</code> keeps the task <code>pending</code> rather than issuing another write immediately.</p>
+<h3 id="3624-narrow-extensions-for-the-three-project-entry-points">36.2.4 Narrow extensions for the three project entry points</h3>
+<p>PRJ-1 demonstrates proposals, policy checks, bounded writes, and independent verification. It supplies an original task and two policies so readers can inspect the result chain from scratch. A full project can extend this with the formal policy corpus, retrieval, and additional tools. PRJ-2 adds a research evidence verification event on the same core to illustrate research, execution, and verification responsibilities. This path calls them in sequence.</p>
+<p>PRJ-3 uses the same task and ticket service. It ends one child process after the service commit and before client completion. A second process reopens the durable session to continue. This exercises persistence across processes and recovery from an unknown result. Production concurrency, streaming interruptions, authentication, evaluation, observability, releases, and rollback need evidence beyond that local recovery.</p>
+<p>A common baseline lets readers attribute differences to organization or runtime changes. Duplicating the data, authorization, and service for each project would vary too many factors. Retain the core contracts and acceptance criteria while replacing adapters. If public contract fields differ from the local <code>demo-1</code>, implement and test an explicit conversion between the versions.</p>
+<p>The separate <code>run_study.py project2</code> path uses a persistent task board and independent role processes for 8 tasks, 24 role work items, and 3 eligible tickets. It shares the ticket core with the sequential role example. Consult the two reports for their respective paths.</p>
+<h3 id="3625-separate-stores-preserve-the-inconsistency-window">36.2.5 Separate stores preserve the inconsistency window</h3>
+<p><code>session.sqlite</code> stores the client task, stable operation ID, attempts, and events. <code>service.sqlite</code> holds tickets and service events. The service writes the ticket and <code>created</code> event in one transaction and uses a unique <code>(tenant, operation_id)</code> constraint. The client saves its intent and event in its own transaction. The two databases commit separately.</p>
+<p>That separation exposes the interval after service commit and before the client records the result. On restart, recover the operation ID and query the result without inferring that a pending client record means no effect. The service rejects the same ID paired with a different payload.</p>
+<p>The local constraint verifies the effect within that local service. Replication, multiple regions, object deletion, and expiry of idempotency records need separate checks. Cancellation blocks new actions and retains any ticket already committed. Running a completed session again returns its saved state. Checking for later external modifications is a separate task.</p>
+<h3 id="3626-replacing-the-model-adapter">36.2.6 Replacing the model adapter</h3>
+<p>A live adapter implements the same proposal contract and handles invalid format, refusals, truncation, rate limits, and timeouts. Record model ID, prompt version, output schema, and generation options. Where a provider cannot pin a snapshot, document the possibility of drift. Rerun the contract and permission tests after substitution and add evaluation using real tasks.</p>
+<p>Keep approval grants, database connections, and arbitrary script execution outside model construction. Use a fixed validated tool set and have the trusted runtime supply least-privilege credentials. Check task correctness independently of API success, and evaluate the live model separately from the stand-in.</p>
+<h3 id="3627-mapping-concepts-from-earlier-chapters-to-modules">36.2.7 Mapping concepts from earlier chapters to modules</h3>
+<p>From decision to action, the tool boundary in <a href="../../part3/ch11_tool_discovery_calling/">Chapter 11</a> corresponds here to limited lookup, create, and verification methods. <a href="../../part3/ch12_action_execution/">Chapter 12</a> corresponds to the service grant checks and postcondition. The model has no direct SQL access. A new tool operation requires an explicit interface change.</p>
+<p>From state to recovery, <a href="../../part4/ch14_state_working_memory_context/">Chapter 14</a> distinguishes working state from long-term information. The session database saves intent and attempt count. <a href="../../part6/ch22_orchestration_runtime/">Chapter 22</a> assigns steps to runtime orchestration, here expressed by a sequential <code>Engine</code>. <a href="../../part6/ch23_sessions_events_state/">Chapter 23</a> maps to the sessions and events tables. Natural-language summaries explain traces alongside the structured fields that govern later actions.</p>
+<p>From organization to evidence, <a href="../../part5/ch18_multi_agent_roles/">Chapter 18</a> maps research, execution, and verification to distinct checks. <code>ReplyGate</code> locally checks the revisions and assignment epochs from <a href="../../part5/ch19_multi_agent_communication/">Chapter 19</a>. Identify producers, consumers, and their inputs before extending the protocol to durable messaging and takeover. A new role changes behavior only if it constrains inputs, permissions, or acceptance.</p>
+<p>Use this mapping in review. If a guarantee has no responsible component, determine whether it belongs to later design or reflects an implementation gap. If one component generates a judgment, grants approval, and declares success, check that the coupling satisfies the business requirements. Each module should expose its evidence and how a failure reaches its callers.</p>
+<h2 id="363-configuration-data-and-environment-manifests">36.3 Configuration, data, and environment manifests</h2>
+<h3 id="3631-project-declaration-lock-and-run-manifest">36.3.1 Project declaration, lock, and run manifest</h3>
+<p><code>pyproject.toml</code> defines project metadata and dependency constraints. <code>uv.lock</code> records the resolution, and <code>run_manifest.toml</code> selects inputs, budget, and environmental conventions for a run. The Python Packaging specification structures project and tool configuration. <a href="#ref-36-2">2</a> An installable environment still needs tasks and expected results for evaluation.</p>
+<p>The basic core has no third-party runtime dependencies. The declaration and lock document Python compatibility and the place for future dependency changes. The declaration allows Python 3.11 through 3.14, while this run manifest requires 3.12. The local self-check used CPython 3.12.14. Record the actual patch version when testing.</p>
+<p>The writing plan's <code>environment.lock</code> corresponds here to <code>pyproject.toml</code> plus <code>uv.lock</code>, and <code>run_manifest.yaml</code> corresponds to the TOML manifest. The repository uses uv and Python 3.12 includes <code>tomllib</code>. If the team adopts YAML, convert at the entry point and retain the same constraints and tests.</p>
+<p><a id="tab-36-1"></a></p>
+<p><strong>Table 36.1</strong> Responsibilities of run manifest fields and result records. Example values come from the local baseline. The runtime records digests and the actual environment.</p>
+<table>
+<thead>
+<tr>
+<th>Object or field</th>
+<th>Local form and meaning</th>
+<th>Handling absence or change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>schema_version</code>, <code>baseline_id</code></td>
+<td><code>reference-demo-1</code>, <code>ch36-local-0.1</code></td>
+<td>Reject unsupported format, record a changed baseline separately</td>
+</tr>
+<tr>
+<td><code>projects</code></td>
+<td>Three available example entry points</td>
+<td>CLI accepts allowlisted choices</td>
+</tr>
+<tr>
+<td><code>environment</code></td>
+<td>Python minor version, lock path, and standard-library mode</td>
+<td>Resolve incompatibility in the environment before running</td>
+</tr>
+<tr>
+<td><code>inputs.task</code>, <code>inputs.policy</code></td>
+<td>Task and policy files</td>
+<td>Require files within fixtures</td>
+</tr>
+<tr>
+<td><code>inputs.model_response</code>, <code>inputs.prompt</code></td>
+<td>Fixed proposal and prompt interface description</td>
+<td>Record both versions. The stand-in does not run the prompt</td>
+</tr>
+<tr>
+<td><code>inputs.expected</code></td>
+<td>Manually specified fields and counts of effects</td>
+<td>Independently review policy changes before updating expected values</td>
+</tr>
+<tr>
+<td><code>budget</code></td>
+<td>Attempt cap, deadline, controlled start time, and grant expiration</td>
+<td>Reject invalid types or ordering</td>
+</tr>
+<tr>
+<td><code>asset_inventory.json</code></td>
+<td>SHA-256 for the raw bytes of listed assets</td>
+<td>Refuse ordinary execution on missing files, extra code, or digest drift</td>
+</tr>
+<tr>
+<td><code>resolved_manifest.json</code></td>
+<td>Effective manifest, project, digests, and actual environment</td>
+<td>Resume only with the original identity</td>
+</tr>
+<tr>
+<td>State, events, and acceptance</td>
+<td>Two SQLite databases, <code>events.json</code>, and <code>summary.json</code></td>
+<td>Retain underlying facts and failure reasons</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3632-input-templates-and-resolved-run-records">36.3.2 Input templates and resolved run records</h3>
+<p>The template specifies intended inputs and constraints. The resolved record describes what ran. For example, “Python 3.12” expands to a patch version, SQLite version, and operating system. Record the digest of the file found at a template path. Together these layers reveal changed content at the same path or a different installation under the same constraint.</p>
+<p>The local baseline excludes arbitrary environment overrides. The CLI selects project, output path, resume, and an explicit example fault point. The manifest controls policy, inputs, time, and budget. This reduces implicit inputs at the cost of ad hoc overrides. If several configuration layers are added, publish their precedence and record each effective value and its source.</p>
+<p>Output location usually leaves business meaning unaffected, while tenant, permissions, policy version, and payload can change authorization. Resume compares the project, manifest, and asset digests. If any changes, start a new baseline and run. Retain the earlier report as evidence of the original conditions.</p>
+<p>The budget excerpt governs attempts and controlled time. <code>max_attempts</code> caps attempts. A model integration must add its own token or billing measures and hard caps, including whether roles share a root budget.</p>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">[budget]</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">max_attempts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">deadline_ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5000</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">clock_start_ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1000</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">approval_expires_at_ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4000</span>
+</span></code></pre></div>
+<p>The parser checks types and ordering. Start precedes grant expiry, which is no later than the task deadline. Interpret every value in the controlled clock domain. A Unix interpretation of 4000 milliseconds would mark the grant expired, and comparing a relative duration to wall time is also invalid. Define monotonic time, absolute deadlines, and restart conversions before testing a live runtime.</p>
+<p><a class="glightbox" href="../../../images/ch36/fig-36-02-version-lineage.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Version lineage for code, configuration, data, and results" src="../../../images/ch36/fig-36-02-version-lineage.svg" /></a></p>
+<p><a id="fig-36-2"></a></p>
+<p><strong>Figure 36.2</strong> Locate inputs through the release commit and inventory, then check business facts against persistent state, events, and summary. Content digests detect drift.</p>
+<p>SLSA describes provenance as verifiable information about where, when, and how a software artifact was produced. <a href="#ref-36-3">3</a> The local JSON records objects and processes for traceability. Git commits, digests, timestamps, and review serve different purposes. Trusted distribution also needs signatures and verification provided by the release process.</p>
+<h3 id="3633-making-input-limitations-visible-in-a-data-card">36.3.3 Making input limitations visible in a data card</h3>
+<p><code>fixtures/</code> contains original policies, one basic task, a fixed proposal, prompt interface notes, manual expectations, and a data card. The amount is an integer in CNY. Tickets are local SQLite rows without real users or accounts, and no payment system is connected. The card states version, license, generation method, intended use, and scope.</p>
+<p>A manually written expected outcome specifies final state, ticket count, <code>created</code> event count, and target fields. Revise expectations and add boundary fixtures after reviewing a policy change. Copying current engine outputs into the answer key would allow an implementation error to define correctness. Verify that the approval digest covers the intended payload as well.</p>
+<p>The fixed response is versioned data. Changing <code>decision</code> or removing evidence can change a control path, so verify its digest. The stand-in never executes the prompt. Retain the prompt file as documentation of the future interface. Actual model runs need separate records of inputs, replies, and evaluation.</p>
+<h3 id="3634-using-content-digests-to-locate-drift-including-line-endings">36.3.4 Using content digests to locate drift, including line endings</h3>
+<p>The inventory covers <code>.gitattributes</code>, entry points, project declaration, lock, run manifest, source, and fixtures. It excludes itself, virtual environments, caches, and outputs. The runtime recomputes the same set and detects an extra unreviewed Python file as well as changed or missing content. SHA-256 identifies the exact distributed bytes.</p>
+<p>Line endings affect the digest. Git can check out LF source as CRLF without changing program behavior while changing the bytes. The example pins LF in a local <code>.gitattributes</code> and includes it in the inventory. Define the relevant layer for Unicode normalization, encoding, and compression in advance.</p>
+<p>Matching digests establish content consistency with a chosen baseline. A match against an altered baseline says nothing about who produced it. Obtain the baseline from a trusted source and handle signing, provenance verification, and access control through the release process.</p>
+<h3 id="3635-locking-dependencies-and-rebuilding-virtual-environments">36.3.5 Locking dependencies and rebuilding virtual environments</h3>
+<p>Virtual environments isolate packages for an interpreter. Python documents that they are generally nonportable and should be recreated from declarations at the target path. <a href="#ref-36-4">4</a> Rebuild from the lock and record actual interpreter and SQLite versions instead of copying <code>.venv</code>.</p>
+<p><code>uv sync --locked</code> checks the lock against project metadata and fails if an update would be needed. <code>--frozen</code> uses the existing lock without checking whether it is stale. <a href="#ref-36-5">5</a> Acceptance uses the former. Resolve new dependencies explicitly during maintenance so a normal reproduction command keeps the intended environment.</p>
+<p>The lock leaves platform, system library, and hardware conditions outside its scope. The Python build determines standard-library SQLite version, and platform differences affect paths, locking, and clock precision. Record them for diagnosis. The baseline requires no GPU. Live models and vector indexes may need additional system requirements.</p>
+<h3 id="3636-secret-inputs-through-trusted-boundaries">36.3.6 Secret inputs through trusted boundaries</h3>
+<p>The basic path needs no API key and does not enumerate or store the user's environment. Unknown fields are rejected, and tests use a fixed dummy value to exercise rejection of an extra <code>api_key</code>. A future live adapter can obtain secrets from a trusted credential system. Preserve references or scopes in the run record while keeping the secrets elsewhere.</p>
+<p>OWASP discusses centralized storage, rotation, audit, and lifecycle controls. <a href="#ref-36-6">6</a> Audit which identities used which permissions under what conditions. Check error strings, stack traces, and test attachments for unintended disclosure.</p>
+<p>Reproducible configuration can specify how to authenticate and which permissions and credential sources are required while allowing each operator to use their own authorization. A task that requires an author's private account or undocumented manual steps has prerequisites outside the no-key baseline.</p>
+<h3 id="3637-validating-structure-and-meaning-during-configuration-parsing">36.3.7 Validating structure and meaning during configuration parsing</h3>
+<p>Valid TOML can still specify <code>max_attempts = 0</code>, start after the deadline, or use a directory where a file is needed. First check field names and types, then check ranges, existence, and relationships. Detect errors before issuing a business write.</p>
+<p>Allowlist validation can affect compatibility. A tolerant consumer might ignore a new optional field, while this parser rejects it. Document which versions interoperate, raise the schema version as needed, and supply conversions. Explicit rejection prevents ignored fields from looking like active safeguards.</p>
+<p>Resolve paths relative to the manifest's asset package. The example finds <code>fixtures/</code> next to the entry point and checks resolved inputs against its boundary. Reject absolute inputs, directory traversal, and links whose targets fall outside the package. This keeps runs bound to the distributed assets.</p>
+<p>Separate running from maintenance. Choosing a project and a new output path is ordinary use. Policy, budget, or expected-value edits change conditions. Updating the inventory accepts a new baseline. Distinct entry points leave changes to the experiment reviewable and keep failures explainable.</p>
+<h2 id="364-from-a-clean-checkout-to-a-reproducible-run">36.4 From a clean checkout to a reproducible run</h2>
+<h3 id="3641-establishing-provenance-and-prerequisites">36.4.1 Establishing provenance and prerequisites</h3>
+<p>Get the source at the chosen release commit and check the inventory. <code>git archive</code> reads the specified commit's tree, so uncommitted edits are outside that archive. Asset digests identify the code, lock, and fixtures actually read by the run. <a href="#ref-36-7">7</a></p>
+<p>Use a fresh output directory to avoid prior databases and caches. Record the actual interpreter and distinguish same-machine from cross-machine evidence in the environment matrix.</p>
+<p>Install uv and Python 3.12. Obtaining the interpreter or root project test dependencies may require network access. The run itself uses only local fixtures and the standard library, with no model or external ticket-service requests. In a restricted environment, prepare a trusted interpreter and cache and record their provenance.</p>
+<p><a id="tab-36-2"></a></p>
+<p><strong>Table 36.2</strong> Checklist for reproduction in a clean environment. Record actual evidence and identify the operator on each run.</p>
+<table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Acceptance condition</th>
+<th>Evidence to retain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source provenance</td>
+<td>Specified release tree and its matching inventory</td>
+<td>Revision, asset inventory, and differences</td>
+</tr>
+<tr>
+<td>Environment reconstruction</td>
+<td>Rebuild without an old <code>.venv</code> using the declared versions</td>
+<td>Python, uv, SQLite, and operating system</td>
+</tr>
+<tr>
+<td>Dependencies</td>
+<td><code>uv sync --locked</code> succeeds</td>
+<td>Installation command and any errors</td>
+</tr>
+<tr>
+<td>Inputs</td>
+<td>Required fixtures are present and match digests</td>
+<td>Input paths and per-file digests</td>
+</tr>
+<tr>
+<td>Effective configuration</td>
+<td>Overrides are known and effective values recorded</td>
+<td><code>resolved_manifest.json</code></td>
+</tr>
+<tr>
+<td>Isolated output</td>
+<td>New or empty directory with no reused tickets</td>
+<td>Run directory</td>
+</tr>
+<tr>
+<td>Three entry points</td>
+<td>Baseline, role verification, and cross-process recovery pass</td>
+<td>Project reports and process exit codes</td>
+</tr>
+<tr>
+<td>Business acceptance</td>
+<td>One target ticket and one creation event, matching fields and approval scope</td>
+<td>Databases, events, and independent check results</td>
+</tr>
+<tr>
+<td>Failure diagnosis</td>
+<td>Drift and conflicting identities are rejected with reasons</td>
+<td>Failure logs and repair explanation</td>
+</tr>
+<tr>
+<td>Independent reproduction</td>
+<td>Another student follows the published steps</td>
+<td>Operator, date, environment, and acknowledgment</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3642-producing-inspectable-results-with-the-same-commands">36.4.2 Producing inspectable results with the same commands</h3>
+<p>Run from the repository root. Use a new or empty <code>outputs/ch36-first</code> directory and choose another name on a rerun to preserve the initial results.</p>
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">uv</span> <span class="n">sync</span> <span class="p">-</span><span class="n">-project</span> <span class="n">examples</span><span class="p">/</span><span class="n">ch36</span> <span class="p">-</span><span class="n">-python</span> <span class="n">3</span><span class="p">.</span><span class="n">12</span> <span class="p">-</span><span class="n">-locked</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">uv</span> <span class="n">run</span> <span class="p">-</span><span class="n">-project</span> <span class="n">examples</span><span class="p">/</span><span class="n">ch36</span> <span class="p">-</span><span class="n">-python</span> <span class="n">3</span><span class="p">.</span><span class="n">12</span> <span class="p">-</span><span class="n">-locked</span> <span class="n">python</span> <span class="n">examples</span><span class="p">/</span><span class="n">ch36</span><span class="p">/</span><span class="n">run</span><span class="p">.</span><span class="n">py</span> <span class="n">reproduce</span> <span class="p">-</span><span class="n">-output</span> <span class="n">outputs</span><span class="p">/</span><span class="n">ch36-first</span>
+</span></code></pre></div>
+<p>The final line should be <code>{"passed": true, "project_slices": 3}</code>. The driver runs the entry points separately and stores child exit codes and outputs in <code>reproduction.json</code>. Under PRJ-3, the first phase intentionally interrupts after service commit and exits with 42. With <code>--resume</code> the second client should exit with 0. The top-level command exits successfully only when all expected outcomes hold.</p>
+<p>Each project output directory contains the resolved manifest, databases, events, and a summary. Start with <code>oracle_passed</code> in <code>summary.json</code> and confirm each check on state, count, payload, and approval scope. Follow the summary to durable results to verify the terminal message.</p>
+<p><a id="local-study-entry"></a></p>
+<p>To run the extended comparison, use Python 3.12 from the repository root with a destination that does not yet exist.</p>
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">python</span> <span class="n">examples</span><span class="p">/</span><span class="n">ch36</span><span class="p">/</span><span class="n">run_study</span><span class="p">.</span><span class="n">py</span> <span class="n">experiments</span> <span class="p">-</span><span class="n">-output</span> <span class="n">outputs</span><span class="p">/</span><span class="n">ch19-first</span>
+</span></code></pre></div>
+<p>This runs the local comparisons for Chapters 19–21 in sequence. The Chapter 19 records are in <code>outputs/ch19-first/ch19/report.json</code>. The Chapter 20 and 21 records are in the sibling <code>ch20</code> and <code>ch21</code> directories.</p>
+<h3 id="3643-comparing-business-invariants">36.4.3 Comparing business invariants</h3>
+<p>All three slices should finish <code>completed</code> with one ticket, one <code>created</code> event, amount 250, policy <code>P20-A@2.0</code>, other fields matching manual expectations, and an approval digest bound to the payload. PRJ-2 also requires <code>research_verified</code>. PRJ-3 must record <code>outcome_resolved</code> on resume with the original operation ID.</p>
+<p>UTC timestamps, platform strings, absolute paths, and SQLite page layouts can differ while acceptance passes. Byte-for-byte reproduction would require controlling serialization, times, and layout. A changed amount, tenant, or count of effects fails business acceptance.</p>
+<p>The documented self-check used CPython 3.12.14, SQLite 3.53.1, and uv 0.12.8. All three entry points met the above invariants. PRJ-3 used two sequential client subprocesses. Reports are stored in <code>examples/ch36/reports/</code>. They support local control behavior under those conditions.</p>
+<p>For example, edit the policy in a disposable copy and run the same command. The baseline should reject it with <code>asset_drift</code>. Inspect the asset difference first. Restore an accidental edit. For an intentional rule change, review expected outcomes and tests before accepting a new inventory.</p>
+<h3 id="3644-diagnosing-the-first-boundary-that-failed">36.4.4 Diagnosing the first boundary that failed</h3>
+<p>For startup <code>asset_drift</code>, compare the source, configuration, and fixture digests before any inventory update. For a Python minor-version mismatch, use the required interpreter. If the lock disagrees with the metadata, find whether it was omitted or dependencies changed deliberately. Formalize a new baseline only after the change is understood and tested.</p>
+<p><code>output_not_empty</code> points to preexisting content, so choose another output directory. <code>resume_baseline_conflict</code> means the current assets differ from the session identity. Recover the original baseline or start a new task. <code>session_task_conflict</code> means the task content changed for a tenant and task ID. Treat the changed task as new work or migrate explicitly.</p>
+<p>For a client left <code>pending</code>, check response timeout, status lookup failure, or unverified postconditions. The service's durable records can distinguish an unexecuted request from one that committed without a reply. When inquiry is unavailable, preserve the unknown state, avoid further side effects, and hand off.</p>
+<p>The local authoritative lookup is a SQLite read. A live service may have eventual consistency, caching, or query permissions. On substitution, verify the meaning of “not found” under the new service before using the local recovery rule.</p>
+<h3 id="3645-reading-the-post-commit-recovery-report">36.4.5 Reading the post-commit recovery report</h3>
+<p>PRJ-3 uses <code>T-DEMO-01:1:create</code> as the persisted operation ID. The first run writes <code>intent_saved</code> and <code>action_requested</code>, and the service has one ticket and one <code>created</code> event. The client exits before <code>completed</code>. The checkpoint lets readers observe a committed effect and an unfinished client session separately.</p>
+<p>The second run checks the manifest identity, reopens the session, and uses the existing intent without querying the fixed model again. It queries the same tenant, ID, and payload, finds the ticket, and records <code>outcome_resolved</code>. After verifying fields and approval digest, it records <code>postcondition_verified</code> and <code>completed</code>. Attempt count stays at 1 because lookup does not create a ticket.</p>
+<p>If the service has two tickets, check whether the operation ID changed between attempts or the uniqueness constraint failed. If there is one ticket and the client remains incomplete, inspect lookup, payload comparison, and approval binding. These conditions direct the diagnosis.</p>
+<p>The raw output retains sequence numbers and necessary event details. <code>summary.json</code> contains the acceptance fields with evidence in the corresponding databases and <code>events.json</code>. If redacting or reducing attachments, preserve stable links and content identity and document the affected fields.</p>
+<h3 id="3646-recording-actual-checks-in-the-environment-matrix">36.4.6 Recording actual checks in the environment matrix</h3>
+<p>Interpreter compatibility and verification on an operating system are distinct. The reported run used Windows, CPython 3.12.14, and SQLite 3.53.1. The workflow specifies Ubuntu and Python 3.12. The reported self-check included no remote run. Record commands and evidence separately for each operating system, patch version, and service combination.</p>
+<p>Paths, encodings, and file handles often expose platform differences first. The example uses UTF-8 for files, pins LF for assets, and closes SQLite connections after tests. The commands need no personal credentials or copied user configuration. If a terminal renders Chinese incorrectly, check encoding and original bytes independently. Digests still need to match.</p>
+<p>Expand the matrix according to the intended audience. A single-machine, no-key claim can be checked on the published platforms. Containers, queue workers, or tenants require corresponding startup, state, and authorization tests. Leave unchecked combinations marked as such.</p>
+<p>Distinguish preflight input failures from failed business acceptance. Policy digest drift is a preflight error. If the service already wrote a ticket but the client lacks a reply, recover using the interrupted databases and operation ID. An empty directory is appropriate for baseline reproduction. In the recovery case it would break the link to the original ticket.</p>
+<h2 id="365-change-governance-and-maintenance">36.5 Change governance and maintenance</h2>
+<h3 id="3651-reviewing-four-kinds-of-changes">36.5.1 Reviewing four kinds of changes</h3>
+<p>Source changes affect ordering and failure handling. Configuration changes affect resources, tools, and permissions. Data changes affect the evidence for judgments. Dependency changes affect parsing or execution. Even a single changed line can alter a result. Explain the affected behaviors and preserved invariants.</p>
+<p>Changing the supervisor approval threshold from 300 to 200 sends the baseline amount of 250 down another branch. Revise the expectations or the example task deliberately and add threshold tests. Copying a run into <code>expected.json</code> alone obscures whether the rule changed or the result is wrong.</p>
+<p>Figure colors and manuscript wording generally lie outside the runtime inventory. Publish exactly which assets are covered. Matching the listed content leaves manuscript, formal team data, and deployment configuration outside this local lock.</p>
+<p><a class="glightbox" href="../../../images/ch36/fig-36-03-configuration-review-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Review process for configuration overrides and baseline changes" src="../../../images/ch36/fig-36-03-configuration-review-en.svg" /></a></p>
+<p><a id="fig-36-3"></a></p>
+<p><strong>Figure 36.3</strong> Configuration and change review. The local entry point uses no implicit environment overrides. It saves effective identity after verifying configuration and content. After locating and testing a change, a maintainer explicitly updates the inventory. The dashed path returns to reproduction with the new baseline. Original illustration.</p>
+<h3 id="3652-version-numbers-as-compatibility-information">36.5.2 Version numbers as compatibility information</h3>
+<p>SemVer distinguishes major, minor, and patch releases by compatibility of a public API. <a href="#ref-36-8">8</a> First define what is public, which may include task fields, message schemas, manifests, actions, and result semantics. A version bump from 0.1 to 0.2 alone cannot settle which consumers still work.</p>
+<p>The example distinguishes task schema <code>demo-1</code>, manifest schema <code>reference-demo-1</code>, and asset baseline <code>ch36-local-0.1</code>. A fixture or source revision may preserve the task schema. Conversely, a small field rename can break every consumer. Record schema and behavioral changes explicitly.</p>
+<p>Handle saved state conservatively. A new operation-ID generator can make an unconfirmed old write look new. Migrate formats explicitly and verify the result, or finish the old task using its original version. The local example requires the same asset identity on resume and leaves migration to deliberate maintenance.</p>
+<h3 id="3653-leaving-reviewable-maintenance-evidence">36.5.3 Leaving reviewable maintenance evidence</h3>
+<p>Record the issue and expected behavior, change implementation or data, run relevant behavior tests, and check unchanged expectations. A regression test for a defect should fail with the defect and pass with the fix. Chapter 37 illustrates this using duplicate writes.</p>
+<p>Only an explicit maintenance invocation of <code>seal</code> recalculates the inventory. <code>run</code> and <code>reproduce</code> never call it automatically. After review, regenerate and inspect the digest diff with the recorded reason.</p>
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">uv</span> <span class="n">run</span> <span class="p">-</span><span class="n">-project</span> <span class="n">examples</span><span class="p">/</span><span class="n">ch36</span> <span class="p">-</span><span class="n">-python</span> <span class="n">3</span><span class="p">.</span><span class="n">12</span> <span class="n">python</span> <span class="n">examples</span><span class="p">/</span><span class="n">ch36</span><span class="p">/</span><span class="n">run</span><span class="p">.</span><span class="n">py</span> <span class="n">seal</span> <span class="p">-</span><span class="n">-reason</span> <span class="n">reviewed-change-description</span>
+</span></code></pre></div>
+<p><code>seal</code> records a new baseline as a separate action. It does not verify human approval. Define maintainer, reviewer, and handoff responsibilities and retain each person's actual record.</p>
+<p>Reproduce in a fresh directory after updating, then run shared tests and documentation checks. After adding a real model, rerun the original no-key path so readers can independently verify the control logic. Record external requirements and costs for the integration separately.</p>
+<h3 id="3654-rolling-back-software-and-business-effects">36.5.4 Rolling back software and business effects</h3>
+<p>Checking out previous source leaves already-created tickets in place. Reverting configuration leaves database state in place. A rollback plan identifies code, configuration, schemas, and external effects and states which can be reversed or compensated. If two versions can operate on the same task, ID and migration compatibility can determine whether an action repeats.</p>
+<p>This example stores local outputs for examination. Remove a disposable output only once it is no longer needed. A deployment exercise in Chapter 39 connects release version, recovery goals, business verification, and ownership to run identity and Chapter 37 tests.</p>
+<p>The same recovery run can support both persistence and avoiding a repeated write. Cite it as one shared trace when using it for both claims.</p>
+<h3 id="3655-providing-checkable-materials-for-handoff">36.5.5 Providing checkable materials for handoff</h3>
+<p>Environment maintainers can provide locks and manifest specifications, tool maintainers action and acceptance contracts, and runtime maintainers events, time, and recovery rules. The chapter must confirm the supplied components at their actual integration points. Check both producers and consumers against the same semantics.</p>
+<p>Include schema version, field meanings, success and rejection examples, allowed transitions, and commands. A consumer can demonstrate understanding with a normal and a denied case, plus idempotency and an unknown outcome for side effects. Document any naming, authorization, or timing disagreement and the component responsible for resolution.</p>
+<p>The local <code>demo-1</code> uses <code>(tenant, task_id)</code> as the session key and binds the entire task digest. Incrementing <code>revision</code> alone does not authorize resume in the existing session. Use a fresh task ID and output or migrate explicitly. A public version protocol must define revision branching, settlement of old actions, and the point when new approval takes effect. Test those choices.</p>
+<p>Let independent operators retain their own reproduction records. The author can supply assets and explain expected evidence. If a run fails, keep its original conditions and before-and-after differences to distinguish ambiguous documentation, configuration mismatch, and defects.</p>
+<p>Archiving raw outputs separately from their comparison projections allows later checks when a projection omitted approval status. A single equality flag cannot recover discarded fields even if the original program version is known.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>The baseline links task inputs, fixed proposals, independent approval, business effects, and acceptance evidence. Reproduction checks object identity, fields, effect counts, and event order. The persistent-queue extension shares the business core and has a separate task board and result records.</p>
+<h2 id="references">References</h2>
+<p><a id="fn:r36-sandve"></a>
+<a id="ref-36-1"></a></p>
+<p>[1] Sandve G K, Nekrutenko A, Taylor J, Hovig E. Ten Simple Rules for Reproducible Computational Research. <em>PLoS Computational Biology</em>, 2013, 9(10): e1003285. Rules 1, 6, and 9 cover process tracing, randomness records, and linking claims to results. <a href="https://doi.org/10.1371/journal.pcbi.1003285">DOI:10.1371/journal.pcbi.1003285</a></p>
+<p><a id="fn:r36-pyproject"></a>
+<a id="ref-36-2"></a></p>
+<p>[2] Python Packaging Authority. Project metadata, dependency, and tool configuration. Verified 2026-11-11. <a href="https://packaging.python.org/en/latest/specifications/pyproject-toml/">pyproject.toml specification</a></p>
+<p><a id="fn:r36-slsa"></a>
+<a id="ref-36-3"></a></p>
+<p>[3] SLSA. General definition of provenance. Verified 2026-11-11. <a href="https://slsa.dev/spec/v1.2/provenance">Provenance, specification v1.2</a></p>
+<p><a id="fn:r36-venv"></a>
+<a id="ref-36-4"></a></p>
+<p>[4] Python Software Foundation. Guidance on rebuilding nonportable environments. Verified 2026-11-11. <a href="https://docs.python.org/3.12/library/venv.html">venv — Creation of virtual environments, Python 3.12</a></p>
+<p><a id="fn:r36-uv"></a>
+<a id="ref-36-5"></a></p>
+<p>[5] Astral. Lock validation, <code>--locked</code>, and <code>--frozen</code>. Verified 2026-11-11. <a href="https://docs.astral.sh/uv/concepts/projects/sync/">Locking and syncing</a></p>
+<p><a id="fn:r36-owasp"></a>
+<a id="ref-36-6"></a></p>
+<p>[6] OWASP. Secret management, audit, and lifecycle. Verified 2026-11-11. <a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html">Secrets Management Cheat Sheet</a></p>
+<p><a id="fn:r36-git"></a>
+<a id="ref-36-7"></a></p>
+<p>[7] Git. Archiving a specified tree. Verified 2026-11-11. <a href="https://git-scm.com/docs/git-archive">git-archive documentation</a></p>
+<p><a id="fn:r36-semver"></a>
+<a id="ref-36-8"></a></p>
+<p>[8] Preston-Werner T. Major, minor, and patch releases and public API compatibility. Verified 2026-11-11. <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning 2.0.0</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Part overview">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Part overview
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch37_agent_testing/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 37: Agent Unit, Integration, and End-to-End Testing">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 37: Agent Unit, Integration, and End-to-End Testing
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

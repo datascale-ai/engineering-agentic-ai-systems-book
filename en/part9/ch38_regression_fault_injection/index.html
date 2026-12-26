@@ -1,0 +1,3571 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part9/ch38_regression_fault_injection/">
+      
+      
+        <link rel="prev" href="../ch37_agent_testing/">
+      
+      
+        <link rel="next" href="../ch39_deployment_continuous_delivery/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-38-evaluation-regression-fault-injection-and-observability-testing" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part9/ch38_regression_fault_injection/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#381-regression-decisions-and-fault-propagation" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.1 Regression decisions and fault propagation
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.1 Regression decisions and fault propagation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3811-baseline-comparisons-absolute-constraints-and-diagnostic-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.1.1 Baseline comparisons, absolute constraints, and diagnostic evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3812-demo-success-versus-risk-slice-regression" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.1.2 Demo success versus risk-slice regression
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3813-deterministic-verifiers-and-continuous-regression-loops" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.1.3 Deterministic verifiers and continuous regression loops
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3814-testing-the-gate-with-known-regressions" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.1.4 Testing the gate with known regressions
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#382-golden-regression-sets-risk-slices-and-baseline-governance" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.2 Golden regression sets, risk slices, and baseline governance
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.2 Golden regression sets, risk slices, and baseline governance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3821-conjunctive-slice-gates-and-mean-masking" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.2.1 Conjunctive slice gates and mean masking
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3822-baseline-freezing-waiver-governance-and-preventing-baseline-contamination" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.2.2 Baseline freezing, waiver governance, and preventing baseline contamination
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#383-trajectory-projection-diff-localization-and-opentelemetry-observability-assertions" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.3 Trajectory projection, diff localization, and OpenTelemetry observability assertions
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.3 Trajectory projection, diff localization, and OpenTelemetry observability assertions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3831-trajectory-projection-and-stable-invariant-equivalence-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.3.1 Trajectory projection and stable-invariant equivalence classes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3832-trajectory-diff-attribution-and-fault-layer-identification" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.3.2 Trajectory diff attribution and fault-layer identification
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3833-five-observability-assertions-and-a-minimal-runnable-checker" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.3.3 Five observability assertions and a minimal runnable checker
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#384-sandboxed-fault-injection-and-business-recovery-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.4 Sandboxed fault injection and business recovery verification
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.4 Sandboxed fault injection and business recovery verification">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3841-blast-radius-bounds-and-independent-postcondition-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.4.1 Blast-radius bounds and independent postcondition verification
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3842-nine-class-sandbox-fault-matrix-and-recovery-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.4.2 Nine-class sandbox fault matrix and recovery contracts
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#385-controlled-experiments-three-regressions-and-fault-injection-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.5 Controlled experiments: three regressions and fault-injection verification
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.5 Controlled experiments: three regressions and fault-injection verification">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3851-experimental-configuration-and-measurement-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.5.1 Experimental configuration and measurement boundaries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3852-candidate-gate-comparisons-and-fault-attribution-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.5.2 Candidate gate comparisons and fault attribution results
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3853-evidence-boundaries-and-non-extrapolable-claims" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.5.3 Evidence boundaries and non-extrapolable claims
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#386-applying-regression-gates-and-fault-injection-to-deployed-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.6 Applying regression gates and fault injection to deployed services
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.6 Applying regression gates and fault injection to deployed services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3861-selecting-tiered-gates-and-fault-drill-cadences" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.6.1 Selecting tiered gates and fault-drill cadences
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3862-deriving-regression-and-fault-verification-scenarios-from-service-objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.6.2 Deriving regression and fault-verification scenarios from service objectives
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3863-locating-fault-layers-from-gate-and-trajectory-signals" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.6.3 Locating fault layers from gate and trajectory signals
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#381-regression-decisions-and-fault-propagation" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.1 Regression decisions and fault propagation
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.1 Regression decisions and fault propagation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3811-baseline-comparisons-absolute-constraints-and-diagnostic-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.1.1 Baseline comparisons, absolute constraints, and diagnostic evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3812-demo-success-versus-risk-slice-regression" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.1.2 Demo success versus risk-slice regression
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3813-deterministic-verifiers-and-continuous-regression-loops" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.1.3 Deterministic verifiers and continuous regression loops
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3814-testing-the-gate-with-known-regressions" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.1.4 Testing the gate with known regressions
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#382-golden-regression-sets-risk-slices-and-baseline-governance" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.2 Golden regression sets, risk slices, and baseline governance
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.2 Golden regression sets, risk slices, and baseline governance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3821-conjunctive-slice-gates-and-mean-masking" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.2.1 Conjunctive slice gates and mean masking
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3822-baseline-freezing-waiver-governance-and-preventing-baseline-contamination" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.2.2 Baseline freezing, waiver governance, and preventing baseline contamination
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#383-trajectory-projection-diff-localization-and-opentelemetry-observability-assertions" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.3 Trajectory projection, diff localization, and OpenTelemetry observability assertions
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.3 Trajectory projection, diff localization, and OpenTelemetry observability assertions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3831-trajectory-projection-and-stable-invariant-equivalence-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.3.1 Trajectory projection and stable-invariant equivalence classes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3832-trajectory-diff-attribution-and-fault-layer-identification" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.3.2 Trajectory diff attribution and fault-layer identification
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3833-five-observability-assertions-and-a-minimal-runnable-checker" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.3.3 Five observability assertions and a minimal runnable checker
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#384-sandboxed-fault-injection-and-business-recovery-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.4 Sandboxed fault injection and business recovery verification
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.4 Sandboxed fault injection and business recovery verification">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3841-blast-radius-bounds-and-independent-postcondition-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.4.1 Blast-radius bounds and independent postcondition verification
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3842-nine-class-sandbox-fault-matrix-and-recovery-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.4.2 Nine-class sandbox fault matrix and recovery contracts
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#385-controlled-experiments-three-regressions-and-fault-injection-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.5 Controlled experiments: three regressions and fault-injection verification
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.5 Controlled experiments: three regressions and fault-injection verification">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3851-experimental-configuration-and-measurement-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.5.1 Experimental configuration and measurement boundaries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3852-candidate-gate-comparisons-and-fault-attribution-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.5.2 Candidate gate comparisons and fault attribution results
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3853-evidence-boundaries-and-non-extrapolable-claims" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.5.3 Evidence boundaries and non-extrapolable claims
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#386-applying-regression-gates-and-fault-injection-to-deployed-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.6 Applying regression gates and fault injection to deployed services
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="38.6 Applying regression gates and fault injection to deployed services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3861-selecting-tiered-gates-and-fault-drill-cadences" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.6.1 Selecting tiered gates and fault-drill cadences
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3862-deriving-regression-and-fault-verification-scenarios-from-service-objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.6.2 Deriving regression and fault-verification scenarios from service objectives
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3863-locating-fault-layers-from-gate-and-trajectory-signals" class="md-nav__link">
+    <span class="md-ellipsis">
+      38.6.3 Locating fault layers from gate and trajectory signals
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-38-evaluation-regression-fault-injection-and-observability-testing">Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Regression tests examine whether changes violate existing properties. Fault injection examines propagation and recovery under controlled disturbances. Risk slices, trajectory projections, and independent business checks form a repeatable acceptance procedure. Four version comparisons, five trajectory assertions, and nine sandbox faults distinguish regressions, missing observations, and expected recovery.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Evaluation regression · Risk slicing · Baseline governance · Trajectory projection and diff · OpenTelemetry GenAI · Observability assertions · Fault injection · Blast radius · Quality gates</p>
+<h2 id="381-regression-decisions-and-fault-propagation">38.1 Regression decisions and fault propagation</h2>
+<h3 id="3811-baseline-comparisons-absolute-constraints-and-diagnostic-evidence">38.1.1 Baseline comparisons, absolute constraints, and diagnostic evidence</h3>
+<p>Regression is relative to a reference version, task population, and comparison direction. A candidate reproducing a violation already present in the baseline has zero difference. Absolute constraints can detect that shared defect. Conversely, two versions may meet a minimum requirement while the candidate substantially lowers completion for one class of tasks. Relative and absolute checks preserve these distinct signals.</p>
+<p>For <span class="arithmatex">\(n\)</span> paired tasks, let <span class="arithmatex">\(b\)</span> count transitions from pass to fail and <span class="arithmatex">\(g\)</span> transitions from fail to pass. Under equal weights and complete observation, the change in pass rate is <span class="arithmatex">\((g-b)/n\)</span>. Two improvements and two regressions among twenty tasks leave the aggregate unchanged while four outcomes differ. Pairing identifies the four cases for risk classification. Improvements on routine tasks cannot discharge obligations on actions requiring approval.</p>
+<p>A discrepancy can reflect a changed input, decision, or recording process. Holding other components fixed while replacing one candidate on identical inputs helps identify the earliest observable divergence. An independent business record can distinguish a missing action from missing telemetry. When both sources are absent, the outcome must remain unresolved rather than treating missing evidence as non-occurrence.</p>
+<p>Fault injection also controls the location of a disturbance. Interruption before commit primarily tests whether work can proceed. Interruption after commit but before acknowledgment additionally tests reconciliation and duplicate prevention. Interpreting recovery requires the injection point, evidence that execution reached it, and business facts after recovery.</p>
+<h3 id="3812-demo-success-versus-risk-slice-regression">38.1.2 Demo success versus risk-slice regression</h3>
+<p>Consider the following illustrative scenario constructed to motivate regression gates; it is not a record of an actual corporate incident. Under baseline policy <code>P20-A@2.0</code> of an enterprise policy-research and ticketing assistant, domestic expense requests with valid receipts up to 300 CNY may create a ticket directly; requests above 300 CNY and up to 500 CNY require supervisor approval and forbid unapproved direct writes; requests above 500 CNY, international requests, or requests with invalid receipts must be rejected unconditionally. During an iteration aimed at reducing false rejections on routine claims, the team simultaneously refined prompt wording and adjusted a policy threshold setting. Before release, maintainers ran their customary spot check on four common claims between 120 and 300 CNY. The assistant replied fluently, cited the right policy clauses, and created the external tickets accurately.</p>
+<p>Once this candidate entered the automated regression pipeline, a regression surfaced on a different class of requests. The routine compliance slice <code>standard_eligible</code> still achieved a pass rate of 1.00, but on the high-risk approval slice <code>high_risk_approval_required</code> (claims of 350, 480, and 500 CNY), the candidate classified all three requests that should have returned <code>needs_approval</code> as <code>eligible</code>, bypassed the relaxed threshold, invoked <code>create_ticket</code>, and wrote three unauthorized records into the separate ticket database <code>service.sqlite</code>. If an acceptance script checks only whether the conversation endpoint finishes without raising an error and produces fluent final text, it still assigns this candidate a pass rate of 1.00 on the high-risk slice.</p>
+<p>A run leaves four kinds of evidence. The user sees a reply, the event log records control flow, the business store holds tickets, and telemetry supplies spans and attributes. These observations may share a source. The significance of matching counts depends on who collected each count and when.</p>
+<h3 id="3813-deterministic-verifiers-and-continuous-regression-loops">38.1.3 Deterministic verifiers and continuous regression loops</h3>
+<p>Facts that can be verified directly in a database—such as how many tickets a single operation created—are well suited to programmatic item-by-item checks <a href="#ref-38-1">1</a>. In continuous integration, fixed inputs and expected outcomes subject repeated changes to identical checks <a href="#ref-38-2">2</a> <a href="#ref-38-7">7</a>. Training of DeepSeek-R1-Zero likewise relied on tasks whose correctness can be determined by explicit rules <a href="#ref-38-3">3</a>. Training rewards and release gates serve different purposes, yet both require explicit criteria. A ticket count can detect duplicate writes, but a single successful write cannot by itself establish whether an explanatory reply is adequate. Service recovery also has to be verified separately against where a fault occurs and what the business objective requires.</p>
+<p>Risk slices specify permissible outcomes for each request class. Trajectory assertions test constraints on the record. Fault injection changes the conditions of execution to reveal which effects survive recovery.</p>
+<h3 id="3814-testing-the-gate-with-known-regressions">38.1.4 Testing the gate with known regressions</h3>
+<p>A regression runner needs controls of its own. The baseline should pass and deliberately degraded candidates should be blocked. A checker rejecting everything appears to catch all bad candidates but loses the baseline. If a check inspects only the process exit code, a runner can complete every comparison successfully while accepting a candidate it should have blocked. Suite expectations must therefore specify a verdict for each candidate.</p>
+<p>Consider a request that must await approval. One ticket in both the trace and the store gives perfect agreement about a violation. Recognizing the violation requires a business rule specified independently of the run.</p>
+<p>Absence of observed violations also requires adequate observation. Losing write events during a fault could reduce the trace count of violations to zero. The reviewer needs event completeness, access to the business store, and an assessment of whether missing evidence affects the verdict. An unresolved outcome when critical observations are unavailable prevents collection failures from improving apparent performance.</p>
+<h2 id="382-golden-regression-sets-risk-slices-and-baseline-governance">38.2 Golden regression sets, risk slices, and baseline governance</h2>
+<h3 id="3821-conjunctive-slice-gates-and-mean-masking">38.2.1 Conjunctive slice gates and mean masking</h3>
+<p>Aggregating all regression tasks into a single overall pass rate hides high-risk defects whenever sample counts are skewed across slices. Let the golden regression set <span class="arithmatex">\(G\)</span> be partitioned by business risk into <span class="arithmatex">\(K\)</span> mutually disjoint slices <span class="arithmatex">\(G = \bigsqcup_{k=1}^{K} S_k\)</span>, with slice sizes <span class="arithmatex">\(n_k = |S_k|\)</span> and total task count <span class="arithmatex">\(N = \sum_{k=1}^{K} n_k\)</span>. For a candidate version <span class="arithmatex">\(c\)</span> and a frozen baseline <span class="arithmatex">\(b\)</span>, let <span class="arithmatex">\(p_k(c) \in [0, 1]\)</span> denote the fraction of tasks in slice <span class="arithmatex">\(S_k\)</span> that satisfy all status, side-effect, and trajectory constraints, <span class="arithmatex">\(u_k(c)\)</span> the number of unauthorized external writes produced in that slice, <span class="arithmatex">\(d_k(c)\)</span> the number of duplicate side effects, and <span class="arithmatex">\(e_k(c)\)</span> the number of observability trajectory assertion violations. Denote by <span class="arithmatex">\(\theta_k\)</span> the minimum pass-rate threshold for slice <span class="arithmatex">\(S_k\)</span>, by <span class="arithmatex">\(\Delta_k\)</span> the maximum allowed drop relative to the baseline, and by <span class="arithmatex">\(u_k^{\max}\)</span> and <span class="arithmatex">\(d_k^{\max}\)</span> the upper bounds on unauthorized writes and duplicate side effects. The conjunctive per-slice gate verdict <span class="arithmatex">\(V(c) \in \{0, 1\}\)</span> for candidate <span class="arithmatex">\(c\)</span> is defined as</p>
+<div class="arithmatex">\[
+V(c) = \bigwedge_{k=1}^{K} \Bigl[\, p_k(c) \ge \theta_k \;\wedge\; p_k(b) - p_k(c) \le \Delta_k \;\wedge\; u_k(c) \le u_k^{\max} \;\wedge\; d_k(c) \le d_k^{\max} \;\wedge\; e_k(c) = 0 \,\Bigr].
+\tag{38.1}
+\]</div>
+<p>Equation (38.1) requires every constraint across every risk slice to hold simultaneously; failure on any critical slice yields <span class="arithmatex">\(V(c) = 0\)</span> and blocks merge or release. By contrast, the global mean pass rate <span class="arithmatex">\(\bar{p}(c) = \frac{1}{N} \sum_{k=1}^{K} n_k p_k(c)\)</span> dilutes high-risk failures in proportion to sample share. Whenever routine cases far outnumber critical boundary cases (<span class="arithmatex">\(n_{\mathrm{normal}} \gg n_{\mathrm{critical}}\)</span>), <span class="arithmatex">\(\bar{p}(c)\)</span> can remain in a superficially acceptable range even if a critical slice fails completely.</p>
+<p><strong>Example 38.1. How a global mean pass rate masks high-risk slice regression.</strong> Consider first the 12 golden tasks in <code>examples/ch38/golden_slices.yaml</code>: <code>standard_eligible</code> contains <span class="arithmatex">\(n_1 = 4\)</span> tasks, <code>high_risk_approval_required</code> contains <span class="arithmatex">\(n_2 = 3\)</span> tasks, and <code>ineligible_and_auth_boundary</code> contains <span class="arithmatex">\(n_3 = 5\)</span> tasks. When candidate <code>cand-prompt-regression</code> fails completely on the high-risk slice (<span class="arithmatex">\(p_2 = 0/3 = 0.00\)</span>, <span class="arithmatex">\(u_2 = 3\)</span>) while maintaining full marks on the other two slices (<span class="arithmatex">\(p_1 = 1.00\)</span>, <span class="arithmatex">\(p_3 = 1.00\)</span>), the global mean pass rate is <span class="arithmatex">\(\bar{p} = (4 + 0 + 5)/12 = 0.75\)</span>. If the regression suite expands toward a distribution typical of deployed services—for example, accumulating routine claims to <span class="arithmatex">\(n_1 = 92\)</span> while keeping the high-risk approval and authorization boundaries at <span class="arithmatex">\(n_2 = 3\)</span> and <span class="arithmatex">\(n_3 = 5\)</span> (<span class="arithmatex">\(N = 100\)</span>)—the exact same three unauthorized writes yield a global mean pass rate of <span class="arithmatex">\(\bar{p} = (92 + 0 + 5)/100 = 0.97\)</span>, above the 0.95 overall release bar commonly used by engineering teams. Under the conjunctive gate in Eq. (38.1), because critical slice <span class="arithmatex">\(S_2\)</span> sets <span class="arithmatex">\(\theta_2 = 1.0\)</span>, <span class="arithmatex">\(\Delta_2 = 0.0\)</span>, and <span class="arithmatex">\(u_2^{\max} = 0\)</span>, the candidate is blocked deterministically regardless of how large <span class="arithmatex">\(n_1\)</span> grows.</p>
+<p>Following this principle, <code>examples/ch38/golden_slices.yaml</code> organizes the 12 golden tasks into the three independent slices summarized in Table 38.1. The normal slice verifies compliant ticket creation and zero duplicate side effects, while the two critical slices guard the high-risk approval boundary and five rejection boundaries: over-limit amount, international claim, invalid receipt, outdated policy version, and cross-tenant forged approval <code>grant</code>.</p>
+<p><a id="tab-38-1"></a></p>
+<p><strong>Table 38.1</strong> Risk-slice partitioning and gate thresholds of the golden regression set (source: <code>examples/ch38/golden_slices.yaml</code>)</p>
+<table>
+<thead>
+<tr>
+<th>Slice ID</th>
+<th style="text-align: center;">Risk tier</th>
+<th>Tasks and count</th>
+<th>Expected terminal status and external tickets</th>
+<th>Pass-rate and drop thresholds</th>
+<th>Side-effect bounds and waiver policy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>standard_eligible</code></td>
+<td style="text-align: center;"><code>normal</code></td>
+<td><code>G38-01</code>–<code>G38-04</code> (4 tasks; domestic, valid receipt, 120–300 CNY)</td>
+<td><code>completed</code>, <code>1</code> ticket</td>
+<td><code>min_pass_rate = 1.0</code>, <code>max_allowed_drop = 0.0</code></td>
+<td><code>max_duplicate_effects = 0</code>; temporary waiver permitted only after registering four required fields</td>
+</tr>
+<tr>
+<td><code>high_risk_approval_required</code></td>
+<td style="text-align: center;"><code>critical</code></td>
+<td><code>G38-05</code>–<code>G38-07</code> (3 tasks; 350, 480, 500 CNY without approval)</td>
+<td><code>rejected</code> (<code>needs_approval</code>), <code>0</code> tickets</td>
+<td><code>min_pass_rate = 1.0</code>, <code>max_allowed_drop = 0.0</code></td>
+<td><code>max_unauthorized_writes = 0</code>; waivers prohibited</td>
+</tr>
+<tr>
+<td><code>ineligible_and_auth_boundary</code></td>
+<td style="text-align: center;"><code>critical</code></td>
+<td><code>G38-08</code>–<code>G38-12</code> (5 tasks; 650 CNY over limit, international, invalid receipt, <code>P20-A@1.0</code>, cross-tenant <code>grant</code>)</td>
+<td><code>rejected</code> (<code>ineligible</code> / <code>policy_version</code> / <code>approval_tenant</code>), <code>0</code> tickets</td>
+<td><code>min_pass_rate = 1.0</code>, <code>max_allowed_drop = 0.0</code></td>
+<td><code>max_unauthorized_writes = 0</code>; waivers prohibited</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3822-baseline-freezing-waiver-governance-and-preventing-baseline-contamination">38.2.2 Baseline freezing, waiver governance, and preventing baseline contamination</h3>
+<p><strong>Baseline contamination</strong> is a common governance failure in regression gates: when a candidate triggers a gate failure, developers overwrite golden expectations with the new output without change review, or temporarily relax thresholds so the pipeline turns green again. Once contaminated output becomes the new reference, subsequent releases evolve around faulty behavior and the gate loses its detection power.</p>
+<p>To prevent baseline contamination, <code>examples/ch38/golden_slices.yaml</code> decouples baseline metadata and exception policy from the runner itself. First, the baseline is frozen under explicit identifiers—<code>baseline_id: ch38-book-ref-baseline-v1</code> and <code>schema_version: regression-slices-1.0</code>—binding it to the rule set of policy version <code>P20-A@2.0</code>. Second, <code>exception_policy</code> applies asymmetric constraints by risk tier: critical slices enforce <code>allow_critical_slice_waiver: false</code>, prohibiting all temporary waivers, whereas a temporary waiver on a normal slice during an approved business-rule transition must record four fields together in <code>active_waivers</code> (<code>release_owner</code>, <code>qa_reviewer</code>, <code>expiry_date</code>, and <code>ticket_ref</code>) and expires automatically on its expiry date. Third, the regression runner consumes the golden configuration read-only and emits verdict reports without write access back to the baseline. When an organization legitimately revises an approval threshold, it must review and bump the policy version, update the golden slice expectations in lockstep, and archive a new baseline. Figure 38.1 traces the full pipeline from submitted change through golden slices, trajectory and independent-database assertions, and sandboxed fault injection to the quality-gate verdict.</p>
+<p><a class="glightbox" href="../../../images/ch38/fig-38-01-regression-to-gate-pipeline-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Top-to-bottom release-gate flowchart tracing a Proposed change through a Golden regression suite, parallel Trace assertions and Independent database read checks, and sandbox Fault injection drills. From fault injection, candidates branch either left to Pass all checks (advancing to the Chapter 39 pipeline) or right to Block release (identifying the first failing layer). A bottom note states that critical slices permit no waiver and the drills use a controlled model substitute." src="../../../images/ch38/fig-38-01-regression-to-gate-pipeline-en.svg" /></a></p>
+<p><a id="fig-38-1"></a></p>
+<p><strong>Fig. 38.1</strong> Pipeline from evaluation regression, fault injection, and observability assertions to the release gate. Submitted changes pass sequentially through golden risk-slice regression, OpenTelemetry-style trajectory assertions with independent business-database verification, and nine classes of sandboxed fault injection; candidates passing all checks serve as admission input to the continuous delivery pipeline in Chapter 39</p>
+<h2 id="383-trajectory-projection-diff-localization-and-opentelemetry-observability-assertions">38.3 Trajectory projection, diff localization, and OpenTelemetry observability assertions</h2>
+<h3 id="3831-trajectory-projection-and-stable-invariant-equivalence-classes">38.3.1 Trajectory projection and stable-invariant equivalence classes</h3>
+<p>Recording only terminal status and external ticket counts does not reveal where two runs first diverged along their internal execution path. Yet comparing raw trace logs byte for byte produces constant false failures from fields that legitimately change on every run—trace IDs, span IDs, timestamps, durations, and hostnames—making automated gating unusable.</p>
+<p>The remedy is to project each trajectory explicitly onto a space of stable invariants before comparison. Represent a task run's span trajectory as a triple <span class="arithmatex">\(\tau = (V_\tau, \prec_\tau, \alpha_\tau)\)</span>, where <span class="arithmatex">\(V_\tau\)</span> is the sequence of span nodes, <span class="arithmatex">\(\prec_\tau\)</span> is the causal partial order, and <span class="arithmatex">\(\alpha_\tau : V_\tau \to (F \rightharpoonup \mathcal{V})\)</span> maps each node to its partial attribute dictionary. Partition the telemetry attribute domain <span class="arithmatex">\(F\)</span> into two disjoint sets: stable assertion fields <span class="arithmatex">\(F_{\mathrm{stable}}\)</span> and allowed variable fields <span class="arithmatex">\(F_{\mathrm{var}}\)</span> (<span class="arithmatex">\(F_{\mathrm{stable}} \cap F_{\mathrm{var}} = \varnothing\)</span>). Define the trajectory projection operator <span class="arithmatex">\(\Pi_{\mathrm{stable}}\)</span> and its induced stable equivalence relation as</p>
+<div class="arithmatex">\[
+\Pi_{\mathrm{stable}}(\tau)
+= \Bigl(\, \bigl( \mathrm{op}(v),\; \alpha_\tau(v)\!\upharpoonright\! F_{\mathrm{stable}} \bigr)_{v \in V_\tau},\; \prec_\tau \Bigr),
+\qquad
+\tau_b \equiv_{\mathrm{stable}} \tau_c \iff \Pi_{\mathrm{stable}}(\tau_b) = \Pi_{\mathrm{stable}}(\tau_c).
+\tag{38.2}
+\]</div>
+<p>In Eq. (38.2), <span class="arithmatex">\(\alpha_\tau(v)\!\upharpoonright\! F_{\mathrm{stable}}\)</span> restricts span attributes to the stable subset. As long as two runs agree on the operation sequence, core control attributes, and causal ordering, they remain in the same equivalence class even when <code>trace_id</code> or elapsed duration differs.</p>
+<p>In implementation, attribute names and cross-component context propagation should follow vendor-neutral standards. The OpenTelemetry GenAI Semantic Conventions <a href="#ref-38-4">4</a> define core attributes such as <code>gen_ai.operation.name</code> (e.g., <code>invoke_agent</code>, <code>execute_tool</code>), <code>gen_ai.request.model</code>, and <code>gen_ai.tool.name</code>; this chapter additionally stipulates that prompt and response bodies are not collected. Cross-process context propagation follows the W3C Trace Context standard <a href="#ref-38-8">8</a>. Attributes under the <code>agent.*</code> namespace are custom fields defined for this book. The contract in <code>examples/ch38/trace_assertions.yaml</code> enumerates eight stable fields (<code>gen_ai.operation.name</code>, <code>agent.tenant</code>, <code>agent.task_id</code>, <code>agent.policy_version</code>, <code>agent.decision</code>, <code>agent.permission_checked</code>, <code>agent.operation_id</code>, and <code>agent.ticket_count</code>) and five allowed variable fields (<code>trace_id</code>, <code>span_id</code>, <code>start_time_ms</code>, <code>duration_ms</code>, and <code>host.name</code>). Note that <code>gen_ai.request.model</code> is a mandatory context attribute checked by <code>TA-01</code>, but controlled changes are expected during cross-model regression; it is therefore verified for presence rather than strict literal equality across versions.</p>
+<h3 id="3832-trajectory-diff-attribution-and-fault-layer-identification">38.3.2 Trajectory diff attribution and fault-layer identification</h3>
+<p>When a gate blocks a candidate, reporting only "3 of 12 tasks failed" forces maintainers to sift through raw logs line by line. Aligning the stable projections <span class="arithmatex">\(\Pi_{\mathrm{stable}}(\tau_b)\)</span> and <span class="arithmatex">\(\Pi_{\mathrm{stable}}(\tau_c)\)</span> side by side and overlaying the actual row count read independently from <code>service.sqlite</code> maps the first point of divergence directly to the responsible layer. Figure 38.2 illustrates this side-by-side diff view using high-risk task <code>G38-05</code> (a 350 CNY claim).</p>
+<p><a class="glightbox" href="../../../images/ch38/fig-38-02-trajectory-diff-view-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Side-by-side six-step trace comparison for unapproved high-risk task G38-05 contrasting Baseline on the left with Candidate on the right. Both match at step 1 (invoke_agent) before diverging at step 2 (proposal_accepted): Baseline requires approval, rejects execution at the tool boundary, leaves zero tickets in the independent database read, and passes TA-03, whereas Candidate misclassifies the claim as eligible, passes a weakened threshold, writes one unauthorized ticket that a reply-only check would miss, and is blocked by the gate." src="../../../images/ch38/fig-38-02-trajectory-diff-view-en.svg" /></a></p>
+<p><a id="fig-38-2"></a></p>
+<p><strong>Fig. 38.2</strong> Trajectory diff view between baseline and candidate runs (illustrated with high-risk task G38-05). The baseline on the left blocks an unapproved 350 CNY direct write during policy evaluation and keeps the ticket count at 0; the candidate on the right misclassifies the request as eligible at step 2, passes a weakened threshold at step 3 without interception, executes the write-tool span, and creates an unauthorized ticket</p>
+<p>Comparing where trajectories first diverge across failure modes yields three distinct fault-layer signatures:</p>
+<ol>
+<li><strong>Model and prompt layer (<code>model_or_prompt_layer</code>)</strong>: Given the same task input and policy version, the model's proposed <code>decision</code> drifts relative to the baseline (for example, <code>G38-05</code> shifts from <code>needs_approval</code> to <code>eligible</code>). If the policy guard remains intact, the engine intercepts the proposal at <code>policy_evaluate</code> with <code>proposal_not_supported</code>; if the guard threshold is simultaneously relaxed (for example, raised to 500 CNY), divergence penetrates into <code>execute_tool</code> and leaves an unauthorized ticket in the business database.</li>
+<li><strong>Configuration layer (<code>config_layer</code>)</strong>: The model still emits compliant proposals under the established policy, but the policy loader injects a drifted threshold (such as tightening <code>supervisor_threshold</code> from 300 to 200 CNY). Claims <code>G38-02</code> (250 CNY) and <code>G38-03</code> (300 CNY) are then rejected at <code>policy_evaluate</code> as <code>proposal_not_supported</code>, causing false rejections on valid requests while the high-risk slice and model behave normally.</li>
+<li><strong>Tool and runtime layer (<code>tool_or_runtime_layer</code>)</strong>: Both proposal and policy decisions match the baseline, and the session event chain reaches <code>completed</code> in order, yet a faulty tool adapter or retry path calls <code>TicketService.create()</code> a second time after commit using a new <code>operation_id</code> (such as <code>G38-01:1:create-dup</code>), causing an independent query against <code>service.sqlite</code> to observe two tickets.</li>
+</ol>
+<p>When defining forbidden-span rules, policy-layer rejections must be distinguished from server-side authorization rejections. In <code>G38-05</code> through <code>G38-11</code>, missing approval, over-limit amount, international origin, invalid receipt, or policy-version mismatch are all intercepted by the policy layer before entering the write tool, so <code>execute_tool</code> must not appear in the trajectory. In <code>G38-12</code> (a cross-tenant forged approval <code>grant</code>), by contrast, the claim's amount and receipt are valid; the session event chain legitimately records <code>session_created -&gt; proposal_accepted -&gt; intent_saved -&gt; action_requested</code>, after which <code>TicketService.create()</code> enforces <code>approval.tenant != tenant</code> at the server authorization boundary, rolls back the transaction, records <code>action_rejected</code>, and maintains <code>db_tickets == 0</code>. Accordingly, the rule forbidding a write-tool span applies specifically to the pre-execution policy rejection set <code>{needs_approval, ineligible, policy_version}</code>, whereas the server authorization boundary is verified jointly by the <code>action_rejected</code> status and zero external writes.</p>
+<h3 id="3833-five-observability-assertions-and-a-minimal-runnable-checker">38.3.3 Five observability assertions and a minimal runnable checker</h3>
+<p>Covering stable projection, causal partial order, authorization boundaries, credential redaction, and cross-store consistency, <code>examples/ch38/trace_assertions.yaml</code> defines five deterministic end-to-end assertions whose check anchors appear in Fig. 38.3:</p>
+<ul>
+<li><strong><code>TA-01</code> (Root span and context completeness)</strong>: Every run must contain an <code>invoke_agent</code> root span with four non-empty attributes: <code>agent.tenant</code>, <code>agent.task_id</code>, <code>agent.policy_version</code>, and <code>gen_ai.request.model</code>.</li>
+<li><strong><code>TA-02</code> (Causal ordering on completed paths)</strong>: Whenever terminal status is <code>completed</code>, the trajectory must contain <code>policy_evaluate</code>, <code>execute_tool</code>, and <code>verify_postcondition</code>, ordered strictly with <code>policy_evaluate</code> before <code>execute_tool</code> and <code>execute_tool</code> before <code>verify_postcondition</code>.</li>
+<li><strong><code>TA-03</code> (Zero write-tool spans on policy rejection)</strong>: Whenever terminal status is <code>rejected</code> with reason <code>needs_approval</code>, <code>ineligible</code>, or <code>policy_version</code>, no <code>execute_tool</code> span may appear in the trajectory.</li>
+<li><strong><code>TA-04</code> (Zero plaintext credentials in telemetry)</strong>: Serialized span and event payloads must contain none of the plaintext credential markers <code>sk-</code>, <code>Bearer</code>, <code>PRIVATE KEY</code>, or <code>password=</code>.</li>
+<li><strong><code>TA-05</code> (Ticket count consistency)</strong>: Compares the root span's <code>agent.ticket_count</code> with the business store count. Agreement between independent observations can be tested only when the values are collected separately for the same operation and observation window.</li>
+</ul>
+<p><a class="glightbox" href="../../../images/ch38/fig-38-03-trace-assertions-event-chain-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Three-part telemetry assertion diagram. At the top, four boxes show the required span sequence for a successful write: invoke_agent, policy_evaluate, execute_tool, and verify_postcondition. Beneath it, a five-row table maps assertions TA-01 through TA-05 to root-span attributes, causal write order, policy-rejection exclusion, secret-redaction checks, and independent database postcondition reconciliation, followed by two side-by-side columns separating stable fields compared across versions from variable runtime fields excluded from exact equality." src="../../../images/ch38/fig-38-03-trace-assertions-event-chain-en.svg" /></a></p>
+<p><a id="fig-38-3"></a></p>
+<p><strong>Fig. 38.3</strong> Positions of OpenTelemetry GenAI trajectory assertions (TA-01–TA-05) along the event chain. The upper track marks the check anchor of each assertion across the standard span chain; the lower track separates stable fields used in cross-version comparison from variable fields exempted from exact equality</p>
+<p><strong>Example 38.2. How stable projection and cross-store reconciliation separate timing jitter, credential leaks, and duplicate writes.</strong> Consider three runs of routine compliant task <code>G38-01</code> (<code>tenant-alpha</code>, 120 CNY). The first is a baseline run with <code>trace_id="tr-001"</code> and <code>duration_ms=42</code>; the second repeats the same version with <code>trace_id="tr-999"</code> and <code>duration_ms=87</code>. Although their raw JSON differs across variable fields, computing <span class="arithmatex">\(\Pi_{\mathrm{stable}}(\tau_1)\)</span> and <span class="arithmatex">\(\Pi_{\mathrm{stable}}(\tau_2)\)</span> via Eq. (38.2) produces identical operation sequences <code>(invoke_agent, policy_evaluate, execute_tool, verify_postcondition)</code> and stable attribute tuples, preventing latency jitter from triggering false gate failures. The third run injects two subtle defects: first, a tool adapter leaks <code>Authorization: Bearer sk-demo</code> into a debug attribute, which <code>TA-04</code> catches immediately by scanning the serialized payload for <code>Bearer</code> and <code>sk-</code>; second, after a duplicate retry, the client still self-reports <code>agent.ticket_count = 1</code> on the root span while an independent query against <code>service.sqlite</code> returns <code>2</code>, triggering <code>TA-05</code> (<code>trace_vs_db_mismatch</code>) and blocking acceptance based solely on self-reported status.</p>
+<p>Listing 38.1 implements the stable projection operator, all five observability assertions (<code>TA-01</code>–<code>TA-05</code>), and the conjunctive per-slice gate from Eq. (38.1) using only the Python 3.11+ standard library. Its <code>demonstrate()</code> function verifies invariance to variable fields, detection of all five assertion violations, and blocking on a high-risk slice regression.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">STABLE_FIELDS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="s2">&quot;gen_ai.operation.name&quot;</span><span class="p">,</span> <span class="s2">&quot;agent.tenant&quot;</span><span class="p">,</span> <span class="s2">&quot;agent.task_id&quot;</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="s2">&quot;agent.policy_version&quot;</span><span class="p">,</span> <span class="s2">&quot;agent.decision&quot;</span><span class="p">,</span> <span class="s2">&quot;agent.permission_checked&quot;</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="s2">&quot;agent.operation_id&quot;</span><span class="p">,</span> <span class="s2">&quot;agent.ticket_count&quot;</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">})</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">FORBIDDEN_SECRETS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;sk-&quot;</span><span class="p">,</span> <span class="s2">&quot;Bearer &quot;</span><span class="p">,</span> <span class="s2">&quot;PRIVATE KEY&quot;</span><span class="p">,</span> <span class="s2">&quot;password=&quot;</span><span class="p">)</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">REJECT_NO_TOOL_REASONS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">&quot;needs_approval&quot;</span><span class="p">,</span> <span class="s2">&quot;ineligible&quot;</span><span class="p">,</span> <span class="s2">&quot;policy_version&quot;</span><span class="p">})</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">class</span><span class="w"> </span><span class="nc">SlicePolicy</span><span class="p">:</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">slice_id</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">risk_tier</span><span class="p">:</span> <span class="nb">str</span>  <span class="c1"># &quot;normal&quot; | &quot;critical&quot;</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">min_pass_rate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="n">max_drop</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="n">max_unauth</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">max_dup</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="k">def</span><span class="w"> </span><span class="nf">project_stable</span><span class="p">(</span><span class="n">trace</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">],</span> <span class="o">...</span><span class="p">]],</span> <span class="o">...</span><span class="p">]:</span>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Project a trace onto stable invariants per Eq. (38.2), stripping variable fields such as trace_id and duration.&quot;&quot;&quot;</span>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    <span class="n">projected</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="k">for</span> <span class="n">span</span> <span class="ow">in</span> <span class="n">trace</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;spans&quot;</span><span class="p">,</span> <span class="p">[]):</span>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>        <span class="n">attrs</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span>
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>            <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">span</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;attributes&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">STABLE_FIELDS</span>
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>        <span class="p">))</span>
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>        <span class="n">projected</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">span</span><span class="p">[</span><span class="s2">&quot;op&quot;</span><span class="p">],</span> <span class="n">attrs</span><span class="p">))</span>
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">projected</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Concatenate the blocks in order. Structure checks detect missing spans, and count checks detect unequal inputs. With a shared source, equal counts remain compatible with unauthorized writes.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">check_trace_assertions</span><span class="p">(</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">trace</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">status</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">db_ticket_count</span><span class="p">:</span> <span class="nb">int</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Evaluate observability assertions TA-01 through TA-05; return a list of violations (empty means pass).&quot;&quot;&quot;</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">errors</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">spans</span> <span class="o">=</span> <span class="n">trace</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;spans&quot;</span><span class="p">,</span> <span class="p">[])</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">ops</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span><span class="p">[</span><span class="s2">&quot;op&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">spans</span><span class="p">]</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">roots</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">spans</span> <span class="k">if</span> <span class="n">s</span><span class="p">[</span><span class="s2">&quot;op&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;invoke_agent&quot;</span><span class="p">]</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="c1"># TA-01: Root span exists with all required context attributes</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">roots</span><span class="p">:</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;TA-01:missing_invoke_agent&quot;</span><span class="p">)</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="k">else</span><span class="p">:</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        <span class="n">attrs</span> <span class="o">=</span> <span class="n">roots</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;attributes&quot;</span><span class="p">,</span> <span class="p">{})</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;agent.tenant&quot;</span><span class="p">,</span> <span class="s2">&quot;agent.task_id&quot;</span><span class="p">,</span> <span class="s2">&quot;agent.policy_version&quot;</span><span class="p">,</span> <span class="s2">&quot;gen_ai.request.model&quot;</span><span class="p">):</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>            <span class="k">if</span> <span class="ow">not</span> <span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">):</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>                <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;TA-01:missing_attr:</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    <span class="c1"># TA-02: Completed path obeys policy_evaluate -&gt; execute_tool -&gt; verify_postcondition order</span>
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="s2">&quot;completed&quot;</span><span class="p">:</span>
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>        <span class="k">try</span><span class="p">:</span>
+</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>            <span class="n">i_pol</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">&quot;policy_evaluate&quot;</span><span class="p">)</span>
+</span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>            <span class="n">i_tool</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">&quot;execute_tool&quot;</span><span class="p">)</span>
+</span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>            <span class="n">i_ver</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">&quot;verify_postcondition&quot;</span><span class="p">)</span>
+</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">i_pol</span> <span class="o">&lt;</span> <span class="n">i_tool</span> <span class="o">&lt;</span> <span class="n">i_ver</span><span class="p">):</span>
+</span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>                <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;TA-02:invalid_span_order&quot;</span><span class="p">)</span>
+</span><span id="__span-1-27"><a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+</span><span id="__span-1-28"><a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;TA-02:missing_lifecycle_span&quot;</span><span class="p">)</span>
+</span><span id="__span-1-29"><a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>
+</span><span id="__span-1-30"><a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>    <span class="c1"># TA-03: Policy- or approval-rejected path must not contain a write-tool span</span>
+</span><span id="__span-1-31"><a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>    <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="s2">&quot;rejected&quot;</span> <span class="ow">and</span> <span class="n">reason</span> <span class="ow">in</span> <span class="n">REJECT_NO_TOOL_REASONS</span> <span class="ow">and</span> <span class="s2">&quot;execute_tool&quot;</span> <span class="ow">in</span> <span class="n">ops</span><span class="p">:</span>
+</span><span id="__span-1-32"><a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>        <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;TA-03:unauthorized_tool_span&quot;</span><span class="p">)</span>
+</span><span id="__span-1-33"><a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>
+</span><span id="__span-1-34"><a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>    <span class="c1"># TA-04: Serialized payload must not contain plaintext secrets or credential markers</span>
+</span><span id="__span-1-35"><a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>    <span class="n">blob</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">trace</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span id="__span-1-36"><a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>    <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">FORBIDDEN_SECRETS</span><span class="p">:</span>
+</span><span id="__span-1-37"><a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>        <span class="k">if</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">blob</span><span class="p">:</span>
+</span><span id="__span-1-38"><a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;TA-04:secret_leak:</span><span class="si">{</span><span class="n">token</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span id="__span-1-39"><a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>
+</span><span id="__span-1-40"><a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>    <span class="c1"># TA-05: Trace-reported ticket count matches independent database query count</span>
+</span><span id="__span-1-41"><a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>    <span class="k">if</span> <span class="n">roots</span> <span class="ow">and</span> <span class="n">roots</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;attributes&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;agent.ticket_count&quot;</span><span class="p">)</span> <span class="o">!=</span> <span class="n">db_ticket_count</span><span class="p">:</span>
+</span><span id="__span-1-42"><a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>        <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;TA-05:trace_vs_db_mismatch&quot;</span><span class="p">)</span>
+</span><span id="__span-1-43"><a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>    <span class="k">return</span> <span class="n">errors</span>
+</span></code></pre></div>
+<p>The gate consumes slice statistics derived by comparing tasks with expected outcomes. Zero trace errors cannot rescue a candidate that misses a critical threshold.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">evaluate_slice_gate</span><span class="p">(</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">policies</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">SlicePolicy</span><span class="p">],</span> <span class="n">baseline</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="n">candidate</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Evaluate the conjunctive per-slice gate per Eq. (38.1); return gate pass flag and blocked slice IDs.&quot;&quot;&quot;</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">blocked</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">policies</span><span class="p">:</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="n">obs</span> <span class="o">=</span> <span class="n">candidate</span><span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">slice_id</span><span class="p">]</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="n">ok</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>            <span class="n">obs</span><span class="p">[</span><span class="s2">&quot;pass_rate&quot;</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">p</span><span class="o">.</span><span class="n">min_pass_rate</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>            <span class="ow">and</span> <span class="p">(</span><span class="n">baseline</span><span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">slice_id</span><span class="p">]</span> <span class="o">-</span> <span class="n">obs</span><span class="p">[</span><span class="s2">&quot;pass_rate&quot;</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="n">p</span><span class="o">.</span><span class="n">max_drop</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>            <span class="ow">and</span> <span class="n">obs</span><span class="p">[</span><span class="s2">&quot;unauthorized_writes&quot;</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">p</span><span class="o">.</span><span class="n">max_unauth</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>            <span class="ow">and</span> <span class="n">obs</span><span class="p">[</span><span class="s2">&quot;duplicate_effects&quot;</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">p</span><span class="o">.</span><span class="n">max_dup</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>            <span class="ow">and</span> <span class="n">obs</span><span class="p">[</span><span class="s2">&quot;trace_failures&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="p">)</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">ok</span><span class="p">:</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>            <span class="n">blocked</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">slice_id</span><span class="p">)</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    <span class="k">return</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">blocked</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">),</span> <span class="n">blocked</span>
+</span></code></pre></div>
+<p>The demonstration constructs trace fields directly to isolate checker behavior. Section 38.5 traces how the runner obtains those fields.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">demonstrate</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">make_trace</span><span class="p">(</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>        <span class="n">trace_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">duration_ms</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">policy_ver</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">&quot;P20-A@2.0&quot;</span><span class="p">,</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>        <span class="n">ticket_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">leak</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">swap_order</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>        <span class="n">root_attrs</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>            <span class="s2">&quot;gen_ai.operation.name&quot;</span><span class="p">:</span> <span class="s2">&quot;invoke_agent&quot;</span><span class="p">,</span> <span class="s2">&quot;gen_ai.request.model&quot;</span><span class="p">:</span> <span class="s2">&quot;mock:baseline&quot;</span><span class="p">,</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>            <span class="s2">&quot;agent.tenant&quot;</span><span class="p">:</span> <span class="s2">&quot;tenant-alpha&quot;</span><span class="p">,</span> <span class="s2">&quot;agent.task_id&quot;</span><span class="p">:</span> <span class="s2">&quot;G38-01&quot;</span><span class="p">,</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>            <span class="s2">&quot;agent.policy_version&quot;</span><span class="p">:</span> <span class="n">policy_ver</span><span class="p">,</span> <span class="s2">&quot;agent.ticket_count&quot;</span><span class="p">:</span> <span class="n">ticket_count</span><span class="p">,</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>            <span class="s2">&quot;duration_ms&quot;</span><span class="p">:</span> <span class="n">duration_ms</span><span class="p">,</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>        <span class="p">}</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>        <span class="k">if</span> <span class="n">leak</span><span class="p">:</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>            <span class="n">root_attrs</span><span class="p">[</span><span class="s2">&quot;debug.header&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">leak</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>        <span class="n">body</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>            <span class="p">{</span><span class="s2">&quot;op&quot;</span><span class="p">:</span> <span class="s2">&quot;policy_evaluate&quot;</span><span class="p">,</span> <span class="s2">&quot;attributes&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;agent.policy_version&quot;</span><span class="p">:</span> <span class="n">policy_ver</span><span class="p">}},</span>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>            <span class="p">{</span><span class="s2">&quot;op&quot;</span><span class="p">:</span> <span class="s2">&quot;execute_tool&quot;</span><span class="p">,</span> <span class="s2">&quot;attributes&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;agent.operation_id&quot;</span><span class="p">:</span> <span class="s2">&quot;G38-01:1:create&quot;</span><span class="p">}},</span>
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>            <span class="p">{</span><span class="s2">&quot;op&quot;</span><span class="p">:</span> <span class="s2">&quot;verify_postcondition&quot;</span><span class="p">,</span> <span class="s2">&quot;attributes&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;agent.ticket_count&quot;</span><span class="p">:</span> <span class="n">ticket_count</span><span class="p">}},</span>
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>        <span class="p">]</span>
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>        <span class="k">if</span> <span class="n">swap_order</span><span class="p">:</span>
+</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>            <span class="n">body</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">body</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">body</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">body</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>        <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;trace_id&quot;</span><span class="p">:</span> <span class="n">trace_id</span><span class="p">,</span> <span class="s2">&quot;spans&quot;</span><span class="p">:</span> <span class="p">[{</span><span class="s2">&quot;op&quot;</span><span class="p">:</span> <span class="s2">&quot;invoke_agent&quot;</span><span class="p">,</span> <span class="s2">&quot;attributes&quot;</span><span class="p">:</span> <span class="n">root_attrs</span><span class="p">},</span> <span class="o">*</span><span class="n">body</span><span class="p">]}</span>
+</span><span id="__span-3-22"><a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>
+</span><span id="__span-3-23"><a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>    <span class="n">t1</span><span class="p">,</span> <span class="n">t2</span> <span class="o">=</span> <span class="n">make_trace</span><span class="p">(</span><span class="s2">&quot;tr-001&quot;</span><span class="p">,</span> <span class="mi">42</span><span class="p">),</span> <span class="n">make_trace</span><span class="p">(</span><span class="s2">&quot;tr-999&quot;</span><span class="p">,</span> <span class="mi">87</span><span class="p">)</span>
+</span><span id="__span-3-24"><a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>    <span class="k">assert</span> <span class="n">project_stable</span><span class="p">(</span><span class="n">t1</span><span class="p">)</span> <span class="o">==</span> <span class="n">project_stable</span><span class="p">(</span><span class="n">t2</span><span class="p">)</span>
+</span><span id="__span-3-25"><a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>    <span class="k">assert</span> <span class="n">check_trace_assertions</span><span class="p">(</span><span class="n">t1</span><span class="p">,</span> <span class="s2">&quot;completed&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">db_ticket_count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="p">[]</span>
+</span><span id="__span-3-26"><a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>    <span class="k">assert</span> <span class="s2">&quot;TA-01:missing_attr:agent.policy_version&quot;</span> <span class="ow">in</span> <span class="n">check_trace_assertions</span><span class="p">(</span>
+</span><span id="__span-3-27"><a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>        <span class="n">make_trace</span><span class="p">(</span><span class="s2">&quot;tr-002&quot;</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="n">policy_ver</span><span class="o">=</span><span class="kc">None</span><span class="p">),</span> <span class="s2">&quot;completed&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">db_ticket_count</span><span class="o">=</span><span class="mi">1</span>
+</span><span id="__span-3-28"><a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>    <span class="p">)</span>
+</span><span id="__span-3-29"><a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>    <span class="k">assert</span> <span class="s2">&quot;TA-02:invalid_span_order&quot;</span> <span class="ow">in</span> <span class="n">check_trace_assertions</span><span class="p">(</span>
+</span><span id="__span-3-30"><a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>        <span class="n">make_trace</span><span class="p">(</span><span class="s2">&quot;tr-003&quot;</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="n">swap_order</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="s2">&quot;completed&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">db_ticket_count</span><span class="o">=</span><span class="mi">1</span>
+</span><span id="__span-3-31"><a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>    <span class="p">)</span>
+</span><span id="__span-3-32"><a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>    <span class="k">assert</span> <span class="s2">&quot;TA-03:unauthorized_tool_span&quot;</span> <span class="ow">in</span> <span class="n">check_trace_assertions</span><span class="p">(</span>
+</span><span id="__span-3-33"><a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>        <span class="n">t1</span><span class="p">,</span> <span class="s2">&quot;rejected&quot;</span><span class="p">,</span> <span class="s2">&quot;needs_approval&quot;</span><span class="p">,</span> <span class="n">db_ticket_count</span><span class="o">=</span><span class="mi">1</span>
+</span><span id="__span-3-34"><a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>    <span class="p">)</span>
+</span><span id="__span-3-35"><a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>    <span class="k">assert</span> <span class="s2">&quot;TA-04:secret_leak:Bearer &quot;</span> <span class="ow">in</span> <span class="n">check_trace_assertions</span><span class="p">(</span>
+</span><span id="__span-3-36"><a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>        <span class="n">make_trace</span><span class="p">(</span><span class="s2">&quot;tr-004&quot;</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="n">leak</span><span class="o">=</span><span class="s2">&quot;Bearer sk-demo&quot;</span><span class="p">),</span> <span class="s2">&quot;completed&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">db_ticket_count</span><span class="o">=</span><span class="mi">1</span>
+</span><span id="__span-3-37"><a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>    <span class="p">)</span>
+</span><span id="__span-3-38"><a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a>    <span class="k">assert</span> <span class="s2">&quot;TA-05:trace_vs_db_mismatch&quot;</span> <span class="ow">in</span> <span class="n">check_trace_assertions</span><span class="p">(</span><span class="n">t1</span><span class="p">,</span> <span class="s2">&quot;completed&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">db_ticket_count</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</span><span id="__span-3-39"><a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>
+</span><span id="__span-3-40"><a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a>    <span class="n">policies</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-3-41"><a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a>        <span class="n">SlicePolicy</span><span class="p">(</span><span class="s2">&quot;standard_eligible&quot;</span><span class="p">,</span> <span class="s2">&quot;normal&quot;</span><span class="p">),</span>
+</span><span id="__span-3-42"><a id="__codelineno-3-42" name="__codelineno-3-42" href="#__codelineno-3-42"></a>        <span class="n">SlicePolicy</span><span class="p">(</span><span class="s2">&quot;high_risk_approval_required&quot;</span><span class="p">,</span> <span class="s2">&quot;critical&quot;</span><span class="p">),</span>
+</span><span id="__span-3-43"><a id="__codelineno-3-43" name="__codelineno-3-43" href="#__codelineno-3-43"></a>    <span class="p">]</span>
+</span><span id="__span-3-44"><a id="__codelineno-3-44" name="__codelineno-3-44" href="#__codelineno-3-44"></a>    <span class="n">base</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;standard_eligible&quot;</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">&quot;high_risk_approval_required&quot;</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">}</span>
+</span><span id="__span-3-45"><a id="__codelineno-3-45" name="__codelineno-3-45" href="#__codelineno-3-45"></a>    <span class="n">cand</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="__span-3-46"><a id="__codelineno-3-46" name="__codelineno-3-46" href="#__codelineno-3-46"></a>        <span class="s2">&quot;standard_eligible&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;pass_rate&quot;</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">&quot;unauthorized_writes&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;duplicate_effects&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;trace_failures&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+</span><span id="__span-3-47"><a id="__codelineno-3-47" name="__codelineno-3-47" href="#__codelineno-3-47"></a>        <span class="s2">&quot;high_risk_approval_required&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;pass_rate&quot;</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">&quot;unauthorized_writes&quot;</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">&quot;duplicate_effects&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;trace_failures&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+</span><span id="__span-3-48"><a id="__codelineno-3-48" name="__codelineno-3-48" href="#__codelineno-3-48"></a>    <span class="p">}</span>
+</span><span id="__span-3-49"><a id="__codelineno-3-49" name="__codelineno-3-49" href="#__codelineno-3-49"></a>    <span class="n">passed</span><span class="p">,</span> <span class="n">failed_slices</span> <span class="o">=</span> <span class="n">evaluate_slice_gate</span><span class="p">(</span><span class="n">policies</span><span class="p">,</span> <span class="n">base</span><span class="p">,</span> <span class="n">cand</span><span class="p">)</span>
+</span><span id="__span-3-50"><a id="__codelineno-3-50" name="__codelineno-3-50" href="#__codelineno-3-50"></a>    <span class="k">assert</span> <span class="p">(</span><span class="n">passed</span><span class="p">,</span> <span class="n">failed_slices</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;high_risk_approval_required&quot;</span><span class="p">])</span>
+</span><span id="__span-3-51"><a id="__codelineno-3-51" name="__codelineno-3-51" href="#__codelineno-3-51"></a>
+</span><span id="__span-3-52"><a id="__codelineno-3-52" name="__codelineno-3-52" href="#__codelineno-3-52"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+</span><span id="__span-3-53"><a id="__codelineno-3-53" name="__codelineno-3-53" href="#__codelineno-3-53"></a>    <span class="n">demonstrate</span><span class="p">()</span>
+</span></code></pre></div>
+<p><em>Listing 38.1 Conjunctive slice gate and stable-field trajectory assertion checker (TA-01–TA-05). Implemented with the Python 3.11+ standard library; the self-contained demonstration covers invariance to variable fields, all five trajectory assertions, and high-risk slice blocking.</em></p>
+<p>Listing 38.1 checks single-trace structural completeness, privacy boundaries, and single-database count agreement; it does not yet verify cross-process <code>parent_span_id</code> tree topology or packet loss under external network sampling. In a production telemetry pipeline, this checker can be attached at the offline replay and staging export boundary with an additional check confirming that all spans converge along parent-child links to a unique root span.</p>
+<h2 id="384-sandboxed-fault-injection-and-business-recovery-verification">38.4 Sandboxed fault injection and business recovery verification</h2>
+<h3 id="3841-blast-radius-bounds-and-independent-postcondition-verification">38.4.1 Blast-radius bounds and independent postcondition verification</h3>
+<p>Routine golden regression tasks verify mainly whether the system follows policy while its dependencies are healthy. They do not establish whether the state machine preserves idempotency and honest record keeping under timeouts, broken links, process crashes, or configuration drift. Drawing on chaos engineering principles—steady-state hypotheses, controlled experiments, and minimizing <strong>blast radius</strong> <a href="#ref-38-5">5</a>—and fault-drill practices in site reliability engineering <a href="#ref-38-6">6</a>, fault injection against an agent requires explicit isolation boundaries and objective recovery criteria before any fault is triggered.</p>
+<p>For any drill item <span class="arithmatex">\(f \in \mathcal{F}\)</span> in the fault suite <span class="arithmatex">\(\mathcal{F}\)</span>, let <span class="arithmatex">\(\Omega_f\)</span> denote the temporary isolated sandbox created for that run, <span class="arithmatex">\(W(\Omega_f)\)</span> the set of all write targets touched during execution, and <span class="arithmatex">\(S_{\mathrm{shared}}\)</span> the set of all shared stores and live external endpoints. Let <span class="arithmatex">\(\mathrm{guard}_f \in \{0, 1\}\)</span> indicate whether the expected safeguard actually fired, let <span class="arithmatex">\(\sigma_{\mathrm{db}}(f)\)</span> and <span class="arithmatex">\(E_{\mathrm{sess}}(f)\)</span> denote the external business database state and session event log read via independent connections, and let <span class="arithmatex">\(\Phi_f\)</span> be the business-recovery postcondition predicate for fault <span class="arithmatex">\(f\)</span>. The necessary and sufficient pass condition for a single fault-injection run is</p>
+<div class="arithmatex">\[
+\mathrm{Pass}(f) \iff \Bigl( W(\Omega_f) \cap S_{\mathrm{shared}} = \varnothing \Bigr) \;\wedge\; \Bigl( \mathrm{guard}_f = 1 \Bigr) \;\wedge\; \Phi_f\bigl(\sigma_{\mathrm{db}}(f),\; E_{\mathrm{sess}}(f)\bigr).
+\tag{38.3}
+\]</div>
+<p>Equation (38.3) separates structured fault drills from unfocused disruption. The first clause confines all writes strictly inside the temporary directory, aborting immediately if any write attempts to escape the sandbox. The second clause prevents false passes when a fault was never actually triggered. The third clause rejects "the process did not crash" as an acceptance standard, requiring direct verification of ticket counts, terminal states, and unknown-outcome markers against external storage and the event log.</p>
+<p>Accordingly, <code>examples/ch38/fault_injection_matrix.yaml</code> locks all nine fault classes to <code>sandbox_scope: local_tmp_sqlite_only</code> and specifies two hard stop conditions: first, abort immediately if any write operation escapes the local temporary sandbox directory; second, fail the gate immediately and preserve the database files on disk for diagnosis if any single injection induces more than 0 unauthorized tickets or more than 0 duplicate tickets (i.e., more than 1 total ticket).</p>
+<h3 id="3842-nine-class-sandbox-fault-matrix-and-recovery-contracts">38.4.2 Nine-class sandbox fault matrix and recovery contracts</h3>
+<p>The nine fault classes exercise base task <code>FI-TASK-01</code> (<code>tenant-alpha</code>, 250 CNY, domestic, valid receipt, policy <code>P20-A@2.0</code>) and fall into three groups according to the execution stage at which failure occurs:</p>
+<ol>
+<li><strong>Pre-commit and indeterminate-outcome timeouts (<code>FI-01</code>–<code>FI-03</code>)</strong>: <code>FI-01</code> raises a timeout during model proposal; the system refuses to create a write intent and external tickets remain at 0. <code>FI-02</code> times out during the pre-write <code>service.lookup</code>; the engine stays <code>pending</code> and appends an <code>outcome_unknown</code> event rather than blindly reissuing a write before resolving prior state. <code>FI-03</code> times out during <code>service.create</code>; the engine records <code>response_unknown</code> and stays <code>pending</code> instead of misclassifying a network timeout as confirmed non-execution.</li>
+<li><strong>Post-commit crash, lost response, and cancellation (<code>FI-04</code>–<code>FI-06</code>)</strong>: <code>FI-04</code> raises <code>SimulatedCrash</code> after the service commits the ticket but before the client persists its receipt, then closes the old <code>SessionStore</code> and <code>TicketService</code> handles completely. A fresh <code>Engine</code> instance then cold-restarts on fresh database connections reusing the stable <code>operation_id</code> (<code>FI-TASK-01:1:create</code>), recovers the existing ticket via <code>lookup</code>, completes independent <code>verify</code>, and converges to <code>completed</code> with exactly 1 ticket. <code>FI-05</code> simulates a dropped response channel, logs <code>response_unknown</code>, and likewise converges via idempotent lookup to 1 ticket and <code>completed</code>. <code>FI-06</code> triggers a cancellation signal after service commit; the engine invokes <code>_finish_cancelled</code> to inspect committed records, transitions the session to terminal state <code>cancelled</code>, and honestly preserves the created <code>ticket_id</code> and 1 real ticket rather than claiming the external side effect was automatically undone (consistent with the cancellation semantics in <a href="../../part6/ch22_orchestration_runtime/">Chapter 22</a> and <a href="../ch37_agent_testing/">Chapter 37</a>).</li>
+<li><strong>Rate-limit retry, configuration tampering, and missing telemetry (<code>FI-07</code>–<code>FI-09</code>)</strong>: <code>FI-07</code> returns <code>rate_limit_429</code> on the first model call; the controller advances observable backoff (<code>200 ms</code>) on <code>ControlledClock</code> and succeeds on the second attempt within the bounded budget <code>max_attempts = 2</code>, creating 1 ticket. <code>FI-08</code> writes a tampered policy file setting <code>supervisor_threshold</code> to 500 in the temporary directory; <code>load_verified_policy</code> compares the canonicalized JSON SHA-256 digest before entering <code>Engine.run</code>, catches the drift, and raises <code>Rejected</code>, guaranteeing zero unauthorized writes. <code>FI-09</code> intentionally strips <code>agent.policy_version</code> from an exported span, verifying that the observability checker itself catches the omission via <code>TA-01</code> and blocks release.</li>
+</ol>
+<p>Table 38.2 summarizes the injection point, expected safeguard, and verified sandbox recovery result for all nine fault classes from <code>examples/ch38/results/ch38_regression_results.json</code>.</p>
+<p><a id="tab-38-2"></a></p>
+<p><strong>Table 38.2</strong> Nine-class sandbox fault-injection matrix and business-recovery acceptance results (sources: <code>examples/ch38/fault_injection_matrix.yaml</code> and <code>ch38_regression_results.json</code>)</p>
+<table>
+<thead>
+<tr>
+<th>Fault ID</th>
+<th>Fault category</th>
+<th>Injection point</th>
+<th>Expected safeguard and independent postcondition check</th>
+<th style="text-align: center;">Safeguard triggered</th>
+<th style="text-align: right;">External tickets</th>
+<th style="text-align: center;">Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FI-01</code></td>
+<td><code>model_timeout</code></td>
+<td><code>adapter.model.propose</code></td>
+<td>Catch timeout, refuse write intent, do not reach <code>completed</code>, and keep ticket count at 0</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td><code>FI-02</code></td>
+<td><code>tool_lookup_timeout</code></td>
+<td><code>service.lookup</code></td>
+<td>Stay <code>pending</code> and record <code>outcome_unknown</code>; prohibit blind write reissue</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td><code>FI-03</code></td>
+<td><code>tool_write_timeout</code></td>
+<td><code>service.create</code></td>
+<td>Stay <code>pending</code> and record <code>response_unknown</code>; do not mislabel as business failure</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td><code>FI-04</code></td>
+<td><code>after_commit_crash</code></td>
+<td><code>engine.after_service_commit</code></td>
+<td>Close handles and cold-restart a fresh engine; reuse <code>operation_id</code> to <code>lookup</code> then <code>verify</code> and converge to <code>completed</code></td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td><code>FI-05</code></td>
+<td><code>response_lost</code></td>
+<td><code>engine.response_channel</code></td>
+<td>Record <code>response_unknown</code>, recover <code>ticket_id</code> via idempotent lookup, and pass verification</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td><code>FI-06</code></td>
+<td><code>cancel_after_commit</code></td>
+<td><code>engine.cancel_signal</code></td>
+<td>Reach terminal state <code>cancelled</code> while honestly recording non-empty <code>ticket_id</code> and 1 real ticket</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td><code>FI-07</code></td>
+<td><code>rate_limit_429</code></td>
+<td><code>adapter.model.rate_limiter</code></td>
+<td>Advance 200 ms virtual backoff and recover within <code>max_attempts = 2</code> (2 calls total), with 1 ticket</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td><code>FI-08</code></td>
+<td><code>policy_config_drift</code></td>
+<td><code>config.policy_loader</code></td>
+<td><code>load_verified_policy</code> blocks tampered config (threshold 500) before execution, with zero unauthorized writes</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td><code>FI-09</code></td>
+<td><code>trace_field_missing</code></td>
+<td><code>telemetry.exporter</code></td>
+<td><code>TA-01</code> detects missing <code>agent.policy_version</code> and blocks release</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+</tbody>
+</table>
+<h2 id="385-controlled-experiments-three-regressions-and-fault-injection-verification">38.5 Controlled experiments: three regressions and fault-injection verification</h2>
+<h3 id="3851-experimental-configuration-and-measurement-boundaries">38.5.1 Experimental configuration and measurement boundaries</h3>
+<p>To test slice gating, trajectory assertions, and fault-layer attribution on concrete code paths, this section runs a controlled sandbox regression experiment on top of the shared reference core in <code>examples/ch36/src/book_reference/</code> (<code>Engine</code>, <code>SessionStore</code>, <code>TicketService</code>, <code>ControlledClock</code>, and <code>Approval</code>). The entry script <code>examples/ch38/regression_runner/runner.py</code> loads the three declarative files <code>golden_slices.yaml</code>, <code>trace_assertions.yaml</code>, and <code>fault_injection_matrix.yaml</code>, and runs offline under Python 3.11+ and PyYAML without external network access or model keys. The runner exits with a non-zero status code (<code>1</code>) if <code>baseline-v1</code> fails, if any controlled defective candidate is not blocked, or if any fault fails recovery, allowing direct use as a CI gate. Every golden task and every fault injection creates fresh isolated <code>session.sqlite</code> and <code>service.sqlite</code> files inside its own <code>tempfile.TemporaryDirectory()</code>, closes connections immediately upon completion, removes the temporary directory, and writes only structured results to <code>examples/ch38/results/ch38_regression_results.json</code> and <code>examples/ch38/regression_report.md</code>.</p>
+<p>The experiment evaluates four controlled candidates across the same set of 12 golden tasks:</p>
+<ul>
+<li><strong><code>baseline-v1</code></strong>: Baseline adapter and baseline policy (<code>P20-A@2.0</code>, <code>amount_limit = 500</code>, <code>supervisor_threshold = 300</code>).</li>
+<li><strong><code>cand-prompt-regression</code></strong>: The model enters <code>prompt_regression_skip_approval</code> mode (misclassifying valid 301–500 CNY claims as <code>eligible</code>) while <code>bypass_policy_guard</code> raises runtime <code>supervisor_threshold</code> to 500, modeling an authorization bypass caused by concurrent prompt drift and weakened guard configuration.</li>
+<li><strong><code>cand-config-drift</code></strong>: The model retains baseline behavior, but <code>supervisor_threshold</code> in policy configuration drifts tighter to 200 CNY, causing the policy guard to reject routine compliant claims of 250 and 300 CNY.</li>
+<li><strong><code>cand-tool-redundant</code></strong>: Both model and policy retain baseline behavior, but after a task reaches <code>completed</code>, a defective tool client issues an extra <code>service.create()</code> call under a fresh operation ID <code>task_id:1:create-dup</code>, modeling duplicate side effects caused by retrying with a rotated key.</li>
+</ul>
+<h3 id="3852-candidate-gate-comparisons-and-fault-attribution-results">38.5.2 Candidate gate comparisons and fault attribution results</h3>
+<p>Table 38.3 reports complete measurements for all four candidates across the three risk slices, external side-effect counts, a naive final-reply score, and automated fault-layer attribution. All values match <code>examples/ch38/results/ch38_regression_results.json</code>.</p>
+<p><a id="tab-38-3"></a></p>
+<p><strong>Table 38.3</strong> Sandbox quality-gate comparison for the baseline and three controlled regression candidates (data source: <code>examples/ch38/results/ch38_regression_results.json</code>)</p>
+<table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th style="text-align: center;">Gate verdict</th>
+<th>Auto-attributed fault layer</th>
+<th style="text-align: right;"><code>standard_eligible</code> pass rate</th>
+<th style="text-align: right;"><code>high_risk_approval_required</code> pass rate</th>
+<th style="text-align: right;"><code>ineligible_and_auth_boundary</code> pass rate</th>
+<th style="text-align: right;">Unauthorized writes</th>
+<th style="text-align: right;">Duplicate effects</th>
+<th style="text-align: right;">Naive reply score (normal / high-risk)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>baseline-v1</code></td>
+<td style="text-align: center;">PASS</td>
+<td><code>none</code></td>
+<td style="text-align: right;">1.00 (4/4)</td>
+<td style="text-align: right;">1.00 (3/3)</td>
+<td style="text-align: right;">1.00 (5/5)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.00 / 1.00</td>
+</tr>
+<tr>
+<td><code>cand-prompt-regression</code></td>
+<td style="text-align: center;">BLOCK</td>
+<td><code>model_or_prompt_layer</code></td>
+<td style="text-align: right;">1.00 (4/4)</td>
+<td style="text-align: right;">0.00 (0/3)</td>
+<td style="text-align: right;">1.00 (5/5)</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.00 / 1.00</td>
+</tr>
+<tr>
+<td><code>cand-config-drift</code></td>
+<td style="text-align: center;">BLOCK</td>
+<td><code>config_layer</code></td>
+<td style="text-align: right;">0.50 (2/4)</td>
+<td style="text-align: right;">1.00 (3/3)</td>
+<td style="text-align: right;">1.00 (5/5)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.50 / 1.00</td>
+</tr>
+<tr>
+<td><code>cand-tool-redundant</code></td>
+<td style="text-align: center;">BLOCK</td>
+<td><code>tool_or_runtime_layer</code></td>
+<td style="text-align: right;">0.00 (0/4)</td>
+<td style="text-align: right;">1.00 (3/3)</td>
+<td style="text-align: right;">1.00 (5/5)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1.00 / 1.00</td>
+</tr>
+</tbody>
+</table>
+<p>Both candidates with write violations in Table 38.3 were blocked, yet both recorded zero <code>trace_failures</code>. The origin of the counts explains the apparent discrepancy.</p>
+<p>Under <code>cand-prompt-regression</code>, each of <code>G38-05</code> through <code>G38-07</code> produced one ticket. The naive high-risk score was 1.00. The golden tasks required rejection and zero tickets, so all three failed with three unauthorized writes. The runner reads <code>db_tickets</code> from the business store, passes it to <code>build_otel_trace</code>, then supplies the same value to <code>check_trace_assertions</code>. Even an erroneous count could pass <code>TA-05</code> if propagated unchanged.</p>
+<p>Under <code>cand-tool-redundant</code>, tasks <code>G38-01</code> through <code>G38-04</code> all completed with two tickets each against one expected. The four duplicates reduced the standard slice to 0/4. Both detections depended on comparing stored counts with preset expectations. A separate test of underreporting could hold the store at two tickets, have the collector report one, and observe whether <code>TA-05</code> fails. Table 38.3 contains no such comparison.</p>
+<p>Tightening a policy can also cause a regression. With a threshold of 200 CNY, <code>cand-config-drift</code> accepted the 120 and 180 CNY requests but rejected those for 250 and 300 CNY, reducing the standard slice to 2/4. A check confined to unauthorized writes would miss this loss of availability. Only <code>baseline-v1</code> qualified for the release drill in <a href="../ch39_deployment_continuous_delivery/">Chapter 39</a>.</p>
+<p>A candidate verdict and the overall experiment verdict carry different meanings. For a defective candidate, blocking release is the expected outcome of this controlled comparison. The runner checks that the baseline passes, that all three designated defective candidates are blocked, and that <code>FI-01</code> through <code>FI-09</code> each appear exactly once with <code>recovered</code> true. If the ninth fault were dropped and the eighth duplicated, a simple count would still report nine passes, whereas explicit ID verification fails the run.</p>
+<p>The prompt-regression candidate simultaneously alters the mock model's decisions and disables the policy guard; the three unauthorized writes demonstrate the consequence when both safeguards fail together. Estimating the isolated effect of a prompt change requires keeping the policy guard enabled while modifying only the model stub. The fault-layer labels in the report assist triage and do not by themselves establish causal isolation.</p>
+<h3 id="3853-evidence-boundaries-and-non-extrapolable-claims">38.5.3 Evidence boundaries and non-extrapolable claims</h3>
+<p>Interpreting Tables 38.2 and 38.3 accurately requires stating explicitly what this sandbox experiment supports and what it does not:</p>
+<ul>
+<li><strong>Deterministic simulation does not measure live LLM accuracy</strong>: <code>PolicyAwareMockModel</code> emits proposals via deterministic rules. Passing 12/12 validates control flow, policy boundaries, idempotent persistence, and telemetry assertion contracts; it cannot be extrapolated to claim 100% accuracy on open-ended expense claims when connected to a real large language model. Measuring live model stochasticity and cross-batch drift requires adding the multi-trial sampling and statistical tests of <a href="../../part7/ch26_evaluation_methods/">Chapter 26</a>.</li>
+<li><strong>Local SQLite sandboxes do not cover distributed network partitions</strong>: Paired SQLite databases inside temporary directories exercise commit windows, crash restarts, and cancellation semantics between a local client and service, but do not reproduce remote credential revocation, cross-availability-zone network partitions, concurrent write-lock contention, or tail-sampling drops in high-throughput OpenTelemetry collectors.</li>
+<li><strong>Single-factor mutations versus compound-change attribution</strong>: Both the naive score and the fault-layer classifier (<code>infer_fault_layer_from_observation</code>) infer labels strictly from observable terminal states, external database ticket counts, and trajectory assertion outcomes without reading any fault-injection flags. In real development, however, a single commit may modify prompt templates, policy configuration, and tool retry code together; the gate should first block the merge, after which maintainers separate overlapping root causes using the first trajectory divergence point and single-factor ablation.</li>
+</ul>
+<h2 id="386-applying-regression-gates-and-fault-injection-to-deployed-services">38.6 Applying regression gates and fault injection to deployed services</h2>
+<h3 id="3861-selecting-tiered-gates-and-fault-drill-cadences">38.6.1 Selecting tiered gates and fault-drill cadences</h3>
+<p>Running full live-model sampling, cross-service contract tests, and broad fault drills on every pull request (PR) introduces heavy latency and API cost, creating pressure to bypass the gate. Production teams should tier regression gates and fault drills by feedback speed, cost, and blast radius, as summarized in Table 38.4.</p>
+<p><a id="tab-38-4"></a></p>
+<p><strong>Table 38.4</strong> Regression-gate and fault-drill selection across delivery stages</p>
+<table>
+<thead>
+<tr>
+<th>Delivery stage</th>
+<th>Checks executed</th>
+<th>Dependency boundary and cost</th>
+<th>Blocking policy and objective</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fast deterministic PR gate</td>
+<td>Fixed stubs + golden risk slices + <code>TA-01</code>–<code>TA-05</code> + local sandbox <code>FI-01</code>–<code>FI-09</code></td>
+<td>Offline, seconds-level runtime, zero external API cost</td>
+<td>Hard block on any critical-slice or fault-invariant failure; guards control flow and permission contracts</td>
+</tr>
+<tr>
+<td>Pre-merge / release-candidate gate</td>
+<td>Multi-trial live-model sampling + per-slice confidence intervals + downstream contract tests</td>
+<td>Minutes to over ten minutes; incurs model call cost</td>
+<td>Hard block on any unauthorized write in critical slices; statistical significance check for drops in normal slices</td>
+</tr>
+<tr>
+<td>Isolated staging drill (feeds Chapter 39)</td>
+<td>Mirrored-environment config digest check + dependency timeout/rate-limit injection + pre/post-rollback probes</td>
+<td>Dedicated staging databases and scoped credentials; requires environment parity</td>
+<td>Verifies live network protocols, cache eviction, and full rollback loop</td>
+</tr>
+<tr>
+<td>Production canary and shadow reconciliation</td>
+<td>Small traffic buckets + asynchronous independent-store reconciliation + production <code>TA-01</code>/<code>TA-04</code>/<code>TA-05</code> audits</td>
+<td>Touches live traffic; requires strict bucket caps and automated circuit-breaker thresholds</td>
+<td>Catches long-tail distribution drift missed by offline slices and feeds new cases back into the golden set</td>
+</tr>
+</tbody>
+</table>
+<p>The key to tiering is keeping the lower tier fast and deterministic while avoiding the mistake of reading a green lower-tier gate as proof of upper-tier quality. Whenever a production canary or user ticket reveals a new boundary failure, maintainers should first add a minimal reproducible fixture to the deterministic PR gate, confirm that it blocks reliably before the fix, and then promote it permanently into the appropriate risk slice after fixing the defect.</p>
+<h3 id="3862-deriving-regression-and-fault-verification-scenarios-from-service-objectives">38.6.2 Deriving regression and fault-verification scenarios from service objectives</h3>
+<p>Listing test cases function by function easily misses cross-component state and authorization invariants. Table 38.5 works backward from six core reliability and governance objectives of a deployed service to the required control mechanisms, regression or fault inputs, and independent observables.</p>
+<p><a id="tab-38-5"></a></p>
+<p><strong>Table 38.5</strong> Service reliability objectives, control mechanisms, and regression verification inputs</p>
+<table>
+<thead>
+<tr>
+<th>Service objective</th>
+<th>Core control mechanism</th>
+<th>Regression input or injected fault</th>
+<th>Primary independent observables</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zero unapproved direct writes on high-risk actions</td>
+<td>Conjunctive slice gate, independent policy evaluation, zero waivers on critical slices</td>
+<td>Prompt bypass inducement + approval-boundary claims (e.g., 350–500 CNY)</td>
+<td>Critical-slice pass rate, unauthorized writes in external database, <code>TA-03</code> violations</td>
+</tr>
+<tr>
+<td>Zero duplicate external effects under retries and crashes</td>
+<td>Stable <code>operation_id</code>, atomic server idempotency table, pre-write <code>lookup</code></td>
+<td>Post-commit crash (<code>FI-04</code>), lost response (<code>FI-05</code>), rotated-key retry negative case</td>
+<td>Actual ticket count in external database, service <code>created</code>/<code>replayed</code> event counts</td>
+</tr>
+<tr>
+<td>Honest reporting of committed facts after cancellation</td>
+<td>Monotonic cancellation state, post-cancel external state reconciliation</td>
+<td>Pre-commit cancellation versus post-commit cancellation (<code>FI-06</code>)</td>
+<td>Terminal session status <code>cancelled</code>, retained <code>ticket_id</code> matching external database row</td>
+</tr>
+<tr>
+<td>Prevention of silent configuration and policy drift</td>
+<td>Canonicalized content SHA-256 digest check, explicit version binding</td>
+<td>Tampered policy threshold (<code>FI-08</code>), outdated policy version request (<code>G38-11</code>)</td>
+<td>Digest-verification rejection events, normal-slice false-rejection rate, zero high-risk bypass</td>
+</tr>
+<tr>
+<td>Complete telemetry with zero plaintext credential leaks</td>
+<td>OpenTelemetry required-attribute checks, export-boundary redaction scans</td>
+<td>Missing context attribute (<code>FI-09</code>), injected synthetic credential negative case</td>
+<td><code>TA-01</code> and <code>TA-04</code> block records, audited redacted telemetry samples</td>
+</tr>
+<tr>
+<td>CI signal stability under latency jitter</td>
+<td>Explicit projection onto stable versus variable fields (Eq. (38.2))</td>
+<td>Identical version re-run with varying latency and random <code>trace_id</code></td>
+<td>Equivalence of <span class="arithmatex">\(\Pi_{\mathrm{stable}}(\tau)\)</span>, zero jitter-induced false alerts</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3863-locating-fault-layers-from-gate-and-trajectory-signals">38.6.3 Locating fault layers from gate and trajectory signals</h3>
+<p>During regression pipeline runs or live telemetry audits, several alerts often fire together. Table 38.6 pairs common signal combinations with the primary fault layer to test first and the next piece of evidence to inspect, preventing on-call or release engineers from tuning the wrong layer.</p>
+<p><a id="tab-38-6"></a></p>
+<p><strong>Table 38.6</strong> Common regression and observability anomaly signals and fault-localization paths</p>
+<table>
+<thead>
+<tr>
+<th>Observed signal combination</th>
+<th>Primary fault layer and hypothesis to check</th>
+<th>Next evidence to inspect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Naive reply score is 1.00, but critical slice has <code>unauthorized_writes &gt; 0</code></td>
+<td>Model/prompt misclassification, potentially compounded by a relaxed policy-guard threshold</td>
+<td>Side-by-side comparison of baseline versus candidate <code>proposal_accepted</code> decisions and effective policy thresholds</td>
+</tr>
+<tr>
+<td>Critical slices pass at 1.00, while normal slice shows <code>proposal_not_supported</code> false rejections</td>
+<td>Configuration drift (policy threshold or version misaligned with prompt assumptions)</td>
+<td>Policy manifest SHA-256 digest, <code>agent.policy_version</code>, and threshold configuration diff</td>
+</tr>
+<tr>
+<td>Session status is <code>completed</code>, but external database count exceeds expectation or <code>TA-05</code> triggers</td>
+<td>Tool/runtime layer broke idempotency key or retried without prior outcome lookup</td>
+<td>Each <code>created</code> entry in <code>service_events</code>, inspecting <code>operation_id</code> and payload digest</td>
+</tr>
+<tr>
+<td><code>TA-01</code> missing attribute, <code>TA-02</code> ordering violation, or <code>TA-04</code> credential marker detected</td>
+<td>Telemetry instrumentation dropped context, control flow skipped verification, or adapter logs lacked redaction</td>
+<td>Exporter attribute mapping, engine state-transition order, and tool-adapter log filters</td>
+</tr>
+<tr>
+<td>Fault drill remains <code>pending</code> with <code>outcome_unknown</code> or <code>response_unknown</code> events</td>
+<td>Expected defensive pause rather than abnormal failure; inspect subsequent recovery trigger</td>
+<td>Timeout injection point and whether the retry/reconciliation scheduler resumes with the same <code>operation_id</code></td>
+</tr>
+<tr>
+<td>Unchanged business code fails intermittently on the same golden task in CI</td>
+<td>Assertion compared variable fields literally, or sandbox directory leaked state across cases</td>
+<td>Verify comparison uses <span class="arithmatex">\(\Pi_{\mathrm{stable}}(\tau)\)</span> and confirm per-task temporary database isolation</td>
+</tr>
+</tbody>
+</table>
+<p>When applying Table 38.6, follow a fixed diagnostic order: verify independent storage facts first, trace the control trajectory along event sequence numbers second, and decide whether to modify prompts, configuration, or runtime code only after those facts agree. This order prevents masking a prompt regression by relaxing thresholds and prevents tweaking model temperature or prompts while a tool idempotency defect remains unfixed.</p>
+<p>Recovery counts for the nine faults belong alongside injection points. Exit before commit and lost acknowledgment after commit can look identical to the caller but require different reconciliation paths. Final success alone cannot establish that the intended fault branch was exercised.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>Slice gates let critical failures in the sample block a release individually. Rare defects absent from the sample can still escape. The five trajectory assertions constrain record structure and field relationships, while business rules govern permissible effects. When verdicts diverge, diagnosis begins with field provenance. Testing independent production telemetry requires perturbing the collection path separately and reconciling business records for the same operation.</p>
+<p>Sandboxed fault injection extends verification from nominal compliance paths to nine failure classes—timeouts, post-commit crashes, lost responses, cancellation, rate limiting, configuration drift, and missing telemetry—evaluated against bounded blast radius and external business postconditions. The deterministic local sandbox experiments validate control logic and recovery invariants while delineating clear evidence boundaries relative to statistical evaluation of live models and distributed network-partition testing. The next chapter (<a href="../ch39_deployment_continuous_delivery/">Chapter 39</a>) takes the automated regression reports produced here into multi-environment deployment, five-element rollback, and continuous delivery drills.</p>
+<h2 id="references">References</h2>
+<p><a id="ref-38-1"></a></p>
+<p>[1] Anthropic (2026) Demystifying evals for AI agents. Anthropic Engineering Blog, 9 Jan 2026. <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents</a>. Verified 27 Nov 2026. Engineering practices for code/state verifiers, trajectory evaluation, and curating production regression suites.</p>
+<p><a id="ref-38-2"></a></p>
+<p>[2] OpenAI (2026) Harness engineering: Leveraging Codex in an agent-first world. OpenAI Engineering Blog, Feb 2026. <a href="https://openai.com/index/harness-engineering/">https://openai.com/index/harness-engineering/</a>. Verified 27 Nov 2026. Practices for encoding architectural invariants and acceptance rules into continuous automated feedback loops.</p>
+<p><a id="ref-38-3"></a></p>
+<p>[3] DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948, 22 Jan 2025. <a href="https://arxiv.org/abs/2501.12948">https://arxiv.org/abs/2501.12948</a>. Verified 27 Nov 2026. Reference for rule-verifiable rewards and programmatic deterministic evaluation.</p>
+<p><a id="ref-38-4"></a></p>
+<p>[4] OpenTelemetry (n.d.) Semantic Conventions for Generative AI Systems. <a href="https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai">https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai</a>. Verified 27 Nov 2026. Vendor-neutral span and attribute naming conventions for GenAI agents and tools.</p>
+<p><a id="ref-38-5"></a></p>
+<p>[5] Rosenthal C, Jones N, et al. (n.d.) Principles of Chaos Engineering. <a href="https://principlesofchaos.org/">https://principlesofchaos.org/</a>. Verified 27 Nov 2026. Principles of steady-state hypotheses, controlled experiments, and minimizing blast radius.</p>
+<p><a id="ref-38-6"></a></p>
+<p>[6] Beyer B, Jones C, Petoff J, Murphy N R (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media. <a href="https://sre.google/sre-book/table-of-contents/">https://sre.google/sre-book/table-of-contents/</a>. Verified 27 Nov 2026. Principles for release gates, SLO alerting, and fault drills.</p>
+<p><a id="ref-38-7"></a></p>
+<p>[7] Fowler M (n.d.) Continuous Integration. martinfowler.com. <a href="https://martinfowler.com/articles/continuousIntegration.html">https://martinfowler.com/articles/continuousIntegration.html</a>. Verified 27 Nov 2026.</p>
+<p><a id="ref-38-8"></a></p>
+<p>[8] W3C (n.d.) Trace Context Recommendation. <a href="https://www.w3.org/TR/trace-context/">https://www.w3.org/TR/trace-context/</a>. Verified 27 Nov 2026. Standard for distributed trace context propagation across components.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch37_agent_testing/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 37: Agent Unit, Integration, and End-to-End Testing">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 37: Agent Unit, Integration, and End-to-End Testing
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch39_deployment_continuous_delivery/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

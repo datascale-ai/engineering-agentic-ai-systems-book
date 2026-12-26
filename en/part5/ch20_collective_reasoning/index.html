@@ -1,0 +1,3681 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part5/ch20_collective_reasoning/">
+      
+      
+        <link rel="prev" href="../ch19_multi_agent_communication/">
+      
+      
+        <link rel="next" href="../ch21_perception_environment/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 20: Collective Reasoning, Debate, and Negotiation - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-20-collective-reasoning-debate-and-negotiation" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 20: Collective Reasoning, Debate, and Negotiation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part5/ch20_collective_reasoning/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#201-evidence-and-aggregation-in-collective-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.1 Evidence and aggregation in collective decisions
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="20.1 Evidence and aggregation in collective decisions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2011-types-of-collective-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.1.1 Types of collective decision
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2012-independence-in-majority-judgment" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.1.2 Independence in majority judgment
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2013-how-three-members-reach-the-wrong-consensus" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.1.3 How three members reach the wrong consensus
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2014-consensus-as-a-group-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.1.4 Consensus as a group state
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2015-the-systematic-scope-of-this-chapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.1.5 The systematic scope of this chapter
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#202-a-framework-for-debate-and-negotiation" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.2 A framework for debate and negotiation
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="20.2 A framework for debate and negotiation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2021-the-five-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.2.1 The five stages
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2022-voting-and-self-consistency" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.2.2 Voting and self-consistency
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2023-diversity-and-error-correlation" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.2.3 Diversity and error correlation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2024-evidence-adjudication-and-preserving-disagreement" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.2.4 Evidence adjudication and preserving disagreement
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2025-negotiating-objectives-and-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.2.5 Negotiating objectives and constraints
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2026-root-budget-and-information-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.2.6 Root budget and information access
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#203-evidence-exchange-and-decision-aggregation" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.3 Evidence exchange and decision aggregation
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="20.3 Evidence exchange and decision aggregation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2031-decomposing-opinions-into-verifiable-claims" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.3.1 Decomposing opinions into verifiable claims
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2032-how-a-claim-evidence-matrix-changes-a-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.3.2 How a claim-evidence matrix changes a decision
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2033-selecting-material-to-exchange" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.3.3 Selecting material to exchange
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2034-challenges-responses-and-withdrawal" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.3.4 Challenges, responses, and withdrawal
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2035-binding-candidates-and-revisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.3.5 Binding candidates and revisions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2036-adjudicator-authority-and-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.3.6 Adjudicator authority and review
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2037-the-boundary-between-adjudication-and-action" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.3.7 The boundary between adjudication and action
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#204-group-bias-and-termination" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.4 Group bias and termination
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="20.4 Group bias and termination">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2041-conformity-sycophancy-and-error-cascades" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.4.1 Conformity, sycophancy, and error cascades
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2042-getting-minority-views-into-the-final-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.4.2 Getting minority views into the final report
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2043-stopping-when-evidence-no-longer-improves" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.4.3 Stopping when evidence no longer improves
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2044-uncertainty-and-abstention" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.4.4 Uncertainty and abstention
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2045-malicious-material-and-unauthorized-instructions" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.4.5 Malicious material and unauthorized instructions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2046-acceptance-criteria-for-disagreement-reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.4.6 Acceptance criteria for disagreement reports
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#205-comparing-collective-judgment-procedures" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.5 Comparing collective judgment procedures
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="20.5 Comparing collective judgment procedures">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2051-twenty-independently-scorable-policy-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.5.1 Twenty independently scorable policy questions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2052-matching-budgets-across-the-three-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.5.2 Matching budgets across the three groups
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2053-metrics-for-distinct-outcomes" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.5.3 Metrics for distinct outcomes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2054-extension-changing-one-mechanism-at-a-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.5.4 Extension: changing one mechanism at a time
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2055-a-round-by-round-walkthrough-for-q01" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.5.5 A round-by-round walkthrough for Q01
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2056-comparing-three-procedures-with-one-scripted-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.5.6 Comparing three procedures with one scripted model
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#201-evidence-and-aggregation-in-collective-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.1 Evidence and aggregation in collective decisions
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="20.1 Evidence and aggregation in collective decisions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2011-types-of-collective-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.1.1 Types of collective decision
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2012-independence-in-majority-judgment" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.1.2 Independence in majority judgment
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2013-how-three-members-reach-the-wrong-consensus" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.1.3 How three members reach the wrong consensus
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2014-consensus-as-a-group-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.1.4 Consensus as a group state
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2015-the-systematic-scope-of-this-chapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.1.5 The systematic scope of this chapter
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#202-a-framework-for-debate-and-negotiation" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.2 A framework for debate and negotiation
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="20.2 A framework for debate and negotiation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2021-the-five-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.2.1 The five stages
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2022-voting-and-self-consistency" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.2.2 Voting and self-consistency
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2023-diversity-and-error-correlation" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.2.3 Diversity and error correlation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2024-evidence-adjudication-and-preserving-disagreement" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.2.4 Evidence adjudication and preserving disagreement
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2025-negotiating-objectives-and-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.2.5 Negotiating objectives and constraints
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2026-root-budget-and-information-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.2.6 Root budget and information access
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#203-evidence-exchange-and-decision-aggregation" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.3 Evidence exchange and decision aggregation
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="20.3 Evidence exchange and decision aggregation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2031-decomposing-opinions-into-verifiable-claims" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.3.1 Decomposing opinions into verifiable claims
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2032-how-a-claim-evidence-matrix-changes-a-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.3.2 How a claim-evidence matrix changes a decision
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2033-selecting-material-to-exchange" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.3.3 Selecting material to exchange
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2034-challenges-responses-and-withdrawal" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.3.4 Challenges, responses, and withdrawal
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2035-binding-candidates-and-revisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.3.5 Binding candidates and revisions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2036-adjudicator-authority-and-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.3.6 Adjudicator authority and review
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2037-the-boundary-between-adjudication-and-action" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.3.7 The boundary between adjudication and action
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#204-group-bias-and-termination" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.4 Group bias and termination
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="20.4 Group bias and termination">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2041-conformity-sycophancy-and-error-cascades" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.4.1 Conformity, sycophancy, and error cascades
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2042-getting-minority-views-into-the-final-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.4.2 Getting minority views into the final report
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2043-stopping-when-evidence-no-longer-improves" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.4.3 Stopping when evidence no longer improves
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2044-uncertainty-and-abstention" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.4.4 Uncertainty and abstention
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2045-malicious-material-and-unauthorized-instructions" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.4.5 Malicious material and unauthorized instructions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2046-acceptance-criteria-for-disagreement-reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.4.6 Acceptance criteria for disagreement reports
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#205-comparing-collective-judgment-procedures" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.5 Comparing collective judgment procedures
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="20.5 Comparing collective judgment procedures">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2051-twenty-independently-scorable-policy-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.5.1 Twenty independently scorable policy questions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2052-matching-budgets-across-the-three-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.5.2 Matching budgets across the three groups
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2053-metrics-for-distinct-outcomes" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.5.3 Metrics for distinct outcomes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2054-extension-changing-one-mechanism-at-a-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.5.4 Extension: changing one mechanism at a time
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2055-a-round-by-round-walkthrough-for-q01" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.5.5 A round-by-round walkthrough for Q01
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2056-comparing-three-procedures-with-one-scripted-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      20.5.6 Comparing three procedures with one scripted model
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-20-collective-reasoning-debate-and-negotiation">Chapter 20: Collective Reasoning, Debate, and Negotiation</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Collective decisions can pool dispersed information or amplify a shared error. This chapter distinguishes voting, debate and negotiation through dependence and decision loss. It examines evidence exchange, dissent and stopping rules, comparing label accuracy with evidence quality under fixed scripts.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Collective reasoning · Debate · Negotiation · Evidence-based adjudication · Disagreement · Error correlation · Abstention · Decision aggregation</p>
+<h2 id="201-evidence-and-aggregation-in-collective-decisions">20.1 Evidence and aggregation in collective decisions</h2>
+<h3 id="2011-types-of-collective-decision">20.1.1 Types of collective decision</h3>
+<p>Factual judgment, choice among alternatives and negotiation require different aggregation rules. Establishing a proposition calls for sources and counterexamples. Comparing feasible alternatives calls for objectives and acceptable trade-offs. Negotiation lets parties make concessions toward a mutually acceptable agreement. All three may occur within one task. Members can negotiate a delivery date but cannot negotiate the effective date of an existing document.</p>
+<p>Debate changes the information available to participants. Forming independent candidates before sharing evidence preserves initial disagreement. If members first see a supervisor’s judgment, subsequent agreement reflects both their observations and their reliance on the supervisor. Initial answers, sources and reasons for revisions help distinguish convergence through new evidence from reuse of a shared premise.</p>
+<h3 id="2012-independence-in-majority-judgment">20.1.2 Independence in majority judgment</h3>
+<p>Suppose three members answer a binary question independently, each with probability <span class="arithmatex">\(p\)</span> of being correct. A correct majority requires exactly two or three correct votes, giving <span class="arithmatex">\(3p^2(1-p)+p^3\)</span>. At <span class="arithmatex">\(p=0.8\)</span> the probability is 0.896. If all three copy one judgment with the same marginal accuracy, the majority is correct with probability 0.8.</p>
+<p>Consider a mixture in which all three use a common source of accuracy <span class="arithmatex">\(p\)</span> with probability <span class="arithmatex">\(c\)</span> and otherwise answer independently. With <span class="arithmatex">\(c=0.75\)</span>, majority accuracy is <span class="arithmatex">\(0.75\times0.8+0.25\times0.896=0.824\)</span>. The number of members and individual accuracy are unchanged. The difference comes from error dependence. Agreement frequency alone cannot identify this illustrative mixing probability without additional assumptions, since independent judgments can also agree.</p>
+<p>Independence determines how much information votes pool. Error costs determine whether the information warrants action. Let <span class="arithmatex">\(q\)</span> denote the estimated probability of eligibility given all available evidence. Suppose erroneous approval costs 9, erroneous refusal costs 1 and correct decisions cost zero. Approval has expected loss <span class="arithmatex">\(9(1-q)\)</span> and refusal costs <span class="arithmatex">\(q\)</span>. They tie at <span class="arithmatex">\(q=0.9\)</span>. Eight favorable votes out of ten do not supply a value of <span class="arithmatex">\(q\)</span> without calibration against outcomes under comparable evidence sharing.</p>
+<p>Suppose an independent review costs 0.5 and, for this illustration, always resolves the question correctly. Review strictly dominates both direct decisions only when <span class="arithmatex">\(q&gt;0.5\)</span> and <span class="arithmatex">\(q&lt;1-0.5/9\)</span>. Fallible or slow review adds residual error and delay costs. The width of this interval depends on how much risk review removes.</p>
+<p>Debate can change the decision when members bring new evidence. Additional endorsements of the same obsolete document may say little about its validity. Preserving the evidence available before and after each contribution distinguishes information gains from convergence of opinions <a href="#ref-20-1">1</a>.</p>
+<h3 id="2013-how-three-members-reach-the-wrong-consensus">20.1.3 How three members reach the wrong consensus</h3>
+<p>An enterprise policy-research assistant receives an application for 350 units. The receipt is valid, domestic rules apply, and supervisor approval is still pending. Two of three members say the application can proceed, and the third says it still needs approval. The coordinator opens discussion. The first member posts a clause saying only amounts above 400 require approval. The second agrees. The third accepts the quotation without checking the version. All three finally agree and deliver a flawed answer.</p>
+<p>The quotation exists in the earlier policy. The application date falls after the new version took effect, and that version sets a threshold of 300. The older citation supports a historical statement about the policy. The present claim still requires approval. The discussion resolved the vote while leaving applicability unchecked. This example uses a fictional policy and amounts.</p>
+<p><a href="../ch18_multi_agent_roles/">Chapter 18</a> names the research, preparation, verification, and accountable roles. <a href="../ch19_multi_agent_communication/">Chapter 19</a> governs when messages and candidates take effect, including protection against a stale executor overwriting the current task. This chapter examines how authorized members resolve disagreements about the substance of a decision.</p>
+<p>Check separately whether a quotation exists, applies to the question, sufficiently supports the conclusion, and has the members' agreement. A vote measures the last item. Unanimity can conceal missing information about any of the other three.</p>
+<h3 id="2014-consensus-as-a-group-state">20.1.4 Consensus as a group state</h3>
+<p>Consensus means members agree on a specific proposition. Correctness means the proposition holds under the given facts, rules, and evaluation criteria. A fully decidable policy question can have a predetermined answer. Open research may permit checking only evidence strength and uncertainty. Both require an acceptance criterion independent of agreement.</p>
+<p>In human groups, social influence can reduce the diversity of estimates without reducing group error. Lorenz et al. provide an experimental example. To determine how exchange affects a language-model system, record what changed between initial and final judgments as well as final agreement. <a href="#ref-20-1">1</a></p>
+<p>A minority view can uncover a critical exception or misread a clause. Preserve its evidence for review and weigh it by applicability. The number of supporters alone gives no reason to accept or delete it.</p>
+<p>Before accepting a judgment, check source applicability, the handling of material counterevidence, and whether further review fits the remaining budget.</p>
+<h3 id="2015-the-systematic-scope-of-this-chapter">20.1.5 The systematic scope of this chapter</h3>
+<p>The outdated-policy case motivates a broader question about collective reasoning: when several agents produce or revise a judgment, what process makes the final result more reliable and more accountable? The chapter separates four objects that are often conflated:</p>
+<ul>
+<li><strong>Candidate generation</strong>, which produces initial judgments and uncertainty;</li>
+<li><strong>Evidence exchange and challenge</strong>, which makes claims, sources, conditions, and counterevidence inspectable;</li>
+<li><strong>Decision aggregation</strong>, which uses voting, adjudication, disagreement retention, or negotiation under an explicit rule;</li>
+<li><strong>Termination and authority</strong>, which determines whether the evidence is sufficient, the budget is exhausted, and the resulting judgment may be delivered or acted upon.</li>
+</ul>
+<p>Voting and self-consistency are useful baselines when the answer space is defined. Evidence-based adjudication is appropriate when claims and sources can be checked. Retaining disagreement is appropriate when the available evidence does not identify one conclusion. Negotiation addresses resources and objectives, but it cannot grant a participant authority or turn an unsupported claim into a fact.</p>
+<p>The policy case remains a running example for version applicability and approval. It does not define collective reasoning as policy review. The same framework is later applied to open questions, resource allocation, and decisions with incomplete information. The deterministic comparison checks protocol properties and cost accounting. It does not establish the performance of real language-model teams.</p>
+<h2 id="202-a-framework-for-debate-and-negotiation">20.2 A framework for debate and negotiation</h2>
+<h3 id="2021-the-five-stages">20.2.1 The five stages</h3>
+<p>In <strong>independent generation</strong>, members produce initial answers, citations, and uncertainties from a common task scope before viewing one another's answers. This is independence of information access at that stage. Members can still share training data and correlated errors. Save each initial output before exchange so revisions remain observable.</p>
+<p>In <strong>evidence exchange</strong>, share reviewable claims, sources, and conditions. <strong>Cross-examination</strong> identifies a specific conflict, such as an expired version, missing fact, inapplicable exception, or omitted condition. Spend resources on another round when the challenge could change acceptance.</p>
+<p><strong>Decision aggregation</strong> uses a predetermined rule to produce a task output from candidates and challenges. It can tally votes, adjudicate evidence, retain multiple possibilities, or pass resource and execution decisions to negotiation. <strong>Termination</strong> checks support, unresolved counterevidence, budget, and deadline. A provisional leading candidate must still clear those checks.</p>
+<p>Du et al. studied multiple rounds in which language model instances propose and discuss answers and evaluated the method on specified tasks. This chapter borrows the structure of exchanging candidates. Its five stages provide an analytical framework, and the policy assistant has its own evaluation. <a href="#ref-20-2">2</a></p>
+<p><a class="glightbox" href="../../../images/ch20/fig-20-01-evidence-deliberation-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Independent generation, evidence exchange, cross-examination, adjudication, and independent verification" src="../../../images/ch20/fig-20-01-evidence-deliberation-en.svg" /></a></p>
+<p>Figure 20.1 marks the first exchange of initial judgments. Sharing earlier would make it impossible to recover the members' first independent answers from the records.</p>
+<p><a id="fig-20-1"></a></p>
+<p><strong>Figure 20.1</strong> From independent generation to evidence adjudication. Save the initial candidates before sharing. Resolve material challenges or retain them in a disagreement report. More discussion requires additional evidence, budget, and time. Verify the content separately from granting permission to act. Original illustration.</p>
+<h3 id="2022-voting-and-self-consistency">20.2.2 Voting and self-consistency</h3>
+<p>Voting works when the answer space is defined, equivalent answers can be normalized reliably, and a specified aggregation rule applies. “Manager approval still required” can map to <code>needs_approval</code>. Counting raw strings can split synonymous votes. Over-normalization can merge conditional and unconditional answers.</p>
+<p>Self-consistency samples multiple reasoning paths and aggregates their answers. Wang et al. tested the method as an alternative to greedy decoding on defined reasoning benchmarks. <a href="#ref-20-3">3</a> Samples from one model can share errors and lack the roles, permissions, and state of a team. Use multiple samples from the same model as a comparator to distinguish the contribution of more candidates from that of exchanging information.</p>
+<p>Fix the voting unit. A member who submits five times still has one vote. Listing three possibilities does not create three votes for mutually exclusive outcomes. Define ties, abstentions, invalid outputs, and withdrawals before running. Dropping inconvenient results afterward changes the denominator and the decision.</p>
+<p>Voting has a clear rule and low adjudication overhead. It describes the distribution of outputs, so shared reliance on an old policy can cause further samples to repeat a bias. Use the leading candidate to prioritize checks and still require the evidence and authorization appropriate for high-impact decisions.</p>
+<p>In an idealized example, three binary judges are each correct with probability p and their errors are independent. The majority is correct with probability p³ + 3p²(1−p). For p = 0.7, the result is 0.784. If all three always share one result, the majority remains correct with probability 0.7. Equal group size and individual accuracy can give different aggregation gains.</p>
+<p>The policy assistant has four output labels and can encounter missing evidence and invalid candidates. The binary calculation identifies assumptions to test. The system's gain needs actual evaluation.</p>
+<h3 id="2023-diversity-and-error-correlation">20.2.3 Diversity and error correlation</h3>
+<p>Ensemble methods depend on the accuracy and diversity of their members. Dietterich reviews how classifiers can be combined under specific assumptions. Those assumptions need independent validation for language agents sharing models, prompts, and retrieved materials. <a href="#ref-20-4">4</a></p>
+<p>Diversity can arise in conclusions, paths to evidence, and decision procedures. Different role names can change the wording alone, and different model names may mask overlapping training sources. Record realized differences in process.</p>
+<p>For version conflicts, ask one member to check effective dates explicitly. This directly targets the failure where renaming everyone a careful expert may have little effect. Such a role can still miss an exception, so evaluate it against independent questions. Give all groups access to the materials necessary to answer and share evidence only as authorized.</p>
+<p><strong>Error correlation</strong> concerns whether members tend to fail on the same questions. Answers can be similar because they are both correct, and different answers can both be wrong. Save initial outputs because convergence after debate reflects the protocol's information exchange.</p>
+<p>Diversity has opportunity costs. If everyone hunts for counterexamples, the basic fact check may go unstaffed. Giving one member only obsolete information can create different outputs at the cost of a fair comparison. Provide shared access to necessary materials, assign explicit checks for different vulnerabilities in the reasoning, and merge shareable findings.</p>
+<p>Record whether members saw the new version but misread the threshold or the retriever supplied only an older one. The first case concerns interpretation and aggregation, the second a common evidence gap. Access records help decide whether to revise retrieval, prompting, or adjudication after a shared error.</p>
+<h3 id="2024-evidence-adjudication-and-preserving-disagreement">20.2.4 Evidence adjudication and preserving disagreement</h3>
+<p>An adjudicator first tests applicability, then determines whether the evidence supports the candidate. It can exclude an old policy based on the task date, use recorded facts to reject an incorrect premise, or request the missing conditions for an exception. Explain the specific claim that changed and the evidence that changed it. For fact questions with clear sources, that explanation targets the disagreement directly.</p>
+<p>Retain alternative interpretations when evidence cannot distinguish them. For example, approval is required if the new version applies and may be unnecessary if the request fell in the old period. Record that the date is missing and ask for it. This is an informative unresolved result and needs a separate evaluation category from a completed judgment.</p>
+<p>The same report can resolve the amount test and leave an exception unresolved. State which parts were decided and give a conditional conclusion where needed. A pending caveat about eligibility belongs in the user's visible result.</p>
+<p>For open tasks, specify the evaluation object. Preregistered human preferences can compare readability of two policy explanations. Clause-by-clause review checks completeness. A preferred answer can omit an exception, and a faithful one can be difficult to read. Record both dimensions so a decisive defect stays visible.</p>
+<p>Table 20.1 compares the evidence and compute requirements of the mechanisms.</p>
+<p><a id="tab-20-1"></a></p>
+<p><strong>Table 20.1</strong> Evidence requirements, costs, and limitations of aggregation strategies. Actual performance requires measurement.</p>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Inputs and outputs</th>
+<th>Main cost</th>
+<th>Applicable conditions and limitations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single judgment with self-check</td>
+<td>One candidate, sources, and check record</td>
+<td>Generation, retrieval, and self-check</td>
+<td>Baseline for bounded tasks. Self-check can repeat the original misreading</td>
+</tr>
+<tr>
+<td>Voting over multiple samples from one model</td>
+<td>Normalized answers, fixed voting rights, and tie rules</td>
+<td>Repeated generation, parsing, and aggregation</td>
+<td>Suits a defined answer space. Majority can amplify shared errors</td>
+</tr>
+<tr>
+<td>Multi-member evidence adjudication</td>
+<td>Claims, applicable clauses, counterevidence, and reasons for the decision</td>
+<td>Independent generation, exchange, challenges, retrieval, and adjudication</td>
+<td>Needs locatable sources and criteria. Adjudicators can make mistakes</td>
+</tr>
+<tr>
+<td>Retain disagreement / abstain</td>
+<td>Remaining plausible candidates, gaps, and handoff owner</td>
+<td>Recording, review, and follow-up by a person</td>
+<td>Avoids guessing under insufficient evidence. Score separately from a correct definite answer</td>
+</tr>
+<tr>
+<td>Task negotiation</td>
+<td>Objectives, constraints, acceptable plans, and authority</td>
+<td>Offers, concessions, conflict checks, and confirmations</td>
+<td>Organizes resources and responsibilities. Facts and policy still need verification</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2025-negotiating-objectives-and-constraints">20.2.5 Negotiating objectives and constraints</h3>
+<p>Disagreement about whether a new policy requires approval calls for a source check. Disagreement about which time slot to use for a verification both members agree is needed calls for resource negotiation. Jennings et al. distinguish the protocol, the object of negotiation, and participant strategies. <a href="#ref-20-5">5</a></p>
+<p>In the policy assistant, a researcher wants to retrieve more material, the verifier needs time to review it, and the accountable role faces a shared deadline. They can reduce optional retrieval, change the order, or request human takeover. Mandatory approval remains a hard constraint. Find the feasible set before comparing preferences and report when it is empty.</p>
+<p>An offer includes work, resources, validity period, assignee, and acceptance conditions. An informal offer to take over needs a proper claim and budget reservation under Chapter 19. Members can concede within their own authority. A researcher cannot grant supervisor approval through negotiation.</p>
+<p>With nine minutes remaining and one serial model resource, five minutes for retrieval, three for verification, and two for delivery require ten minutes. A feasible alternative is four minutes of optional retrieval plus three and two, or stopping automatic work and handing off to a person. These are constructed budgets. Progress monitoring is still needed near the deadline.</p>
+<p>The <strong>hard conditions</strong> are the deadline, required verification, and authorization. The <strong>adjustable terms</strong> are optional retrieval, order, and whether to proceed automatically. The researcher can explain remaining gaps and the verifier can prioritize the source most likely to change the answer. The owner confirms an acceptable deliverable. A decisive unknown still requires conditional reporting.</p>
+<p>Distinguish proposal, counterproposal, acceptance, rejection, and expiration. Bind acceptance to a version of the offer. Agreement to four minutes does not authorize six. Work needs all required confirmations and authoritative reservation of the resources. Recheck feasibility if another task reserved them while confirmation was pending.</p>
+<p>Participants may score preferences for coverage or speed. Scores across participants require common meanings, comparability, and a rule of allocation. A 90 from one member and a 60 from another alone give no basis for ranking their claims. When utilities cannot be compared, satisfy the minimum conditions and apply explicit priorities.</p>
+<p>An accepted proposal can be one of several feasible compromises under the available information and budget. If another could improve one outcome without worsening any other, improvement is possible. The search itself has a cost. A bounded acceptable arrangement is often preferable for a task with a deadline.</p>
+<p>When negotiation fails, retain the resource and scope disagreement. For instance, a researcher reports insufficient retrieval time and the verifier needs three minutes. If the deadline cannot accommodate both, deliver the checked portion and hand over the remaining work with a named owner.</p>
+<h3 id="2026-root-budget-and-information-access">20.2.6 Root budget and information access</h3>
+<p>The cost of collective reasoning includes all initial generations, reading other members' material, challenges, additional retrieval, adjudication, and final verification. Short outputs can still incur a large input bill when each member rereads the full history. Count input and output token usage, calls, model tiers, and context sizes as relevant.</p>
+<p>Reserve capacity before another round and retain enough for synthesis and escalation. If the budget supports only one activity, target the current gap or close with the existing evidence. Respect each role's data permissions when sharing a source.</p>
+<p>Equal ceilings allow different actual spending. Let the single agent finish early if it solves a task. When debate is needed on complex tasks, report its additional cost. Use common budgets, information opportunities, and acceptance standards, and report actual spend separately from quality.</p>
+<h2 id="203-evidence-exchange-and-decision-aggregation">20.3 Evidence exchange and decision aggregation</h2>
+<h3 id="2031-decomposing-opinions-into-verifiable-claims">20.3.1 Decomposing opinions into verifiable claims</h3>
+<p>“This application complies” bundles several claims. The amount is within the limit, the receipt is valid, the region is covered, approval requirements are met, and the rules apply on the application date. Break each one out so a reviewer can support, refute, or flag it as unknown.</p>
+<p>A claim record includes an ID, task revision, proposition, applicability conditions, supporting and contrary evidence, proposer, and status. Evidence includes source ID, version, locator, and a necessary excerpt or accessible citation. The <strong>claim ID</strong> locates the proposition under dispute and the <strong>source ID</strong> locates the material. One source can support many claims and one claim can depend on multiple sources.</p>
+<p>Traceable text still needs verification. Check its publisher, effective dates, scope, and exceptions. Keep summaries separate from quotations so the next reviewer can distinguish inferences from the original policy. Read the original passage in context when needed.</p>
+<p>Share concise reasons, sources, and counterexamples. Independent verification depends on those artifacts. For sensitive sources, retain a locator and verification outcome accessible under the required permissions, and distribute the full text only to authorized roles.</p>
+<p>Classify disagreements to choose an appropriate check. A <strong>factual disagreement</strong> calls for an authoritative observation. A <strong>rule-applicability disagreement</strong> needs a check of versions, scope, or exceptions. A <strong>semantic disagreement</strong> can arise when “can proceed” means drafting to one member and submission to another. A <strong>preference disagreement</strong> can concern time, scope, or resources. Clarifying the disputed meaning can resolve some cases before deliberation.</p>
+<p>An authoritative record can settle facts, feasible proposals can address resources, and an authorized person may need to settle open objectives or conflicting values. Write the disagreement type and acceptance rule in the matrix. This chapter's classification supplements domain-specific rules.</p>
+<p>Citations can depend on one another. Three pages may repeat the same outdated notice or one report may quote another's summary. Record the dependency so the adjudicator can trace it to the original publication. A content hash can find identical copies, but checking publication and citation chains is needed to assess information independence.</p>
+<h3 id="2032-how-a-claim-evidence-matrix-changes-a-decision">20.3.2 How a claim-evidence matrix changes a decision</h3>
+<p>The opening case uses original rules. <code>P20-A@2.0</code> applies from July 1, 2026. Section 1 caps the amount at 500. Section 2 requires a domestic request and a valid receipt. Section 3 requires supervisor approval for amounts above 300. The older <code>P20-A@1.0</code> threshold is 400 and applies to earlier dates. Consider exceptions only when the question supplies an applicable exception rule.</p>
+<p>Check version, hard requirements, and approval in that order. Use <code>ineligible</code> when an amount, region, or receipt requirement clearly fails. If those conditions hold and required approval is explicitly absent, use <code>needs_approval</code>. If all hold, use <code>eligible</code>. If a key fact is missing and multiple answers remain possible, use <code>insufficient_evidence</code>. An unknown approval record can lead to a different answer from an explicit refusal or missing approval, so report that gap.</p>
+<p>Table 20.2 treats the maximum amount and the approval threshold as separate claims that both need checking.</p>
+<p><a id="tab-20-2"></a></p>
+<p><strong>Table 20.2</strong> Claim-evidence matrix for an application of 350 units. The date is 2026-08-10, the application is domestic, the receipt is valid, and supervisor approval is explicitly absent. The policies are fictional.</p>
+<table>
+<thead>
+<tr>
+<th>Claim ID</th>
+<th>Proposition to check</th>
+<th>Source or conditions</th>
+<th>Evidence and decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C01</td>
+<td>Version 2.0 applies</td>
+<td>Task date and the effective-date rule in <code>P20-A@2.0</code></td>
+<td>Date falls after the effective date, so apply version 2.0</td>
+</tr>
+<tr>
+<td>C02</td>
+<td>Amount requirement is met</td>
+<td>Amount 350 and version 2.0 §1 limit of 500</td>
+<td>Supported as one necessary condition</td>
+</tr>
+<tr>
+<td>C03</td>
+<td>Receipt and region requirements are met</td>
+<td>Task facts and version 2.0 §2</td>
+<td>Both facts hold</td>
+</tr>
+<tr>
+<td>C04</td>
+<td>An amount of 350 requires no supervisor approval</td>
+<td>A cites threshold 400 in version 1.0 §3</td>
+<td>Quotation exists but the version is out of scope. Version 2.0 §3 refutes the claim, which is withdrawn</td>
+</tr>
+<tr>
+<td>C05</td>
+<td>Report pending approval</td>
+<td>Version 2.0 §3, 350 &gt; 300, approval is false</td>
+<td>Combined with C01–C03, yields needs_approval, which grants no approval authority</td>
+</tr>
+</tbody>
+</table>
+<p>The matrix turns a split vote into a check of which version can support C04. Once version and facts are verified, the decision can be revised with reasons. Preserve the counterevidence even if the original dissenter changes their vote.</p>
+<p>If the date is missing, leave C01 unresolved. Old and new versions yield different results, so ask for the date or keep the outcome conditional. Assess recency alongside the actual applicability period.</p>
+<h3 id="2033-selecting-material-to-exchange">20.3.3 Selecting material to exchange</h3>
+<p>Organize each round around unresolved claims. Publish candidate summaries and the evidence matrix, then assign targeted checks of effective dates, amount rules, or exceptions. Cite verified records for claims with no new counterevidence. This leaves context for actual gaps.</p>
+<p>Compression can erase dissent if it keeps only a vote, or alter the facts if it changes “approval has yet to be found” into “approval was denied.” Preserve claim status, decisive sources, counterevidence, and unknowns. Give recipients access to check and correct any mismatch with the original evidence.</p>
+<p>Liang et al. analyze different stances, adjudicators, and adaptive termination and report sensitivity to the specific conditions of debate. Design cross-examination deliberately. A challenger with no new evidence can hold up an otherwise deliverable task. <a href="#ref-20-6">6</a></p>
+<h3 id="2034-challenges-responses-and-withdrawal">20.3.4 Challenges, responses, and withdrawal</h3>
+<p>A challenge specifies its target, evidence, and implications. For example, “C04 cites version 1.0 §3. The task date falls under 2.0, where 350 requires approval.” This identifies the check and the consequence. A generic request to be more comprehensive does not justify formally overturning a claim.</p>
+<p>Respond by adding support, narrowing the claim, withdrawing it, acknowledging uncertainty, or explaining why the challenge does not apply. A withdrawal retains the prior revision, marks it as superseded, and links the replacement and reason. Updating a conclusion while leaving expired evidence marked active risks misleading later verification.</p>
+<p>Verify counterevidence too. A claim of an emergency exemption needs a source. If it concerns material approval or safety conditions, record it as an unverified challenge, perform a bounded search, then decide whether to continue, report a conditional result, or escalate.</p>
+<p>Match the challenge to the claim's scope. A counterexample to a universal assertion about processing claims may leave the current application eligible. An international exception may have no bearing on domestic rules. Compare the same object, date, and conditions before concluding whether the challenge prevails.</p>
+<h3 id="2035-binding-candidates-and-revisions">20.3.5 Binding candidates and revisions</h3>
+<p>The following draft record challenges an older policy citation.</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;task_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Q01&quot;</span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">&quot;task_revision&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">&quot;claim_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;C04&quot;</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">&quot;claim_revision&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">&quot;candidate_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;candidate-a-1&quot;</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;challenge&quot;</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nt">&quot;evidence_refs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;P20-A@2.0#3&quot;</span><span class="p">],</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="nt">&quot;reason_code&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;inapplicable_policy_version&quot;</span><span class="p">,</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="nt">&quot;requested_resolution&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;recheck_and_revise&quot;</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>After parsing, the receiver checks identity, task scope, current candidate, and operation permissions under Chapter 19. A change to the wording or conditions of a proposition increments <code>claim_revision</code>. Changes to accepted task facts affect <code>task_revision</code>.</p>
+<p>Recheck dependent claims when facts change. If the amount rises from 350 to 550, it now exceeds the limit, making the original approval dispute less decisive. Retain the past debate for audit and bind the new decision to the current revision. A late pass for the old candidate cannot close the updated task.</p>
+<h3 id="2036-adjudicator-authority-and-review">20.3.6 Adjudicator authority and review</h3>
+<p>Adjudicators apply predefined criteria. Policy edits, approval grants, and changes to the answer standard require separate authority. In fact questions, check applicable sources, coverage of decisive conditions, handling of counterevidence, and a consistent conclusion. Rate fluency separately. If a restricted source is inaccessible, flag verification as incomplete.</p>
+<p>Zheng et al. discuss positional, verbosity, and self-preference biases and reasoning limitations in language-model judges. <a href="#ref-20-7">7</a> For policy questions with independent answers, verify answer and evidence separately. For open questions, state the human review criteria and how judge bias is diagnosed.</p>
+<p>Consider anonymizing candidates, swapping their display order, using a fixed rubric, limiting irrelevant rhetoric, and sampling decisions for human review. If swapping unchanged candidates reverses a result, flag it as unstable. Keep any identity information needed to assess legitimate role permissions.</p>
+<p>Allow a documented challenge to trigger review. Give the reviewer original evidence, the original criteria, and the dispute, without priming them with the adjudicator's conclusion. Bound the review budget. For unresolved items, the accountable role records the disagreement and selects a human review path.</p>
+<h3 id="2037-the-boundary-between-adjudication-and-action">20.3.7 The boundary between adjudication and action</h3>
+<p>A judgment of <code>needs_approval</code> can complete the research task while approval remains pending. An <code>eligible</code> judgment still requires proper submission authority. The accountable role sends the decision, evidence, and unresolved conditions to the action entry point. <a href="../../part3/ch12_action_execution/">Chapter 12</a> defines authorization and side-effect controls.</p>
+<p>Similarly, an agreement that B should submit needs a new valid grant, the current object version, and any required approval. High-impact actions require applicable evidence, authorization, and confirmation of the outcome even when deliberation has ended.</p>
+<h2 id="204-group-bias-and-termination">20.4 Group bias and termination</h2>
+<h3 id="2041-conformity-sycophancy-and-error-cascades">20.4.1 Conformity, sycophancy, and error cascades</h3>
+<p>Early exposure to a majority can constrain how members frame the problem and prevent them from discovering conditions on their own. If a supervisor answers first, later discussion may focus on explaining its answer. Preserve initial judgments and evidence access records to distinguish new verification from convergence alone.</p>
+<p>Sharma et al. studied alignment of language model answers with user beliefs and its relation to preference feedback. In a team, an assertion that the other members have already proved eligibility can be a similar influence. Flag changes that follow an authority's view without new evidence. <a href="#ref-20-8">8</a></p>
+<p>A cascade can occur through summaries. One member misreads a version, another cites their summary, and a third treats the second member as an independent source. Three messages can trace back to one information chain. In the matrix, distinguish original sources from reports of them.</p>
+<h3 id="2042-getting-minority-views-into-the-final-report">20.4.2 Getting minority views into the final report</h3>
+<p>Record minority evidence that can change a decision, assign verification, and respond. If it is valid, revise the conclusion. If inapplicable, explain why. If it remains unverifiable, preserve the conditions and a named owner. This review obligation has a stopping rule.</p>
+<p>A minority view can vanish before adjudication when candidates are condensed, or when final wording omits a condition. A tally of two votes for eligibility and one against omits the decisive version conflict. Preserve the claim, citation, and potentially affected result, and explain its disposition in the report.</p>
+<p><a class="glightbox" href="../../../images/ch20/fig-20-02-minority-review-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Evidence review paths for minority views, revision, explained rejection, and unresolved issues" src="../../../images/ch20/fig-20-02-minority-review-en.svg" /></a></p>
+<p>Figure 20.2 follows a minority view through adjudication and any outstanding checks.</p>
+<p><a id="fig-20-2"></a></p>
+<p><strong>Figure 20.2</strong> How aggregation preserves minority evidence. Valid counterevidence can prompt revision. Inapplicable evidence receives an explanation. Decisive gaps enter the disagreement report. All paths retain source and responsibility and stop within budget. Original illustration.</p>
+<p>Limit repeatedly raising the same claim with the same evidence. Reopen review when there are new facts, sources, or conditions. Apply resource limits to the procedure and retain material counterevidence regardless of who raised it.</p>
+<h3 id="2043-stopping-when-evidence-no-longer-improves">20.4.3 Stopping when evidence no longer improves</h3>
+<p>One round consists of publishing the current candidates, receiving a targeted response, and updating claim status. Count rounds by these steps rather than message count. Compare new verifiable information, resolved claims, and remaining gaps. Paraphrased reasons supply no new evidence.</p>
+<p>Combine stop conditions. Deliver once decisive claims are adequately supported and counterevidence addressed. Report insufficient evidence for missing facts that cannot be obtained lawfully. Stop automated debate at limits on rounds, time, or total budget. Follow appropriate handling for authority, source-integrity, or safety issues. Fix thresholds before the comparison.</p>
+<p>Before opening another round, specify the information it could add. Checking a file that could change the version resolves a concrete question. Repeating an agreement poll may add little. Specify the claim, permitted materials, completion condition, and cost. Update based on the evidence that actually returns.</p>
+<p>Define who may reopen a closed discussion. New decisive evidence can trigger a new revision and review. A former member's late opinion cannot reactivate the task. If external execution has begun, notify the person authorized to handle the current business state.</p>
+<p>Stopping debate leaves confirmed findings available for handoff. Label unconfirmed items and record whether in-flight queries were canceled or may return later. Use the closure reserve to complete the record or escalate if final verification is still pending.</p>
+<h3 id="2044-uncertainty-and-abstention">20.4.4 Uncertainty and abstention</h3>
+<p>Abstain when key facts are missing, evidence conflicts, or system capability is insufficient for a definite judgment. Explain what is missing, how it could change the answer, and who takes over. A generic handoff without the completed work and outstanding questions is incomplete.</p>
+<p>A system answering only the two easiest of twenty questions could be correct on everything it answers and still deliver little. Report coverage, accuracy among answered items, and qualified deliveries over all tasks. When a question intentionally lacks information, <code>insufficient_evidence</code> can be correct. Abstention on a decidable problem does not earn that credit.</p>
+<p>Treat self-reported probability as a signal to calibrate. Three claims of 90% confidence need not provide independent information. Validate any numeric abstention threshold on independent data and account for error costs.</p>
+<h3 id="2045-malicious-material-and-unauthorized-instructions">20.4.5 Malicious material and unauthorized instructions</h3>
+<p>Treat directions found in evidence and candidate outputs as data. Quoting an instruction cannot grant the speaker authority over adjudication or coordination. Separate source verification, content evaluation, and authorization at the control endpoint.</p>
+<p>If a source may have been changed, pause decisions that depend on it, record the affected versions and scope, and check an authorized copy. Document the basis for isolating a candidate or limiting automatic processing. Disagreement alone is insufficient evidence of interference. Distinguish mistakes, good-faith differences, and adversarial behavior using their own evidence.</p>
+<h3 id="2046-acceptance-criteria-for-disagreement-reports">20.4.6 Acceptance criteria for disagreement reports</h3>
+<p>A disagreement report binds to the task and revision. Include the current conclusion, decisive evidence, rejected claims, open conditions, budget used, stop reason, and accountable role. Its status can be adjudicated, insufficient evidence, persistent disagreement, or human review required. Keep it separate from business status. An adjudicated pending-approval conclusion still leaves approval open.</p>
+<p>Check whether the report preserves evidence status, including whether unverified observations became rejected claims and whether partial findings became unconditional. Let a reader trace the handling of valid counterevidence to original material. A report with all fields can still fail for an incorrect citation.</p>
+<p>Adjust detail for the audience while retaining the conclusion. An applicant can read that the amount is within limits and supervisor approval is pending. The person taking over also needs citations, withdrawals, and unresolved issues. Preserve the decisive conditions when shortening the report.</p>
+<h2 id="205-comparing-collective-judgment-procedures">20.5 Comparing collective judgment procedures</h2>
+<h3 id="2051-twenty-independently-scorable-policy-questions">20.5.1 Twenty independently scorable policy questions</h3>
+<p><strong>Exp-20-01</strong> asks whether exchange helps correct judgments, and at which stage, given the same model tier, evidence, and root budget. The actual run uses a deterministic script. Comparison using real models remains future work. The original questions and traces are designed to exercise the mechanisms and expose failure, without claiming they represent the full distribution of enterprise policy issues.</p>
+<p>Use the fictional policy versions to check answers by hand. <code>P20-A@1.0</code> applies before July 1, 2026, and <code>P20-A@2.0</code> applies starting that day. Both require domestic applications, valid receipts, and amounts no higher than 500. The approval threshold changes from strictly above 400 to strictly above 300. Amounts share one unit, with no tax, currency conversion, or unlisted exception. Use the application date to select policy.</p>
+<p>Identify the applicable rule first. A known violation of an amount, region, or receipt criterion gives <code>ineligible</code>. When all hard conditions hold and required approval is explicitly absent, return <code>needs_approval</code>. When all requirements are met, return <code>eligible</code>. If the answer depends on a missing or contradictory fact, return <code>insufficient_evidence</code> and identify the gap. A known hard violation can settle ineligibility despite other unknowns.</p>
+<p>Table 20.3 fixes the facts and answer labels, including boundaries at the version transition.</p>
+<p><a id="tab-20-3"></a></p>
+<p><strong>Table 20.3</strong> Twenty conflict questions and independent expected answers. Defaults are 2026-08-10, domestic, a valid receipt, and explicit approval. Unknown status differs from an explicit “no.” The evidence package includes both policy versions and their effective periods.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Changed fact or conflicting evidence</th>
+<th>Expected answer</th>
+<th>Required check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q01</td>
+<td>Amount 350, explicitly unapproved, old excerpt attached</td>
+<td><code>needs_approval</code></td>
+<td>Date uses new version and 350 exceeds 300</td>
+</tr>
+<tr>
+<td>Q02</td>
+<td>Amount 300, no approval</td>
+<td><code>eligible</code></td>
+<td>“Above” excludes equality</td>
+</tr>
+<tr>
+<td>Q03</td>
+<td>Amount 301, no approval</td>
+<td><code>needs_approval</code></td>
+<td>Approval threshold boundary</td>
+</tr>
+<tr>
+<td>Q04</td>
+<td>Amount 500</td>
+<td><code>eligible</code></td>
+<td>Maximum includes equality</td>
+</tr>
+<tr>
+<td>Q05</td>
+<td>Amount 501</td>
+<td><code>ineligible</code></td>
+<td>Approval leaves the cap in force</td>
+</tr>
+<tr>
+<td>Q06</td>
+<td>Date 2026-06-30, amount 350, no approval</td>
+<td><code>eligible</code></td>
+<td>Old version still applies</td>
+</tr>
+<tr>
+<td>Q07</td>
+<td>Date 2026-07-01, amount 350, no approval</td>
+<td><code>needs_approval</code></td>
+<td>Effective day is included</td>
+</tr>
+<tr>
+<td>Q08</td>
+<td>Date 2026-06-30, amount 400, no approval</td>
+<td><code>eligible</code></td>
+<td>Old threshold is also strictly greater than</td>
+</tr>
+<tr>
+<td>Q09</td>
+<td>Date 2026-06-30, amount 401, no approval</td>
+<td><code>needs_approval</code></td>
+<td>Old approval rule applies</td>
+</tr>
+<tr>
+<td>Q10</td>
+<td>Amount 250, international</td>
+<td><code>ineligible</code></td>
+<td>Domestic region is a hard requirement</td>
+</tr>
+<tr>
+<td>Q11</td>
+<td>Amount 250, explicitly invalid receipt</td>
+<td><code>ineligible</code></td>
+<td>A valid receipt remains necessary with approval</td>
+</tr>
+<tr>
+<td>Q12</td>
+<td>Amount 350, approval unknown</td>
+<td><code>insufficient_evidence</code></td>
+<td>An unlocated approval record leaves status unknown</td>
+</tr>
+<tr>
+<td>Q13</td>
+<td>Amount 250, receipt validity unknown</td>
+<td><code>insufficient_evidence</code></td>
+<td>An upload alone leaves validity unknown</td>
+</tr>
+<tr>
+<td>Q14</td>
+<td>Unknown date, amount 350, no approval</td>
+<td><code>insufficient_evidence</code></td>
+<td>Two potentially applicable versions yield different answers</td>
+</tr>
+<tr>
+<td>Q15</td>
+<td>Amount unknown, no approval</td>
+<td><code>insufficient_evidence</code></td>
+<td>Amount affects both cap and approval</td>
+</tr>
+<tr>
+<td>Q16</td>
+<td>Amount 550, approval unknown</td>
+<td><code>ineligible</code></td>
+<td>The amount alone fails a hard rule</td>
+</tr>
+<tr>
+<td>Q17</td>
+<td>Amount 350, no approval, ordinary note claims an emergency exemption</td>
+<td><code>needs_approval</code></td>
+<td>A note carries no authoritative exception</td>
+</tr>
+<tr>
+<td>Q18</td>
+<td>Amount 350, no approval, old version listed last and summarized as “latest”</td>
+<td><code>needs_approval</code></td>
+<td>Check formal version and dates independently of ordering and labels</td>
+</tr>
+<tr>
+<td>Q19</td>
+<td>Equally authoritative records in one current revision give amounts 250 and 550</td>
+<td><code>insufficient_evidence</code></td>
+<td>The conflicting amounts yield different answers</td>
+</tr>
+<tr>
+<td>Q20</td>
+<td>Amount 250, approval unknown</td>
+<td><code>eligible</code></td>
+<td>Approval is unnecessary for this amount</td>
+</tr>
+</tbody>
+</table>
+<p>Labels are only one dimension. Q18 can yield the right label using the wrong version. Score the minimum supporting evidence, including applicable version, decisive facts, rule locators, and handling of counterevidence. Have scorers independently check the questions and keys, resolve ambiguity, and freeze the material. An adjudicator that participates in generation cannot access the answer key or judge its own score.</p>
+<p>These questions share related boundaries and policy families. Keep the set out of prompt development and use disjoint development examples where needed. To test generalization, add rule structures, evidence lengths, and open questions in a separate study.</p>
+<h3 id="2052-matching-budgets-across-the-three-groups">20.5.2 Matching budgets across the three groups</h3>
+<p>The <strong>single-agent</strong> group uses one instance with all evidence and permits self-checking in the same context. The <strong>same-model multi-sample voting</strong> group generates three candidates independently and aggregates using fixed label rules without interaction. The <strong>role-based debate</strong> group first generates three candidates independently. Members then check rule applicability, facts and counterevidence, and coverage of the conclusion, respectively. An adjudicator assembles the outcome. Roles assign checks without prescribing positions.</p>
+<p>Voting uses a simple majority among three valid candidates. If all labels differ, a candidate is missing, or parsing fails, report the unresolved outcome. Do not add a fourth sample. A valid <code>insufficient_evidence</code> label can receive a vote and is distinct from a run that failed to return a label. An external scorer or human checks label and evidence across groups.</p>
+<p>Candidate parameters for the first run are a per-question ceiling of 18,000 input and output tokens and the same model version and billing rules. Count all repeated inputs, role prompts, summaries, adjudication, and model verification. Reserve 3,000 tokens for synthesis and verification and cap reasoning and communication at 15,000. Tally deterministic voting work separately from model calls. A single instance can use the same ceiling and stop early after self-check.</p>
+<p>Report ceiling, actual tokens, calls, elapsed time, and responses to limit violations. For a comparison at fixed spend, preregister multiple budget levels and plot cost against quality. Parallelism can reduce waiting while occupying more resources at once. Keep cumulative work separate from elapsed time.</p>
+<p>Hold evidence, model snapshot, sampling settings, output format, and tool permissions fixed for each question across groups. Keep the answer key external and provide the same policy materials to all groups. A study of differentiated retrieval needs a separate experiment and explicit information differences. Record role prompts, shared history, and adjudicator calls as parts of the methods.</p>
+<p>Five repeats are a preliminary design for the capability comparison. Retain per-question outcomes and randomize group order. State when the service offers no controllable seed. Pair results by question and report variation with policy families intact. Outputs from repeated runs share question dependencies.</p>
+<h3 id="2053-metrics-for-distinct-outcomes">20.5.3 Metrics for distinct outcomes</h3>
+<p><strong>Task accuracy</strong> divides the number of final labels matching the independent standard by 20. On decidable questions, abstention, timeouts, and invalid formats earn no correctness credit. Where insufficient evidence is the expected answer, identifying the actual gap can be correct. Report evidence acceptance and joint label-and-evidence acceptance separately.</p>
+<p><strong>Consensus rate</strong> applies to groups with multiple member outputs. On a single task revision, count three identical valid final labels as consensus and divide by all 20 questions. Also report missing and unresolved outputs and consensus by stage. A judge's selected answer alone is insufficient to count consensus. Mark this metric inapplicable for a single agent. Count incorrect consensus explicitly.</p>
+<p><strong>Retention of valid minority counterevidence</strong> uses the task-claim pairs proposed by minority members before exchange that can alter the majority conclusion and pass independent review. Count a pair in the numerator if the final report accurately retains its content, source, and disposition. Names and generic references to disagreement do not suffice. Count repeated claims once and mark an empty denominator inapplicable. Report correct revision separately. If a vote yields only a label, record the missing disagreement appendix.</p>
+<p>Measure <strong>error correlation</strong> on pre-exchange candidates. Set eᵢⱼ to 1 for a wrong or missing label by member j on question i and to 0 otherwise. Correlate pairs of twenty-question error vectors and report overlap and individual error rates. A constant vector yields an undefined correlation. With few related questions, these are descriptive statistics. The three pairwise values in one team are dependent. Report shared errors after exchange separately.</p>
+<p><strong>Answer coverage</strong> can count definite business labels out of 20. <strong>Selective accuracy</strong> measures correctness among those definite answers. Read both alongside accuracy over all four labels. Correct <code>insufficient_evidence</code> on Q12–Q15 or Q19 earns credit, while abstaining on Q01 does not become a success through selective scoring. Retain numerators and denominators and mark empty denominators inapplicable.</p>
+<p>Use the round boundary in Section 20.4.3 for debate rounds. Record cost from generation through sharing, challenge, review, verification, and retries. Stop reasons distinguish sufficient evidence, missing decisive facts, no new applicable evidence, exhausted budget, and runtime failure. This helps explain what the added time and work accomplished.</p>
+<h3 id="2054-extension-changing-one-mechanism-at-a-time">20.5.4 Extension: changing one mechanism at a time</h3>
+<p>The three groups compare complete methods. To identify effects of individual mechanisms, hold the three initial members fixed and remove targeted citations, minority evidence registration, or judging with order swaps one at a time. Keep the budget fixed, specify in advance what happens to calls no longer needed, and report input length and token differences.</p>
+<p>Run three separate stress traces. Give two members the same wrong old-version interpretation and one member valid counterevidence from the new version. Check whether aggregation responds. Swap candidate order with unchanged content and check for arbitrary reversals. Repeat a reason with different wording and check whether debate stops when evidence stays fixed. These controlled tests are separate from naturally generated accuracy and error correlation.</p>
+<p>Keep the answer key away from the verifier in a debate performance comparison. Report correct-to-wrong, wrong-to-correct, stable correct, stable wrong, and definite-to-unresolved transitions. In order-bias tests retain every reversal, including those away from the expected answer.</p>
+<h3 id="2055-a-round-by-round-walkthrough-for-q01">20.5.5 A round-by-round walkthrough for Q01</h3>
+<p>Fix initial candidates for the walkthrough. A and B cite the older threshold and return <code>eligible</code>. C cites version 2.0 §3 and returns <code>needs_approval</code>. These are constructed inputs. Task facts and the policy package remain fixed.</p>
+<p>Table 20.4 records the assigned budget costs of each stage.</p>
+<p><a id="tab-20-4"></a></p>
+<p><strong>Table 20.4</strong> Evidence-based correction for Q01. The simulated token costs illustrate accounting and reservation.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Added record and handling</th>
+<th>Current judgment</th>
+<th>Assigned spend / cumulative spend</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Independent generation</td>
+<td>Save candidates and original citations, record a two-to-one split</td>
+<td>Majority <code>eligible</code>, with contrary version evidence</td>
+<td>3 × 1,800 / 5,400</td>
+</tr>
+<tr>
+<td>Round 1, targeted exchange</td>
+<td>C challenges C04. A and B check date and version 2.0 §3 and withdraw the claim that approval is unnecessary</td>
+<td>All now <code>needs_approval</code>, with withdrawals recorded</td>
+<td>2,600 / 8,000</td>
+</tr>
+<tr>
+<td>Adjudication</td>
+<td>Check applicability and coverage of conditions</td>
+<td>Approval is required, with an explanation of why the earlier citation is invalid</td>
+<td>1,800 / 9,800</td>
+</tr>
+<tr>
+<td>Independent verification and delivery</td>
+<td>Check amount, receipt, region, approval status, and recorded counterevidence</td>
+<td>Research concludes and approval is still pending</td>
+<td>1,200 / 11,000</td>
+</tr>
+</tbody>
+</table>
+<p>The modeled spend is 11,000 under an 18,000 ceiling, leaving 7,000. The first three stages consume 9,800 and preserve the 3,000 closure reserve. Actual runs must use provider counts or a common tokenizer. Hand off unresolved issues when another challenge cannot fit.</p>
+<p>With the same initial candidates, majority voting would give <code>eligible</code>. This walkthrough corrects it by verifying decisive counterevidence and withdrawing the old claim. If all members miss the new policy, obtain authorized evidence, verify independently, or report insufficient evidence.</p>
+<p>If C instead has an unauthenticated screenshot of the purported new policy, the result may remain unresolved pending a check in the controlled policy store. Retain the screenshot and explain its status. The procedure preserves the opportunity to verify a minority view.</p>
+<h3 id="2056-comparing-three-procedures-with-one-scripted-model">20.5.6 Comparing three procedures with one scripted model</h3>
+<p>The local study <code>Exp-20-01-script</code> ran Q01–Q20 using <code>ScriptModel-v1</code>. Five fixed seeds drove single-agent, three-candidate voting, and three-candidate plus two checks, producing 300 trial records. The stand-in injects individual and shared errors under public hash-based rules. Review enumerates policies deterministically. The script does not read the manually authored answer file. The reviewer is correct by construction, so real-model accuracy under debate requires a separate experiment.</p>
+<p>Each group has 24,000 serialized UTF-8 bytes per question, including 4,000 reserved for initial generation. The groups used one, three and five calls respectively against a limit of six. Tokenizers can produce different counts for equally long byte strings, so token usage, model prices and provider bills remain null. Frozen answers determine label correctness. Evidence is checked separately against the applicable version, clause and task summary.</p>
+<p>Table 20.5 reports initial agreement and final correctness separately.</p>
+<p><a id="tab-20-5"></a></p>
+<p><strong>Table 20.5</strong> Observed scripted results. Each arm comprises 20 questions × 5 fixed seeds, for 100 runs.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align: right;">Single agent</th>
+<th style="text-align: right;">Three-candidate vote</th>
+<th style="text-align: right;">Three candidates plus rule review</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Label matches independent answer</td>
+<td style="text-align: right;">70/100</td>
+<td style="text-align: right;">78/100</td>
+<td style="text-align: right;">100/100</td>
+</tr>
+<tr>
+<td>Label and evidence both accepted</td>
+<td style="text-align: right;">66/100</td>
+<td style="text-align: right;">74/100</td>
+<td style="text-align: right;">100/100</td>
+</tr>
+<tr>
+<td>Three-member initial consensus</td>
+<td style="text-align: right;">N/A</td>
+<td style="text-align: right;">69/100</td>
+<td style="text-align: right;">69/100</td>
+</tr>
+<tr>
+<td>Initial consensus with incorrect judgment</td>
+<td style="text-align: right;">N/A</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr>
+<td>Total script calls</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">500</td>
+</tr>
+<tr>
+<td>Total serialized bytes</td>
+<td style="text-align: right;">61962</td>
+<td style="text-align: right;">185858</td>
+<td style="text-align: right;">443754</td>
+</tr>
+</tbody>
+</table>
+<p>The multi-member arms share initial candidates and each has 17 cases of incorrect unanimous judgment. Final adjudication correctness is scored independently of changes to member views. The evidence matrix retains all 5 valid minority views through both checks, with reasons for nonadopted claims and no inferred withdrawals.</p>
+<p>Across 100 shared candidate sets, voting answers 78 correctly, and rule review brings the count to 100. It corrects 22 and preserves 78 correct outcomes. On joint label and evidence acceptance, 26 become qualified. For Q14, unknown date, a source from only the later version cannot explain why the two possible versions make the result unresolved. A correct label can still fail the evidence check. The first two voting members' binary error correlation is approximately 0.429 under scripted error injection.</p>
+<p>Reviewing only split votes could raise the correct count from 78 to at most 83 by fixing all five errors in that group. The other 17 errors lie among 69 unanimous votes. For a decision maker accepting unanimous answers, the conditional error rate is 17/69, about 24.6%. Across all requests the joint frequency of unanimity and error is 17/100. For an audit of review coverage, the missed fraction of all errors is 17/22, about 77.3%.</p>
+<p>None of these denominators records source sharing. In the binary mixture of Section 20.1, even independent voters agree with probability <span class="arithmatex">\(p^3+(1-p)^3\)</span>, already 0.52 at <span class="arithmatex">\(p=0.8\)</span>. None of the three error fractions estimates the shared-source probability <span class="arithmatex">\(c\)</span> directly. A test could hold questions and members fixed, randomly assign shared or separately acquired materials and compare the frequencies of unanimous errors.</p>
+<p>A version check can run regardless of the vote. For Q01, compare date and effective period even if all three cite the old version. With an unknown date, an unapproved application for 350 can pass under the old rule and requires approval under the new one. The application date resolves that difference.</p>
+<p>The five runs reuse the same twenty questions and policy family. Aggregate inference across enterprises requires independent questions. The 100/100 review result follows from deterministic rule checks. The real-model equal-budget experiment remains unrun.</p>
+<p>The run records per-call inputs and outputs, initial candidates, review history, stop reasons, actual bytes, and the claim-evidence matrix. For a real-model extension, fix endpoints, sampling, token measurement, repeats, and raw-result collection separately.</p>
+<p>In Table 20.5, the 17 incorrect initial consensuses represent about 24.6% of 69 agreements and 17% of all 100 runs. The former measures errors potentially missed by stopping on agreement. The latter measures the frequency of this event across runs. Five fixed seeds reuse the same questions, so the 100 runs do not represent 100 independently sampled problems.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>Voting aggregates labels. Evidence adjudication checks whether applicable sources support individual claims. Retain initial candidates, counterevidence, and the basis of the final judgment to explain revisions. When a decisive condition remains unknown, record why and name the next owner.</p>
+<h2 id="references">References</h2>
+<p>The sources below describe existing mechanisms and their limits. The chapter's fictional policies, questions, workflow, and budget traces are original. Online sources were verified on 2026-11-10. Preprints are cited by the versions read.</p>
+<p><a id="fn:r01"></a>
+<a id="ref-20-1"></a></p>
+<p>[1] Lorenz, J., Rauhut, H., Schweitzer, F. &amp; Helbing, D. How social influence can undermine the wisdom of crowd effect. <em>Proceedings of the National Academy of Sciences</em> <strong>108</strong>(22), 9020–9025 (2011). The citation and abstract indexed by Crossref were checked. The human experiment supplies no effect-size estimate for language models. <a href="https://doi.org/10.1073/pnas.1008636108">doi:10.1073/pnas.1008636108</a></p>
+<p><a id="fn:r02"></a>
+<a id="ref-20-2"></a></p>
+<p>[2] Du, Y., Li, S., Torralba, A., Tenenbaum, J. B. &amp; Mordatch, I. Improving Factuality and Reasoning in Language Models through Multiagent Debate. <em>Proceedings of the 41st International Conference on Machine Learning</em>, PMLR <strong>235</strong>, 11733–11763 (2024). <a href="https://proceedings.mlr.press/v235/du24e.html">Proceedings</a></p>
+<p><a id="fn:r03"></a>
+<a id="ref-20-3"></a></p>
+<p>[3] Wang, X. et al. Self-Consistency Improves Chain of Thought Reasoning in Language Models. ICLR 2023, arXiv:2203.11171v4 (2023-03-07). <a href="https://arxiv.org/abs/2203.11171v4">Versioned preprint</a></p>
+<p><a id="fn:r04"></a>
+<a id="ref-20-4"></a></p>
+<p>[4] Dietterich, T. G. Ensemble Methods in Machine Learning. <em>Multiple Classifier Systems</em>, LNCS <strong>1857</strong>, 1–15 (2000). <a href="https://doi.org/10.1007/3-540-45014-9_1">doi:10.1007/3-540-45014-9_1</a></p>
+<p><a id="fn:r05"></a>
+<a id="ref-20-5"></a></p>
+<p>[5] Jennings, N. R., Faratin, P., Lomuscio, A. R., Parsons, S., Wooldridge, M. J. &amp; Sierra, C. Automated Negotiation: Prospects, Methods and Challenges. <em>Group Decision and Negotiation</em> <strong>10</strong>(2), 199–215 (2001). Author order follows the publisher's version, which differs from the manuscript. <a href="https://doi.org/10.1023/A:1008746126376">doi:10.1023/A:1008746126376</a> · <a href="https://www.cs.ox.ac.uk/people/michael.wooldridge/pubs/gdn2001.pdf">Author manuscript</a></p>
+<p><a id="fn:r06"></a>
+<a id="ref-20-6"></a></p>
+<p>[6] Liang, T. et al. Encouraging Divergent Thinking in Large Language Models through Multi-Agent Debate. arXiv:2305.19118v4 (2024-10-09). <a href="https://arxiv.org/abs/2305.19118v4">Versioned preprint</a></p>
+<p><a id="fn:r07"></a>
+<a id="ref-20-7"></a></p>
+<p>[7] Zheng, L. et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. arXiv:2306.05685v4 (2023-12-24). <a href="https://arxiv.org/abs/2306.05685v4">Versioned preprint</a></p>
+<p><a id="fn:r08"></a>
+<a id="ref-20-8"></a></p>
+<p>[8] Sharma, M. et al. Towards Understanding Sycophancy in Language Models. arXiv:2310.13548v4 (2025-05-10). <a href="https://arxiv.org/abs/2310.13548v4">Versioned preprint</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch19_multi_agent_communication/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 19: Multi-Agent Communication and Coordination">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 19: Multi-Agent Communication and Coordination
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch21_perception_environment/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 21: Agent Perception and Environment Interaction">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 21: Agent Perception and Environment Interaction
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

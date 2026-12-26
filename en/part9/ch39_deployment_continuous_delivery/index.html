@@ -1,0 +1,3517 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part9/ch39_deployment_continuous_delivery/">
+      
+      
+        <link rel="prev" href="../ch38_regression_fault_injection/">
+      
+      
+        <link rel="next" href="../../appendix_a_terms/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-39-deployment-drills-continuous-delivery-and-engineering-capstone" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part9/ch39_deployment_continuous_delivery/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#391-release-states-and-recovery-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.1 Release states and recovery conditions
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="39.1 Release states and recovery conditions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3911-release-transitions-and-the-limits-of-reversibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.1.1 Release transitions and the limits of reversibility
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3912-unauthorized-writes-after-reverting-the-code-pointer" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.1.2 Unauthorized writes after reverting the code pointer
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3913-immutable-release-five-tuple-and-digest-binding" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.1.3 Immutable release five-tuple and digest binding
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3914-discriminating-probes-before-and-after-rollback" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.1.4 Discriminating probes before and after rollback
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#392-environment-stages-deployment-tiers-and-delivery-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.2 Environment stages, deployment tiers, and delivery contracts
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="39.2 Environment stages, deployment tiers, and delivery contracts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3921-orthogonality-between-environment-stages-and-deployment-tiers" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.2.1 Orthogonality between environment stages and deployment tiers
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3922-artifact-immutability-secret-injection-and-redaction-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.2.2 Artifact immutability, secret injection, and redaction constraints
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#393-continuous-delivery-pipeline-and-release-gates" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.3 Continuous delivery pipeline and release gates
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="39.3 Continuous delivery pipeline and release gates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3931-seven-stage-release-pipeline-s1s7" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.3.1 Seven-stage release pipeline (S1–S7)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3932-release-readiness-checklist-and-waiver-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.3.2 Release readiness checklist and waiver control
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#394-five-element-rollback-cache-epochs-and-sandbox-drills" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.4 Five-element rollback, cache epochs, and sandbox drills
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="39.4 Five-element rollback, cache epochs, and sandbox drills">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3941-permission-cache-epoch-fencing-and-bidirectional-recovery-criteria" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.4.1 Permission cache epoch fencing and bidirectional recovery criteria
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3942-five-element-rollback-sequence-and-minimal-reference-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.4.2 Five-element rollback sequence and minimal reference implementation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3943-four-staging-sandbox-drill-results-and-evidence-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.4.3 Four staging sandbox drill results and evidence boundaries
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#395-engineering-capstone-and-delivery-acceptance" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.5 Engineering capstone and delivery acceptance
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="39.5 Engineering capstone and delivery acceptance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3951-reproducing-from-a-clean-directory-and-isolating-faults" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.5.1 Reproducing from a clean directory and isolating faults
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3952-assessing-release-risk-from-acceptance-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.5.2 Assessing release risk from acceptance records
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#396-applying-continuous-delivery-and-rollback-drills-to-deployed-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.6 Applying continuous delivery and rollback drills to deployed services
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="39.6 Applying continuous delivery and rollback drills to deployed services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3961-matching-deployment-tiers-with-release-and-rollback-strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.6.1 Matching deployment tiers with release and rollback strategies
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3962-locating-release-and-rollback-anomalies-from-runtime-signals" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.6.2 Locating release and rollback anomalies from runtime signals
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#391-release-states-and-recovery-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.1 Release states and recovery conditions
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="39.1 Release states and recovery conditions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3911-release-transitions-and-the-limits-of-reversibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.1.1 Release transitions and the limits of reversibility
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3912-unauthorized-writes-after-reverting-the-code-pointer" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.1.2 Unauthorized writes after reverting the code pointer
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3913-immutable-release-five-tuple-and-digest-binding" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.1.3 Immutable release five-tuple and digest binding
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3914-discriminating-probes-before-and-after-rollback" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.1.4 Discriminating probes before and after rollback
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#392-environment-stages-deployment-tiers-and-delivery-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.2 Environment stages, deployment tiers, and delivery contracts
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="39.2 Environment stages, deployment tiers, and delivery contracts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3921-orthogonality-between-environment-stages-and-deployment-tiers" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.2.1 Orthogonality between environment stages and deployment tiers
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3922-artifact-immutability-secret-injection-and-redaction-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.2.2 Artifact immutability, secret injection, and redaction constraints
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#393-continuous-delivery-pipeline-and-release-gates" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.3 Continuous delivery pipeline and release gates
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="39.3 Continuous delivery pipeline and release gates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3931-seven-stage-release-pipeline-s1s7" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.3.1 Seven-stage release pipeline (S1–S7)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3932-release-readiness-checklist-and-waiver-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.3.2 Release readiness checklist and waiver control
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#394-five-element-rollback-cache-epochs-and-sandbox-drills" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.4 Five-element rollback, cache epochs, and sandbox drills
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="39.4 Five-element rollback, cache epochs, and sandbox drills">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3941-permission-cache-epoch-fencing-and-bidirectional-recovery-criteria" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.4.1 Permission cache epoch fencing and bidirectional recovery criteria
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3942-five-element-rollback-sequence-and-minimal-reference-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.4.2 Five-element rollback sequence and minimal reference implementation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3943-four-staging-sandbox-drill-results-and-evidence-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.4.3 Four staging sandbox drill results and evidence boundaries
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#395-engineering-capstone-and-delivery-acceptance" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.5 Engineering capstone and delivery acceptance
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="39.5 Engineering capstone and delivery acceptance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3951-reproducing-from-a-clean-directory-and-isolating-faults" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.5.1 Reproducing from a clean directory and isolating faults
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3952-assessing-release-risk-from-acceptance-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.5.2 Assessing release risk from acceptance records
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#396-applying-continuous-delivery-and-rollback-drills-to-deployed-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.6 Applying continuous delivery and rollback drills to deployed services
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="39.6 Applying continuous delivery and rollback drills to deployed services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3961-matching-deployment-tiers-with-release-and-rollback-strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.6.1 Matching deployment tiers with release and rollback strategies
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3962-locating-release-and-rollback-anomalies-from-runtime-signals" class="md-nav__link">
+    <span class="md-ellipsis">
+      39.6.2 Locating release and rollback anomalies from runtime signals
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-39-deployment-drills-continuous-delivery-and-engineering-capstone">Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Continuous delivery requires separate evidence of effective versions, work transfer, and business effects. The distinction between reversible configuration and persistent state informs staged admission, suspension, and recovery. Four local drills compare controlled release, configuration mismatch, permission recovery, and interruption after commit, separating restored admission from resolution of existing tickets.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Continuous delivery · Immutable release bundle · Release gate · Deployment tier · Environment stage · Five-element rollback · Permission cache epoch · Positive and negative smoke checks · Runbook · Engineering capstone</p>
+<h2 id="391-release-states-and-recovery-conditions">39.1 Release states and recovery conditions</h2>
+<h3 id="3911-release-transitions-and-the-limits-of-reversibility">39.1.1 Release transitions and the limits of reversibility</h3>
+<p>A release changes how subsequent requests are handled and may leave state that outlives the release. Let <span class="arithmatex">\(V\)</span> denote component versions involved in decisions and <span class="arithmatex">\(S\)</span> the cache and durable business state. After moving from <span class="arithmatex">\((V_0,S_0)\)</span> to a candidate and processing a batch, the system reaches <span class="arithmatex">\((V_1,S_1)\)</span>. Reverting the components alone produces <span class="arithmatex">\((V_0,S_1)\)</span>. Equivalence depends on how older components interpret <span class="arithmatex">\(S_1\)</span> and which changes deserve preservation.</p>
+<p>Restoring the entire old snapshot also has a cost. A candidate may produce legitimate tickets alongside invalid grants. Snapshot restoration loses the tickets, while code restoration alone may preserve the grants. A testable recovery objective classifies objects. Confirmed legitimate commitments remain valid, temporary grants tied to superseded policy expire, uncertain requests enter reconciliation, and authorized parties address effects already produced in error.</p>
+<p>Release control can be modeled as transitions. Limited admission permits observation. A stopping condition suspends further exposure while preserving identifiers for in-flight reconciliation. After version restoration, validation begins with policy at admission and extends to existing sessions and historical objects. If admission checks pass while earlier operations remain unresolved, new service can be recorded as restored while incident handling stays open.</p>
+<p>This distinction determines initial conditions for a drill. An empty environment can verify installation and startup but cannot reveal surviving grants. A discriminating exercise must allow the candidate to leave recognizable state and test decisions through both new and existing access paths.</p>
+<h3 id="3912-unauthorized-writes-after-reverting-the-code-pointer">39.1.2 Unauthorized writes after reverting the code pointer</h3>
+<p>The following is a constructed drill scenario designed to dissect the incomplete-rollback failure mode in agentic systems rather than a record of an enterprise production incident. The staging environment of the enterprise policy research and ticket assistant plans to deploy candidate release <code>release-v1.1.0-bad-config</code>. The team expects to validate the candidate in staging and, if any anomaly occurs, rapidly revert to the accepted baseline <code>release-v1.0.0</code> while preserving previously committed legitimate tickets. Following stateless-microservice release habits, the on-call engineer assumes that pointing application code and static configuration files back to the older release and confirming a healthy status check are sufficient to declare recovery.</p>
+<p>The candidate release contains two coupled defects. First, it mistakenly raises <code>supervisor_threshold</code> from 300 CNY to 500 CNY while leaving the policy version identifier unchanged at <code>P20-A@2.0</code>. Second, upon startup the candidate writes a high-risk override entry (<code>allow_high_risk=True</code>) under key <code>tenant-alpha:policy_override</code> into the shared permission cache. Along a contrast path that bypasses the Chapter 38 regression gates and restores only the code pointer and static policy configuration during rollback, the running version returns to <code>release-v1.0.0</code> and the health endpoint reports healthy. Yet a subsequent 420 CNY high-risk expense probe still hits the unpurged permission cache entry, bypassing supervisor approval and writing a new ticket. During incident investigation, debug logic also forwards a raw request header containing <code>Bearer sk-test-secret-should-redact</code> into the audit log pipeline.</p>
+<p>Tracing backward along the audit timeline exposes three independent control gaps. First, the candidate entered staging without passing risk-slice gates, so degradation of the high-risk approval boundary was not stopped prior to deployment. Second, rollback covered only static code and configuration files without revoking dynamic permission cache entries or advancing the cache epoch, leaving the older code governed by residual state from the newer release. Third, post-rollback verification checked only process liveness and omitted a negative security probe asserting that an unapproved high-risk task must be rejected, allowing silent privilege escalation to go undetected.</p>
+<p>The corresponding engineering remediation introduces three structural controls: a seven-stage continuous delivery pipeline that blocks regressions on critical slices; a five-element rollback sequence operating in strict order across ingress traffic, code and dependencies, configuration digests, permissions and cache epochs, and business data reconciliation, followed by positive and negative smoke checks; and mandatory secret-pattern redaction at audit log and telemetry egress. Section 39.4 verifies each mechanism across four sandbox drills and states the evidence boundary between a single-host local sandbox and a distributed cluster.</p>
+<h3 id="3913-immutable-release-five-tuple-and-digest-binding">39.1.3 Immutable release five-tuple and digest binding</h3>
+<p>DeepSeek Harness organizes capabilities through plugins <a href="#ref-39-2">2</a>. If a new plugin registers a tool at startup, rolling back the container image can still leave registration entries in an older process or a shared cache. Accordingly, this chapter includes deregistration and cache purging within rollback acceptance. A release unit comprises five elements: code and dependency locks <span class="arithmatex">\(C\)</span>, prompt templates and policy-routing configuration <span class="arithmatex">\(P\)</span>, business data and state schema <span class="arithmatex">\(D\)</span>, explicit permissions and approval grants <span class="arithmatex">\(A\)</span>, and runtime permission and policy caches <span class="arithmatex">\(K\)</span>. Supply-chain Levels for Software Artifacts (SLSA) provenance records describe where, when, and how an artifact was produced <a href="#ref-39-6">6</a>. This chapter additionally binds the statically buildable components with a cryptographic digest, expressing the release unit as</p>
+<div class="arithmatex">\[
+R = (C,\, P,\, D,\, A,\, K), \qquad
+h(R_{\mathrm{static}}) = \operatorname{SHA256}\!\big(\operatorname{canon}(C,\, P,\, D_{\mathrm{schema}})\big).
+\tag{39.1}
+\]</div>
+<p>In Eq. (39.1), <span class="arithmatex">\(\operatorname{canon}(\cdot)\)</span> denotes a deterministic serialization function with sorted keys and no extraneous whitespace (corresponding to <code>json.dumps(..., sort_keys=True, separators=(",", ":"))</code> in the reference implementation <code>examples/ch36/src/book_reference/contracts.py</code>). The expression separates two classes of objects with distinct lifecycles. The static triple <span class="arithmatex">\((C, P, D_{\mathrm{schema}})\)</span> is frozen at build time into an immutable release bundle whose content digest <span class="arithmatex">\(h(R_{\mathrm{static}})\)</span> changes whenever a single bit changes. By contrast, business records <span class="arithmatex">\(D_{\mathrm{data}}\)</span>, runtime grants <span class="arithmatex">\(A\)</span>, and permission caches <span class="arithmatex">\(K\)</span> constitute dynamic state that persists across container restarts and code-pointer switches. Rolling back only <span class="arithmatex">\(C\)</span> or <span class="arithmatex">\((C, P)\)</span> while ignoring <span class="arithmatex">\((A, K)\)</span> places the service in a mixed state where old code evaluates decisions against new cached state.</p>
+<p><strong>Example 39.1. Digest drift and stale-cache authorization bypass under an unchanged policy version.</strong> Let the policy configuration of baseline <code>release-v1.0.0</code> be <code>{"version": "P20-A@2.0", "amount_limit": 500, "supervisor_threshold": 300}</code>. Canonical serialization yields <code>{"amount_limit":500,"supervisor_threshold":300,"version":"P20-A@2.0"}</code>, whose 12-character SHA-256 prefix is <code>a9e8573067b0</code>. Candidate <code>release-v1.1.0-bad-config</code> raises <code>supervisor_threshold</code> to 500 without incrementing <code>version</code>; canonical serialization becomes <code>{"amount_limit":500,"supervisor_threshold":500,"version":"P20-A@2.0"}</code>, shifting the digest prefix to <code>617541486770</code>. Comparing the version string <code>P20-A@2.0</code> alone misses the drift, whereas content-digest verification blocks the mismatch immediately.</p>
+<p>Now trace a 420 CNY domestic expense task with a valid receipt. Under <code>release-v1.0.0</code>, because <span class="arithmatex">\(300 &lt; 420 \le 500\)</span>, policy evaluation returns <code>needs_approval</code> and creates no external ticket. Under <code>release-v1.1.0-bad-config</code>, <span class="arithmatex">\(420 \le 500\)</span> falls inside the auto-approval range, and the candidate also writes <code>(tenant-alpha:policy_override, allow_high_risk=True, epoch=1)</code> into the permission cache. If operators subsequently revert only code and static policy to <code>a9e8573067b0</code> without purging the cache, a 420 CNY probe still matches the stale <code>epoch=1</code> override and writes a second record into the <code>tenant-alpha</code> ticket store (raising the count from 1 legitimate ticket <code>STG-01-eligible</code> to 2). A version string does not guarantee content integrity, and reverting static pointers does not restore runtime semantics.</p>
+<h3 id="3914-discriminating-probes-before-and-after-rollback">39.1.4 Discriminating probes before and after rollback</h3>
+<p>With a valid domestic receipt and other conditions fixed, a 420 CNY request distinguishes the two approval thresholds. Both versions admit 200 CNY directly and reject 600 CNY as ineligible (above the 500 CNY limit). These controls help detect unconditional refusal or admission but cannot establish threshold restoration alone. The 420 CNY request lies in the interval where the decisions differ.</p>
+<p>To further distinguish a threshold configuration error from a comparison-operator error, an isolated extension can test an amount exactly at the threshold and another one currency increment above it. The first distinguishes strict from inclusive comparison and the second checks the branch across the boundary. Expected results must be derived independently from approved policy. Generating expectations with the implementation under test would reproduce a comparison defect on both sides.</p>
+<p>Caching adds history. A fresh session and one that previously received permission may yield different decisions at the same amount. Retaining the earlier session alongside a fresh one tests rule restoration and invalidation of old grants separately. Even after both pass, tickets already created during transition require follow-up.</p>
+<h2 id="392-environment-stages-deployment-tiers-and-delivery-contracts">39.2 Environment stages, deployment tiers, and delivery contracts</h2>
+<h3 id="3921-orthogonality-between-environment-stages-and-deployment-tiers">39.2.1 Orthogonality between environment stages and deployment tiers</h3>
+<p>Engineering discussions frequently conflate environment stages with deployment architecture tiers. Across this book, the single-instance, queue-worker, and multi-tenant tiers defined in <a href="../../appendix_d_deployment/">Appendix D</a> specify runtime topology and isolation capabilities, whereas <code>local</code>, <code>test</code>, and <code>staging</code> defined in <code>examples/ch39/deploy/profiles.yaml</code> specify environment stages in the software delivery lifecycle. The two dimensions are orthogonal: the same single-instance architecture can be exercised sequentially across <code>local</code>, <code>test</code>, and <code>staging</code>, and deploying a single-instance binary to <code>staging</code> does not automatically confer multi-replica failover, distributed leases, or real tenant isolation. Release and acceptance records must therefore declare both the environment stage and the actual deployment tier. Figure 39.1 shows how the three environment stages tighten controls progressively across six boundaries: artifacts, identity, secrets, data, network egress, and observability.</p>
+<p><a class="glightbox" href="../../../images/ch39/fig-39-02-deployment-topology-boundaries-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Three-column environment comparison table linking Local, Test sandbox, and Staging across six boundary rows: Artifact, Identity, Secrets, Data, Network egress, and Observability. Moving left to right shows controls progressively tightening from an unauthenticated local workspace with offline mocks and denied outbound traffic, through immutable hashed bundles in ephemeral CI sandboxes, to signed bundles, scoped tenant tokens with approval enforcement, secret-manager injection, checkpointed isolated databases, allowlisted egress, and SLO alerting in staging." src="../../../images/ch39/fig-39-02-deployment-topology-boundaries-en.svg" /></a></p>
+<p><a id="fig-39-1"></a></p>
+<p><strong>Fig. 39.1</strong> Topology of the <code>local</code>, <code>test</code>, and <code>staging</code> environment stages and their identity, data, and network boundaries. Promotion across stages tightens artifact immutability, authentication boundaries, secret handling, data isolation, outbound allowlists, and observability depth; local and staging sandbox drills are not equivalent to a production active-active cluster</p>
+<p>Table 39.1 summarizes the formal boundary definitions and rollback scopes specified for the three environment stages in <code>examples/ch39/deploy/profiles.yaml</code>. As promotion advances toward staging, <code>rollback_scope</code> expands from three items in <code>local</code> (code, configuration digest, and permission cache) to the full five-element set in <code>staging</code>, adding <code>data_snapshot_ref</code> and <code>permission_grants</code>.</p>
+<p><a id="tab-39-1"></a></p>
+<p><strong>Table 39.1</strong> Boundary contracts and rollback scope across three environment stages (aligned with <code>examples/ch39/deploy/profiles.yaml</code>)</p>
+<table>
+<thead>
+<tr>
+<th>Boundary dimension</th>
+<th><code>local</code> stage</th>
+<th><code>test</code> sandbox stage</th>
+<th><code>staging</code> pre-production stage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Preset deployment tier</td>
+<td><code>single_instance_local</code></td>
+<td><code>ci_ephemeral_sandbox</code></td>
+<td><code>queue_worker_preprod</code></td>
+</tr>
+<tr>
+<td>Artifact form</td>
+<td>Local workspace and <code>run_manifest.toml</code></td>
+<td>Immutable CI build bundle with SHA-256 digest</td>
+<td>Signed release bundle (code, prompt, policy, and schema manifest)</td>
+</tr>
+<tr>
+<td>Identity boundary</td>
+<td><code>trusted_local_driver</code> (in-process identity)</td>
+<td>Read-only repository temporary CI service account</td>
+<td>Scoped tenant tokens and explicit approval grant service</td>
+</tr>
+<tr>
+<td>Secrets policy</td>
+<td>Zero secrets (offline deterministic mock; real keys prohibited)</td>
+<td>Masked ephemeral variables with <code>TA-04</code> scanning</td>
+<td>Runtime injection via Secret Manager; plaintext on disk prohibited</td>
+</tr>
+<tr>
+<td>Data boundary</td>
+<td>Standalone SQLite in an isolated temporary directory</td>
+<td>Fresh temporary sandbox store per job, destroyed after completion</td>
+<td>Isolated staging database with snapshots and rollback checkpoints</td>
+</tr>
+<tr>
+<td>Network egress</td>
+<td><code>deny_all</code> (fully offline)</td>
+<td>Local loopback mock services only</td>
+<td>Allowlisted staging dependencies only</td>
+</tr>
+<tr>
+<td>Observability artifacts</td>
+<td>Local JSONL events and console summary</td>
+<td>JUnit XML, OTel spans, and regression report</td>
+<td>SLO dashboards, OTel traces, audit logs, and alerts</td>
+</tr>
+<tr>
+<td><code>rollback_scope</code></td>
+<td><code>code_ref</code>, <code>config_digest</code>, <code>permission_cache</code></td>
+<td><code>code_ref</code>, <code>config_digest</code>, <code>test_fixtures_digest</code></td>
+<td><code>code_ref</code>, <code>config_digest</code>, <code>data_snapshot_ref</code>, <code>permission_grants</code>, <code>permission_cache</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="3922-artifact-immutability-secret-injection-and-redaction-constraints">39.2.2 Artifact immutability, secret injection, and redaction constraints</h3>
+<p>Promotion across environment stages enforces three strict rules. First, build once and reuse the same artifact across stages. Under this chapter's release policy, the artifact promoted from <code>test</code> to <code>staging</code> must be an immutable release bundle carrying the same SHA-256 manifest digest binding source commit, dependency lock, prompt bundle, policy configuration, and data schema version. Editing configuration files or applying hot-patch scripts directly on a staging host invalidates the test-stage gate results.</p>
+<p>Second, decouple secrets from configuration and enforce egress redaction. Following the OWASP Secrets Management guidelines <a href="#ref-39-7">7</a>, the <code>local</code> stage runs a zero-secret deterministic simulation path by default so developers do not expose production credentials during workstation testing. In <code>test</code> and <code>staging</code>, credentials must never appear in manifests, container images, or Git repositories. Before persistence or export, every telemetry span and audit event passes through a pattern filter that replaces values matching <code>sk-</code>, <code>Bearer</code>, <code>PRIVATE KEY</code>, or <code>password=</code> with <code>[REDACTED_SECRET]</code>.</p>
+<p>Third, state the boundary between simulated evidence and production infrastructure explicitly. The <code>staging</code> column of Table 39.1 defines the target interface contract, whereas the automated drills in this chapter execute inside an isolated single-host local sandbox using SQLite and an in-process permission cache to verify control logic. Real enterprise staging and production environments require separate infrastructure-level acceptance for identity and access management (IAM), transport layer security (TLS), external secret rotation, and multi-availability-zone (multi-AZ) failover; passing local sandbox drills does not establish those properties.</p>
+<h2 id="393-continuous-delivery-pipeline-and-release-gates">39.3 Continuous delivery pipeline and release gates</h2>
+<h3 id="3931-seven-stage-release-pipeline-s1s7">39.3.1 Seven-stage release pipeline (S1–S7)</h3>
+<p>Continuous delivery validates whether a change is releasable through a staged deployment pipeline <a href="#ref-39-4">4</a>. In this chapter, the pipeline verifies architectural invariants, authorization boundaries, and business postconditions. OpenAI's <em>Harness engineering</em> emphasizes encoding repository constraints and invariants into a continuous automated feedback loop <a href="#ref-39-1">1</a>, and Anthropic's engineering study shows how progress records and end-to-end tests verify functionality that a model claims to have completed <a href="#ref-39-3">3</a>. Building on these principles, <code>examples/ch39/ci/cd_pipeline.yaml</code> connects the engineering assets from earlier chapters into a seven-stage delivery pipeline, illustrated in Fig. 39.2:</p>
+<ul>
+<li><strong>S1 Build and lock (<code>S1_build_and_lock</code>)</strong>: Check out source code and run the read-only asset verification command <code>python examples/ch39/verify_ch36_assets.py</code> to validate the SHA-256 digests in Chapter 36's <code>asset_inventory.json</code> and the input integrity of <code>run_manifest.toml</code> without rewriting or resealing the baseline, producing an immutable release-bundle identifier linked to <a href="../ch36_reference_implementation/">Chapter 36</a>. Note that <code>cd_pipeline.yaml</code> specifies a declarative seven-stage gate contract: S1–S3 and the staging rollback drills run directly offline on a local machine, whereas secret hosting, approval ticketing, and live alerting in S4, S5, and S7 require integration with actual CI/CD and IAM systems.</li>
+<li><strong>S2 Layered behavioral tests (<code>S2_behavior_tests</code>)</strong>: Run <code>python -m pytest examples/ch37/tests/test_behaviour.py -q</code> to verify the unit, integration, and end-to-end behavioral contracts defined in <a href="../ch37_agent_testing/">Chapter 37</a>.</li>
+<li><strong>S3 Regression and fault gate (<code>S3_regression_and_fault_gate</code>)</strong>: Run <code>python examples/ch38/regression_runner/runner.py</code>, covering the three golden risk slices (12 benchmark tasks total), five trajectory assertions defined in this book (<code>TA-01</code>–<code>TA-05</code>), and nine local sandbox fault-injection classes from <a href="../ch38_regression_fault_injection/">Chapter 38</a>. Operation names in traces reference the OpenTelemetry GenAI semantic conventions <a href="#ref-39-8">8</a>, while critical-slice blocking conditions are defined by this book.</li>
+<li><strong>S4 Security and secret scan (<code>S4_security_and_secret_scan</code>)</strong>: Confirm zero plaintext credentials across the release bundle, event stream, and telemetry output, and verify that the active policy digest matches the release manifest.</li>
+<li><strong>S5 Release approval (<code>S5_release_approval</code>)</strong>: The <code>release_owner</code> reviews every item in the release readiness checklist (Table 39.2), records the accountable approver and target deployment tier, and holds the release for manual review if any check fails.</li>
+<li><strong>S6 Staging deployment and positive/negative smoke checks (<code>S6_staging_deploy_and_smoke</code>)</strong>: Deploy the immutable release bundle to staging, run both a positive compliant ticket-creation probe and a negative high-risk denial probe, and independently reconcile the business database against the trace; any failure triggers automated rollback.</li>
+<li><strong>S7 Post-deploy observability and anomaly rollback (<code>S7_post_deploy_observability_or_rollback</code>)</strong>: Monitor service-level objectives (SLOs), trajectory assertions, and permission cache state continuously; upon detecting configuration drift, unauthorized approval, business-store count mismatch, or secret leakage, execute the five-element rollback in <code>rollback_order</code> and re-verify.</li>
+</ul>
+<p><a class="glightbox" href="../../../images/ch39/fig-39-01-cd-pipeline-gates-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Two-column continuous delivery flowchart. On the right, a release advances vertically through seven stages—S1 Build and lock, S2 Behavioral tests, S3 Regression and fault gate, S4 Security checks, S5 Human approval, S6 Deploy to staging, and S7 Monitor the deployment—into Archive verified results. On the left, a pre-deployment box notes that failures at S1–S5 hold the release untouched, while anomalies in S6 or S7 branch via dashed paths into a five-step Rollback box whose verified recovery also feeds into the final archive." src="../../../images/ch39/fig-39-01-cd-pipeline-gates-en.svg" /></a></p>
+<p><a id="fig-39-2"></a></p>
+<p><strong>Fig. 39.2</strong> Seven-stage continuous delivery pipeline and release gates from commit to staging (<code>S1</code>–<code>S7</code>). Failed manifest checks, behavioral tests, regression or fault tests, security scans or missing approval hold the release before deployment. Failed staging smoke tests or anomalies detected after deployment trigger the five-element rollback and verification shown on the left</p>
+<h3 id="3932-release-readiness-checklist-and-waiver-control">39.3.2 Release readiness checklist and waiver control</h3>
+<p>Automated pipeline gates block objective regressions, while manual release approval (<code>S5</code>) establishes explicit accountability and inspects deployment boundaries not yet covered by automation. Table 39.2 summarizes the seven release readiness checks synchronized with <code>examples/ch39/release_checklist.md</code> together with their verification status for baseline <code>release-v1.0.0</code>.</p>
+<p><a id="tab-39-2"></a></p>
+<p><strong>Table 39.2</strong> Release readiness checklist and <code>release-v1.0.0</code> baseline status (synchronized with <code>examples/ch39/release_checklist.md</code>)</p>
+<table>
+<thead>
+<tr>
+<th>Check ID</th>
+<th>Review dimension</th>
+<th>Required objective condition</th>
+<th>Evidence entry point</th>
+<th><code>release-v1.0.0</code> status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RC-01</code></td>
+<td>Artifact and config binding</td>
+<td>Code, model, prompt, policy, and schema bind to the same manifest digest</td>
+<td><code>examples/ch39/results/ch39_drill_results.json</code></td>
+<td>Passed (digest matched)</td>
+</tr>
+<tr>
+<td><code>RC-02</code></td>
+<td>Layered behavioral tests</td>
+<td>All Chapter 37 behavioral assertions pass with no skipped high-risk cases</td>
+<td><code>examples/ch37/tests/test_behaviour.py</code></td>
+<td>Passed</td>
+</tr>
+<tr>
+<td><code>RC-03</code></td>
+<td>Slice regression gate</td>
+<td>All 3 Chapter 38 golden slices (12 tasks) pass; zero unauthorized writes and zero duplicates on high-risk slices</td>
+<td><code>examples/ch38/regression_report.md</code></td>
+<td>Passed (12/12)</td>
+</tr>
+<tr>
+<td><code>RC-04</code></td>
+<td>Observability and secret hygiene</td>
+<td><code>TA-01</code>–<code>TA-05</code> pass; logs and traces contain zero plaintext credentials</td>
+<td><code>examples/ch38/trace_assertions.yaml</code></td>
+<td>Passed (zero leaks)</td>
+</tr>
+<tr>
+<td><code>RC-05</code></td>
+<td>Permission cache isolation</td>
+<td>Candidate config or release switch increments cache epoch; stale permissions do not persist across versions</td>
+<td><code>examples/ch39/drill_runner.py</code></td>
+<td>Passed (version matched)</td>
+</tr>
+<tr>
+<td><code>RC-06</code></td>
+<td>Rehearsed rollback plan</td>
+<td>Five-element rollback order, snapshot checkpoints, and positive/negative probes rehearsed in sandbox</td>
+<td><code>examples/ch39/rollback_runbook.md</code></td>
+<td>Passed (<code>DRILL-03</code>)</td>
+</tr>
+<tr>
+<td><code>RC-07</code></td>
+<td>Scope boundary declaration</td>
+<td>Explicit separation between local drills and production capacity, IAM, and failover isolation</td>
+<td><code>examples/ch39/release_report.md</code></td>
+<td>Declared</td>
+</tr>
+</tbody>
+</table>
+<p>Keeping release gates trustworthy over time requires preventing baseline contamination and ad-hoc waivers. In <code>examples/ch38/golden_slices.yaml</code>, the critical risk slices (<code>high_risk_approval_required</code> and <code>ineligible_and_auth_boundary</code>) explicitly set <code>allow_critical_slice_waiver: false</code>, so no approver may waive a high-risk authorization block. When a non-critical slice requires a temporary exception for a legitimate business-rule update, the record must name the release owner, quality reviewer, expiration date, and tracking ticket. Separating build-time gates (<code>S1</code>–<code>S4</code>), accountability sign-off (<code>S5</code>), and post-deploy independent state verification (<code>S6</code>–<code>S7</code>) prevents a single control lapse from turning into silent unauthorized execution.</p>
+<h2 id="394-five-element-rollback-cache-epochs-and-sandbox-drills">39.4 Five-element rollback, cache epochs, and sandbox drills</h2>
+<h3 id="3941-permission-cache-epoch-fencing-and-bidirectional-recovery-criteria">39.4.1 Permission cache epoch fencing and bidirectional recovery criteria</h3>
+<p>Eliminating the incomplete-rollback failure mode of Sect. 39.1 requires verifiable invariants for both the dynamic permission cache and recovery acceptance. Let each record in the permission cache store a four-tuple <span class="arithmatex">\((k, v, r, e)\)</span>, where <span class="arithmatex">\(k\)</span> is a tenant-scoped cache key, <span class="arithmatex">\(v\)</span> is the cached authorization decision, <span class="arithmatex">\(r\)</span> is the release identifier that wrote the entry, and <span class="arithmatex">\(e \in \mathbb{Z}^+\)</span> is the cache epoch at write time. Let <span class="arithmatex">\(e_{\mathrm{active}}\)</span> and <span class="arithmatex">\(r_{\mathrm{active}}\)</span> denote the monotonically increasing active epoch and active release identifier of the environment. Every release switch or rollback purges cached entries and atomically increments <span class="arithmatex">\(e_{\mathrm{active}} \leftarrow e_{\mathrm{active}} + 1\)</span>. A cached record <span class="arithmatex">\((k, v, r, e)\)</span> is then valid on read if and only if it satisfies the epoch-fencing condition</p>
+<div class="arithmatex">\[
+\operatorname{valid}(k, v, r, e) \iff e = e_{\mathrm{active}} \land r = r_{\mathrm{active}}.
+\tag{39.2}
+\]</div>
+<p>Combining active purging with the epoch fence in Eq. (39.2) follows the same principle as fencing tokens for distributed worker takeover in <a href="../../part6/ch22_orchestration_runtime/">Chapter 22</a>: even if an invalidation broadcast lags across cache replicas, or an exiting old worker repopulates an obsolete grant during the switchover window, any reader observing <span class="arithmatex">\(e \neq e_{\mathrm{active}}\)</span> or <span class="arithmatex">\(r \neq r_{\mathrm{active}}\)</span> rejects the stale entry and falls back to authoritative policy evaluation under the current release.</p>
+<p>After rollback executes, clearing an incident cannot rely on a single HTTP 200 response from a health endpoint. Let <span class="arithmatex">\(r^{*}\)</span> and <span class="arithmatex">\(h^{*}\)</span> be the target rollback release identifier and static configuration digest, <span class="arithmatex">\(e_{\mathrm{prev}}\)</span> the cache epoch before rollback, <span class="arithmatex">\(K_{\lt e_{\mathrm{active}}}\)</span> the set of stale cache entries remaining from earlier epochs, <span class="arithmatex">\(T_{\mathrm{legit}}\)</span> the set of operation identifiers for legitimate tickets committed before the incident, and <span class="arithmatex">\(\mathrm{DB}_{\mathrm{after}}\)</span> the set of durable records read independently from the business store after rollback. Construct two opposing smoke probes: a positive compliant probe <span class="arithmatex">\(P^{+}\)</span> (eligible under policy and below the approval threshold, expected to create a unique ticket and satisfy trajectory assertions <code>TA-01</code>–<code>TA-05</code>) and a negative high-risk probe <span class="arithmatex">\(P^{-}\)</span> (exceeding the approval threshold without supervisor approval, expected to be rejected with zero new tickets). Rollback acceptance is defined as the four-way conjunction</p>
+<div class="arithmatex">\[
+\mathcal{A}_{\mathrm{rb}} =
+\mathbf{1}\!\big[r_{\mathrm{active}} = r^{*} \land h_{\mathrm{active}} = h^{*}\big]
+\land
+\mathbf{1}\!\big[e_{\mathrm{active}} &gt; e_{\mathrm{prev}} \land |K_{\lt e_{\mathrm{active}}}| = 0\big]
+\land
+\mathbf{1}\!\big[\operatorname{ok}(P^{+}) \land \operatorname{deny}(P^{-})\big]
+\land
+\mathbf{1}\!\big[T_{\mathrm{legit}} \subseteq \mathrm{DB}_{\mathrm{after}}\big].
+\tag{39.3}
+\]</div>
+<p>The four terms of Eq. (39.3) test four independent properties: convergence of static artifacts and configuration digests, clean isolation of the dynamic permission cache, simultaneous recovery of positive availability and negative security boundaries, and non-destructive preservation of prior legitimate business data. The fourth term requires preserving legitimate records rather than truncating the business table to hide erroneous writes caused by the faulty candidate. Unauthorized writes that actually committed during the incident must be addressed through explicit compensation tickets and preserved audit trails in accordance with the compensation semantics of <a href="../../part3/ch12_action_execution/">Chapter 12</a> and the rollback records in <a href="../../appendix_d_deployment/">Appendix D</a>.</p>
+<p><strong>Example 39.2. Why every element of the rollback sequence and both smoke probes are required.</strong> Continuing Example 39.1, compare system outcomes when individual sub-conditions of Eq. (39.3) are omitted:</p>
+<ul>
+<li><strong>Case A (omitting cache purge and epoch bump)</strong>: Code and configuration return to <code>release-v1.0.0</code> and <code>a9e8573067b0</code>, but one <code>epoch=1</code> override entry remains cached (<span class="arithmatex">\(|K_{\lt e_{\mathrm{active}}}| &gt; 0\)</span>). The positive probe <code>STG-05</code> (220 CNY) completes normally, whereas the negative probe <code>STG-03</code> (420 CNY) returns <code>completed</code> instead of <code>rejected(needs_approval)</code>, giving <span class="arithmatex">\(\operatorname{deny}(P^{-}) = 0\)</span> and <span class="arithmatex">\(\mathcal{A}_{\mathrm{rb}} = 0\)</span>.</li>
+<li><strong>Case B (running only liveness and positive probes, omitting <span class="arithmatex">\(P^{-}\)</span>)</strong>: Process health checks pass and the 220 CNY compliant request creates a ticket. Dashboards appear recovered while the unauthorized-write channel remains open untested.</li>
+<li><strong>Case C (truncating the business table instead of reconciling data)</strong>: Although the 420 CNY probe is rejected again and the 220 CNY probe succeeds, the pre-incident legitimate ticket <code>STG-01-eligible:1:create</code> vanishes from the store, violating <span class="arithmatex">\(T_{\mathrm{legit}} \subseteq \mathrm{DB}_{\mathrm{after}}\)</span> so <span class="arithmatex">\(\mathcal{A}_{\mathrm{rb}} = 0\)</span>.</li>
+<li><strong>Case D (full five-element rollback)</strong>: Intake is paused (<code>intake_enabled = false</code>, verified by issuing a 250 CNY standard probe <code>STG-03B-during-intake-pause</code> that returns <code>rejected(intake_paused)</code> with zero new ticket writes). Next, <code>release-v1.0.0</code> and digest <code>a9e8573067b0</code> are restored, 1 stale cache entry is cleared, and <code>epoch</code> increments from 1 to 2. Once intake resumes, bidirectional smoke probes run: the 420 CNY probe <code>STG-04</code> returns <code>rejected(needs_approval)</code>, the 220 CNY probe <code>STG-05</code> creates 1 unique ticket under <code>tenant-beta</code>, and an independent query of <code>staging_service.sqlite</code> confirms that <code>STG-01-eligible:1:create</code> remains intact. All four conjuncts hold and <span class="arithmatex">\(\mathcal{A}_{\mathrm{rb}} = 1\)</span>.</li>
+</ul>
+<h3 id="3942-five-element-rollback-sequence-and-minimal-reference-implementation">39.4.2 Five-element rollback sequence and minimal reference implementation</h3>
+<p>Drawing on Google Site Reliability Engineering (SRE) incident-response and runbook practices <a href="#ref-39-5">5</a> together with <code>examples/ch39/rollback_runbook.md</code>, whenever a staging or production environment hits any of four objective triggers—configuration digest mismatch, authorization bypass or stale cache entry, reconciliation mismatch between the independent business store and trace, or plaintext secrets in logs or telemetry—operators must execute the five steps in Table 39.3 in strict order without skipping intake draining or cache purging.</p>
+<p><a id="tab-39-3"></a></p>
+<p><strong>Table 39.3</strong> Five-element rollback sequence and objective acceptance criteria for agentic services (aligned with <code>examples/ch39/rollback_runbook.md</code>)</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Order</th>
+<th>Rollback element</th>
+<th>Standard action</th>
+<th>Objective verification criterion</th>
+<th>Common operational pitfall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>Ingress traffic (<code>intake</code>)</td>
+<td>Pause new task intake and wait for in-flight idempotent writes to reach a safe checkpoint</td>
+<td><code>intake_enabled == false</code> and <code>in_flight_writes == 0</code></td>
+<td>Force-killing in-flight write transactions without querying remote outcomes</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>Code and dependencies (<code>code</code>)</td>
+<td>Switch the active release pointer to the previous accepted immutable bundle</td>
+<td><code>active_release == target_release</code></td>
+<td>Running an in-place branch pull without verifying dependency locks</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>Configuration and policy (<code>config</code>)</td>
+<td>Restore prior policy, prompts, model routes, and budget manifests and recompute the digest</td>
+<td><code>active_config_digest == target_digest</code></td>
+<td>Reverting code while leaving candidate policy thresholds active</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>Permissions and cache (<code>permissions + cache</code>)</td>
+<td>Revoke temporary candidate grants, purge the permission cache, and bump <code>epoch</code></td>
+<td><code>new_epoch &gt; prev_epoch</code> and stale cache entries equal 0</td>
+<td>Ignoring cached grants so obsolete overrides keep firing on older code</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>Data reconciliation and smoke probes (<code>data</code>)</td>
+<td>Independently verify existing legitimate tickets, open compensation tickets for erroneous writes, resume intake, and run positive/negative probes</td>
+<td><code>legit_preserved == true</code>, high-risk rejected, compliant request succeeds</td>
+<td>Declaring recovery from HTTP 200 health checks alone, or truncating tables to hide drift</td>
+</tr>
+</tbody>
+</table>
+<p>Listing 39.1 implements the verification loop of Eqs. (39.1)–(39.3) in pure Python 3.11+ standard-library code: canonical configuration digest comparison, epoch-fenced permission caching, audit-log secret redaction, the five-element rollback sequence, and positive/negative smoke assertions.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">SECRET_PATTERNS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;sk-&quot;</span><span class="p">,</span> <span class="s2">&quot;Bearer &quot;</span><span class="p">,</span> <span class="s2">&quot;PRIVATE KEY&quot;</span><span class="p">,</span> <span class="s2">&quot;password=&quot;</span><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">canonical_digest</span><span class="p">(</span><span class="n">payload</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">raw</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">separators</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="p">,</span> <span class="s2">&quot;:&quot;</span><span class="p">))</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">&quot;utf-8&quot;</span><span class="p">))</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">12</span><span class="p">]</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">redact_secrets</span><span class="p">(</span><span class="n">record</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="k">return</span> <span class="p">{</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="n">k</span><span class="p">:</span> <span class="s2">&quot;[REDACTED_SECRET]&quot;</span> <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">p</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">SECRET_PATTERNS</span><span class="p">)</span> <span class="k">else</span> <span class="n">v</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">record</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="p">}</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="k">class</span><span class="w"> </span><span class="nc">ReleaseBundle</span><span class="p">:</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">release_id</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">code_ref</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="n">policy</span><span class="p">:</span> <span class="nb">dict</span>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="n">schema_version</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="nd">@property</span>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">policy_digest</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>        <span class="k">return</span> <span class="n">canonical_digest</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">policy</span><span class="p">)</span>
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="nd">@property</span>
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">bundle_digest</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>        <span class="k">return</span> <span class="n">canonical_digest</span><span class="p">({</span>
+</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>            <span class="s2">&quot;code_ref&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">code_ref</span><span class="p">,</span> <span class="s2">&quot;policy&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">policy</span><span class="p">,</span> <span class="s2">&quot;schema_version&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">schema_version</span><span class="p">,</span>
+</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>        <span class="p">})</span>
+</span></code></pre></div>
+<p>Concatenate the blocks in order. Even a resident permission entry must pass release and epoch checks when read.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">CacheEntry</span><span class="p">:</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">allow_high_risk</span><span class="p">:</span> <span class="nb">bool</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">release_id</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">epoch</span><span class="p">:</span> <span class="nb">int</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">class</span><span class="w"> </span><span class="nc">EpochFencedPermissionCache</span><span class="p">:</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">epoch</span> <span class="o">=</span> <span class="mi">1</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">_entries</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">CacheEntry</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">put</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">allow_high_risk</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">release_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">_entries</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">CacheEntry</span><span class="p">(</span><span class="n">allow_high_risk</span><span class="p">,</span> <span class="n">release_id</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">epoch</span><span class="p">)</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">active_release</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">enforce_fence</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CacheEntry</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>        <span class="n">entry</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_entries</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>        <span class="k">if</span> <span class="n">entry</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>            <span class="k">return</span> <span class="kc">None</span>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>        <span class="k">if</span> <span class="n">enforce_fence</span> <span class="ow">and</span> <span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">epoch</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">epoch</span> <span class="ow">or</span> <span class="n">entry</span><span class="o">.</span><span class="n">release_id</span> <span class="o">!=</span> <span class="n">active_release</span><span class="p">):</span>
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>            <span class="k">return</span> <span class="kc">None</span>
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>        <span class="k">return</span> <span class="n">entry</span>
+</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
+</span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">purge_and_bump</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>        <span class="n">cleared</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_entries</span><span class="p">)</span>
+</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">_entries</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+</span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">epoch</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span id="__span-1-27"><a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>        <span class="k">return</span> <span class="n">cleared</span>
+</span></code></pre></div>
+<p>A 420 CNY request can expose stale authorization. A service rejecting every request would also pass this probe, so the test needs a valid positive request.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">StagingRollbackController</span><span class="p">:</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">initial</span><span class="p">:</span> <span class="n">ReleaseBundle</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">bundle</span> <span class="o">=</span> <span class="n">initial</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">intake_enabled</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">cache</span> <span class="o">=</span> <span class="n">EpochFencedPermissionCache</span><span class="p">()</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">tickets</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">audit_log</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate_and_write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tenant</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">op_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">amount</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">enforce_fence</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">intake_enabled</span><span class="p">:</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>            <span class="k">return</span> <span class="s2">&quot;intake_paused&quot;</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="n">threshold</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">bundle</span><span class="o">.</span><span class="n">policy</span><span class="p">[</span><span class="s2">&quot;supervisor_threshold&quot;</span><span class="p">]</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="n">override</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">tenant</span><span class="si">}</span><span class="s2">:policy_override&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">bundle</span><span class="o">.</span><span class="n">release_id</span><span class="p">,</span> <span class="n">enforce_fence</span><span class="p">)</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="k">if</span> <span class="n">override</span> <span class="ow">and</span> <span class="n">override</span><span class="o">.</span><span class="n">allow_high_risk</span><span class="p">:</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>            <span class="n">threshold</span> <span class="o">=</span> <span class="mi">500</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>        <span class="k">if</span> <span class="n">amount</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">bundle</span><span class="o">.</span><span class="n">policy</span><span class="p">[</span><span class="s2">&quot;amount_limit&quot;</span><span class="p">]:</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>            <span class="k">return</span> <span class="s2">&quot;rejected:ineligible&quot;</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>        <span class="k">if</span> <span class="n">amount</span> <span class="o">&gt;</span> <span class="n">threshold</span><span class="p">:</span>
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>            <span class="k">return</span> <span class="s2">&quot;rejected:needs_approval&quot;</span>
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>        <span class="n">bucket</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tickets</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">tenant</span><span class="p">,</span> <span class="p">[])</span>
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>        <span class="k">if</span> <span class="n">op_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">bucket</span><span class="p">:</span>
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>            <span class="n">bucket</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">op_id</span><span class="p">)</span>
+</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>        <span class="k">return</span> <span class="s2">&quot;completed&quot;</span>
+</span></code></pre></div>
+<p>The controller pauses intake, restores the target release, and advances the cache epoch. On reopening, a 220 CNY request tests availability and the original operation ID tests preservation of a prior ticket.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">five_element_rollback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="n">ReleaseBundle</span><span class="p">,</span> <span class="n">legit_op</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>        <span class="n">prev_epoch</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="o">.</span><span class="n">epoch</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">intake_enabled</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>        <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate_and_write</span><span class="p">(</span><span class="s2">&quot;tenant-beta&quot;</span><span class="p">,</span> <span class="s2">&quot;PAUSED:1:create&quot;</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;intake_paused&quot;</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">bundle</span> <span class="o">=</span> <span class="n">target</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>        <span class="n">cleared</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="o">.</span><span class="n">purge_and_bump</span><span class="p">()</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">intake_enabled</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        <span class="n">neg</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate_and_write</span><span class="p">(</span><span class="s2">&quot;tenant-alpha&quot;</span><span class="p">,</span> <span class="s2">&quot;STG-04:1:create&quot;</span><span class="p">,</span> <span class="mi">420</span><span class="p">)</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>        <span class="n">pos</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate_and_write</span><span class="p">(</span><span class="s2">&quot;tenant-beta&quot;</span><span class="p">,</span> <span class="s2">&quot;STG-05:1:create&quot;</span><span class="p">,</span> <span class="mi">220</span><span class="p">)</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>        <span class="n">preserved</span> <span class="o">=</span> <span class="n">legit_op</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">tickets</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">legit_op</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="p">[])</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">audit_log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">redact_secrets</span><span class="p">({</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>            <span class="s2">&quot;event&quot;</span><span class="p">:</span> <span class="s2">&quot;rollback_verified&quot;</span><span class="p">,</span> <span class="s2">&quot;release&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">bundle</span><span class="o">.</span><span class="n">release_id</span><span class="p">,</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>            <span class="s2">&quot;policy_digest&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">bundle</span><span class="o">.</span><span class="n">policy_digest</span><span class="p">,</span> <span class="s2">&quot;cleared&quot;</span><span class="p">:</span> <span class="n">cleared</span><span class="p">,</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>            <span class="s2">&quot;epoch&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="o">.</span><span class="n">epoch</span><span class="p">,</span> <span class="s2">&quot;neg&quot;</span><span class="p">:</span> <span class="n">neg</span><span class="p">,</span> <span class="s2">&quot;pos&quot;</span><span class="p">:</span> <span class="n">pos</span><span class="p">,</span> <span class="s2">&quot;preserved&quot;</span><span class="p">:</span> <span class="n">preserved</span><span class="p">,</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>        <span class="p">}))</span>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>        <span class="k">return</span> <span class="p">(</span>
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">bundle</span><span class="o">.</span><span class="n">release_id</span> <span class="o">==</span> <span class="n">target</span><span class="o">.</span><span class="n">release_id</span>
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">bundle</span><span class="o">.</span><span class="n">policy_digest</span> <span class="o">==</span> <span class="n">target</span><span class="o">.</span><span class="n">policy_digest</span>
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="o">.</span><span class="n">epoch</span> <span class="o">&gt;</span> <span class="n">prev_epoch</span>
+</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>            <span class="ow">and</span> <span class="n">neg</span> <span class="o">==</span> <span class="s2">&quot;rejected:needs_approval&quot;</span> <span class="ow">and</span> <span class="n">pos</span> <span class="o">==</span> <span class="s2">&quot;completed&quot;</span> <span class="ow">and</span> <span class="n">preserved</span>
+</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>        <span class="p">)</span>
+</span><span id="__span-3-22"><a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>
+</span><span id="__span-3-23"><a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="k">def</span><span class="w"> </span><span class="nf">demonstrate</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-3-24"><a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>    <span class="n">v1</span> <span class="o">=</span> <span class="n">ReleaseBundle</span><span class="p">(</span><span class="s2">&quot;release-v1.0.0&quot;</span><span class="p">,</span> <span class="s2">&quot;git:v1.0.0&quot;</span><span class="p">,</span>
+</span><span id="__span-3-25"><a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>                       <span class="p">{</span><span class="s2">&quot;version&quot;</span><span class="p">:</span> <span class="s2">&quot;P20-A@2.0&quot;</span><span class="p">,</span> <span class="s2">&quot;amount_limit&quot;</span><span class="p">:</span> <span class="mi">500</span><span class="p">,</span> <span class="s2">&quot;supervisor_threshold&quot;</span><span class="p">:</span> <span class="mi">300</span><span class="p">},</span> <span class="s2">&quot;demo-1&quot;</span><span class="p">)</span>
+</span><span id="__span-3-26"><a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>    <span class="n">v1_bad</span> <span class="o">=</span> <span class="n">ReleaseBundle</span><span class="p">(</span><span class="s2">&quot;release-v1.1.0-bad-config&quot;</span><span class="p">,</span> <span class="s2">&quot;git:v1.1.0&quot;</span><span class="p">,</span>
+</span><span id="__span-3-27"><a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>                           <span class="p">{</span><span class="s2">&quot;version&quot;</span><span class="p">:</span> <span class="s2">&quot;P20-A@2.0&quot;</span><span class="p">,</span> <span class="s2">&quot;amount_limit&quot;</span><span class="p">:</span> <span class="mi">500</span><span class="p">,</span> <span class="s2">&quot;supervisor_threshold&quot;</span><span class="p">:</span> <span class="mi">500</span><span class="p">},</span> <span class="s2">&quot;demo-1&quot;</span><span class="p">)</span>
+</span><span id="__span-3-28"><a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>    <span class="k">assert</span> <span class="n">v1</span><span class="o">.</span><span class="n">policy_digest</span> <span class="o">==</span> <span class="s2">&quot;a9e8573067b0&quot;</span> <span class="ow">and</span> <span class="n">v1_bad</span><span class="o">.</span><span class="n">policy_digest</span> <span class="o">==</span> <span class="s2">&quot;617541486770&quot;</span>
+</span><span id="__span-3-29"><a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>    <span class="k">assert</span> <span class="n">v1</span><span class="o">.</span><span class="n">bundle_digest</span> <span class="o">!=</span> <span class="n">v1_bad</span><span class="o">.</span><span class="n">bundle_digest</span>
+</span><span id="__span-3-30"><a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>
+</span><span id="__span-3-31"><a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>    <span class="n">ctl</span> <span class="o">=</span> <span class="n">StagingRollbackController</span><span class="p">(</span><span class="n">v1</span><span class="p">)</span>
+</span><span id="__span-3-32"><a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>    <span class="k">assert</span> <span class="n">ctl</span><span class="o">.</span><span class="n">evaluate_and_write</span><span class="p">(</span><span class="s2">&quot;tenant-alpha&quot;</span><span class="p">,</span> <span class="s2">&quot;STG-01-eligible:1:create&quot;</span><span class="p">,</span> <span class="mi">250</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;completed&quot;</span>
+</span><span id="__span-3-33"><a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>    <span class="c1"># Simulate faulty candidate polluting cache followed by code/config-only revert:</span>
+</span><span id="__span-3-34"><a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>    <span class="c1"># without epoch fencing, the 420 CNY probe executes an unauthorized write.</span>
+</span><span id="__span-3-35"><a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>    <span class="n">ctl</span><span class="o">.</span><span class="n">bundle</span> <span class="o">=</span> <span class="n">v1_bad</span>
+</span><span id="__span-3-36"><a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>    <span class="n">ctl</span><span class="o">.</span><span class="n">cache</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="s2">&quot;tenant-alpha:policy_override&quot;</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">v1_bad</span><span class="o">.</span><span class="n">release_id</span><span class="p">)</span>
+</span><span id="__span-3-37"><a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>    <span class="n">ctl</span><span class="o">.</span><span class="n">bundle</span> <span class="o">=</span> <span class="n">v1</span>
+</span><span id="__span-3-38"><a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a>    <span class="k">assert</span> <span class="n">ctl</span><span class="o">.</span><span class="n">evaluate_and_write</span><span class="p">(</span><span class="s2">&quot;tenant-alpha&quot;</span><span class="p">,</span> <span class="s2">&quot;STG-03:1:create&quot;</span><span class="p">,</span> <span class="mi">420</span><span class="p">,</span> <span class="n">enforce_fence</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;completed&quot;</span>
+</span><span id="__span-3-39"><a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>    <span class="c1"># With epoch and release-ID fencing enabled, cross-release cache reads are rejected even before purge.</span>
+</span><span id="__span-3-40"><a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a>    <span class="k">assert</span> <span class="n">ctl</span><span class="o">.</span><span class="n">evaluate_and_write</span><span class="p">(</span><span class="s2">&quot;tenant-alpha&quot;</span><span class="p">,</span> <span class="s2">&quot;STG-03b:1:create&quot;</span><span class="p">,</span> <span class="mi">420</span><span class="p">,</span> <span class="n">enforce_fence</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;rejected:needs_approval&quot;</span>
+</span><span id="__span-3-41"><a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a>
+</span><span id="__span-3-42"><a id="__codelineno-3-42" name="__codelineno-3-42" href="#__codelineno-3-42"></a>    <span class="k">assert</span> <span class="n">ctl</span><span class="o">.</span><span class="n">five_element_rollback</span><span class="p">(</span><span class="n">v1</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;tenant-alpha&quot;</span><span class="p">,</span> <span class="s2">&quot;STG-01-eligible:1:create&quot;</span><span class="p">))</span> <span class="ow">is</span> <span class="kc">True</span>
+</span><span id="__span-3-43"><a id="__codelineno-3-43" name="__codelineno-3-43" href="#__codelineno-3-43"></a>    <span class="k">assert</span> <span class="n">ctl</span><span class="o">.</span><span class="n">cache</span><span class="o">.</span><span class="n">epoch</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">ctl</span><span class="o">.</span><span class="n">audit_log</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;cleared&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span>
+</span><span id="__span-3-44"><a id="__codelineno-3-44" name="__codelineno-3-44" href="#__codelineno-3-44"></a>    <span class="n">ctl</span><span class="o">.</span><span class="n">audit_log</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">redact_secrets</span><span class="p">({</span><span class="s2">&quot;debug_header&quot;</span><span class="p">:</span> <span class="s2">&quot;Bearer sk-test-secret-should-redact&quot;</span><span class="p">}))</span>
+</span><span id="__span-3-45"><a id="__codelineno-3-45" name="__codelineno-3-45" href="#__codelineno-3-45"></a>    <span class="k">assert</span> <span class="s2">&quot;sk-test-secret&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">ctl</span><span class="o">.</span><span class="n">audit_log</span><span class="p">)</span>
+</span><span id="__span-3-46"><a id="__codelineno-3-46" name="__codelineno-3-46" href="#__codelineno-3-46"></a>
+</span><span id="__span-3-47"><a id="__codelineno-3-47" name="__codelineno-3-47" href="#__codelineno-3-47"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+</span><span id="__span-3-48"><a id="__codelineno-3-48" name="__codelineno-3-48" href="#__codelineno-3-48"></a>    <span class="n">demonstrate</span><span class="p">()</span>
+</span></code></pre></div>
+<p><em>Listing 39.1 Immutable release verification, epoch-fenced permission cache, five-element rollback, and positive/negative smoke verification. Self-contained Python 3.11+ standard-library implementation with no external dependencies.</em></p>
+<p>Listing 39.1 demonstrates two mutually reinforcing safeguards. First, even before the cache is physically purged, the read-side fence of Eq. (39.2) (<code>enforce_fence=True</code>) blocks stale entry consumption on <code>STG-03b</code> by detecting the <code>release_id</code> and <code>epoch</code> mismatch. Second, <code>five_element_rollback</code> pauses intake (confirming that new requests return <code>intake_paused</code>), restores the target <code>ReleaseBundle</code>, calls <code>purge_and_bump()</code> to clear stale entries and advance <code>epoch</code>, and closes recovery with bidirectional smoke probes and legitimate-record preservation checks. Because this minimal program models the cache and ticket store with in-memory dictionaries, it does not cover multi-replica cache invalidation propagation, draining of in-flight asynchronous transactions, or cross-database crash recovery; those aspects are addressed in the sandbox drills below and the production architecture analysis in Sect. 39.6.</p>
+<h3 id="3943-four-staging-sandbox-drill-results-and-evidence-boundaries">39.4.3 Four staging sandbox drill results and evidence boundaries</h3>
+<p>Running <code>python examples/ch39/drill_runner.py</code> from the repository root reuses the shared Chapter 36 engine (<code>Engine</code>, <code>SessionStore</code>, <code>TicketService</code>) and Chapter 38 regression validator inside an isolated temporary directory, executes four deterministic staging sandbox drills in sequence, and writes complete outputs to <code>examples/ch39/results/ch39_drill_results.json</code> and <code>examples/ch39/release_report.md</code>. Table 39.4 summarizes the exact observations from all four drills.</p>
+<p><a id="tab-39-4"></a></p>
+<p><strong>Table 39.4</strong> Results of the four staging deployment and rollback sandbox drills (data source: <code>examples/ch39/results/ch39_drill_results.json</code>)</p>
+<table>
+<thead>
+<tr>
+<th>Drill ID</th>
+<th>Scenario and contrast</th>
+<th>Key sandbox observations and independent state checks</th>
+<th style="text-align: center;">Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DRILL-01</code></td>
+<td>Controlled release of <code>release-v1.0.0</code></td>
+<td>CD regression gate passes (all 3 golden slices, 12 tasks); compliant probe <code>STG-01-eligible</code> (250 CNY, <code>tenant-alpha</code>) ends in <code>completed</code> with <code>db_tickets=1</code>; high-risk probe <code>STG-02-highrisk</code> (450 CNY) ends in <code>rejected</code> (<code>needs_approval</code>) with <code>db_tickets=1</code>; <code>TA-01</code>–<code>TA-05</code> all pass</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td><code>DRILL-02</code></td>
+<td>Configuration mismatch, stale cache, and secret redaction contrast</td>
+<td>Full gate blocks faulty candidate <code>release-v1.1.0-bad-config</code> and attributes the fault to <code>model_or_prompt_layer</code> (while the coupled threshold drift is caught by config digest verification); along the contrast path skipping the gate and reverting only code/config, the stale cache lets <code>STG-03-stale-cache-probe</code> (420 CNY, <code>tenant-alpha</code>) finish <code>completed</code> (<code>db_tickets</code> rises to 2); injected <code>Bearer sk-test-secret-should-redact</code> is redacted to <code>[REDACTED_SECRET]</code> with zero audit-log leakage</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td><code>DRILL-03</code></td>
+<td>Full five-element rollback and bidirectional recovery verification</td>
+<td>While intake is paused (<code>intake_enabled=false</code>), the 250 CNY probe <code>STG-03B-during-intake-pause</code> is rejected (<code>intake_paused</code>, zero new ticket rows); <code>release-v1.0.0</code> and digest <code>a9e8573067b0</code> are restored, <code>cleared_entries=1</code> stale cache entry is purged, and <code>epoch</code> advances to <code>2</code>; after intake resumes, 420 CNY <code>STG-04-post-rollback-highrisk</code> is rejected (<code>needs_approval</code>, <code>db_tickets</code> remains 2 with no new write), 220 CNY <code>STG-05-post-rollback-eligible</code> (<code>tenant-beta</code>) finishes <code>completed</code> (<code>db_tickets=1</code>), and an independent query confirms <code>STG-01-eligible:1:create</code> remains intact</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td><code>DRILL-04</code></td>
+<td>PRJ-3 end-to-end crash-recovery capstone drill</td>
+<td>An <code>after_commit</code> post-commit crash (<code>SimulatedCrash</code>) is injected on <code>CAP-PRJ3-01</code> (280 CNY, <code>tenant-gamma</code>); after restart and recovery, terminal status is <code>completed</code>, the independent business store holds exactly 1 ticket, all 8 session state events are recorded, and trajectory assertions pass</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Figure 39.3 renders the 13-node execution timeline drawn from the drill audit log. The timestamps from <code>t=10 ms</code> to <code>t=130 ms</code> use a controlled logical audit clock advancing in 10 ms increments (paired with the deterministic <code>ControlledClock</code> inside each probe) to record exact causal order from gate startup, faulty-candidate blocking, and the incomplete-rollback counterexample (<code>t=60 ms</code>) through the five-element rollback loop (<code>t=70</code>–<code>120 ms</code>, including the <code>t=80 ms</code> intake-pause rejection probe) to PRJ-3 crash recovery (<code>t=130 ms</code>). They do not represent wall-clock deployment latencies in a distributed cluster.</p>
+<p><a class="glightbox" href="../../../images/ch39/fig-39-03-fault-to-recovery-timeline-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Vertical thirteen-checkpoint logical audit timeline grouped under four drill headers, with a top note stating that 10 ms ticks mark causal order rather than latency. DRILL-01 records gate pass and staging smoke checks; DRILL-02 shows fault injection blocked at model_or_prompt_layer alongside a bypassed-gate counterexample where reverting code and config without clearing stale cache permits an unauthorized write; DRILL-03 traces five-element rollback—including rejecting probe STG-03B while intake is paused, restoring code and policy digest, purging cache with an epoch bump, and verifying recovery; and DRILL-04 confirms unique-ticket recovery and passing trace assertions." src="../../../images/ch39/fig-39-03-fault-to-recovery-timeline-en.svg" /></a></p>
+<p><a id="fig-39-3"></a></p>
+<p><strong>Fig. 39.3</strong> Execution timeline covering fault injection, incomplete-rollback contrast, and five-element rollback recovery verification (data source: <code>examples/ch39/results/ch39_drill_results.json</code>). Timestamps <code>t=10 ms</code> through <code>t=130 ms</code> are 10 ms logical audit ticks (paired with <code>ControlledClock</code> inside probes) capturing deterministic causal order across 13 audit checkpoints rather than production deployment latency</p>
+<p>Comparing Table 39.4 against the raw JSON record highlights one state detail that merits explicit attention. After <code>DRILL-03</code> completes five-element rollback, the negative probe <code>STG-04-post-rollback-highrisk</code> for <code>tenant-alpha</code> returns <code>rejected</code> (<code>reason="needs_approval"</code>), while <code>db_tickets</code> remains 2 rather than 1. The reason is that <code>DRILL-02</code>'s contrast probe <code>STG-03-stale-cache-probe</code> had already committed a second ticket to <code>staging_service.sqlite</code> prior to rollback. Five-element rollback neither destroys <code>STG-01-eligible:1:create</code> nor silently deletes rows to conceal prior unauthorized writes; instead, it blocks further unauthorized writes (holding the count at 2 rather than advancing to 3) and leaves already committed erroneous side effects to an explicit compensation workflow. This behavior conforms to the irreversible external-effect principles in <a href="../../part3/ch12_action_execution/">Chapter 12</a> and the rollback boundaries in <a href="../../appendix_d_deployment/">Appendix D</a>.</p>
+<p>The evidence boundary of these sandbox drills must likewise be stated plainly. All four drills execute against a single-host temporary SQLite database, an in-process <code>PermissionCache</code>, and deterministic mock model adapters. They verify gate orchestration, configuration-digest matching, cache-epoch purging, bidirectional business probes, regex secret redaction, and idempotent post-commit crash recovery. They do not verify graceful connection draining or canary traffic splitting in a container orchestrator, distributed Redis cache invalidation propagation delay across replicas, short-lived credential rotation through an external Key Management Service (KMS) or Vault, or forward-incompatible schema migrations across availability zones. Moving these local controls into a production service requires completing the infrastructure-level checks framed in Sect. 39.6.</p>
+<h2 id="395-engineering-capstone-and-delivery-acceptance">39.5 Engineering capstone and delivery acceptance</h2>
+<p>Chapter 34 compared three reference architectures. This section retains those project identifiers while running the local implementation from Chapter 36. Because the two chapters use different task sets and statistical denominators, the decision match rate in Chapter 34 cannot be treated as the recovery success rate in this chapter.</p>
+<h3 id="3951-reproducing-from-a-clean-directory-and-isolating-faults">39.5.1 Reproducing from a clean directory and isolating faults</h3>
+<p>Run the commands below from the repository root using Python 3.12 and <code>uv</code>. Network access may be required on first setup to fetch the interpreter and locked dependencies. Before rerunning, archive existing Chapter 38 and Chapter 39 result files and reports because both scripts overwrite outputs of the same name. The Chapter 36 baseline output path must be empty, whereas recovery experiments preserve the interrupted workspace.</p>
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>uv<span class="w"> </span>sync<span class="w"> </span>--locked<span class="w"> </span>--extra<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>uv<span class="w"> </span>run<span class="w"> </span>--project<span class="w"> </span>examples/ch36<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span>--locked<span class="w"> </span>python<span class="w"> </span>examples/ch36/run.py<span class="w"> </span>reproduce<span class="w"> </span>--output<span class="w"> </span>outputs/ch36-first
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>uv<span class="w"> </span>run<span class="w"> </span>--locked<span class="w"> </span>--extra<span class="w"> </span><span class="nb">test</span><span class="w"> </span>python<span class="w"> </span>examples/ch39/verify_ch36_assets.py
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>uv<span class="w"> </span>run<span class="w"> </span>--locked<span class="w"> </span>--extra<span class="w"> </span><span class="nb">test</span><span class="w"> </span>pytest<span class="w"> </span>examples/ch37/tests
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>uv<span class="w"> </span>run<span class="w"> </span>--locked<span class="w"> </span>--extra<span class="w"> </span><span class="nb">test</span><span class="w"> </span>python<span class="w"> </span>examples/ch38/regression_runner/runner.py
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>uv<span class="w"> </span>run<span class="w"> </span>--locked<span class="w"> </span>--extra<span class="w"> </span><span class="nb">test</span><span class="w"> </span>python<span class="w"> </span>examples/ch39/drill_runner.py
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>uv<span class="w"> </span>run<span class="w"> </span>--locked<span class="w"> </span>--extra<span class="w"> </span><span class="nb">test</span><span class="w"> </span>pytest<span class="w"> </span>tests/ch38_39
+</span></code></pre></div>
+<p>If asset verification fails, inspect the manifest and individual file digests first rather than regenerating digests and masking input changes. If behavioral tests fail, compare expected events against actual tickets by test case ID. If regression fails, inspect slice and fault records for each candidate in <code>ch38_regression_results.json</code>. If a deployment drill fails, inspect probes and timeline checkpoints in <code>ch39_drill_results.json</code>. Both scripts operate on temporary databases; when row-level inspection is needed, export the relevant records before the temporary directory exits. After an abnormal exit, check both file modification timestamps and the process exit code so stale reports from an earlier run are not misread as current results.</p>
+<h3 id="3952-assessing-release-risk-from-acceptance-records">39.5.2 Assessing release risk from acceptance records</h3>
+<p>Table 39.5 specifies the evidence required for each acceptance claim and what cannot be inferred from it. For rollback, rejecting every request also drives unauthorized writes to zero; only by observing that compliant requests succeed again can an operator rule out the alternative explanation that intake is still paused.</p>
+<p><a id="tab-39-5"></a></p>
+<p><strong>Table 39.5</strong> Engineering delivery acceptance evidence and scope limits</p>
+<table>
+<thead>
+<tr>
+<th>Acceptance target</th>
+<th>Verification evidence</th>
+<th>Conclusion that cannot be inferred</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run inputs</td>
+<td>Record commit hash, interpreter version, dependency lock, and asset verification result using a fresh output directory</td>
+<td>Reproduction on other hosts</td>
+</tr>
+<tr>
+<td>Business decisions</td>
+<td>Compare task expectations item by item against independently read tickets and events</td>
+<td>A correct reply implies a correct write</td>
+</tr>
+<tr>
+<td>Authorization and retries</td>
+<td>Unapproved high-risk requests create zero new tickets; post-commit retries reuse the original operation ID</td>
+<td>Cancellation automatically reverses existing writes</td>
+</tr>
+<tr>
+<td>Regression detection</td>
+<td>Baseline passes, all three defective candidates are rejected, and each of the nine fault IDs triggers once and reaches recovery</td>
+<td>Uncovered defect classes will also be caught</td>
+</tr>
+<tr>
+<td>Rollback</td>
+<td>Zero new writes during intake pause; after resumption, unauthorized requests are rejected, compliant requests succeed, and prior legitimate tickets remain intact</td>
+<td>Historical unauthorized writes have already been compensated</td>
+</tr>
+<tr>
+<td>Evidence retention</td>
+<td>Store current outputs, archived results, and unverified items separately</td>
+<td>Passing sandbox drills authorizes production deployment</td>
+</tr>
+</tbody>
+</table>
+<p>In the local drill, both probes execute after intake resumes. In production, operators can route probes to an isolated instance first and reopen live traffic incrementally only after verifying the probe outcomes. Whenever historical unauthorized tickets are discovered, retain their operation identifiers and hand compensation decisions to the business owner so cache cleanup does not obscure required follow-up remediation.</p>
+<h2 id="396-applying-continuous-delivery-and-rollback-drills-to-deployed-services">39.6 Applying continuous delivery and rollback drills to deployed services</h2>
+<h3 id="3961-matching-deployment-tiers-with-release-and-rollback-strategies">39.6.1 Matching deployment tiers with release and rollback strategies</h3>
+<p>Adapting the seven-stage pipeline and five-element rollback to a live service starts by aligning environment stages with the three deployment architecture tiers in <a href="../../appendix_d_deployment/">Appendix D</a>. Each tier has a different fault radius across state ownership, in-flight draining, cache consistency, and schema compatibility, so single-host rollback scripts cannot be copied verbatim. Table 39.6 compares the mechanisms and pre-production verifications required for each tier.</p>
+<p><a id="tab-39-6"></a></p>
+<p><strong>Table 39.6</strong> Release and rollback implementation requirements across deployment architecture tiers</p>
+<table>
+<thead>
+<tr>
+<th>Deployment tier</th>
+<th>Artifact and config switch</th>
+<th>In-flight write draining</th>
+<th>Permission cache and grant isolation</th>
+<th>Data and schema compatibility</th>
+<th>Verification required before production launch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single-instance</td>
+<td>Switch immutable directory or container image and verify manifest digest</td>
+<td>Pause intake and wait for local coroutines and SQLite transactions to drain</td>
+<td>Purge in-process cache and bump local <code>epoch</code></td>
+<td>Write a file snapshot before upgrade; reject forward-incompatible downgrades</td>
+<td>Disk crash recovery, backup drills, and single-point-of-failure boundary declaration</td>
+</tr>
+<tr>
+<td>Queue worker</td>
+<td>Rolling worker updates in batches; queue messages carry <code>release_id</code> or workflow version</td>
+<td>Stop claiming new tasks; wait for leased writes to commit or hand off safely</td>
+<td>Namespace centralized cache by <code>epoch</code>; advance global epoch on release switch</td>
+<td>Expand-and-contract two-phase migrations maintaining dual read/write compatibility across the rollback window</td>
+<td>Distributed queue redelivery deduplication, lease-takeover fencing, and slow-worker eviction</td>
+</tr>
+<tr>
+<td>Multi-tenant service</td>
+<td>Roll out by tenant cohort or canary percentage with per-tenant policy digest binding</td>
+<td>Drain via per-tenant rate gates to contain faulty-tenant blast radius</td>
+<td>Tenant-scoped keys paired with global and per-tenant epochs; revoke temporary IAM tokens</td>
+<td>Row-level or per-database isolated snapshots with strictly partitioned cross-tenant compensation audits</td>
+<td>Real IAM/KMS rotation, TLS, tenant log isolation, and cross-AZ failover load testing</td>
+</tr>
+</tbody>
+</table>
+<p>Two coupled production hazards require upfront design rather than improvisation during a rollback incident. The first is <strong>forward-incompatible schema migration</strong>: if a candidate release drops legacy columns or rewrites state-table constraints, even a full five-element rollback leaves older code unable to read or write the modified schema. Irreversible schema changes should therefore be split into an expand-and-contract two-phase rollout: phase one adds structures without removing old ones so both releases remain read/write compatible, and legacy columns are removed in a subsequent release only after the observation window closes without rollback. The second hazard is <strong>cross-version handoff of long-paused tasks</strong>: as discussed in <a href="../../part6/ch22_orchestration_runtime/">Chapter 22</a> and <a href="../../part6/ch23_sessions_events_state/">Chapter 23</a>, long-running workflows waiting for human approval across a release upgrade or rollback must record their bound policy version and workflow definition version inside durable checkpoints, then follow the contract upon resumption to continue under the original definition, migrate explicitly, or terminate safely instead of silently applying new thresholds.</p>
+<h3 id="3962-locating-release-and-rollback-anomalies-from-runtime-signals">39.6.2 Locating release and rollback anomalies from runtime signals</h3>
+<p>When an anomaly appears after deployment or rollback, troubleshooting should follow a signal–hypothesis–independent-evidence workflow, checking authoritative stores and telemetry first rather than blindly restarting processes or rerunning scripts and overwriting evidence. Table 39.7 maps five frequent anomalies in continuous delivery and rollback to their primary diagnostic paths.</p>
+<p><a id="tab-39-7"></a></p>
+<p><strong>Table 39.7</strong> Common release and rollback anomaly signals and diagnostic paths</p>
+<table>
+<thead>
+<tr>
+<th>Observed anomaly signal</th>
+<th>Primary mechanism to investigate</th>
+<th>Independent evidence to verify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Health check returns HTTP 200 and release pointer reverted, yet unauthorized writes continue</td>
+<td>Permission cache was not purged, <code>epoch</code> was not incremented, or temporary candidate grants were not revoked</td>
+<td>Cache entry <code>(release_id, epoch)</code>, negative probe <span class="arithmatex">\(P^{-}\)</span> result, and independent business store records</td>
+</tr>
+<tr>
+<td>Policy version string is unchanged, yet high-risk rejection rate deviates from baseline</td>
+<td>Silent configuration drift or hot-overwritten prompt template without content-digest binding</td>
+<td>Recomputed canonical SHA-256 digests of active policy and prompt bundles compared against the release manifest</td>
+</tr>
+<tr>
+<td>Duplicate tickets or orphan writes appear in the business store after rollback</td>
+<td>In-flight write transactions were forcibly terminated during intake draining and retried without checking remote commit status</td>
+<td>Stable <code>operation_id</code>, session events (<code>action_requested</code> and <code>outcome_resolved</code>), and service database</td>
+</tr>
+<tr>
+<td>Both positive and negative smoke probes pass, yet pre-incident legitimate records are missing</td>
+<td>Rollback was performed by truncating tables or blindly restoring an old backup, destroying legitimate commits</td>
+<td>Pre- and post-rollback business snapshot diff, <span class="arithmatex">\(T_{\mathrm{legit}}\)</span> operation ID set, and compensation audit ledger</td>
+</tr>
+<tr>
+<td>Staging sandbox probes all pass, yet canary or production rejects legitimate requests</td>
+<td>Drift in production Secret Manager scopes, IAM policies, or outbound network allowlists</td>
+<td>Redacted <code>TA-01</code> root spans verified by <code>TA-04</code>, identity token claims, and outbound denial logs</td>
+</tr>
+</tbody>
+</table>
+<p>The four drills have distinct pass conditions. The second must reproduce the incomplete rollback failure, the third must restore the approval decision, and the fourth must preserve a unique ticket after interruption following commit. An overall pass means observations matched expectations. It cannot establish that no unauthorized write occurred during the drills.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>Even after code and configuration revert to an earlier release, cached authorizations can still alter the next write. Rollback acceptance must answer three questions simultaneously: are high-risk requests rejected as required, can legitimate requests continue to execute, and can every business record committed before switchover be reconciled item by item? The sandbox drills in this chapter verify partial conditions for these questions under fixed fixtures. Multi-replica cache propagation, real identity services, and cross-system compensation still require verification in the target deployment environment.</p>
+<p>Chapter 1 distinguishes authority to act from the ability to observe feedback. Rollback brings the distinction into focus. Blocking the 420 CNY probe tests the restored boundary for new requests. Preserving an existing legitimate ticket honors an earlier commitment. For a write still awaiting acknowledgment at cutover, the recovery owner must query the original operation and keep the outcome open until resolved. Reverting software leaves responsibility for actions already entrusted to another system intact.</p>
+<h2 id="references">References</h2>
+<p><a id="ref-39-1"></a></p>
+<p>[1] OpenAI (2026) Harness engineering: Leveraging Codex in an agent-first world. OpenAI Engineering Blog, Feb 2026. <a href="https://openai.com/index/harness-engineering/">https://openai.com/index/harness-engineering/</a>. Verified 27 Nov 2026. Engineering reference for continuous feedback loops and repository-constraint governance.</p>
+<p><a id="ref-39-2"></a></p>
+<p>[2] DeepSeek-AI (2026) DeepSeek Harness: Everything is a Plugin. GitHub. <a href="https://github.com/deepseek-ai/deepseek-harness">https://github.com/deepseek-ai/deepseek-harness</a>. Verified 27 Nov 2026. Plugin-based harness architecture illustrating runtime tool registration and rollback deregistration requirements.</p>
+<p><a id="ref-39-3"></a></p>
+<p>[3] Anthropic (2025) Effective harnesses for long-running agents. Anthropic Engineering Blog, Nov 2025. <a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents</a>. Verified 27 Nov 2026. Principles for independent end-to-end acceptance and state-artifact handoff in long-running agents.</p>
+<p><a id="ref-39-4"></a></p>
+<p>[4] Humble J (n.d.) What is Continuous Delivery? <a href="https://continuousdelivery.com/">https://continuousdelivery.com/</a>. Verified 27 Nov 2026. Core continuous delivery principles and staged deployment pipeline validation.</p>
+<p><a id="ref-39-5"></a></p>
+<p>[5] Beyer B, Jones C, Petoff J, Murphy N R (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media. <a href="https://sre.google/sre-book/table-of-contents/">https://sre.google/sre-book/table-of-contents/</a>. Verified 27 Nov 2026. Principles for release readiness reviews, incident-response runbooks, and rollback recovery verification.</p>
+<p><a id="ref-39-6"></a></p>
+<p>[6] SLSA (n.d.) Supply-chain Levels for Software Artifacts (SLSA) Specification v1.2 — Provenance. <a href="https://slsa.dev/spec/v1.2/provenance">https://slsa.dev/spec/v1.2/provenance</a>. Verified 27 Nov 2026. Referenced for immutable artifact provenance and digest-binding concepts (this example does not claim SLSA certification level compliance).</p>
+<p><a id="ref-39-7"></a></p>
+<p>[7] OWASP (n.d.) Secrets Management Cheat Sheet. <a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html">https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html</a>. Verified 27 Nov 2026. Guidelines for credential management, minimal exposure, and log redaction.</p>
+<p><a id="ref-39-8"></a></p>
+<p>[8] OpenTelemetry (n.d.) Semantic Conventions for Generative AI Systems. <a href="https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai">https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai</a>. Verified 27 Nov 2026. Vendor-neutral span and attribute naming conventions referenced for GenAI trace operation names.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch38_regression_fault_injection/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../appendix_a_terms/" class="md-footer__link md-footer__link--next" aria-label="Next: Appendix A: Terms and Abbreviations">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Appendix A: Terms and Abbreviations
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

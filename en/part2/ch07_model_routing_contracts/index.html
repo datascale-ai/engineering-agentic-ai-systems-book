@@ -1,0 +1,3242 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part2/ch07_model_routing_contracts/">
+      
+      
+        <link rel="prev" href="../ch06_context_structured_outputs/">
+      
+      
+        <link rel="next" href="../ch08_foundation_model_reasoning/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 7: Model Selection, Routing, and Capability Contracts - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-7-model-selection-routing-and-capability-contracts" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 7: Model Selection, Routing, and Capability Contracts
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part2/ch07_model_routing_contracts/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#71-constraints-and-multiple-objectives-in-model-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.1 Constraints and Multiple Objectives in Model Selection
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.1 Constraints and Multiple Objectives in Model Selection">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#711-from-endpoint-capabilities-to-routing-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.1.1 From Endpoint Capabilities to Routing Policies
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#712-feasible-sets-and-pareto-frontiers" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.1.2 Feasible Sets and Pareto Frontiers
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#713-billing-and-protocol-boundaries-in-ticket-classification" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.1.3 Billing and Protocol Boundaries in Ticket Classification
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#72-model-capability-contracts-and-request-interfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.2 Model Capability Contracts and Request Interfaces
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.2 Model Capability Contracts and Request Interfaces">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#721-registering-capabilities-and-their-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.2.1 Registering Capabilities and Their Scope
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#722-request-requirements-and-eligible-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.2.2 Request Requirements and Eligible Endpoints
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#73-static-routing-quality-escalation-and-failover" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3 Static Routing, Quality Escalation, and Failover
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.3 Static Routing, Quality Escalation, and Failover">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#731-static-selection-and-quality-escalation" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3.1 Static Selection and Quality Escalation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#732-service-failures-and-compatible-failover" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3.2 Service Failures and Compatible Failover
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#733-routing-decisions-and-call-outcomes" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3.3 Routing Decisions and Call Outcomes
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#74-total-cost-deadlines-and-adoption-criteria" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.4 Total Cost, Deadlines, and Adoption Criteria
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.4 Total Cost, Deadlines, and Adoption Criteria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#741-quality-thresholds-and-cascade-costs" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.4.1 Quality Thresholds and Cascade Costs
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#742-task-deadlines-and-the-full-cost-ledger" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.4.2 Task Deadlines and the Full Cost Ledger
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#75-working-through-simulating-and-reconciling-three-strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.5 Working Through, Simulating, and Reconciling Three Strategies
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.5 Working Through, Simulating, and Reconciling Three Strategies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#751-screening-for-capabilities-and-deciding-when-to-stop" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.5.1 Screening for Capabilities and Deciding When to Stop
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#752-simulating-three-strategies-and-recalculating-the-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.5.2 Simulating Three Strategies and Recalculating the Results
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#76-releasing-and-maintaining-the-model-registry" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.6 Releasing and Maintaining the Model Registry
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#77-comparing-research-methods-and-assessing-their-use-in-practice" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.7 Comparing Research Methods and Assessing Their Use in Practice
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter Summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#71-constraints-and-multiple-objectives-in-model-selection" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.1 Constraints and Multiple Objectives in Model Selection
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.1 Constraints and Multiple Objectives in Model Selection">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#711-from-endpoint-capabilities-to-routing-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.1.1 From Endpoint Capabilities to Routing Policies
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#712-feasible-sets-and-pareto-frontiers" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.1.2 Feasible Sets and Pareto Frontiers
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#713-billing-and-protocol-boundaries-in-ticket-classification" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.1.3 Billing and Protocol Boundaries in Ticket Classification
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#72-model-capability-contracts-and-request-interfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.2 Model Capability Contracts and Request Interfaces
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.2 Model Capability Contracts and Request Interfaces">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#721-registering-capabilities-and-their-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.2.1 Registering Capabilities and Their Scope
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#722-request-requirements-and-eligible-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.2.2 Request Requirements and Eligible Endpoints
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#73-static-routing-quality-escalation-and-failover" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3 Static Routing, Quality Escalation, and Failover
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.3 Static Routing, Quality Escalation, and Failover">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#731-static-selection-and-quality-escalation" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3.1 Static Selection and Quality Escalation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#732-service-failures-and-compatible-failover" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3.2 Service Failures and Compatible Failover
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#733-routing-decisions-and-call-outcomes" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3.3 Routing Decisions and Call Outcomes
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#74-total-cost-deadlines-and-adoption-criteria" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.4 Total Cost, Deadlines, and Adoption Criteria
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.4 Total Cost, Deadlines, and Adoption Criteria">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#741-quality-thresholds-and-cascade-costs" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.4.1 Quality Thresholds and Cascade Costs
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#742-task-deadlines-and-the-full-cost-ledger" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.4.2 Task Deadlines and the Full Cost Ledger
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#75-working-through-simulating-and-reconciling-three-strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.5 Working Through, Simulating, and Reconciling Three Strategies
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.5 Working Through, Simulating, and Reconciling Three Strategies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#751-screening-for-capabilities-and-deciding-when-to-stop" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.5.1 Screening for Capabilities and Deciding When to Stop
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#752-simulating-three-strategies-and-recalculating-the-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.5.2 Simulating Three Strategies and Recalculating the Results
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#76-releasing-and-maintaining-the-model-registry" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.6 Releasing and Maintaining the Model Registry
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#77-comparing-research-methods-and-assessing-their-use-in-practice" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.7 Comparing Research Methods and Assessing Their Use in Practice
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter Summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-7-model-selection-routing-and-capability-contracts">Chapter 7: Model Selection, Routing, and Capability Contracts</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Model routing selects a processing path for each request under capability and permission constraints. This chapter uses feasible sets and Pareto frontiers to analyze quality, cost and latency, distinguishing initial selection, quality escalation and failover. A ticketing example and a CPU simulation of 60 tasks illustrate how to reconstruct task costs from individual calls and assess the evidence for substituting an endpoint.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Model routing · Capability contracts · Model cascades · Failover · Total cost · Version management</p>
+<h2 id="71-constraints-and-multiple-objectives-in-model-selection">7.1 Constraints and Multiple Objectives in Model Selection</h2>
+<h3 id="711-from-endpoint-capabilities-to-routing-policies">7.1.1 From Endpoint Capabilities to Routing Policies</h3>
+<p>The operational unit of model selection is a callable endpoint. Deployments of identical weights can support different input lengths, tool protocols and processing regions. Even identical interfaces can differ in queueing delays and rate limits. A capability contract ties observable properties to the model version, service configuration and evaluation scope. Substitutability depends on the intended use of a request.</p>
+<p>Model selection involves three decisions. Before requests arrive, the registry identifies available endpoints, adapters, and reviewed versions. Before a call, routing rules determine which endpoints are eligible and their order. After a result arrives, validation and runtime controls determine whether to accept it, repair it, escalate, or stop. Each decision uses different evidence and may refer to a different version.</p>
+<p>A static policy can assign an endpoint to each task class. Conditional routing uses features available before invocation, such as modality, length or estimated difficulty. A cascade also uses evidence produced by an earlier call, such as a field that failed validation. Failover addresses service unavailability. Conditional routing and cascading may send difficult requests to the same endpoint. The former must predict difficulty in advance. The latter can observe a failure but has already paid for the first call. Their relative merits depend on the costs of prediction errors and additional calls <a href="#ref-7-1">1</a> <a href="#ref-7-2">2</a>.</p>
+<h3 id="712-feasible-sets-and-pareto-frontiers">7.1.2 Feasible Sets and Pareto Frontiers</h3>
+<p>Let <span class="arithmatex">\(r\)</span> denote a request and <span class="arithmatex">\(p\)</span> a proposed path, possibly including generation, verification and escalation. Let <span class="arithmatex">\(H_j(p,r)\)</span> indicate whether requirement <span class="arithmatex">\(j\)</span> holds. For a specified task population, let <span class="arithmatex">\(Q_p\)</span> be the fraction of arrivals delivered to specification, <span class="arithmatex">\(C_p\)</span> the mean cost per arrival and <span class="arithmatex">\(L_p\)</span> the 95th percentile of end-to-end latency. Under fixed service conditions, one decision rule is</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\mathcal F(r)&amp;=\{p\mid H_j(p,r)=1\ \text{for all }j\},\\
+p^*&amp;\in\arg\min_{p\in\mathcal F(r)} C_p
+\quad\text{subject to } Q_p\ge q_0,\ L_p\le \ell_0 .
+\end{aligned}
+\tag{7.1}
+\]</div>
+<p>In Eq. (7.1), <span class="arithmatex">\(q_0\)</span> and <span class="arithmatex">\(\ell_0\)</span> are the quality floor and latency ceiling for that population. Region, permitted data use and protocol compatibility are checked per request. Population statistics cannot guarantee timely completion for one call. A hard deadline requires a remaining-time check at each stage. If every path is excluded, the optimization has no feasible solution. The controller records the reason and can defer or refer the task for review where authorized.</p>
+<p>On a common task set, one path dominates another if it has at least equal quality, no higher cost and no higher latency, with a strict advantage on at least one dimension. The nondominated alternatives form the Pareto frontier. Consider three hypothetical triples, <span class="arithmatex">\((0.94,2,800)\)</span>, <span class="arithmatex">\((0.96,3,700)\)</span> and <span class="arithmatex">\((0.93,3,900)\)</span>, with costs in common units and latency in milliseconds. Both earlier paths dominate the third. The first costs less, while the second delivers higher quality and lower latency. With a quality floor of 0.95 and a latency ceiling of 850 ms, only the second qualifies. Lowering the floor to 0.93 makes the first the least expensive eligible path.</p>
+<p>An empirical frontier depends on sample composition and load. When two paths differ by one successful delivery, paired results reveal which requests changed from failure to success and which changed in the opposite direction. Totals alone cannot reveal whether losses cluster among high-risk tasks. For a cascade, retaining every initial request also prevents the performance of the escalated subset from being mistaken for the performance of the entire policy.</p>
+<h3 id="713-billing-and-protocol-boundaries-in-ticket-classification">7.1.3 Billing and Protocol Boundaries in Ticket Classification</h3>
+<p>The service below is a hypothetical example for analyzing billing boundaries in cascaded calls. It does not represent actual cost measurements from real companies.</p>
+<p>A ticket-classification service first calls the smaller model. If confidence is below a threshold, the controller retries the same model once. If confidence remains low, it calls a stronger model and then sends that result to a verifier. The billing records charge only the first request to the “routing cost” category; the next three calls are assigned to separate service accounts. The team therefore mistakenly concludes that the small-model path saved money.</p>
+<p>Tracing the calls reveals two primary model attempts, one escalation, and one verification for a single task. A timed-out task also consumed its full input allocation without producing a successful result. Compare cost per successfully completed task and include resources spent on failures. A list price estimates one request; a cascade consists of the full sequence of calls.</p>
+<p>A second issue arises during failover. The primary model returns objects that conform to <code>ticket_decision@3</code>, while the backup supports only plain text. If the adapter continues to parse responses as v3 objects, a service failure also becomes a protocol failure. Check the output schema against the capability contract before routing; if no compatible endpoint is available, switch to a read-only summary, hand off to a person, or stop explicitly.</p>
+<p>Separating these decisions reduces ad hoc choices at runtime. Suppose the team has approved S and L for internal text, but has not completed a retention-policy review for B. If L is throttled, the router checks whether S can handle the task. It must not send internal material to B just because B is inexpensive or easy to integrate. Candidates are limited to approved scopes; if none is feasible, queue or stop the task. A failure does not automatically expand data-processing permissions.</p>
+<p>The objects in the call chain also need consistent identifiers. For task Q1, S produces candidate classification C1, which the verifier rejects; a second call to L produces C2, which is approved. Q1 is one task, while generating twice and verifying once or more are separate calls. Represent the chain with parent-child relationships, allocating resources by call and counting deliveries by task. If the second request gets a new <code>task_id</code> without a link to Q1, escalation may be miscounted as another successful task. Failure costs remain attached to the original task.</p>
+<p>The business value of routing depends on the task mix. When most requests are simple, S may save resources. As complex requests become more common, escalation and verification may be needed more often. First measure the shares of simple, complex, multimodal, and rejected tasks; then examine call counts within each group. A shift toward complex tasks may require a larger budget, while weaker performance on the same task mix calls for reviewing thresholds and verification.</p>
+<h2 id="72-model-capability-contracts-and-request-interfaces">7.2 Model Capability Contracts and Request Interfaces</h2>
+<h3 id="721-registering-capabilities-and-their-scope">7.2.1 Registering Capabilities and Their Scope</h3>
+<p>Maintain the model registry with automated probes and human review. At a minimum, record endpoint ID, provider model version, supported modalities, input and output limits, tool protocol, structured-output schemas, data residency, retention policy, rate limits, timeouts, pricing-source date, and the task sets used for verification.</p>
+<p><a id="tab-7-1"></a></p>
+<p><strong>Table 7.1</strong> Capability contract checklist</p>
+<table>
+<thead>
+<tr>
+<th>Contract area</th>
+<th>Example fields</th>
+<th>Pre-routing check</th>
+<th>If the check fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task capability</td>
+<td>Classification, extraction, code, vision</td>
+<td>Relevant evaluation completed</td>
+<td>Change candidates or stop</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>Maximum input, effective budget, attachment limits</td>
+<td>Estimated tokens and file types</td>
+<td>Compress, split, or switch endpoints</td>
+</tr>
+<tr>
+<td>Protocol</td>
+<td>Tool calls, schema versions, streaming events</td>
+<td>Adapter compatibility</td>
+<td>Migrate or use a restricted mode</td>
+</tr>
+<tr>
+<td>Privacy</td>
+<td>Region, retention, restrictions on training use</td>
+<td>Data classification and tenant policy</td>
+<td>Choose a compliant endpoint</td>
+</tr>
+<tr>
+<td>Operations</td>
+<td>Rate limits, timeouts, availability zones</td>
+<td>Current health and remaining budget</td>
+<td>Fail over or queue</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Input, output, cache, and batch pricing</td>
+<td>Lookup date and billing unit</td>
+<td>Include in estimates and avoid hard-coded conclusions</td>
+</tr>
+</tbody>
+</table>
+<p>“Supports JSON” is too vague. Document which schema features the endpoint supports, how it handles additional properties, how it signals refusals, and how it marks the end of a stream. An endpoint upgrade invalidates earlier probe results; rerun contract tests as part of the release.</p>
+<p>Do not route a task to an endpoint that lacks an essential capability. If a task requires images and the endpoint accepts text only, another retry cannot make it support images. Optional capabilities that affect quality or efficiency can degrade gracefully: return a complete response when streaming is unavailable, and continue billing normally when caching is unavailable.</p>
+<p>Capability labels need task-level evidence. “Good at reasoning” has no testable criterion. “Meets the release threshold on medium-difficulty constraint problems in <code>reasoning_eval@4</code>” is suitable for the registry. Revalidate the label whenever the evaluation set, prompt, or budget changes.</p>
+<p>Tool-use capabilities include supported call names and parameters, tool-result handling, and error events. The registry records whether serial and parallel calls are supported and whether long-running calls have been tested. Each consumer can then request the capabilities its task requires.</p>
+<p>The capability table records both interface maxima and effective budgets validated by the application. Provider documentation supplies the former; application task tests establish the latter. Process materials that exceed a validated budget in separate stages or send them for human review.</p>
+<p>For multimodal tasks, specify how modalities relate. Reading figures in images and interpreting multipage scans involve different difficulties and errors. Speech tasks may depend on speakers, timestamps, and background noise. A generic “image” tag can filter candidates, but quality labels must match the task.</p>
+<p>The registry should allow a capability value of <code>unknown</code>. Endpoint capabilities may be declared, declared but untested, or verified by a probe. Treating untested items as supported delays risk until production; treating them as unsupported requires an owner to provide evidence. Record when and why a capability state changes instead of maintaining it by assumption.</p>
+<p>Turn capability declarations into executable probes where possible. A short request tests text input. Testing tool-result correlation requires making a call, returning a result with an ID, and checking subsequent events. To test refusals and truncation, inspect the finish reason. Keep the request schema and expected events for each test. A “hello” probe does not cover long objects, parallel tool calls, or schema rejection.</p>
+<p>Use separate registry fields for provider declarations, probe results, and business evaluations. A provider’s schema-support claim describes the intended interface; a passing probe shows that the current adapter completed one interaction; only meeting the ticketing benchmark establishes suitability for that task. All three kinds of evidence matter. After an endpoint upgrade, identify stale evidence and rerun affected tests. Updating only the model name is not enough.</p>
+<p>Clarify the meanings of output limits. The task’s maximum response length supports business control; the provider’s parameter limit supports interface validation; typical actual output length supports cost estimates. A model’s ability to accept long input does not show that the application tested that length, and a high output limit does not mean the model should fill it. Routing requests carry estimated input and output budgets; adapters check interface limits and quality policies check the validated range.</p>
+<p>Do not reduce data policy to a <code>private=true</code> field. Processing region, retention, training use, log access, and tenant agreements may all differ. Each request states its requirements; endpoints are registered under specific conditions. Compare each condition separately. If one is unregistered, return a missing-evidence result instead of guessing from another field. This explains why endpoints with similar technical capabilities may have different eligibility.</p>
+<h3 id="722-request-requirements-and-eligible-endpoints">7.2.2 Request Requirements and Eligible Endpoints</h3>
+<p>The router may choose the model, but the caller must specify task type, input modality, schema version, data classification, permitted regions, deadline, and maximum cost. If a task requires a pinned model, record the reason, such as reproducing a result or using an approved version.</p>
+<p>Consider a hypothetical ticket-classification request with text input, output schema <code>ticket@3</code>, local processing only, five seconds remaining, and a budget of six units. S and L pass the interface checks; B fails the schema-version check. Whether to try S first and escalate if necessary depends on whether cascading is allowed and verification fits the budget.</p>
+<p>A router cannot guarantee low cost, high quality, and minimal latency simultaneously. Set explicit thresholds and priorities: region and modality are mandatory, quality must meet a minimum, and cost is optimized within those constraints. If no endpoint qualifies, return <code>no_compatible_endpoint</code> with the reasons candidates were excluded.</p>
+<p>Let S be a text endpoint costing 1 unit, L a multimodal endpoint costing 5, and B a backup supporting only <code>ticket@2</code>. Each verification costs 0.5 units. Represent a routing request as r = (task category, modality, schema, data scope, deadline, budget). Check each endpoint m against every mandatory condition to form the eligible set F(r). If F(r) is empty, return specific exclusion reasons; otherwise rank candidates by verified task quality and expected cost. Region and schema are eligibility conditions.</p>
+<p>For a text ticket requiring <code>ticket@3</code>, local processing, five seconds remaining, and a six-unit budget, S and L qualify; B supports only <code>ticket@2</code>. Calling L directly and verifying costs 5.5 units. Trying S, escalating, and verifying twice costs 7. The controller may try S only if the fallback path is specified in advance. It can wait for more budget or hand the task to a person within the authorized scope. The initial six units do not guarantee enough budget for the full escalation path.</p>
+<p>Two budget policies are possible. A reservation policy sets aside worst-case cost before the first call, so a six-unit request cannot start an S path that may escalate. A staged policy allows an initial spend of 1.5 units and decides whether to stop after seeing the result. The interface must distinguish permission to try from a guarantee that escalation can be funded. This example uses per-call charges; the CPU experiment accumulates actual attempts, including retries after rate limits.</p>
+<p>Quality escalation and service retries have different states. A structurally valid but incorrect classification from S produces <code>verification_failed</code>; rate limiting produces <code>rate_limited</code>. The first may call for a different generation strategy. The second requires checking retry count, backoff, and remaining time. Record them separately to show what each expense addressed.</p>
+<p>The order of eligibility checks may change the explanation but must not change the decision. If an endpoint lacks image support and also violates a regional requirement, record both reasons while disclosing only what the user may see. Logging only the first failure can cost another debugging cycle when the regional rule changes. A batch contract check can report all results at once. Call only endpoints that pass every mandatory check.</p>
+<p>Budget reservations must cover concurrent tasks. Suppose a tenant has 10 units left and two tasks each claim 7. Without reservations, both might start and commit 14 units. The scheduler must reserve budget atomically, then settle actual usage and release the remainder. If cancellation leaves usage unknown, keep the unsettled amount reserved until provider usage is confirmed. This is unrelated to model quality but determines whether the cost limit can be met.</p>
+<p>Allocate time similarly. With five seconds remaining, reserve one second for S, half a second for verification, up to three seconds for L, and half a second to save the result. The longest path uses all five seconds; any initial queue delay makes full escalation impossible. The router can call L directly, try S with permission to stop, or switch to asynchronous processing. The response must state the service commitment. Treating estimates as guarantees undermines runtime budgeting.</p>
+<p>Input conversion also needs a compatibility check. Only L can process the image task. Text supplied to S is not automatically equivalent to the original image. If the application has a validated OCR tool, it can first produce text with coordinates and confidence scores, then route a restricted text-judgment task. But if table layout, diagram relationships, or blurred numbers are lost, the conversion may not meet the original objective. Log the converter version and information lost; the task contract determines whether the converted input is acceptable.</p>
+<p>Schema conversion has the same obligation. B supports only <code>ticket@2</code>; v3 adds mandatory evidence references that an adapter cannot reconstruct from a v2 object. If traceability is required, B is ineligible even if it can classify the ticket. Optional display fields may be omitted, but mandatory business evidence cannot be filled in with defaults. The compatibility matrix must record whether meaning survives conversion; filling every field does not prove a successful conversion.</p>
+<h2 id="73-static-routing-quality-escalation-and-failover">7.3 Static Routing, Quality Escalation, and Failover</h2>
+<h3 id="731-static-selection-and-quality-escalation">7.3.1 Static Selection and Quality Escalation</h3>
+<p>Static routing reads task category, data classification, required modality, output protocol, and budget. It filters out incompatible endpoints, then selects among the rest based on verified quality and estimated cost. This suits systems with stable rules and clear task types, and supports auditing. Bind the routing-table version to each task record so later rule changes do not rewrite the historical decision.</p>
+<p>Dynamic escalation uses observable signals from the first result: schema violations, verifier rejection, missing evidence, disagreement between candidates, or a supported confidence field. Self-reported confidence alone does not establish correctness; calibrate it on independent data. Check that enough calls, tokens, and time remain before escalating.</p>
+<p>Match the response to the failure. A schema violation may warrant one repair attempt. If a business validator finds conflicting facts, query the source again first; a stronger model may reuse the same faulty evidence. Escalating every low-scoring request turns verifier bias into spending bias.</p>
+<p>Filter candidates before ranking them. Hard constraints determine whether data may enter a region, the model accepts images, the output schema is compatible, and the budget is sufficient. Rank only eligible endpoints. A weighted score combining privacy and cost might let a low price offset a regional restriction and select an endpoint the application is not allowed to call.</p>
+<p>Distinguish estimates from observations in ranking criteria. Expected output length comes from historical data and is replaced by actual usage after the call. Expected success rates come from fixed task slices; mark them unknown for new task categories. Keep excluded endpoints and reasons in route logs. When investigating why a cheaper model was not selected, maintainers can see which required capabilities it lacks.</p>
+<p>Repeatedly adjusting a threshold on the development examples can overfit it to that sample. Divide tasks into rule-development, threshold-selection, and final-evaluation sets; keep the final set sealed until the version is approved. When data is limited, report the selection process and uncertainty. Do not present development-set performance as generalization.</p>
+<p>One threshold across all tasks can hide risk differences. For low-risk labels, field completeness may be enough to improve routing. Financial operations also require valid amounts, approvals, and external verification. These remain hard gates regardless of model confidence. Reevaluate thresholds when task types change.</p>
+<p>Escalation may not help if the smaller model reads incorrect evidence and the stronger model uses the same evidence. Both can return the same wrong answer. In that case, retrieve the data again or ask for clarification. In experiments, vary model replacement and evidence replacement separately to identify what improves quality.</p>
+<p>Suppose S answers 80 of 100 hypothetical text tasks correctly and misses 20. The verifier rejects 18 of those errors and mistakenly rejects 8 correct answers, sending 26 tasks to L. Of the 74 S answers delivered directly, 72 are correct and 2 are wrong. If L solves all 26 escalated tasks, the final total is 98 correct. A 26% escalation rate still leaves two errors; claiming that L handled every difficult task ignores the errors the verifier missed.</p>
+<p>If the threshold is raised, the verifier rejects all 20 errors but also 20 correct answers, so 40 tasks are escalated. Under the same assumptions, the result is 100 correct answers and 40 L calls instead of 26. The threshold depends on quality requirements, cost, and deadlines. Evaluate it together with verifier and model behavior; the standalone accuracy of S or L does not determine cascade performance.</p>
+<p>Train thresholds on data that represents the decisions the router will face in production. Sampling only tasks S got wrong omits the easy cases needed to learn the boundary; relying on user reports misses unreported errors. Collect outputs from S and L on a fixed task set and score each independently against the objective. Record whether both, only S, only L, or neither was correct. Use preference labels for style and field-level checks for business data <a href="#ref-7-1">1</a> <a href="#ref-7-2">2</a>.</p>
+<p>Escalation has path dependencies. If L receives both S’s error classification and the raw materials, it may be influenced by S’s candidate; if it receives only the raw materials, it must repeat the analysis. Both designs are possible, but record which intermediate objects were used. Fix this condition during comparisons to determine whether gains came from model capability, added evidence, or candidate prompts. Keep rejected candidates as verification feedback, not as facts for the next call.</p>
+<h3 id="732-service-failures-and-compatible-failover">7.3.2 Service Failures and Compatible Failover</h3>
+<p>Rate limits, timeouts, and service unavailability are operational failures. The controller determines whether a safe retry is possible, then applies backoff, jitter, and an overall time limit. Standby endpoints must pass protocol and data-policy checks. If no compatible endpoint is available, queue the task, return a recoverable error, or use a manual process <a href="#ref-7-3">3</a> <a href="#ref-7-4">4</a>.</p>
+<p>A healthy endpoint without image support cannot perform a vision task, no matter how often the caller retries. Use distinct event codes for permanent incompatibility, transient service failure, and inadequate output quality so operators can see why the router acted.</p>
+<p><a class="glightbox" href="../../../images/part2/fig_07_01_routing_fallback-EN.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Capability, privacy, and budget checks identify compatible endpoints. A verified quality shortfall triggers escalation. A service failure triggers failover. Without a compatible route, the task is queued, stopped, or handed off." src="../../../images/part2/fig_07_01_routing_fallback-EN.svg" /></a></p>
+<p><a id="fig-7-1"></a></p>
+<p><strong>Fig. 7.1</strong> Decision tree for model routing, quality escalation, and failover</p>
+<p>A successful probe shows only that one request worked at that moment. It may miss peak-load rate limits, schema-specific errors, and regional outages. Track health, capabilities, and quota separately. If an endpoint is healthy but out of quota, queue the request or route it elsewhere. Stop sending new traffic to unhealthy endpoints.</p>
+<p>Recheck the task’s remaining time before failover. The primary call may have used most of the deadline; even a healthy secondary endpoint may not finish in time. Return a recoverable status rather than start a call that is certain to time out. Background processing needs its own authorization and result-delivery method; do not silently continue after the front-end deadline.</p>
+<h3 id="733-routing-decisions-and-call-outcomes">7.3.3 Routing Decisions and Call Outcomes</h3>
+<p>HTTP APIs can use the RFC 9457 Problem Details object for machine-readable errors. The <code>type</code> field identifies the problem class, <code>detail</code> explains this occurrence, and <code>instance</code> associates the error with a specific event <a href="#ref-7-10">10</a>. Routers should assign recovery paths from these fields rather than parse user-facing prose to decide whether to retry.</p>
+<p>Record the selected endpoint, candidate list, routing-rule version, estimated cost, and fallback path. After the call, separately record actual usage, verification status, whether escalation occurred, and the termination reason. Overwriting the estimate with actual usage hides estimation errors and makes production deviations harder to explain.</p>
+<p>Route errors fall into five categories: missing capability, policy exclusion, insufficient budget, service failure, and unsatisfactory result. Missing capability requires changing the task or registry; policy exclusion requires an authorized alternative; insufficient budget requires reducing scope or obtaining a new budget; service failure may permit a safe retry; and a bad result calls for checking evidence, generation, or verification.</p>
+<p>A generic <code>model_error</code> leaves upstream callers unable to choose a recovery path. Use stable error codes with readable descriptions: programs handle the code, while users see the current state and available next steps. Keep the provider’s original error in a controlled diagnostic field; do not expose it to users or discard it with associated IDs.</p>
+<p>The response can state what has been guaranteed so far. Passing contract filtering guarantees only that the endpoint meets interface and policy conditions. Passing candidate verification confirms that relevant business fields were checked. Delivery is final only after the external result is successfully saved. Callers process these stages separately: endpoint selection is not completion, and generation alone must not trigger a business-success notice. Stage-specific fields let the controller continue correctly through failures.</p>
+<p>Log enough detail to reconstruct failed decisions. For <code>budget_exhausted</code>, list reservations, settled charges, and pending charges. For <code>no_compatible_endpoint</code>, list missing required capabilities. For <code>verification_failed</code>, link to checker findings. Restrict diagnostic access and show users what they can do next. Upstream components can then select recovery without parsing provider messages whose wording may change.</p>
+<p>Failover must preserve established context. Suppose the primary endpoint initiates a tool call but fails before the tool returns a result. The secondary endpoint cannot consume half-finished events in the primary’s private format. The adapter reconstructs confirmed facts from internal task objects, retains the original call and associated results, and builds a new request in the secondary protocol. Incomplete candidates are not executed plans. If a tool call was already submitted externally, verify its status before failover to avoid repeating the action.</p>
+<p>Some protocol state cannot be migrated without loss. For example, if endpoints use server-side sessions and the application has not saved all required inputs and tool events, a backup cannot continue the original session. Record this limitation in the registry’s recovery capabilities. The router can reject such long tasks at entry, or restart from a checkpoint or hand off manually after a failure. Do not assume that a backup can continue any intermediate state.</p>
+<p>Streaming services need a clear delivery boundary. If the primary has displayed a partial draft, backup regeneration may change the wording. Mark the fragment incomplete and replace it with a complete result. Downstream consumers of fragments need revocation or versioning. Buffer machine-readable objects until the completion event, then validate them against the schema. This prevents failover from splicing two generations into one object.</p>
+<h2 id="74-total-cost-deadlines-and-adoption-criteria">7.4 Total Cost, Deadlines, and Adoption Criteria</h2>
+<p>Total task cost is the sum of primary invocation, retries, escalation, verification, and cache or storage costs. Allocate costs from failed tasks across successfully completed tasks when reporting cost per success. If every attempt fails, report “no successful tasks” and total consumption; do not substitute zero.</p>
+<p><a id="tab-7-2"></a></p>
+<p><strong>Table 7.2</strong> Task cost ledger</p>
+<table>
+<thead>
+<tr>
+<th>Ledger entry</th>
+<th>Fields recorded</th>
+<th>Common omission</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary call</td>
+<td>Endpoint, input and output tokens, pricing version</td>
+<td>Recording estimates without actual usage</td>
+</tr>
+<tr>
+<td>Retry</td>
+<td>Reason, count, backoff, idempotency status</td>
+<td>Leaving details scattered across gateway logs</td>
+</tr>
+<tr>
+<td>Escalation</td>
+<td>Trigger, remaining budget, stronger model’s result</td>
+<td>Charging the call only to the stronger model</td>
+</tr>
+<tr>
+<td>Verification</td>
+<td>Verifier type, call cost, errors</td>
+<td>Treating postprocessing as free</td>
+</tr>
+<tr>
+<td>Failure</td>
+<td>Tokens already consumed, external calls, human intervention</td>
+<td>Excluding failures from costs and the success-rate denominator</td>
+</tr>
+</tbody>
+</table>
+<p>Prices change over time. The registry records the source, currency, billing unit, and lookup date. Keep price snapshots separate from actual usage so costs can be recalculated later without rerunning the model.</p>
+<p>Both time and call budgets constrain the process. If only 200 ms remain before calling the larger model, its work may continue after the upstream request times out. Estimate remaining time before each escalation; if the budget cannot be met, return a clear deadline status.</p>
+<h3 id="741-quality-thresholds-and-cascade-costs">7.4.1 Quality Thresholds and Cascade Costs</h3>
+<p>Suppose S costs 1 unit, verification 0.5, L 5, and a second verification after escalation another 0.5. At escalation rate q, expected call cost per task is 1.5 + 5.5q. Calling L directly and verifying costs 5.5. Considering call costs alone, the cascade is cheaper when q &lt; 4/5.5, or about 72.7%.</p>
+<p>This threshold ignores differences in task success. At a 25% escalation rate, the cascade costs 2.875 per task. If its final success rate is 80%, cost per successful task is about 3.59. If L directly succeeds on 98% of tasks, its cost per success is about 5.61. Both success rates are hypothetical; cost savings and compliance with quality requirements must be assessed separately.</p>
+<p>False rejections increase q. False acceptances may decrease q while increasing incorrect deliveries. A lower escalation rate alone does not show that routing improved. Report which tasks were escalated, which errors went undetected, and which correct results were discarded.</p>
+<p>Set a minimum acceptable quality level first, then choose the least expensive strategy that meets it. High-risk tasks may have separate hard limits, such as zero unauthorized payments. Meeting an overall average does not excuse a critical policy violation.</p>
+<p>If task quality cannot be estimated reliably, restrict routing to known cases. For example, send only clear-cut classifications that require no external write to S. Route ambiguous or evidence-heavy requests to a person or a more thoroughly verified path. Expand the scope only when new evidence supports it. Sending everything to the low-cost model and relying on escalation may create more failures and longer waits.</p>
+<p>Manual review can be included in a cost function, but specify how it is measured. An assumed unit price for a review is not the same as staff time actually spent. For production estimates, use role, duration, and a defined measurement window rather than arbitrary weights that create a false sense of precision.</p>
+<p>Suppose two paths cost 2 and 5 units, with assumed error probabilities of 4% and 1%. If each error causes a measurable loss of 100 units, expected total costs are 2 + 0.04 × 100 = 6 and 5 + 0.01 × 100 = 6. Under these assumptions they are equal. If the loss rises to 1,000 units, expected costs become 42 and 15, respectively, changing the choice.</p>
+<p>As the cost of an error rises, the difference in expected cost between the paths grows. Use hard stops for privacy violations and irreversible actions; choose among other tasks by utility and budget within the permitted range.</p>
+<p>Error probability depends on the task mix. Estimates for simple tickets cannot be applied directly to financial reviews, and development-set estimates may understate changes after launch. Report the source of each estimate, the tasks it covers, and the request types without evidence. Keep unsupported slices unknown instead of filling them with a global average.</p>
+<p>The expected-cost formula 1.5 + 5.5q averages two paths: a fraction 1 − q ends after S at a cost of 1.5, while a fraction q takes the full escalation path at a cost of 7. At q = 0.25, the weighted average is 2.875. This assumes fixed charges on each path; add rate-limited attempts, repeated retrieval, and human review separately when they occur.</p>
+<p>Task mix also affects escalation. Suppose 80% of tasks are easy, and 5% of those are escalated after a false rejection. Of the 20% that are difficult, 90% are identified and escalated. Then q = 0.8 × 0.05 + 0.2 × 0.9 = 0.22. The 2% of all tasks that are difficult but go undetected may be delivered incorrectly. A lower q may mean S is more accurate or that the verifier lets more errors through. Read the cost curve alongside incorrect deliveries.</p>
+<p>FrugalGPT optimizes cascades and cost configurations; RouteLLM learns model selection from preference data. Both address the trade-off between resources and response quality <a href="#ref-7-1">1</a> <a href="#ref-7-2">2</a>. For practical evaluation, plot each strategy on the same fixed task set using success rate, cost per successful task, and latency. If strategy A is no worse than B on all three measures and better on at least one, B is dominated. Choose among the remaining strategies based on service requirements.</p>
+<p>A model update may change q and the error rate at the same threshold. The registry should retain the task-set version and measurement date behind each quality label, and routing rules should reference that record. If monitoring shows more difficult tasks, inspect the task distribution before changing the threshold or model combination. Explain cost changes separately through task mix, verification, and price so the next revision has a clear target.</p>
+<p>Conditional probabilities give the residual error rate of a cascade. Let e be S’s error rate, a the fraction of its errors the verifier misses, and b the fraction of correct answers it falsely rejects. The escalation rate is q = e(1 − a) + (1 − e)b, and the fraction of all tasks directly delivered with an error is ea. If L also errs on escalated tasks, add those errors to the final rate. Estimate all terms on the same task set; L’s accuracy on ordinary tasks does not establish its accuracy on the selected difficult subset.</p>
+<p>Using illustrative values e = 0.2, a = 0.1, and b = 0.1 gives q = 0.18 + 0.08 = 0.26, with 0.02 of all tasks delivered incorrectly without escalation. If S costs 1, verification 0.5, L 5, and a second verification 0.5, expected cost is 1.5 + 5.5 × 0.26 = 2.93. This low-cost configuration still directly delivers errors on 2% of tasks, before accounting for L’s possible errors. A requirement below 1% error rules it out before comparing costs.</p>
+<p>The break-even condition is explicit. Calling L and verifying costs 5.5. The cascade is cheaper when 1.5 + 5.5q &lt; 5.5, or q &lt; 4/5.5, about 72.7%. If most tasks escalate, calling S first costs more. Recalculate for paths that include retries and retrieval. The formula explains which task mixes may favor a cascade; the runtime ledger shows whether current requests still fit that range.</p>
+<p>Fixed costs also matter for small services. Learning-based routing requires data collection, label maintenance, and threshold reevaluation; verifiers also require operational resources. For a service processing only a few dozen high-impact tasks each month, call-cost savings may not cover maintenance. List call and engineering costs separately so teams can choose a simpler direct path. Reevaluate cascades as task volume grows rather than adding complexity solely to reduce per-call cost.</p>
+<h3 id="742-task-deadlines-and-the-full-cost-ledger">7.4.2 Task Deadlines and the Full Cost Ledger</h3>
+<p>Dean and Barroso discuss how tail latency affects overall service as scale and utilization rise <a href="#ref-7-9">9</a>. For cascades, keep task-level timelines to see how a small number of slow requests accumulate queueing, verification, and escalation delays into longer waits for users.</p>
+<p>Sequential cascade latency includes queueing, initial generation, verification, escalation, another verification, and result storage. Measuring only model generation omits queueing and verification. The slowest stage can change with load: model latency may dominate offline, while queue time may dominate at high concurrency.</p>
+<p>Parallel calls can reduce the time until the first candidate arrives but consume resources at multiple endpoints. The earliest result still needs validation; speed does not waive quality or authorization checks. Whether canceled candidates stop billing depends on the provider’s protocol. If usage is uncertain, retain it as unknown until settlement.</p>
+<p>Do not add endpoint P95 values to claim task P95; percentiles depend on correlation. An illustrative analysis can sum the observed duration of one task or state a worst-case bound. Real tail latency requires task-level records. Adding published provider figures can produce a number with no statistical basis.</p>
+<p>Suppose a task calls S for 1 unit and verification costs 0.5. Retrieval finds conflicting evidence, so a fresh query costs 0.2. A second S call costs 1, but still fails the requirements; calling L and verifying adds 5.5. The total is 8.2, more than the 5.5 for calling L and verifying directly. This stipulated path illustrates how a cascade can cost more; it makes no claim about actual model performance.</p>
+<p>Listing why each call occurred can reveal that the controller mistook conflicting evidence for inadequate model quality. If evidence still conflicts after retrieval, the right path may be clarification rather than another model. A stronger model cannot determine which of two conflicting facts is true without better evidence.</p>
+<p>Suppose ten tasks consume 40 units total: eight succeed and two fail. Cost per successful task is 5 units. If only the successful tasks’ 30 units are counted, the result is 3.75, omitting the 10 units spent on failures. Both measures can be reported if their names and scope are clear. The system budget must include all actual spend; removing failed rows cannot reduce the real cost.</p>
+<p>Cache hits may also have costs. If cached input uses a different billing unit, retain hit and miss usage separately and apply the corresponding price snapshots. List free credits, discounts, and batch rates separately so temporary promotions are not treated as an inherent model cost advantage.</p>
+<p>Aggregate cost by business task, but reconcile provider bills by call. If the accounting periods differ, retain both estimated and settled states. Missing provider usage, charges after cancellation, or pending human review can leave the final cost unknown. Report the unknown portion; do not fill it with zero.</p>
+<p>Keep routing quality states distinct. Passing rule validation means the fields were checked and met the requirements. Passing external-action acceptance means the business operation completed. Report separately whether a candidate is eligible, authorized, submitted, or completed. Treating the first state as final success systematically understates cost per successful task.</p>
+<p>After a model update, recheck endpoint capabilities, schemas, prices, and supported tasks. Interpret historical ledgers with their original snapshots and use the new registry for current decisions. A price reduction today does not change past charges. Report any repricing at current rates separately from the actual bill.</p>
+<p>The adoption record states which tasks use S, which require L, which await clarification, and which stop because of schema, region, or deadline constraints. The call tree and cost calculation let maintainers review each choice. Routing value is shown by task outcomes and cost ranges; a model’s list price is only one input.</p>
+<p>A task may span accounting periods. If Q1 calls S at month-end and escalates to L the next month before completion, the task-cost report may assign all calls to its intake cohort, while the financial statement assigns charges by provider billing date. Reconcile the two through <code>call_id</code>. Dividing one month’s call charges by tasks completed that month can create misleading fluctuations for long-running tasks.</p>
+<p>Keep estimates separate from settlement adjustments. If the provider omits output usage, save the estimate and estimation-algorithm version. When official usage arrives, append a settlement event rather than overwriting the estimate. This supports bill reconciliation and measurement of estimation error. Repeated overruns may reflect output-length estimates or missing verification and cancellation costs; event records should distinguish them.</p>
+<p>Estimate tail latency from task-level samples. Suppose nine tasks call only S and one calls S, applies backoff, and then calls L. Record the full elapsed time for each task, sort the observations, and report the sample size and percentile method. Adding S’s and L’s P95 values says neither how many tasks escalated nor whether the slow calls occurred in the same task.</p>
+<p>Separate expected cost from a hard per-task limit. At q = 0.25, expected cascade cost is 2.875, but a full escalation path still costs 7. A tenant can plan a batch reserve from the task distribution; an individual task authorized for only 3 units cannot be promised escalation because the average is below 3. Enforce per-task limits before calls and coordinate the batch reservation separately.</p>
+<p>Escalation rates can vary substantially in small batches. Historical q = 0.25 predicts 2.5 escalations in ten tasks, but five difficult tasks may arrive and exceed the estimate. The service can reserve headroom, cap the number of escalations, or enter a predefined waiting state when the budget runs out. State the policy in the intake contract and log the observed distribution. A historical average is a probability estimate, not a worst-case guarantee.</p>
+<p>Remove dominated strategies only after applying eligibility constraints. Suppose A and B handle the same tasks under the same policy: both score 90%, but A costs 4 and takes 1 second, while B costs 5 and takes 1.5 seconds. B has no advantage on these measures. If B offers local deployment or stricter data handling, apply those requirements when filtering candidates before declaring it inferior. A quality-cost chart cannot replace the eligibility constraints.</p>
+<h2 id="75-working-through-simulating-and-reconciling-three-strategies">7.5 Working Through, Simulating, and Reconciling Three Strategies</h2>
+<h3 id="751-screening-for-capabilities-and-deciding-when-to-stop">7.5.1 Screening for Capabilities and Deciding When to Stop</h3>
+<p>The simulated registry in Table 7.3 uses the following settings; per-call costs are simulated units. Record additional fields, such as interface limits and the effective date of live pricing, when integrating real endpoints.</p>
+<p><a id="tab-7-3"></a></p>
+<p><strong>Table 7.3</strong> Capability registry for three simulated endpoints</p>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Modality</th>
+<th>Output schema</th>
+<th>Permitted region</th>
+<th style="text-align: right;">Simulated cost per call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S (text-small)</td>
+<td>text</td>
+<td>ticket@3</td>
+<td>local</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>L (multimodal-large)</td>
+<td>text, image</td>
+<td>ticket@3</td>
+<td>local</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>B (legacy-backup)</td>
+<td>text</td>
+<td>ticket@2</td>
+<td>local</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+</tbody>
+</table>
+<p>Simple text tasks may use S or L; image tasks require L. No endpoint supports <code>ticket@4</code> or the restricted region, so those tasks are ineligible. Tasks past their deadline stop. Difficult text tasks satisfy S’s interface contract, but deciding whether to escalate requires task-quality evidence. Compatibility means a call can be made, not that its result will be correct.</p>
+<p>B is the least expensive endpoint, but it cannot directly replace a primary using <code>ticket@3</code>. It is eligible only if a reviewed converter can handle the migration. Without that converter, keep B out of the candidate set. Listing it as a healthy backup would create a schema failure during an outage.</p>
+<p>Before calling, check capabilities, data policy, schema, and deadline to decide whether the call is allowed. Afterward, check business conditions to decide whether the result can be delivered. For an incomplete object, identify the protocol state first; for a complete object based on bad evidence, use business validation and refresh the evidence.</p>
+<p>Suppose the task deadline is five seconds. Queueing uses one second, and calling S plus verification takes three more, leaving one second. L’s designed call limit is three seconds. Even with budget available, there is not enough time to start L. Preserve completed evidence and the failure state, then return a deferred-processing status or hand off to a person, as the business process permits.</p>
+<p>If the user agrees to asynchronous processing, establish a new deadline and delivery agreement while preserving the link to the original task. Leaving the foreground session does not authorize an indefinite background process. Ensure the new stage has budget and permission, then deliver its result through the agreed channel.</p>
+<h3 id="752-simulating-three-strategies-and-recalculating-the-results">7.5.2 Simulating Three Strategies and Recalculating the Results</h3>
+<p>The experiment ran 60 synthetic tasks under each of three strategies, for 180 local runs. Thirty tasks met the contract; the other 30 should stop because of schema incompatibility, region restrictions, or expired deadlines. The program is configured so S handles simple text but fails on difficult text, while L handles all eligible tasks.</p>
+<p>The program injects rate limiting on the first call every seven tasks and permits a limited retry. Each attempt is recorded: S costs 1 unit, L costs 5, verification costs 0.5; simulated durations are 80, 220, and 20 ms, respectively.</p>
+<p><a id="tab-7-4"></a></p>
+<p><strong>Table 7.4</strong> CPU simulation results for three routing strategies</p>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th style="text-align: right;">Eligible tasks completed successfully</th>
+<th style="text-align: right;">Correct outcomes including stops</th>
+<th style="text-align: right;">Total simulated cost</th>
+<th style="text-align: right;">Cost per successful business task</th>
+<th style="text-align: right;">Simulated P95 latency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fixed L</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">60/60</td>
+<td style="text-align: right;">175</td>
+<td style="text-align: right;">5.83</td>
+<td style="text-align: right;">440 virtual ms</td>
+</tr>
+<tr>
+<td>Static contract routing</td>
+<td style="text-align: right;">20/30</td>
+<td style="text-align: right;">50/60</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">4.15</td>
+<td style="text-align: right;">440 virtual ms</td>
+</tr>
+<tr>
+<td>Escalation after verification</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">60/60</td>
+<td style="text-align: right;">158</td>
+<td style="text-align: right;">5.27</td>
+<td style="text-align: right;">460 virtual ms</td>
+</tr>
+</tbody>
+</table>
+<p>Static routing cost the least but failed on 10 difficult text tasks. Escalation after verification sent those tasks to L, completed all eligible tasks, and cost 17 units less than fixed L. Both fixed L and escalation also correctly stopped the 30 tasks that failed contract checks; report those stops separately as correct control decisions.</p>
+<p>Relative to static routing, escalation spends 75 additional units for ten more successes, or 7.5 units per additional success. This differs from the average cost per success in the table. Requiring all difficult requests to succeed first excludes static routing. Escalation then saves 17 units over fixed L at the cost of a simulated P95 increase from 440 to 460 ms.</p>
+<p>Applying Eq. (7.1) to Table 7.4 with a requirement to complete all 30 eligible tasks eliminates static routing. A simulated P95 ceiling of 450 ms leaves fixed L as the only feasible policy. Relaxing the ceiling to 470 ms makes escalation after verification the less expensive qualifying option. Both ceilings are illustrative. Simulated times cannot establish a latency commitment for a live service.</p>
+<p><a class="glightbox" href="../../../images/part2/fig_07_02_quality_cost_frontier-EN.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Simulated cost per successful business task on the horizontal axis and success rate on 30 eligible tasks on the vertical axis, comparing fixed L, static contract routing, and escalation after verification." src="../../../images/part2/fig_07_02_quality_cost_frontier-EN.svg" /></a></p>
+<p><a id="fig-7-2"></a></p>
+<p><strong>Fig. 7.2</strong> Quality and cost in the CPU simulation. Costs are in simulated units. Success rates cover only the 30 eligible tasks.</p>
+<p>Figure 7.2 plots the same results. Use individual call events to account separately for retries, verification, escalation, and failure costs. Follow this section’s counting rules to reproduce the totals. For live models, replace simulated values with observed task pass rates, billable usage, and measured latency.</p>
+<p>Reconstruct the CPU experiment’s costs from event counts. Fixed L made 35 model attempts: 30 normal responses and 5 rate-limited attempts. At 5 units per attempt, total cost was 175. Static contract routing made 23 attempts on S and 12 on L, for 23 × 1 + 12 × 5 = 83. It completed 20 tasks; the other 10 difficult text tasks failed after S returned a response.</p>
+<p>Escalation after verification recorded 23 attempts on S, 23 on L, and 40 verification calls. Model charges were 23 + 115 = 138; verification cost 40 × 0.5 = 20, for a total of 158. The 40 checks comprise an initial check for each of 30 eligible tasks and a second check for 10 escalated tasks. The 30 ineligible tasks stopped at contract screening before any model call and incurred no model cost.</p>
+<p>Compared with fixed L, escalation saved 37 units in model calls and added 20 units in verification, for a net saving of 17. Static routing cost 83 but completed 10 fewer tasks. If every eligible task must succeed, only fixed L and escalation qualify for cost comparison. Apply the quality threshold before comparing the cost and latency points in Figure 7.2.</p>
+<p>The two strategies use different verification assumptions. The simulation judges fixed L by the endpoint response, while escalation explicitly charges for verification. The earlier 5.5-unit direct-L example includes a separate verification. Check the configuration’s verification count before comparing ledger entries; two paths both called “direct L” may have different costs.</p>
+<p>R15 illustrates a high-cost tail path. Its first S call was rate-limited and retried, costing 2 units total. Initial verification added 0.5 and detected a difficult-text failure. L was also rate-limited once, so its two attempts cost 10 units. Final verification added 0.5. Total cost was 13 units; simulated elapsed time was 80 + 80 + 20 + 220 + 220 + 20 = 640 ms. This exceeds the group P95 of 460 ms, as expected: a percentile allows a small number of slower tasks.</p>
+<p>Of the 60 simulated tasks, 30 should stop before any call. The 60/60 results for fixed L and escalation mean each completed all 30 eligible tasks and correctly stopped the other 30. This combined measure puts control decisions and completed business tasks in one numerator. Reporting only the 30 successes hides contract screening; Table 7.4 therefore retains both measures. The ledger counts actual calls.</p>
+<p>Fixed L made 35 attempts, including 5 rate-limit retries. Escalation used 23 attempts each on S and L, plus 40 verification calls. Model charges fell by 37 units; verification added 20, for a net saving of 17. If verification costs 1 unit instead of 0.5 and events stay the same, escalation costs 23 + 115 + 40 = 178, which is 3 more than fixed L’s 175. This sensitivity analysis changes costs only, not events or outcomes.</p>
+<p>Changing quality assumptions requires a new simulation. Here S is configured to fail on difficult text and L to succeed. If S handles some difficult tasks, fewer requests escalate. If the verifier misses errors, escalation also falls but quality worsens. Both can lower cost, so retain verification events to distinguish them. Configure endpoint results and verifier judgments independently; one “difficulty” switch cannot represent both.</p>
+<p>The simulator can also check budget invariants: remaining calls never go below zero; cumulative cost stays within the approved limit; sub-call deadlines do not exceed the task deadline; and stopped tasks trigger no further model attempts. The configured rate limits reliably exercise tail paths. With live endpoints, results and durations come from responses, while the local controller still checks these invariants. Maintain tests of control logic separately from measurements of model quality.</p>
+<p>Consider a constructed set of 20 tasks: both S and L solve 16, only S solves 2, only L solves 1, and neither solves 1. S alone solves 18 and L alone solves 17. Choosing the better answer for each task after seeing the answer key would yield at most 19 successes. Calling L “stronger” means it handles some tasks better, not that it beats S on every task. Routing must identify where each model performs best.</p>
+<p>The 19/20 result is an oracle upper bound because it assumes the answer key is known. A real controller does not know each task’s category before choosing an endpoint. Selecting endpoints from the answer key and reporting 19/20 as routing performance would leak evaluation labels. A deployable strategy can use only available task features, reviewed quality records, or later verification results. Keep final labels sealed, run and bill the actual strategy, and do not replace failed answers afterward.</p>
+<p>The same set shows the cost of missed verification. On the 16 tasks both models solve, selection affects only cost. On the 2 tasks only S solves, automatic escalation may replace a correct answer with a wrong one. The router needs to identify and escalate the 1 task only L solves. For the 1 neither solves, gather new evidence or seek human help. Log verification before and after escalation to test the assumption that escalation always improves results.</p>
+<p>If S and L run in parallel, a selector chooses between them, and cost includes both generations and selection. Evaluate the selector on independent labels, especially the three tasks where answers disagree. If it favors L’s wording, it may discard the answer only S got right. Swap output order and hide model names to test for position or brand bias; judge business correctness against the original task labels.</p>
+<p>This analysis can guide sampling. Tasks where both models agree and pass deterministic checks may need less human review. Disagreements and cases where both are rejected need more diagnostic evidence. Record sampling probabilities and original task counts, then use the appropriate weighting when estimating overall quality. Applying the error rate from high-risk samples to all traffic overstates ordinary risk; relying only on random samples can miss rare severe paths.</p>
+<h2 id="76-releasing-and-maintaining-the-model-registry">7.6 Releasing and Maintaining the Model Registry</h2>
+<p>Sculley et al. identify data dependencies, configuration issues, and undeclared consumers as sources of technical debt in machine-learning systems <a href="#ref-7-8">8</a>. The registry must therefore track who uses each endpoint, quality label, and output schema. A model name alone cannot show where an upgrade will have effects.</p>
+<p>Register a model update as a new version, then rerun capability, protocol, privacy, and regression tests before gradually shifting traffic. Record the actual version returned by the provider when an alias may have drifted. Test backup endpoints in the same way; do not wait for the primary to fail before validating them.</p>
+<p>Chapter 22 uses the model adapters and event codes defined here; Chapter 26 defines task quality; Chapter 27 measures capacity and pricing under load; Chapter 30 includes the registry version in the release manifest. The router selects only registered endpoints. An unknown endpoint cannot be added to the production path on the fly.</p>
+<p>A backup endpoint that receives no traffic may become unusable as credentials expire, quotas change, or schemas evolve. Run periodic contract tests with synthetic tasks for authentication, structured output, refusal states, tool events, and cancellation. Even low-risk probes must comply with tenant and data policies. Never copy sensitive production inputs to an unapproved provider.</p>
+<p>After each drill, update the registry’s check time and applicable version. Remove a repeatedly failing backup from the eligible set; the router may then have only queue or stop options. Expose the reduced availability as an operational fact instead of relaxing data rules to preserve a success rate.</p>
+<p>For each routing decision, record required capabilities, candidate endpoints, exclusion reasons, the selected endpoint, routing-rule version, and any later escalation reason. Resolve model aliases to specific versions and save those too. This lets maintainers explain past choices without applying today’s rules to old tasks.</p>
+<p>The ledger links retries and escalations through parent and child call IDs. Each provider response has its own call ID, while the business task retains a stable <code>task_id</code>. Deduplicate repeated billing events by call ID, but do not merge distinct calls for one task. This avoids double-counting while preserving the full cascade cost.</p>
+<p>A cache hit can save model calls, but cached answers remain scoped to the task, principal, knowledge, and permissions. Public knowledge summaries may be reused for equivalent questions; account-operation results usually depend on principal and state. If a cache key omits tenant or policy version, low cost may result from an invalid reuse.</p>
+<p>Distinguish model-input caching from application-result caching in the routing ledger. The former reuses part of the input computation; the latter reuses the final result. Their billing and validation duties differ. After an application-result cache hit, revalidate steps that depend on current state or external actions. The cost report should state the cache type and which calls were avoided.</p>
+<p>Account for caches and in-flight tasks when updating the registry. A new endpoint version may change the tool protocol while active tasks still use the old adapter. Changing a global alias can send those tasks events they cannot parse. Bind new tasks to the new manifest; let active tasks finish under the compatibility policy or migrate them at a checkpoint. Record the resolved endpoint version, not just a mutable alias.</p>
+<p>Before retiring an endpoint, find every reference to it, including failover routes, offline batches, scheduled evaluations, and recovery scripts. First prevent new selections, then resolve in-flight calls and unsettled usage, and finally revoke credentials. Deleting the registry entry and history makes old ledgers hard to interpret. Mark it retired and retain its history under access controls.</p>
+<p>Monitor specific deviations. If S escalations rise, inspect task slices and verifier versions. If cost rises while escalation stays flat, check usage, prices, and retries. If candidate choices are unchanged but failures rise, inspect endpoint aliases and evidence sources. Several changes may occur together; retain the relevant versions so maintainers can compare them. A single “model degraded” label rarely identifies a fix.</p>
+<p>Monitor quality drift with a fixed daily probe set using the same inputs, schemas, and scoring rules to detect endpoint or adapter changes. Separately track live tasks by source and category to detect workload shifts. If probes are stable but production quality drops, inspect new tasks and evidence first. If both decline, check model aliases and shared settings. The two signals help diagnose a lower overall success rate before retraining the router.</p>
+<p>Fixed probes can become obsolete. If new tools or data types are missing, passing probes do not cover the new paths. Keep a stable core set and add versioned extension sets for new features, reporting them separately. Use the core for cross-version comparison and the extensions for current-scope acceptance. After a probe update, historical results retain their original data version; do not add new cases to an old denominator.</p>
+<p>Decompose cost anomalies in two ways. First, hold the price snapshot fixed and recalculate using current usage to see whether longer requests, more escalations, or extra retries caused the change. Then hold usage fixed and substitute the new price to estimate the price effect. These are analytical decompositions; the actual bill still follows provider billing terms. If cache discounts or batch settlements cannot be assigned per call, record the difference and allocation rule instead of inventing precision.</p>
+<p>A failover drill can disable the primary endpoint on synthetic tasks to verify candidate filtering, budget handling, and returned status. Inject rate limits, interruptions before completion, unknown tool-call IDs, and incompatible schemas to check that each selects the correct recovery path. Change only the declared service conditions; leave data and permission rules intact. If the team must seek new authorization only after the primary fails, preparation was incomplete.</p>
+<p>Roll out routing rules in reversible increments. Apply a new threshold first to low-risk tasks already covered by tests. Record the actual escalation rate and new failures, and keep the old rule as a rollback target. If the model and validator also change, hold two factors fixed while testing the third. If all changes must ship together, evaluate the full combination rather than attributing results only to threshold tuning.</p>
+<h2 id="77-comparing-research-methods-and-assessing-their-use-in-practice">7.7 Comparing Research Methods and Assessing Their Use in Practice</h2>
+<p>Routing methods differ in their signals and decision timing. Hybrid LLM routes between smaller and larger models based on predicted query difficulty and a configurable quality target <a href="#ref-7-5">5</a>. This pre-call choice uses different information from a generate-then-verify strategy that decides whether to escalate after seeing a result. Evaluate them separately.</p>
+<p>Shnitzer et al. used benchmark datasets to learn model routing, casting endpoint selection as binary classification <a href="#ref-7-6">6</a>. Benchmark tasks provide training labels, but new business languages, tools, and data scopes need fresh coverage so the labels remain relevant.</p>
+<p>FORC uses a meta-model to predict how candidate models will perform on an input, then selects models under cost and budget constraints <a href="#ref-7-7">7</a>. For a request batch, the objective may be to maximize overall performance within a fixed budget or minimize cost while completing all inputs. Before adoption, determine whether the constraint applies to the batch or each task and compare it with the application’s ledger.</p>
+<p>When reviewing routing research, record the model combinations, task set, prompts, and billing assumptions first. Then examine the router’s signals and threshold selection. Re-measure quality and cost after replacing endpoints.</p>
+<p>FrugalGPT examines cascades and cost configurations; RouteLLM learns model selection from preference data. The former helps analyze call order and stopping thresholds; the latter helps analyze training labels and routing quality. Both need reevaluation on application-specific data.</p>
+<p>Quality labels may come from gold answers, human preferences, model judges, or execution outcomes. Use preference judgments for response style; evaluate tool actions against business constraints and external results. The router’s labels should match the service objective.</p>
+<p>When a paper reports average quality, inspect task slices and failure examples. Many easy tasks can mask a few high-impact errors. Keep critical constraints as independent checks in production rather than collapsing everything into one score. Errors in the verifier can also shift the boundary learned by a router.</p>
+<p>Learning-based routers require training data, threshold selection, and adaptation to changes in distribution. Early in a project, implement capability filtering, rule-based routing, and explicit stop paths. Train a quality selector only after enough task records have accumulated.</p>
+<p>Record matters that the literature does not establish: coverage of new languages, compatibility with new tool protocols, alignment of data policies, and whether long tasks exceed the validation scope. If the evidence is missing, use a restricted path. A result reported in a paper does not verify the whole application.</p>
+<p>Use the capability table to rule out incompatible calls, the call tree to calculate each path’s cost, and the deadline to decide whether another request can start. Record model quality and provider latency in separate measurement reports.</p>
+<p>Compare three simple baselines first: a fixed approved endpoint, static routing by clear task categories, and a validated cascade. Use the same task set, delivery criteria, and complete cost accounting for all three. Learning-based routing is useful only if its gains over these baselines justify its maintenance costs. Simpler strategies also offer fewer paths, easier fault localization, and clear rollback targets, making them suitable for low-volume services or sparse quality labels.</p>
+<p>Split data by business object. If near-duplicate tickets from one customer appear in both training and final evaluation, a router may memorize wording; changing only the order ID does not create a new condition. Group by source, time, or task family and evaluate each group’s model combinations. Until new tools or languages are tested, restrict routing scope. Make rollout decisions for specific task types so the scope can expand gradually.</p>
+<p>Explain regions where both models fail. If S and L use the same expired document, selecting between them cannot restore the right facts. Route such tasks to evidence retrieval, clarification, or human review rather than adding model switches. Routing allocates resources among approved candidates; evidence engineering and business authorization keep their own roles. The review should identify which failures can be fixed by changing endpoints and which require changing the call chain.</p>
+<p>The best strategy in a study is also limited by the information available at decision time. Before a call, routing sees input features; after a call, a cascade can use the first candidate and verifier feedback; retrospective analysis can use gold labels. Mark when each decision occurs. A strategy that uses post-call scores cannot count only the selected model’s cost: generating and evaluating those scores also costs resources.</p>
+<p>For long tasks, local routing must coordinate with the global budget. A ten-step task may allow up to 7 units per step while the parent has only 30 units total; each step can be locally valid while the whole task is not. The parent allocates stage budgets based on remaining objectives, and child steps report actual usage and unfinished work. Recheck the global deadline and budget before each new step. Do not omit required high-risk verification to save resources for later generation; reduce scope or stop when resources are insufficient.</p>
+<p>An adoption decision should be reconstructable as an execution path: what the request required, why B was excluded, why S was tried first, which check triggered L, where verification cost was charged, and why the task ended. Scoring functions can stay internal, while contracts, events, and costs remain explainable. After model combinations change, the same tasks and ledger can be used to revalidate the decision.</p>
+<p>Online routing also changes which labels are observed. If rules send only the hardest tasks to L, L’s observed average accuracy may be lower than S’s, even though they saw different tasks. Offline paired evaluation runs both on the same synthetic tasks for a fairer comparison. Online, analyze by task slice and retain the routing conditions. Do not infer which endpoint is generally stronger from averages over differently selected traffic.</p>
+<p>Review decisions near the threshold. For tasks just below and just above it, check whether actual quality, escalation cost, and latency differ as expected. If only confidence of wording changes while correctness does not, the threshold may select style rather than quality. Human review of boundary cases and business labels can realign routing signals with the objective. Store score definitions and versions in the registry and reevaluate thresholds after updates.</p>
+<p>A maintainable routing policy also defines stop conditions. Return distinct statuses when a new task type lacks quality evidence, all candidates are incompatible, resources are insufficient, or verification is inconclusive. Record stopping as an independent control outcome; charge calls already made, but do not count incomplete tasks as successful. If the business must continue, establish a new handling agreement through more evidence, approved budget, or human takeover while retaining the original task link.</p>
+<h2 id="chapter-summary">Chapter Summary</h2>
+<p>Endpoint contracts determine where a request may go. Path comparisons allocate resources within those limits. Initial routing uses predictions, escalation uses observed quality signals and failover uses service state. A task ledger includes first attempts, failures, verification and retries, distinguishing cost per arrival from cost per successful delivery. Changes in task mix, load or contract version warrant a fresh assessment of feasibility and of the quality, cost and latency frontier.</p>
+<h2 id="references">References</h2>
+<p><a id="ref-7-1"></a></p>
+<p>[1] Chen L, Zaharia M, Zou J (2024). <a href="https://openreview.net/forum?id=cSimKw5p6R">FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance</a>. Transactions on Machine Learning Research.</p>
+<p><a id="ref-7-2"></a></p>
+<p>[2] Ong I, Almahairi A, Wu V, Chiang W L, Wu T, Gonzalez J E, Kadous M, Stoica I (2025). <a href="https://proceedings.iclr.cc/paper_files/paper/2025/hash/5503a7c69d48a2f86fc00b3dc09de686-Abstract-Conference.html">RouteLLM: Learning to Route LLMs from Preference Data</a>. ICLR 2025.</p>
+<p><a id="ref-7-3"></a></p>
+<p>[3] Ulrich M (2016). <a href="https://sre.google/sre-book/addressing-cascading-failures/">Addressing Cascading Failures</a>. Site Reliability Engineering, Chapter 22.</p>
+<p><a id="ref-7-4"></a></p>
+<p>[4] Brooker M (2019). <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">Timeouts, retries, and backoff with jitter</a>. [2026-12-02].</p>
+<p><a id="ref-7-5"></a></p>
+<p>[5] Ding D, Mallick A, Wang C, Sim R, Mukherjee S, Ruhle V, Lakshmanan L V S, Awadallah A H (2024). <a href="https://arxiv.org/abs/2404.14618">Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing</a>. ICLR 2024. arXiv:2404.14618.</p>
+<p><a id="ref-7-6"></a></p>
+<p>[6] Shnitzer T, Ou A, Silva M, Soule K, Sun Y, Solomon J, Thompson N, Yurochkin M (2023). <a href="https://arxiv.org/abs/2309.15789">Large Language Model Routing with Benchmark Datasets</a>. arXiv:2309.15789.</p>
+<p><a id="ref-7-7"></a></p>
+<p>[7] Šakota M, Peyrard M, West R (2024). <a href="https://arxiv.org/abs/2308.06077">Fly-Swat or Cannon? Cost-Effective Language Model Choice via Meta-Modeling</a>. Proceedings of WSDM 2024. DOI:10.1145/3616855.3635825.</p>
+<p><a id="ref-7-8"></a></p>
+<p>[8] Sculley D, Holt G, Golovin D, et al. (2015). <a href="https://papers.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html">Hidden Technical Debt in Machine Learning Systems</a>. Advances in Neural Information Processing Systems, 28:2503–2511.</p>
+<p><a id="ref-7-9"></a></p>
+<p>[9] Dean J, Barroso L A (2013). <a href="https://research.google/pubs/the-tail-at-scale/">The Tail at Scale</a>. Communications of the ACM, 56(2):74–80. DOI:10.1145/2408776.2408794.</p>
+<p><a id="ref-7-10"></a></p>
+<p>[10] Nottingham M, Wilde E, Dalal S (2023). <a href="https://www.rfc-editor.org/rfc/rfc9457.html">Problem Details for HTTP APIs</a>. RFC 9457. DOI:10.17487/RFC9457.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch06_context_structured_outputs/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 6: Context Engineering and Structured Outputs">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 6: Context Engineering and Structured Outputs
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch08_foundation_model_reasoning/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 8: Reasoning with Foundation Models">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 8: Reasoning with Foundation Models
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

@@ -1,0 +1,3661 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part3/ch10_iterative_reasoning_revision/">
+      
+      
+        <link rel="prev" href="../ch09_task_decomposition_planning/">
+      
+      
+        <link rel="next" href="../ch11_tool_discovery_calling/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 10: Iterative Reasoning and Plan Revision - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-10-iterative-reasoning-and-plan-revision" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 10: Iterative Reasoning and Plan Revision
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part3/ch10_iterative_reasoning_revision/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#101-online-planning-and-the-scope-of-revision" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.1 Online Planning and the Scope of Revision
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10.1 Online Planning and the Scope of Revision">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1011-how-observations-change-the-remaining-problem" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.1.1 How Observations Change the Remaining Problem
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1012-dependency-propagation-and-revision-cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.1.2 Dependency Propagation and Revision Cost
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1013-a-new-plan-loses-track-of-a-prior-action" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.1.3 A New Plan Loses Track of a Prior Action
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1014-from-generating-a-plan-to-maintaining-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.1.4 From Generating a Plan to Maintaining It
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#102-checkpoints-and-progress-assessment" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.2 Checkpoints and Progress Assessment
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10.2 Checkpoints and Progress Assessment">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1021-a-checkpoint-as-a-decision-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.2.1 A Checkpoint as a Decision Boundary
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1022-observations-and-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.2.2 Observations and Evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1023-waiting-long-operations-and-stalls" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.2.3 Waiting, Long Operations, and Stalls
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1024-matching-observations-to-the-correct-execution-snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.2.4 Matching Observations to the Correct Execution Snapshot
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1025-measuring-progress-after-revision" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.2.5 Measuring Progress After Revision
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1026-budget-as-part-of-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.2.6 Budget as Part of State
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1027-state-machine-and-triggers" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.2.7 State Machine and Triggers
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#103-local-and-global-plan-revision" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3 Local and Global Plan Revision
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10.3 Local and Global Plan Revision">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1031-constructing-the-remaining-problem-from-current-facts" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.1 Constructing the Remaining Problem from Current Facts
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1032-reflection-as-a-verifiable-proposal" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.2 Reflection as a Verifiable Proposal
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1033-inputs-outputs-and-invariants-of-local-revision" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.3 Inputs, Outputs, and Invariants of Local Revision
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1034-from-invalidated-roots-to-the-affected-closure" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.4 From Invalidated Roots to the Affected Closure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1035-graph-differences-and-dependency-recomputation" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.5 Graph Differences and Dependency Recomputation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1036-two-revisions-at-a-branch-join" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.6 Two Revisions at a Branch Join
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1037-comparing-candidates" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.7 Comparing Candidates
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1038-when-global-replanning-is-necessary" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.8 When Global Replanning Is Necessary
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1039-output-compatibility-and-conservative-closure" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.9 Output Compatibility and Conservative Closure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10310-minimal-implementation-and-cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.10 Minimal Implementation and Cost
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#104-stalls-drift-and-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.4 Stalls, Drift, and Recovery
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10.4 Stalls, Drift, and Recovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1041-classifying-failures-before-selecting-a-recovery-action" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.4.1 Classifying Failures Before Selecting a Recovery Action
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1042-a-human-changes-the-goal" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.4.2 A Human Changes the Goal
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1043-tool-failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.4.3 Tool Failure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1044-environmental-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.4.4 Environmental Change
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1045-terminating-stalls-and-escalating-to-a-human" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.4.5 Terminating Stalls and Escalating to a Human
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1046-selecting-recovery-actions-from-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.4.6 Selecting Recovery Actions from Evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1047-preserving-a-resumable-state-after-stopping" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.4.7 Preserving a Resumable State After Stopping
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#105-fault-injection-in-long-horizon-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.5 Fault Injection in Long-Horizon Tasks
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10.5 Fault Injection in Long-Horizon Tasks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1051-strategies-and-inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.5.1 Strategies and Inputs
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1052-acceptance-checks-and-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.5.2 Acceptance Checks and Metrics
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1053-recorded-outputs-and-recovery-ledger" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.5.3 Recorded Outputs and Recovery Ledger
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1054-comparison-criteria-and-failure-diagnosis" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.5.4 Comparison Criteria and Failure Diagnosis
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#106-summary-and-revision-logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.6 Summary and Revision Logs
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10.6 Summary and Revision Logs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1061-what-each-revision-must-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.6.1 What Each Revision Must Record
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1062-key-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.6.2 Key Terms
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1063-limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.6.3 Limitations
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#101-online-planning-and-the-scope-of-revision" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.1 Online Planning and the Scope of Revision
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10.1 Online Planning and the Scope of Revision">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1011-how-observations-change-the-remaining-problem" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.1.1 How Observations Change the Remaining Problem
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1012-dependency-propagation-and-revision-cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.1.2 Dependency Propagation and Revision Cost
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1013-a-new-plan-loses-track-of-a-prior-action" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.1.3 A New Plan Loses Track of a Prior Action
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1014-from-generating-a-plan-to-maintaining-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.1.4 From Generating a Plan to Maintaining It
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#102-checkpoints-and-progress-assessment" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.2 Checkpoints and Progress Assessment
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10.2 Checkpoints and Progress Assessment">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1021-a-checkpoint-as-a-decision-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.2.1 A Checkpoint as a Decision Boundary
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1022-observations-and-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.2.2 Observations and Evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1023-waiting-long-operations-and-stalls" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.2.3 Waiting, Long Operations, and Stalls
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1024-matching-observations-to-the-correct-execution-snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.2.4 Matching Observations to the Correct Execution Snapshot
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1025-measuring-progress-after-revision" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.2.5 Measuring Progress After Revision
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1026-budget-as-part-of-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.2.6 Budget as Part of State
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1027-state-machine-and-triggers" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.2.7 State Machine and Triggers
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#103-local-and-global-plan-revision" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3 Local and Global Plan Revision
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10.3 Local and Global Plan Revision">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1031-constructing-the-remaining-problem-from-current-facts" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.1 Constructing the Remaining Problem from Current Facts
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1032-reflection-as-a-verifiable-proposal" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.2 Reflection as a Verifiable Proposal
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1033-inputs-outputs-and-invariants-of-local-revision" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.3 Inputs, Outputs, and Invariants of Local Revision
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1034-from-invalidated-roots-to-the-affected-closure" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.4 From Invalidated Roots to the Affected Closure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1035-graph-differences-and-dependency-recomputation" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.5 Graph Differences and Dependency Recomputation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1036-two-revisions-at-a-branch-join" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.6 Two Revisions at a Branch Join
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1037-comparing-candidates" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.7 Comparing Candidates
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1038-when-global-replanning-is-necessary" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.8 When Global Replanning Is Necessary
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1039-output-compatibility-and-conservative-closure" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.9 Output Compatibility and Conservative Closure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10310-minimal-implementation-and-cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.3.10 Minimal Implementation and Cost
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#104-stalls-drift-and-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.4 Stalls, Drift, and Recovery
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10.4 Stalls, Drift, and Recovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1041-classifying-failures-before-selecting-a-recovery-action" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.4.1 Classifying Failures Before Selecting a Recovery Action
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1042-a-human-changes-the-goal" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.4.2 A Human Changes the Goal
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1043-tool-failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.4.3 Tool Failure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1044-environmental-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.4.4 Environmental Change
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1045-terminating-stalls-and-escalating-to-a-human" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.4.5 Terminating Stalls and Escalating to a Human
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1046-selecting-recovery-actions-from-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.4.6 Selecting Recovery Actions from Evidence
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1047-preserving-a-resumable-state-after-stopping" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.4.7 Preserving a Resumable State After Stopping
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#105-fault-injection-in-long-horizon-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.5 Fault Injection in Long-Horizon Tasks
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10.5 Fault Injection in Long-Horizon Tasks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1051-strategies-and-inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.5.1 Strategies and Inputs
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1052-acceptance-checks-and-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.5.2 Acceptance Checks and Metrics
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1053-recorded-outputs-and-recovery-ledger" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.5.3 Recorded Outputs and Recovery Ledger
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1054-comparison-criteria-and-failure-diagnosis" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.5.4 Comparison Criteria and Failure Diagnosis
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#106-summary-and-revision-logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.6 Summary and Revision Logs
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="10.6 Summary and Revision Logs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1061-what-each-revision-must-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.6.1 What Each Revision Must Record
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1062-key-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.6.2 Key Terms
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1063-limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      10.6.3 Limitations
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-10-iterative-reasoning-and-plan-revision">Chapter 10: Iterative Reasoning and Plan Revision</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Online planning revises pending decisions as observations arrive. Its scope depends on invalidated assumptions, committed effects and the resources available for alternatives. This chapter derives the role of checkpoints from receding horizons and dependency propagation. A simulated purchase, a branch join and ten serial chains illustrate when work can be retained and when verification must precede further action.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Iterative planning · Checkpoint · Plan revision · Progress evidence · Plan stability · Side-effect protection</p>
+<h2 id="101-online-planning-and-the-scope-of-revision">10.1 Online Planning and the Scope of Revision</h2>
+<h3 id="1011-how-observations-change-the-remaining-problem">10.1.1 How Observations Change the Remaining Problem</h3>
+<p>An offline planner can fix an action sequence before execution. When outcomes vary, it can instead prepare branches for different observations, or the system can defer planning until observations arrive. A contingent plan moves computation ahead of execution and suits a small number of known branches. Online planning avoids exploring some unrealized contingencies but requires time for decisions during execution. A controller can keep validated branches for common disturbances and revise online when observations fall outside them.</p>
+<p>Receding-horizon planning commits only to the near-term portion of a candidate plan and advances the horizon after observation. This resembles the repeated optimization and near-term control of model predictive control <a href="#ref-10-2">2</a>. Agents may face discrete approvals, asynchronous receipts and irreversible writes. Without corresponding dynamics and feasibility assumptions, the analogy establishes neither closed-loop stability nor feasibility at the next decision point.</p>
+<p>A checkpoint distinguishes three parts of the history. Confirmed effects become initial conditions for the next decision. Undispatched steps remain replaceable. Dispatched operations with unknown outcomes impose verification obligations. If an operation may already have consumed capacity, the new plan must reserve for that possibility or resolve the uncertainty first. Counting it as complete inflates progress. Treating it as unexecuted risks duplicate delivery.</p>
+<h3 id="1012-dependency-propagation-and-revision-cost">10.1.2 Dependency Propagation and Revision Cost</h3>
+<p>Let <span class="arithmatex">\(V\)</span> be the nodes of the pending graph and <span class="arithmatex">\(R\)</span> the nodes whose premises have failed. Write <span class="arithmatex">\(\operatorname{succ}(U)\)</span> for the immediate successors depending on any node in <span class="arithmatex">\(U\)</span>. A conservative revalidation set grows by the recurrence</p>
+<div class="arithmatex">\[
+D_0=R,\qquad D_{k+1}=D_k\cup\operatorname{succ}(D_k).
+\tag{10.1}
+\]</div>
+<p>On a finite graph each strict increase adds at least one node, so the set eventually stabilizes. For chains <span class="arithmatex">\(A\to C\to E\)</span> and <span class="arithmatex">\(B\to D\to E\)</span>, failure of <span class="arithmatex">\(C\)</span> alone calls for rechecking <span class="arithmatex">\(C,E\)</span>. The join at <span class="arithmatex">\(E\)</span> must establish that both inputs remain compatible. The other branch can retain <span class="arithmatex">\(D\)</span>. If <span class="arithmatex">\(C\)</span> and <span class="arithmatex">\(D\)</span> also compete for a common allocation, the graph omits a resource dependency. The controller must include that constraint in propagation or broaden the review.</p>
+<p>Propagation identifies work to recheck. If a replacement preserves the promised data semantics, validity period and resource bounds, downstream steps may require only a binding check. A change to the objective or a global budget may require reconsidering every pending action even when few successors are explicit. Comparing revision policies requires counting planning and validation costs alongside lost reservations, repeated preparation and delayed delivery <a href="#ref-10-1">1</a>.</p>
+<h3 id="1013-a-new-plan-loses-track-of-a-prior-action">10.1.3 A New Plan Loses Track of a Prior Action</h3>
+<p>A procurement assistant receives a request to complete an office supply purchase. The initial plan reads the procurement policy, checks the approval limit, registers the order, pays, confirms inventory, arranges shipping, and finally verifies receipt. This deliberately fragile workflow rechecks stock only after payment to expose a revision problem. It is a constructed example, neither an actual corporate incident nor a recommended procurement process.</p>
+<p>At the payment node, the system obtains a verifiable payment record for order <code>order-17</code>, with business side-effect key <code>order-17:payment</code>. The inventory service then reports that the original warehouse is out of stock but another can supply the same items. Interpreting the old plan as infeasible, the planner generates a new purchase plan from scratch. Its sequence reads smoothly, but payment appears again as an outstanding action. An executor that checks only the new node ID without looking up payment under the original business key may allow a second payment to take effect.</p>
+<p>Two payment records are the visible symptom. Diagnosis must go further. The inventory change invalidated the shipping route without establishing that the first payment never occurred. Inspect the original plan version, payment request correlation, payment record, inventory observation time, and provenance of the new nodes separately. If the new plan fails to inherit the action ledger, changing a prompt sentence leaves the next replanning cycle vulnerable to the same loss of history.</p>
+<p>A repair separates three kinds of information. <strong>Execution facts</strong> record that payment occurred. Replacing the graph cannot erase that fact. <strong>Current validity</strong> concerns whether the payment can still cover fulfillment from the new warehouse, a question for business rules and evidence. <strong>Future intent</strong> describes what the system proposes to do next and may change within authorization and budget. Historical facts persist, validity can change, and versioned intent can be replaced. A single Boolean for step completion cannot capture these differences when goals change.</p>
+<p>In the recoverable branch, the supplier confirms that the order can switch warehouses and the payment remains valid for the new fulfillment arrangement. Revision retires only the unexecuted inventory and shipping nodes, adds verification of the alternative warehouse and a new shipping node, and preserves the payment key and evidence. Escalate to a human if the new warehouse requires another contract, payment status is uncertain, or refund authority is insufficient. Even authorized compensation is a new business action. It cannot erase the original payment and differs from a database transaction rollback. <a href="../ch12_action_execution/">Chapter 12</a> handles this execution boundary. Here we specify only the protection revision requires.</p>
+<p>This is the intended resolution of a constructed case. No live payment system was measured. The in-memory experiment below models a similar side effect through ticket registration and includes a deliberately unsafe combined counterexample that loses history. Neither example establishes that any payment platform supports idempotency or remote exactly-once execution.</p>
+<h3 id="1014-from-generating-a-plan-to-maintaining-it">10.1.4 From Generating a Plan to Maintaining It</h3>
+<p>One-shot planning asks how to accomplish a task given what is known now. Revision during execution asks which commitments remain valid in light of a new observation and what must change next. Plan-and-Solve studies prompts that decompose problems before solving them, primarily in mathematics, commonsense reasoning, and symbolic reasoning. It helps distinguish plan representation from stepwise solution but offers no direct basis for conclusions about recovering external side effects <a href="#ref-10-9">9</a>. This chapter begins once external state has changed and focuses on maintaining an executable, verifiable plan for the remaining work.</p>
+<p>More frequent revision is not necessarily better. Rephrasing a plan without new observations consumes budget, increases drift, and obscures which version governs execution. A practical loop must explain why a check is due, whether the observation is trustworthy, whether progress is real, whether changes are necessary, whether history survives, and when to stop. Its outputs include a new task graph, an auditable relationship between versions, and a reason for stopping.</p>
+<h2 id="102-checkpoints-and-progress-assessment">10.2 Checkpoints and Progress Assessment</h2>
+<h3 id="1021-a-checkpoint-as-a-decision-boundary">10.2.1 A Checkpoint as a Decision Boundary</h3>
+<p>At a checkpoint, the system pauses advancement of future intent to reconcile the current plan with observations and budget. At minimum, it reads the active plan version, goal version, execution facts, progress and completion evidence, external waiting state, and resource ledger. It chooses to continue, wait, revise, terminate, escalate, or declare completion. A checkpoint need not invoke a model every time, and a prompt to reflect cannot implement it alone.</p>
+<p>Receding-horizon control offers a design analogy. Solve a finite-horizon problem from the current state, apply the first control, then decide again from the new state <a href="#ref-10-2">2</a>. A language agent can likewise keep distant plans coarse and commit only to verifiable near-term actions. Control-theoretic stability depends on assumptions about the system model, feasibility, and uncertainty. Taking one step and observing again does not establish agent convergence or safety. The analogy concerns feedback structure, without importing a stability theorem.</p>
+<p>ReAct interleaves reasoning, action, and environmental observations, illustrating how agents can track progress, obtain information, and adjust actions. Its error analysis also includes cases of agents trapped in repeated steps <a href="#ref-10-3">3</a>. The design therefore allows models to use observations while requiring controllers to bound unproductive loops. A model may propose changes, but its self-assessment cannot override budget and side-effect controls.</p>
+<p>Three triggers are common. Events include goal version changes, explicit tool retirement, resource changes, and uncertain action outcomes. Milestones follow completion of a group of dependent business steps. Timers support long waits and observation refreshes. Cap the cost of scheduled checks to avoid rapid polling when a service has no new state. Coalesce simultaneous triggers into one check against the same state version instead of generating a plan for each event.</p>
+<h3 id="1022-observations-and-evidence">10.2.2 Observations and Evidence</h3>
+<p>An observation describes what the system saw, such as zero inventory, a retired tool version, or an approval still in the queue. Evidence supports a specific assertion, such as approval of the ticket required by the current goal with terms matching its version. An observation may justify revision without proving node completion. A tool response may acknowledge only receipt of a request.</p>
+<p>Let <span class="arithmatex">\(v\)</span> denote a node, <span class="arithmatex">\(g_t\)</span> the current goal version, and <span class="arithmatex">\(E_t\)</span> the valid evidence set. Mark the node complete only when its acceptance predicate <span class="arithmatex">\(A_v(E_t, g_t)\)</span> passes and no required external outcome remains unknown. Business rules define <span class="arithmatex">\(A_v\)</span>. A planner cannot relax it after execution fails. HTTP success describes protocol behavior. Ticket existence, approval, and content correctness each require verification. Evidence must be traceable to its source, verifier, time, and applicable goal. Chapter 13 and related shared contracts specify the formal representation.</p>
+<p>Inner Monologue distinguishes success detection, continuous scene descriptions, and actively solicited feedback, showing how multiple feedback channels enter closed-loop planning. Its limitations include false positives and negatives in success detection and failures introduced by assumptions about scene descriptions <a href="#ref-10-5">5</a>. A message saying “success” thus needs interpretation in light of its source. When evidence conflicts, retain uncertainty and request verification. A model’s preference cannot justify overwriting another record.</p>
+<p>Evidence also has scope. Yesterday’s inventory check at warehouse A cannot automatically justify switching to warehouse B today. Approval to buy 10 devices under an old goal may not authorize 20 under a new one. A payment record, however, still establishes that payment occurred. When goals change, reassess which current conditions each item of evidence supports instead of discarding everything. This distinction lets local revision preserve completed work.</p>
+<h3 id="1023-waiting-long-operations-and-stalls">10.2.3 Waiting, Long Operations, and Stalls</h3>
+<p>Long intervals without a newly completed node need not indicate a lack of progress. Legitimate approval may take hours, and an import may increase the completion count only when batches commit. Use business-relevant signals such as verified document counts, acknowledged chunks, approval stages, or a reliable service progress cursor. Generated tokens and additional log lines alone say little.</p>
+<p>Waiting here means that a known external condition is outstanding and the next check time or event source is clear. Record the object of the wait, start time, maximum duration, next checkpoint, and escalation owner. An “in progress” message without a new cursor, business stage, or trusted heartbeat cannot reset the no-progress counter indefinitely. Conversely, reliable new business progress warrants keeping the plan even when the node has yet to finish.</p>
+<p>Let <span class="arithmatex">\(p_t\)</span> indicate whether check <span class="arithmatex">\(t\)</span> yields fresh, verifiable business progress. Starting with <span class="arithmatex">\(z_0=0\)</span>, the number of consecutive checks without progress evolves as</p>
+<div class="arithmatex">\[
+z_t=\begin{cases}0,&amp;p_t=\mathrm{true}\\z_{t-1}+1,&amp;p_t=\mathrm{false}\end{cases}
+\tag{10.2}
+\]</div>
+<p>Only fresh progress relevant to the current execution can reset the counter. Rereading the same event, the same “processing” message, or stale evidence does not qualify. Terminate or escalate at the limit instead of clearing the counter and replanning. This threshold is a chapter policy, with no claim of universal optimality in the literature.</p>
+<p>A practical stall window must also account for elapsed time. Three checks a second apart have very different implications from three checks an hour apart. Configure the counter and deadline separately. The former limits idle iterations and the latter bounds total waiting time. The example uses logical ticks and demonstrates a cutoff at three consecutive checks without progress. It omits production leases, clock drift, and delayed-event coalescing.</p>
+<h3 id="1024-matching-observations-to-the-correct-execution-snapshot">10.2.4 Matching Observations to the Correct Execution Snapshot</h3>
+<p>Message timestamps alone cannot establish freshness. The checkpoint must identify the goal, object, and action an observation describes. An approval result timestamped now may concern an earlier application and provide no support for completing the current one. A new inventory reply about the old warehouse likewise leaves the replacement plan uncertain. Temporal freshness and semantic applicability require separate checks.</p>
+<p>The sample observation below illustrates which associations to retain. It defines no shared event format. The in-memory example uses fewer fields to demonstrate the control rules.</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">observation_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ticket-17-status-8</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nt">object_ref</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ticket-17</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nt">goal_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nt">observed_plan_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nt">action_ref</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">submit-17</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mock_ticket_status</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nt">source_cursor</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nt">fact</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">approval_pending</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nt">progress_cursor</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nt">evidence_ref</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">status-snapshot-8</span>
+</span></code></pre></div>
+<p>Here <code>source_cursor</code> records how far the source has advanced through status events, while <code>progress_cursor</code> identifies the business stage. The two may move independently. A service can issue successive events without leaving the current approval stage. Treating a new sequence number as progress would reset the no-progress counter forever. Conversely, when a stage produces additional recognized partial results, a finer progress definition can capture them before the whole node finishes.</p>
+<p>First scope each observation to a task and object, then assess its relevance to the active version. An older <code>observed_plan_version</code> does not justify discarding the message. It may report that an earlier action has just taken effect. Reconcile the fact with its action ledger before assessing whether it supports the current plan. Results from earlier versions can extend history but cannot directly dispatch successors in the new version. This also keeps late success messages from restarting suspended tasks.</p>
+<p>For cancellation, deadlines, and permission changes, identify who may change future intent. Ordinary service text can describe failure but cannot redefine the user’s goal. An instruction of unknown origin to skip approval and submit provides no grounds for revision. Adapters must process trusted goal updates, business state, and tool data separately. Control authority must be distinguishable by source without relying on a model’s reading of tone.</p>
+<p>The snapshot also limits a candidate’s lifetime. Suppose observations were read at plan version 3, but that version performed a write during candidate generation. The candidate’s view of unexecuted work may already be stale. Recheck protected actions and the active version before installation. Discard or recompute on mismatch. Although the single-threaded example avoids this race, the interface should accommodate an expected version and a place to check it from the outset. Adding a prompt after a duplicate operation is too late.</p>
+<h3 id="1025-measuring-progress-after-revision">10.2.5 Measuring Progress After Revision</h3>
+<p>Progress displays can obscure changes. An old plan has ten required nodes, five complete. Two new checks raise the denominator to twelve. Keeping the display at 50% hides the added work, while displaying about 42% may suggest that completed work has gone backward. Show completed items, required items, and newly added items for the current plan together, and retain historical statistics for earlier versions.</p>
+<p>The ratio works only where equal weighting makes business sense. Reading a policy and obtaining approval can involve very different workloads. Counting each as one node measures node counts alone, with no implication for elapsed time or cost. Set workload weights before execution or in an explicitly versioned revision. Lowering the weights of difficult remaining tasks after failure can raise displayed progress without advancing the work.</p>
+<p>The chapter therefore separates consecutive checks without progress from the displayed percentage. The former depends on fresh, verified events. The latter summarizes a particular plan version. Replacing six future nodes adds no completed items. Producing a more detailed plan likewise constitutes no execution progress. A testable hypothesis from reflection can count as diagnostic progress, but must remain distinct from completed business steps in the user’s task.</p>
+<p>Guard against double-counting partial progress across versions. If a replacement node instance only references existing evidence and produces nothing new, counting both instances inflates the numerator. Use stable associations to business outcomes such as a particular application registration, verified document, or approval result. Node instances track execution arrangements. Outcomes establish what was actually accomplished. Their counts need not match.</p>
+<h3 id="1026-budget-as-part-of-state">10.2.6 Budget as Part of State</h3>
+<p>The remaining budget must be more than a number suggested in a prompt. Charge the ledger for actions, state reads, checks after waits, candidate generation, and plan validation. A real system may track a vector of calls, tokens, time, fees, and revisions and stop or escalate at any hard limit. Unlike units cannot be added directly. For weighted costs, specify the business meaning of the weights and when they were updated.</p>
+<p>The experiment uses a single synthetic cost unit. Each action costs 1 tick, each checkpoint 1 tick, and planning costs 1 tick per future node replaced. The initial budget is 40 ticks. At most 3 revised versions may be installed, and 3 consecutive checks without progress terminate the run. Reserve at least 2 ticks before acting to cover the action and checkpoint. Before installing a candidate, also ensure that at least one subsequent action and check remain affordable. These settings represent neither API prices nor service latency nor an optimal model configuration.</p>
+<p>With integer-tick accounting, let <span class="arithmatex">\(b_0\)</span> be the initial budget and <span class="arithmatex">\(c_t\)</span> the total charge for actions, waiting checks, and planning in iteration <span class="arithmatex">\(t\)</span>. Execution may advance only when <span class="arithmatex">\(1 \le c_t \le b_t\)</span>, updating the remaining balance by <span class="arithmatex">\(b_{t+1} = b_t - c_t\)</span>. If every iteration returns and no budget is added, execution terminates in at most <span class="arithmatex">\(b_0\)</span> iterations. Requiring only <span class="arithmatex">\(c_t &gt; 0\)</span> does not suffice for this bound: deducting half of the remaining balance on each step could continue indefinitely. A bound on iterations also does not limit the duration of a single blocking call; the runtime still requires deadlines and handling for pending operations after cancellation. Bounded termination does not guarantee that the business task finishes first, and any human budget increase requires a new authorization event with its own rationale and version.</p>
+<h3 id="1027-state-machine-and-triggers">10.2.7 State Machine and Triggers</h3>
+<p>Fig. 10.1 illustrates how a checkpoint decides whether to continue, revise, finish, or stop and escalate based on new observations and evidence.</p>
+<p><a id="fig-10-1"></a></p>
+<p><a class="glightbox" href="../../../images/ch10/figures/Fig-10-01-EN.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="A checkpoint permits bounded waiting, revision, completion with evidence, or escalation when uncertainty or exhausted resources prevent progress." src="../../../images/ch10/figures/Fig-10-01-EN.svg" /></a></p>
+<p><strong>Fig. 10.1</strong> Four decisions at a checkpoint</p>
+<p>Table 10.1 summarizes the observations, required evidence, actions, and limits for each trigger.</p>
+<p><a id="tab-10-1"></a></p>
+<p><strong>Table 10.1</strong> Revision triggers, evidence, actions, and limits</p>
+<table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>Minimum observations and evidence</th>
+<th>Checkpoint action</th>
+<th>Limits and responsibilities</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Human goal change</td>
+<td>New goal version from an authorized source and scope of change</td>
+<td>Freeze future dispatch, reassess evidence, revise locally or globally</td>
+<td>Models cannot expand authority. At most 3 installations in the experiment</td>
+</tr>
+<tr>
+<td>Confirmed tool failure</td>
+<td>Capability version and availability changes, effect of prior requests</td>
+<td>Use an authorized substitute or escalate if no equivalent exists</td>
+<td>Chapter 11 covers tools and Chapter 12 covers side effects</td>
+</tr>
+<tr>
+<td>Environmental change</td>
+<td>External observation of resource versions or invalid constraints or preconditions</td>
+<td>Compute the affected closure and recalculate dependencies and budget</td>
+<td>Preserve historical facts and verify the replacement</td>
+</tr>
+<tr>
+<td>Legitimate long wait</td>
+<td>Object, next observation source, deadline</td>
+<td>Bound and charge for the wait</td>
+<td>A new heartbeat need not signal business progress</td>
+</tr>
+<tr>
+<td>Consecutive checks without progress</td>
+<td>Repeated checks yield no verifiable progress</td>
+<td>Terminate or escalate to a human</td>
+<td>Example threshold of 3. Replanning cannot reset the count</td>
+</tr>
+<tr>
+<td>Unknown external outcome</td>
+<td>Request sent, outcome unconfirmed</td>
+<td>Verify state or escalate if verification is impossible</td>
+<td>Never automatically replay actions with actual or possible side effects</td>
+</tr>
+<tr>
+<td>Budget exhaustion</td>
+<td>Traceable ledger reaches a hard limit</td>
+<td>Terminate or escalate, preserving evidence and cursors</td>
+<td>No negative balance or automatic increase</td>
+</tr>
+</tbody>
+</table>
+<p>A goal change and tool failure can coincide. Avoid automatically revising twice. Establish the authoritative goal, query execution facts, and then propose a version satisfying the new conditions. When conditions fluctuate, pausing dispatch until observations stabilize generally makes auditing easier. Business deadlines and permissions still govern whether to combine triggers and how long to wait.</p>
+<h2 id="103-local-and-global-plan-revision">10.3 Local and Global Plan Revision</h2>
+<h3 id="1031-constructing-the-remaining-problem-from-current-facts">10.3.1 Constructing the Remaining Problem from Current Facts</h3>
+<p>Let the active plan be a directed acyclic graph <span class="arithmatex">\(P_v=(V,E)\)</span>, where <span class="arithmatex">\(v\)</span> denotes its version. Nodes specify dependencies, preconditions, postconditions, required capabilities, budgets, and acceptance criteria. The execution ledger records actions taken. The evidence ledger records which business assertions those actions support. Revision reads the current goal, new observations, and both ledgers. Future intentions from an earlier plan are not environmental facts, and model memory cannot substitute for an execution ledger.</p>
+<p>Fox and colleagues characterize dynamic planning in terms of the original state and goals, the original plan, and the changed state and goals. They examine plan stability when planning from scratch versus adapting an existing plan. Their formulation explicitly begins with the current state and remaining unexecuted plan because prior execution cannot be withdrawn <a href="#ref-10-1">1</a>. Global replanning can discard the old future structure while retaining execution history. Local revision additionally seeks to preserve future structure that remains valid.</p>
+<p>The original study measures stability through differences between actions in plans and acknowledges the simplification. Engineering systems must also account for dependency changes, approval commitments, and business side effects. Changing the same number of nodes carries different risks for read-only retrieval and irreversible payments. The logs therefore capture nodes added or retired and edges added or removed, beyond counting changes in wording.</p>
+<h3 id="1032-reflection-as-a-verifiable-proposal">10.3.2 Reflection as a Verifiable Proposal</h3>
+<p>Reflection can explain deviations and propose revisions given explicit inputs and outputs. Inputs comprise the current goal version, failure observations, relevant evidence, active graph, protected history, and budget. Outputs should specify an error category, invalidated assumption, smallest affected scope, alternatives, evidence requirements, and stopping conditions. A natural language rationale can summarize the proposal but cannot authorize execution. There is no need to retain lengthy hidden reasoning.</p>
+<p>For example, a tool explicitly reports that its old version has been retired. A proposal might read, “The capability required by <code>n6</code> is unavailable. Use the registered fallback. Replace <code>n6</code> and unexecuted successors that depend on its result. Preserve <code>n1–n5</code> and the ticket registration key. Escalate if the fallback cannot supply equivalent acceptance evidence.” Each clause can be checked. “Try a better plan” lacks an observation, change scope, and exit condition and cannot serve as an audit record.</p>
+<p>Reflexion separates actor, evaluator, and verbal reflection components, converting feedback into textual experience for later trials. The paper discusses local optima and testing limitations involving complex APIs, impure functions, and concurrency <a href="#ref-10-4">4</a>. This chapter adopts only the idea of using feedback to propose improvements. Replacing a graph within a task differs from learning long-term experience. <a href="../../part4/ch17_reflection_adaptation/">Chapter 17</a> covers how to distill, retain, and invalidate that experience. Persuasive reflection cannot justify success without adequate independent business evidence.</p>
+<h3 id="1033-inputs-outputs-and-invariants-of-local-revision">10.3.3 Inputs, Outputs, and Invariants of Local Revision</h3>
+<p>The minimal algorithm takes a valid DAG, completed nodes, a fresh unconsumed observation, invalidated roots, protected side effects, and a budget. It returns a new version and a change ledger or explicitly rejects revision. The completed set must be closed under dependencies. Each required predecessor of a completed node must have an explainable completion record. The example rejects inconsistencies outright because it does not support bypassing dependencies and reconciling them later.</p>
+<p>Four invariants hold. Completed nodes retain their IDs, definitions, and existing evidence references. Actions that may already have produced side effects but have yet to pass acceptance stay outside automatic replacement. The candidate contains no cycles, duplicate IDs, or dangling references to retired nodes. Rejection leaves the active graph and installed revision count unchanged. A failed candidate generated by a real model still costs money, so production systems must account for the generation budget consumed. This model-free example only validates in-memory candidates on rejection. It makes no claim that real inference is free.</p>
+<p>Preserving completion facts does not guarantee that completion remains applicable to a new goal. If the user changes “register an equipment repair ticket” to “withdraw the repair request,” registration remains a fact but ceases to be the endpoint. Plan newly authorized actions from the current facts and record whether withdrawal is allowed. If the graph can appear feasible only by modifying a completed node, the state semantics exceed this conservative reviser’s capabilities. Escalate for verification.</p>
+<h3 id="1034-from-invalidated-roots-to-the-affected-closure">10.3.4 From Invalidated Roots to the Affected Closure</h3>
+<p>The local algorithm first identifies the set <span class="arithmatex">\(R\)</span> of unexecuted nodes whose preconditions a new observation directly contradicts. It follows outgoing dependency edges to all unexecuted successors, forming the affected closure <span class="arithmatex">\(S\)</span>. This conservative rule rebuilds anything that depends on an invalidated result. It can cause extra revision but prevents reuse of successors without proof of output compatibility.</p>
+<p>If traversal encounters a completed successor, simply retiring it would hide a conflict between the observation and execution history or a problem with evidence applicability. The example rejects and escalates while retaining the completion record. A more precise system could represent “executed” and “evidence revoked” separately and then plan remediation.</p>
+<p>Create a new stable instance ID for each outstanding node in <span class="arithmatex">\(S\)</span> and retire its old ID. Remap dependencies to other replaced nodes using their new IDs and preserve references to retained nodes. Then topologically sort the entire active graph again and recompute in-degrees and the ready set. Merely changing a tool name in an array can leave successors pointing to old IDs or overlook a new unmet precondition.</p>
+<p>A substitute tool with fully equivalent results could in principle preserve more successors. Equivalence requires evidence of compatible input and output semantics, versions, permissions, business scope, and acceptance criteria. Similar tool names cannot justify skipping impact analysis. This algorithm deliberately computes a conservative closure without attempting an automatic proof of equivalence.</p>
+<h3 id="1035-graph-differences-and-dependency-recomputation">10.3.5 Graph Differences and Dependency Recomputation</h3>
+<p>In Fig. 10.2, completed nodes A and B remain intact while revision replaces only the unexecuted suffix.</p>
+<p><a id="fig-10-2"></a></p>
+<p><a class="glightbox" href="../../../images/ch10/figures/Fig-10-02-EN.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Completed nodes A and B remain in the history. The revised plan resumes at C2 and proceeds to D2 with the remaining budget." src="../../../images/ch10/figures/Fig-10-02-EN.svg" /></a></p>
+<p><strong>Fig. 10.2</strong> Preserving history across a plan revision</p>
+<p>The new version still contains more than two nodes. A and B remain in the active graph as evidence-backed historical prerequisites. C and D remain in the retirement record and never reenter the ready queue. Removing A/B from the active graph would leave C2’s reference to B dangling. Marking B unexecuted to resolve that reference would recreate the duplicate side effect from the procurement example.</p>
+<p>More complex graphs require attention to fan-out and joins. Suppose B branches into resource checks C→D and an independent read-only summary I. When only C’s resource changes, the conservative local closure includes C/D and preserves I. Global replanning rebuilds C/D/I. Any eventual join is also a successor of C and requires rechecking. A branching test fixture verifies that I survives. It contributes no additional performance sample to the ten-chain experiment.</p>
+<h3 id="1036-two-revisions-at-a-branch-join">10.3.6 Two Revisions at a Branch Join</h3>
+<p>The four-node graph illustrates version changes but cannot show preservation of unrelated branches. This case starts with eleven nodes. The confirmed prefix <code>r→p→w</code> reads, checks conditions, and registers an application. The branch <code>w→a→b</code> handles resources and evidence, while <code>w→i→j</code> independently summarizes policy through read-only operations. The branches join at <code>m</code>, followed by <code>q→v→z</code> for approval, verification, and archiving. Both future branches depend on the established registration at <code>w</code>, which carries a stable business key.</p>
+<p>The confirmed prefix is already in place and 40 ticks remain at the checkpoint. Costs here start at that checkpoint and cannot be compared directly with the 40 ticks available at task initiation in Section 10.5. The case stipulates that the resource change invalidates only the precondition of <code>a</code>, leaving registration and the policy summary valid. The reviser computes scope from these business conditions without guessing whether the policy branch is unrelated.</p>
+<p>Successor traversal gives six unexecuted nodes in the local scope, <code>a, b, m, q, v, z</code>. Nodes <code>i, j</code> have no dependency on the resource branch and can remain. Global revision covers all eight unfinished nodes. Each strategy spends 1 tick checking the first observation. Replacing six nodes locally leaves 33 ticks, while replacing eight globally leaves 31. Both protect completed <code>r, p, w</code>. They differ in the future structure they retain, with neither permitting replay.</p>
+<p>In local version 2, <code>a@v2</code> still depends on <code>w</code>, <code>b@v2</code> depends on <code>a@v2</code>, and the join <code>m@v2</code> depends on both <code>b@v2</code> and the original <code>j</code>. Preserving the independent branch does not license removing necessary cross-branch dependencies. Dropping <code>j</code> from the join could leave a valid DAG while violating the requirement for both kinds of evidence. A topological check alone would miss this omission.</p>
+<p>Deterministic read-only results then complete <code>a@v2, b@v2, i, j</code> in order. Each action and check costs 1 tick apiece, leaving 31, 29, 27, and 25 ticks respectively. The second observation changes the goal version for subsequent approval. The resource evidence and policy summary remain usable. The invalidated root is therefore the unexecuted <code>m@v2</code>. The four completed read-only nodes retain their status.</p>
+<p>The second check costs 1 tick, leaving 24. Replacing the join and its three successors costs another 4, leaving 20 and advancing the plan to version 3. The new join ID in code is <code>m@v2@v3</code>, still with predecessors <code>b@v2</code> and <code>j</code>. Nested suffixes are an instructional convention. What matters is traceability from new instances to old ones and resolution of every active dependency. A production system could use compact instance IDs and separate provenance fields.</p>
+<p>The branch simulation executes two graph revisions and four read-only mock actions, checking preservation of the completed prefix and independent branch objects, rewiring of join edges, the balance, and observation deduplication. Resubmitting the second observation is rejected without changing the budget or installation count. The no-progress counter remains at 1 after the second revision. Changing graphs did not reset it.</p>
+<p>The case leaves the future suffix of version 3 unexecuted, explicitly retaining <code>business_task_accepted=false</code>. It shows that local scope can be smaller than the remaining scope and that successive revisions can preserve completed facts. It establishes no completed ticket and contributes nothing to the denominator of ten tasks in Section 10.5. Replacing two fewer nodes in the first round saves precisely two synthetic ticks. It cannot establish any percentage reduction in model calls or actual business costs.</p>
+<h3 id="1037-comparing-candidates">10.3.7 Comparing Candidates</h3>
+<p>Node counts miss several key dimensions. First check goal coverage, including all current required acceptance criteria and any unauthorized objectives. Then examine historical consistency, identifying actions reused, facts still unknown, and remedies requiring new permissions. Only then compare structural stability and cost, including retained future work and resource sufficiency under the new constraints. Reversing this order can favor a cheap candidate that quietly drops acceptance steps.</p>
+<p>In the branch example, deleting the entire approval suffix saves replacement cost but loses goal coverage. Repeating registration makes the workflow look orderly but violates history protection. Keeping <code>i, j</code> while disconnecting the join can preserve structural validity while losing an evidence requirement. None of these candidates qualifies for installation merely by passing a topological sort. Structural checks identify unschedulable graphs. Semantic checks establish whether the graph still accomplishes the user’s task.</p>
+<p>Review can proceed by elimination. First reject candidates that violate goal, permission, unknown side-effect, or hard budget constraints. Compare evidence needs, scope of revision, and estimated cost among the survivors. When several candidates are feasible, business priorities determine how much stability matters. The model should not invent an aggregate score. Explicit categories and human decisions often make risks without reliable numerical models easier to review than a deceptively precise decimal.</p>
+<p>Distinguish reasons for failure. Rephrasing within the same permission scope cannot supply missing tool permissions. A genuinely unavailable resource requires an alternative route or goal adjustment. A dependency cycle is first a graph construction error. Sending every failure back for regeneration spends budget without adding information. Another proposal has a new basis only when inputs, understanding of constraints, or available evidence changes.</p>
+<p>The example charges no model fees for rejected in-memory candidates because it invokes no model. With a real generator, the ledger must retain token and query costs incurred before rejection. Track installed revisions, candidate attempts, and generation costs separately. Otherwise a system can generate invalid candidates indefinitely while claiming the revision limit has yet to be reached.</p>
+<h3 id="1038-when-global-replanning-is-necessary">10.3.8 When Global Replanning Is Necessary</h3>
+<p>Global replanning solves for all unfinished goals from the current verifiable state without using the old future structure as the default solution. It can be clearer than continued patching when goal structure changes substantially, core constraints shift, local candidates repeatedly fail, or no valid fragment remains. The execution ledger and protected side effects remain binding even when replanning globally.</p>
+<p>Plan stability is not an absolute objective. Fundamental environmental changes can turn enforced preservation into a commitment to a poor or infeasible path. Fox and colleagues consider dynamic environments without extreme volatility and provide no guarantee that local revision is universally faster <a href="#ref-10-1">1</a>. Compare the value of retaining structure with the cost of validating it and specify which changes invalidate old commitments.</p>
+<p>The global and local groups share the acceptance mechanism and side-effect protection. They differ only in how much unexecuted structure they preserve. The separate <code>unsafe_full</code> combined counterexample deliberately clears the completed set and disables simulated deduplication to demonstrate the risk of losing history. It is an instructional counterexample. Its failure establishes neither a standard implementation of global replanning nor a general safety verdict on global methods.</p>
+<h3 id="1039-output-compatibility-and-conservative-closure">10.3.9 Output Compatibility and Conservative Closure</h3>
+<p>A conservative closure rebuilds all future work that depends on invalidated results. The rule is easy to explain but may cause unnecessary revision. A more selective approach could check whether a replacement preserves the original output contract. For example, a backup read-only query might return an inventory snapshot with equivalent semantics, while successors consume only available quantity and no supplier-specific fields. Verified compatibility might permit rechecking some successors without creating new instances.</p>
+<p>First define the scope of equivalent meaning. Identical JSON field names establish nothing about units, time windows, warehouses, or permission scopes. An endpoint reporting current availability and one reporting expected arrivals cannot support the same shipping precondition even if both fields are named <code>quantity</code>. Check the business fact the successor consumes, beyond verifying that both values are integers.</p>
+<p>A change of source may also affect acceptance. A report may allow an internal cache for estimates but require the original policy for a formal application. A replacement retriever can return similar passages with insufficient provenance. Preserving successors when format stays constant but evidence quality falls may defer discovery until final acceptance. Add the new evidence requirement explicitly to the remaining graph during revision instead of hiding it in a vague final check.</p>
+<p>The implementation chooses conservative closure to keep this trade-off visible. It does not implement the compatibility optimization. An extension should add compatibility inputs, fallback rules restoring conservative scope on failure, and counterexample tests. Report graph processing cost separately from the query cost of proving compatibility. Replacing fewer nodes may still cost more overall if verification costs more than rebuilding the suffix.</p>
+<h3 id="10310-minimal-implementation-and-cost">10.3.10 Minimal Implementation and Cost</h3>
+<p>The excerpt omits input validation and serialization of the plan differences.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">local_scope</span> <span class="o">=</span> <span class="n">affected_nodes</span><span class="p">(</span><span class="n">plan</span><span class="p">,</span> <span class="n">roots</span><span class="p">,</span> <span class="n">completed</span><span class="p">)</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">scope</span> <span class="o">=</span> <span class="n">local_scope</span> <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s1">&#39;local&#39;</span> <span class="k">else</span> <span class="n">active_ids</span> <span class="o">-</span> <span class="n">completed</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">if</span> <span class="n">scope</span> <span class="o">&amp;</span> <span class="n">protected</span><span class="p">:</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;Reconcile applied side effects first&#39;</span><span class="p">)</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">rename</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1">@v</span><span class="si">{</span><span class="n">plan</span><span class="o">.</span><span class="n">version</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s1">&#39;</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">scope</span><span class="p">}</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Replace nodes in scope, reconnect dependencies via rename, and retain original objects elsewhere.</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">candidate</span> <span class="o">=</span> <span class="n">build_candidate</span><span class="p">(</span><span class="n">plan</span><span class="p">,</span> <span class="n">scope</span><span class="p">,</span> <span class="n">rename</span><span class="p">,</span> <span class="n">observation</span><span class="p">)</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">validate</span><span class="p">(</span><span class="n">candidate</span><span class="p">)</span>  <span class="c1"># Check the entire graph for cycles and dangling dependencies.</span>
+</span></code></pre></div>
+<p>The explanatory pseudocode uses <code>build_candidate</code>. The runnable file constructs each node with <code>dataclasses.replace</code> directly inside <code>revise</code> and exposes no public function of that name. The excerpt illustrates the call sequence and is not standalone code. The implementation first checks the observation and revision count, then constructs and validates the candidate graph; only after confirming that the remaining balance covers both the synthetic planning charge and the reserved execution budget does it deduct the charge, increment the revision count, and mark the observation consumed. Rejection tests verify that neither graph nor ledger was partially modified.</p>
+<p>Affected-closure traversal, topological validation, and edge-set differences can each take <code>O(|V|+|E|)</code> time, with space of the same order for mappings and logs. Sorting nodes and edges for deterministic log order adds <code>O(|V| log |V| + |E| log |E|)</code> to serialization. The full implementation therefore exceeds linear time. Model generation, formal solving, semantic equivalence proofs, and remote evidence queries would each incur additional costs. Both global and local strategies use deterministic replacement templates without running an optimal planner.</p>
+<p>LLM+P translates natural language problems into the Planning Domain Definition Language (PDDL) for a classical planner. It assumes an expert supplies a correct domain description. Omitting preconditions from the problem file can still cause failure <a href="#ref-10-7">7</a>. Graph validation here establishes structural consistency only. It cannot guarantee complete business semantics. ProgPrompt expresses situational constraints and recovery branches through actions, objects, and assertions. Generated assertions may miss failures, and feedback conditions differ between physical experiments and simulation <a href="#ref-10-8">8</a>. Structural validation must therefore be followed by safeguards before execution and acceptance checks afterward.</p>
+<p>Installing a version at runtime requires an additional condition omitted here. The checkpoint’s version must still be current, since another executor may have advanced the state. Production integration requires an expected-version comparison, atomic checkpoints, and dispatch fencing as specified by the runtime contract in Chapter 23. Validation followed by assignment in a single-threaded in-memory example provides no atomic commit guarantee under concurrency.</p>
+<h2 id="104-stalls-drift-and-recovery">10.4 Stalls, Drift, and Recovery</h2>
+<h3 id="1041-classifying-failures-before-selecting-a-recovery-action">10.4.1 Classifying Failures Before Selecting a Recovery Action</h3>
+<p>Retry when preconditions remain valid, reissuing the request is safe, and the failure is transient. Wait for a known external condition that has yet to arrive. Revise when tool, goal, or environmental assumptions change. Pause to block further dispatch when permissions, evidence, or state remain unclear. Termination ends automatic progress under current authorization and budget. Escalation transfers the state and its evidence to a human or another responsible party. These are distinct control choices, not grades of success.</p>
+<p>Timeouts are especially easy to misclassify. The request may never have arrived, or the service may have applied the side effect and lost the response. Repeating the operation through another tool leaves the original uncertainty intact. Query business state first or rely on verified deduplication semantics. Escalate if the outcome remains unknown. Chapter 12 governs retries, compensation, and where authorization is enforced. A new plan grants no additional authority.</p>
+<p>SayCan combines an action’s relevance to a goal with the feasibility of the skill in the current state. Linguistic suitability and present feasibility both matter <a href="#ref-10-6">6</a>. Service tools likewise require capability and precondition checks. A robot’s value function supplies neither service credentials nor ticket approval evidence. Alternatives must specify which semantics they preserve, which additional evidence they require, and which unknown outcomes they cannot resolve.</p>
+<h3 id="1042-a-human-changes-the-goal">10.4.2 A Human Changes the Goal</h3>
+<p>The task is to complete a policy ticket. Under initial goal version 0, the system has read the policy, checked conditions, and registered one application at step 5. An authorized instruction changes only the subsequent verification goal and explicitly retains registration. The example stipulates this recoverable condition. Other goal changes may preclude reuse. The experimental task is <code>ch10-local-01</code>, with 02 and 03 in the same category.</p>
+<p>Before step 6, the authoritative goal version advances from 0 to 1. Diagnosis confirms that the facts and authorization for steps 1–5 remain intact. Only the goal associations of later steps have become invalid. A fixed plan attempting step 6 under the old version encounters rejection from the simulation. The safe repair binds observation <code>ch10-local-01:obs-1</code> at the checkpoint, preserves <code>n1–n5</code>, retires unexecuted <code>n6–n11</code>, and creates a suffix under the new goal version.</p>
+<p>The local trace begins with 40 ticks. Five actions and their checkpoints consume 10, leaving 30. Reading the change costs 1, leaving 29. Installing six replacements costs 6, leaving 23. The remaining six actions and checkpoints cost 12, leaving 11. The environment then verifies the required outcomes for goal version 1 and exactly one registration effect, entering <code>ACCEPT</code>. Graph version 2 has parent version 1. Audits should record both the complete event trace and the graph differences rather than comparing terminal version numbers alone.</p>
+<p>This is a deterministic mock result. If a different business goal makes the step 5 application inappropriate, the example cannot support direct reuse. Record the application as an established fact and handle withdrawal or a new application according to authorization. Marking the old application unexecuted cannot resolve the semantic conflict.</p>
+<h3 id="1043-tool-failure">10.4.3 Tool Failure</h3>
+<p>In task <code>ch10-local-04</code>, the goal remains unchanged. The primary tool was initially available and the first five steps are complete. Before step 6, an explicit retirement observation requires a preauthorized fallback. The original tool can no longer provide valid results for later steps. There is no outstanding write of uncertain effect here. Diagnosis checks the registered application’s business key, then the scope of retirement and the fallback’s preconditions and postconditions.</p>
+<p>Version 2 uses the <code>backup</code> capability for steps 6–11, keeping goal version 0 and resource <code>original</code>. The five completed nodes retain their IDs and business keys. The budget again follows 40→30→29→23→11. Acceptance succeeds after one revision with 0 duplicate side effects. Tasks 05 and 06 have separate IDs and registration keys. Repeating the fault structure serves only to exercise the mechanism.</p>
+<p>This case measures no fallback selection accuracy. The input supplies the fallback directly. The code checks only whether revision follows the observation and protects history. A tool requiring new permissions or producing different output semantics cannot follow this success path. Stop before invocation until authorization and acceptance conditions are established.</p>
+<h3 id="1044-environmental-change">10.4.4 Environmental Change</h3>
+<p>Task <code>ch10-local-07</code> simulates changed resources. The goal and tool remain unchanged, but after five steps the resource version switches from <code>original</code> to <code>substitute</code>. Subsequent resource checks must use the replacement. The tool is callable while the original resource precondition no longer holds. Diagnose the resource observation and business constraints instead of blaming model reasoning or blindly retrying the old resource.</p>
+<p>The repair retains ticket registration, binds the unexecuted suffix to the substitute, recomputes dependencies, and records version differences. The budget again follows 40→30→29→23→11. Acceptance confirms that steps 6–11 used the current resource, with 0 duplicate side effects. Task 08 is a separate input of the same kind. The procurement scenario illustrates a similar change. A simulated ticket trace cannot establish that a warehouse switch after payment is authorized in an actual enterprise.</p>
+<p>If no substitute meets the original constraints, return infeasibility or escalate. Silently relaxing acceptance requirements to keep execution moving would assume that a change of environment also changed the user’s goal and authorization.</p>
+<h3 id="1045-terminating-stalls-and-escalating-to-a-human">10.4.5 Terminating Stalls and Escalating to a Human</h3>
+<p>Task 09 uses a service that never progresses. Five steps consume 10 ticks. The change check sets the no-progress counter to 1. Two failed actions with follow-up checks raise it to 2 and 3. At tick 15 the system enters <code>STOP_NO_PROGRESS</code> with 25 ticks left, avoiding further idle work or installation of an identical plan. The independent no-progress limit can stop execution before the budget runs out.</p>
+<p>Task 10 reports an unknown external outcome. After a 1-tick checkpoint, the system enters <code>ESCALATE</code> at tick 11 with 29 ticks left. The example simulates the signal and control choice alone. It sends no remote write and performs no automatic background verification. A handoff should include the task ID, current goal and plan versions, last confirmed execution facts, correlation for the unknown action, known evidence, and remaining budget. Escalation does not establish completed human intervention and earns no business success in the experiment.</p>
+<p>Plan drift can appear as repeated reinterpretation of the goal, introduction of irrelevant steps, or continual version changes under one observation. Revision caps, goal version binding, and observation deduplication limit these behaviors but cannot replace semantic review. Only verified new business progress resets the consecutive no-progress counter. Changing versions leaves it intact. If observations fluctuate too much to find a stable feasible candidate, pause and escalate within budget.</p>
+<p>The code includes rejection tests for reused observations, stale evidence, exhausted revision and no-progress limits, potentially effective actions without acceptance, cycles, and dangling dependencies. They exercise boundary branches in this implementation. Correct observation ordering, restart recovery, and permission distribution over real networks require renewed validation after runtime and executor integration.</p>
+<h3 id="1046-selecting-recovery-actions-from-evidence">10.4.6 Selecting Recovery Actions from Evidence</h3>
+<p>Three questions guide diagnosis. Is the goal still valid? Is the failed action’s external outcome known? Can the original preconditions still hold? Establishing outcome certainty first avoids treating an effective write as unexecuted. Checking the goal avoids repairing an obsolete task, and checking preconditions determines whether retrying makes sense. One set of observations may answer all three questions, but records should preserve separate conclusions.</p>
+<p>If the goal is unchanged, the operation is known to have had no effect, and preconditions hold, bounded retry may be appropriate. Respect executor limits on idempotency, authorization, and attempt count. A retry repeats the same business intent without changing the graph. Associate the new attempt ID with the same operation so that changing IDs cannot bypass deduplication. An unknown outcome calls for read-only verification before entering this confirmed-no-effect branch.</p>
+<p>With an unchanged goal, a confirmed failure, and invalidated preconditions, repeating the original action usually repeats the failure. Include resource or capability substitution and dependency changes in the revision. Specify which observation invalidated which precondition, then check the replacement for additional permissions or side effects. Only after those checks can trying another tool become a dispatchable proposal.</p>
+<p>If the goal changes, reassess the need for future actions, especially queued writes that have yet to start. Canceling future dispatch requires the runtime to block new actions under the old version. Reversing an effective operation requires an authorized business remedy. When an old write is still in flight, generating a new plan cannot erase that intent from the environment. Protect the outstanding action and verify its outcome before proceeding.</p>
+<p>Conflicting sources must not trigger concurrent external recovery actions. Suppose one query says the application is absent while a receipt records registration. Collect bounded additional read-only evidence or hand the conflict to a human with timestamps and object associations. Do not resubmit while independently starting cancellation in the hope that one succeeds. Parallel information gathering and parallel opposing side effects require different controls.</p>
+<p>This diagnostic process need not recover every failure. Permanent stalls leave automatic action without grounds for progress. Budget exhaustion ends the current resource authorization. Insufficient permissions limit execution scope. Each can justify stopping. Assess whether recoverable tasks finished, whether unrecoverable tasks stopped correctly, and whether duplicate or unauthorized effects occurred before stopping. The final success label alone cannot answer those questions.</p>
+<h3 id="1047-preserving-a-resumable-state-after-stopping">10.4.7 Preserving a Resumable State After Stopping</h3>
+<p>A reliable terminal record tells the next operator what was last confirmed. “Task failed” alone is insufficient. At minimum, reconstruct the current goal, active plan, last completed prefix, unknown actions and their associations, evidence triggering the stop, and spent and remaining budget. For an expired wait, retain the object and last actual progress. For insufficient permissions, record the missing business scope without logging credentials or sensitive data.</p>
+<p>A handoff should identify actions that cannot be repeated immediately. Confirmed application registration, an unknown approval submission outcome, and an unfinished read-only summary require different treatment. The next operator may repeat the read-only summary, should reuse the confirmed registration, and must query the unknown submission first. Node states in the revision log and business facts in the execution ledger together determine a safe entry point. A freshly generated task list alone cannot supply one.</p>
+<p>Recovery requires a new starting boundary. Once a human authorizes continuation, reference the stop record, check for late results, goal changes, and continued applicability of permissions, then allocate a new budget. A process restart alone must not restore initial counters and costs after a no-progress stop. Record any additional budget or threshold change as an explicit control event. Otherwise, restarts could extend execution indefinitely.</p>
+<p>Resumability does not require restarting at the last node. If verification reveals stale evidence, a changed external object, or a fundamentally different goal, reconstruct the remaining problem. Preserve historical facts even when their relevance changes. If an old application no longer meets the new requirements, the system can plan an authorized amendment without pretending the application never existed and creating another one.</p>
+<p>In retrospective analysis, record the reason for stopping, new evidence obtained later, and authority to resume separately. This distinguishes an overly aggressive policy, insufficient observations, tool failure, and an infeasible goal. It also prevents attributing completion after human takeover to automatic recovery. Comparisons should specify how metrics include human waiting time, human actions, and automated steps. The deterministic experiment simulates no human intervention, so escalations never count as business successes.</p>
+<h2 id="105-fault-injection-in-long-horizon-tasks">10.5 Fault Injection in Long-Horizon Tasks</h2>
+<h3 id="1051-strategies-and-inputs">10.5.1 Strategies and Inputs</h3>
+<p>The experiment tests whether the revision controller can manage the remaining plan after a change, avoid duplicate side effects, enforce stopping conditions, and track recovery costs. The deterministic in-memory environment calls no model, network, or live business service. The ten original eleven-node chains have IDs <code>ch10-local-01–10</code>. Their data are independent of other experiments in the book.</p>
+<p>Each chain receives a goal, reads policy, checks conditions, prepares an application, registers it, checks resources, organizes evidence, submits for approval, reads status, verifies the goal, and archives the result. The first five steps form a confirmed prefix with one registration effect at step 5. Changes occur before step 6. Cases 01–03 change the goal, 04–06 retire a tool, 07–08 change resources, 09 stalls permanently, and 10 has an unknown external outcome. Inputs with the same fault differ only in task ID and business key. They introduce no randomized difficulty. The chains exercise mechanisms without representing ten classes of production work.</p>
+<p>The three main strategies share inputs, action costs, checkpoint rules, acceptance checks, and side-effect protection. The fixed plan installs no new version. It keeps trying original nodes after a change until the no-progress limit. Global replanning rebuilds all unfinished work while preserving completed history. Local revision replaces only the conservative closure of invalidated roots and unexecuted successors. The permanent stall has no designed repair path, and changing graphs cannot settle an unknown outcome. Both revision strategies should reach the corresponding terminal states.</p>
+<p>A separate <code>unsafe_full</code> combined counterexample deliberately clears the completed set, regenerates all eleven nodes from scratch, and disables deduplication in the simulated executor. Because it alters both history preservation and executor deduplication simultaneously, it cannot isolate the individual effect of either factor. Run strictly in memory, this combined counterexample illustrates the consequences of losing the ledger. It is excluded from recommendations and comparisons of the three regular strategies.</p>
+<h3 id="1052-acceptance-checks-and-metrics">10.5.2 Acceptance Checks and Metrics</h3>
+<p>The planner maintains completed nodes. The environment’s acceptance checker reads its own results and side-effect ledger directly. Acceptance requires all eleven outcomes, steps 6–11 bound to the current goal, capability, and resource, and exactly one effect for the registration key. Marking a node complete in the planner cannot change the checker’s ground truth. Independence here means only that the two components read from separate paths. Because the planner and the acceptance checker share the same simulated environment, environment modeling errors can still affect both together as a common-mode failure. This setup provides neither independent personnel review nor an external audit of real business outcomes.</p>
+<p>The primary denominator is all ten runs per strategy. Success requires entering <code>ACCEPT</code> within budget and passing environmental acceptance. A separate conditional denominator covers the eight cases designed for recovery, keeping both cases beyond automatic recovery in the overall total. Correct termination and escalation are still distinct from business success.</p>
+<p>Duplicate side effects count additional effects after the first for the same business key. Record duplicate requests blocked by the executor separately from repeated effects. Revision counts include only successful installations, excluding observation reads. Recovery cost measures logical ticks from the last confirmed checkpoint before injection to the terminal state, including actual costs of failures and escalations. It differs from time to successful recovery. Read the remaining budget directly from the terminal ledger instead of inferring it from success rates.</p>
+<p>Each cell runs once, giving 30 main comparisons and 10 counterexamples for 40 runs. With no stochastic model or environment, repetitions test reproducibility alone. They provide no additional statistical samples or basis for model confidence intervals. The runner records the platform and SHA-256 hashes of source and inputs. Process wall_seconds helps diagnose environmental overhead and is excluded from planning speed comparisons.</p>
+<h3 id="1053-recorded-outputs-and-recovery-ledger">10.5.3 Recorded Outputs and Recovery Ledger</h3>
+<p>Table 10.2 reports task completion, duplicate side effects, and budget consumption separately so that savings from early stopping are not conflated with successful recovery.</p>
+<p><a id="tab-10-2"></a></p>
+<p><strong>Table 10.2</strong> Task completion and budget consumption by strategy (time in simulated ticks)</p>
+<style>
+@media screen {
+  .ch10-recovery-table table:not(.highlight) { font-size: .68rem; }
+  .ch10-recovery-table th, .ch10-recovery-table td { min-width: 0 !important; padding: .6em .7em !important; }
+}
+</style>
+
+<div class="ch10-recovery-table">
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th style="text-align: right;">Completed / all tasks</th>
+<th style="text-align: right;">Completed / designated recoverable tasks</th>
+<th style="text-align: right;">Total duplicate effects</th>
+<th style="text-align: right;">Total revisions installed</th>
+<th style="text-align: right;">Mean ticks from injection to termination</th>
+<th style="text-align: right;">Mean ticks remaining</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fixed plan (fixed)</td>
+<td style="text-align: right;">0/10</td>
+<td style="text-align: right;">0/8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4.6</td>
+<td style="text-align: right;">25.4</td>
+</tr>
+<tr>
+<td>History-preserving global replanning (global)</td>
+<td style="text-align: right;">8/10</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">15.8</td>
+<td style="text-align: right;">14.2</td>
+</tr>
+<tr>
+<td>Conservative local revision (local)</td>
+<td style="text-align: right;">8/10</td>
+<td style="text-align: right;">8/8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">15.8</td>
+<td style="text-align: right;">14.2</td>
+</tr>
+<tr>
+<td>History-loss counterexample (unsafe_full)</td>
+<td style="text-align: right;">0/10</td>
+<td style="text-align: right;">0/8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">24.6</td>
+<td style="text-align: right;">5.4</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Safe global and local revision each yield 8 completions, 1 stall termination, and 1 escalation for an unknown outcome. The fixed group has 9 stall terminations and 1 escalation. The unsafe counterexample has 8 budget terminations, 1 stall termination, and 1 escalation. All failures remain in the denominator of ten.</p>
+<p>The input structure explains the identical global and local results. On a serial chain the conservative affected closure at step 6 is the entire remaining suffix, steps 6–11. No unrelated future nodes remain for local revision to preserve, and on all eight recoverable chains both strategies replace six nodes and therefore incur the same planning cost. Discounting its cost to improve the table would be unjustified. The branching test establishes that local revision can retain an unaffected future branch, a behavioral assertion that cannot quantify average savings in the long-horizon experiment.</p>
+<p>The fixed group reaches terminal states earlier and retains more budget on average because it stops early after failures. It does not complete tasks more cheaply. On each of the eight recoverable chains, safe revision costs 19 post-injection ticks and leaves 11. The stall costs only 5 ticks after injection and the unknown outcome costs 1, giving 15.8 across all cases. Without terminal states and denominators, averages can make fast failure look like efficient recovery.</p>
+<p>In eight unsafe runs the registration took effect one extra time before restarting from scratch exhausted the budget. The duplicate remains part of the side-effect count even when the task ultimately fails. This supports the claim that losing the ledger and replaying without deduplication can produce duplicate effects. It establishes neither inevitable duplication under global planning nor semantic guarantees for any real remote system.</p>
+<h3 id="1054-comparison-criteria-and-failure-diagnosis">10.5.4 Comparison Criteria and Failure Diagnosis</h3>
+<p>The 40 records comprise 30 main runs and 10 unsafe counterexamples. The revision log records 16 installations by the two regular revision strategies. Unsafe restarts appear only in the trace as <code>unsafe_restart</code> and never masquerade as safe revisions. Tests cover closure and dependency recomputation, rejection without partial state changes, budget and count limits, bounded waiting, evidence freshness, and environmental acceptance.</p>
+<p>If results change, verify input and source hashes first, then check the strategy, injection point, synthetic costs, and versions. When inputs or rules change, report the two runs separately and explain any resulting differences in the reported numbers. If the expected stall termination is absent, check whether each checkpoint incorrectly counts the same message as progress. For duplicated effects, inspect the business key, completion history, and executor protections before rerunning the task.</p>
+<p>A determinism check compares stable fields across per-run outcomes, event sequences, summaries, and revision records, excluding elapsed process time; independent reimplementations should declare upfront which fields must match.</p>
+<p>The serial chains in Table 10.2 illustrate a limiting case of Eq. (10.1). Failure at step 6 brings steps 6 through 11 into the revalidation set, leaving no independent future branch to preserve. An experiment on structural savings could hold node costs and the disturbance location fixed while varying independent branch length, recording nodes rechecked separately from nodes replaced. The branch example establishes only the structural possibility of reuse.</p>
+<h2 id="106-summary-and-revision-logs">10.6 Summary and Revision Logs</h2>
+<h3 id="1061-what-each-revision-must-record">10.6.1 What Each Revision Must Record</h3>
+<p>An auditable revision records at least the task and goal association, previous and new plan versions, triggering observation, retained completed nodes, retired unexecuted nodes, new nodes, edge differences, planning cost, and remaining budget. A full trace should also record node execution, business side effects, and reasons for stopping. This chapter retains state changes and concise rationales without requiring hidden reasoning or unnecessary sensitive source text.</p>
+<p>Consider a condensed reading of a local revision for task 01. The raw JSONL is authoritative. Plan version 1 advances to 2 after an observation changes the goal to version 1. The revision retains <code>n1–n5</code>, retires <code>n6–n11</code>, adds corresponding <code>@v2</code> nodes, and replaces edges to the old suffix with new suffix edges. Planning costs 6 ticks and leaves 23 after installation. The logged 23 at revision and the terminal 11 after completion are balances at different times and must remain separate metrics.</p>
+<p>Local JSONL provides no atomic persistent checkpoint. A crash may leave the log, executor facts, and current version persisted at different stages. The example establishes no safe restart guarantee. Integration with Chapter 23 must coordinate event deduplication, commit order, the active version, and the recovery cursor. Preserve upstream goal associations and node provenance from Chapter 9. Reference valid evidence from Chapter 13 without creating a separate source of acceptance truth.</p>
+<p>New observations justify revision, current facts supply its starting point, remaining goals define its scope, and budgets and permissions set its limits. Continuation, waiting, local revision, global replanning, termination, and escalation each have distinct conditions. A clear explanation of why the system stopped and what failed matters as much as a plan capable of finishing.</p>
+<h3 id="1062-key-terms">10.6.2 Key Terms</h3>
+<p>Table 10.3 summarizes the core terms used in this chapter and distinguishes plan-version changes from business-identity changes.</p>
+<p><a id="tab-10-3"></a></p>
+<p><strong>Table 10.3</strong> Terms used in plan revision</p>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>English term</th>
+<th>Usage and distinctions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decision point</td>
+<td>checkpoint</td>
+<td>Reconciles goal, plan, observations, execution facts, and budget. Persistence is a separate capability</td>
+</tr>
+<tr>
+<td>Evidence of advancement</td>
+<td>progress evidence</td>
+<td>Observations supporting business progress. A growing log alone is insufficient</td>
+</tr>
+<tr>
+<td>Evidence of completion</td>
+<td>completion evidence</td>
+<td>Supports the current acceptance predicate independently of model self-assessment</td>
+</tr>
+<tr>
+<td>External dependency</td>
+<td>waiting</td>
+<td>A bounded wait for a specified object and source, without indefinite polling</td>
+</tr>
+<tr>
+<td>Lack of advancement</td>
+<td>no progress</td>
+<td>Consecutive checks yield no fresh, verified business progress</td>
+</tr>
+<tr>
+<td>Subgraph revision</td>
+<td>local revision</td>
+<td>Preserves history and unrelated future structure while modifying affected unexecuted work</td>
+</tr>
+<tr>
+<td>Replanning all remaining work</td>
+<td>global replanning</td>
+<td>Rebuilds every unfinished part from current facts while protecting history</td>
+</tr>
+<tr>
+<td>Continuity across revisions</td>
+<td>plan stability</td>
+<td>Extent to which structure or actions survive revision. It proves no execution safety guarantee</td>
+</tr>
+<tr>
+<td>Superseded instance</td>
+<td>retired node</td>
+<td>An old instance removed from future execution but still traceable</td>
+</tr>
+<tr>
+<td>Side-effect identity</td>
+<td>business effect key</td>
+<td>Stable identifier for one business operation. Changing node IDs does not change the operation</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1063-limitations">10.6.3 Limitations</h3>
+<p>The work saved by local revision depends on which results retain valid support. Loss of a flight can leave passenger verification usable. A change of dates may invalidate fares, lodging and date-specific approvals together. Invalidated premises propagate along dependencies, potentially reaching well beyond the steps nearest the failure.</p>
+<p>All ten experimental chains reuse an eleven-node skeleton with a disturbance at one fixed point. The study measures no real models, tool selection, network latency, sustained repeated disturbances, or production scale. The author supplied fallback capabilities and recoverability conditions, so the results cannot estimate real-world success probabilities. Conservative closure can replace excessive amounts of future work and does not solve for an optimal plan under arbitrary business semantics.</p>
+<p>The in-memory ledger recognizes prior operations within the current process. An unknown receipt triggers escalation in the experiment without remote verification or compensation. Recovery across restarts or concurrent submissions requires durable operation identity, atomic records and valid authorization. Once that evidence is lost, a new feasible plan cannot establish whether the last submission took effect.</p>
+<h2 id="references">References</h2>
+<p><a id="ref-10-1"></a></p>
+<p>[1] Fox M, Gerevini A, Long D, Serina I (2006) Plan Stability: Replanning versus Plan Repair. In: Proceedings of the Sixteenth International Conference on Automated Planning and Scheduling (ICAPS), pp 193–202. <a href="https://strathprints.strath.ac.uk/2776/1/strathprints002776.pdf">https://strathprints.strath.ac.uk/2776/1/strathprints002776.pdf</a>.</p>
+<p><a id="ref-10-2"></a></p>
+<p>[2] Rawlings J B, Mayne D Q, Diehl M M (2017) Model Predictive Control: Theory, Computation, and Design, 2nd edn, first printing (electronic download 2018). Nob Hill Publishing. ISBN 978-0-9759377-3-0. <a href="https://sites.chemengr.ucsb.edu/~jbraw/mpc/MPC-book-2nd-edition-1st-printing.pdf">https://sites.chemengr.ucsb.edu/~jbraw/mpc/MPC-book-2nd-edition-1st-printing.pdf</a>.</p>
+<p><a id="ref-10-3"></a></p>
+<p>[3] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. In: International Conference on Learning Representations (ICLR 2023). arXiv:2210.03629v3 (first draft 2022). <a href="https://doi.org/10.48550/arXiv.2210.03629">https://doi.org/10.48550/arXiv.2210.03629</a>.</p>
+<p><a id="ref-10-4"></a></p>
+<p>[4] Shinn N, Cassano F, Berman E, Gopinath A, Narasimhan K, Yao S (2023) Reflexion: Language Agents with Verbal Reinforcement Learning. arXiv:2303.11366v4. <a href="https://doi.org/10.48550/arXiv.2303.11366">https://doi.org/10.48550/arXiv.2303.11366</a>.</p>
+<p><a id="ref-10-5"></a></p>
+<p>[5] Huang W, Xia F, Xiao T, et al. (2022) Inner Monologue: Embodied Reasoning through Planning with Language Models. arXiv:2207.05608v1. <a href="https://doi.org/10.48550/arXiv.2207.05608">https://doi.org/10.48550/arXiv.2207.05608</a>.</p>
+<p><a id="ref-10-6"></a></p>
+<p>[6] Ahn M, Brohan A, Brown N, et al. (2022) Do As I Can, Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691v2. <a href="https://doi.org/10.48550/arXiv.2204.01691">https://doi.org/10.48550/arXiv.2204.01691</a>.</p>
+<p><a id="ref-10-7"></a></p>
+<p>[7] Liu B, Jiang Y, Zhang X, Liu Q, Zhang S, Biswas J, Stone P (2023) LLM+P: Empowering Large Language Models with Optimal Planning Proficiency. arXiv:2304.11477v3. <a href="https://doi.org/10.48550/arXiv.2304.11477">https://doi.org/10.48550/arXiv.2304.11477</a>.</p>
+<p><a id="ref-10-8"></a></p>
+<p>[8] Singh I, Blukis V, Mousavian A, Goyal A, Xu D, Tremblay J, Fox D, Thomason J, Garg A (2022) ProgPrompt: Generating Situated Robot Task Plans using Large Language Models. arXiv:2209.11302v1. <a href="https://doi.org/10.48550/arXiv.2209.11302">https://doi.org/10.48550/arXiv.2209.11302</a>.</p>
+<p><a id="ref-10-9"></a></p>
+<p>[9] Wang L, Xu W, Lan Y, Hu Z, Lan Y, Lee R K-W, Lim E-P (2023) Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models. arXiv:2305.04091v3. <a href="https://doi.org/10.48550/arXiv.2305.04091">https://doi.org/10.48550/arXiv.2305.04091</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch09_task_decomposition_planning/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 9: Task Decomposition and Planning">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 9: Task Decomposition and Planning
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch11_tool_discovery_calling/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 11: Tool Discovery, Selection, and Calling">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 11: Tool Discovery, Selection, and Calling
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

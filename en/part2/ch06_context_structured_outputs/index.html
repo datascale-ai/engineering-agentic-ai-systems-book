@@ -1,0 +1,3431 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part2/ch06_context_structured_outputs/">
+      
+      
+        <link rel="prev" href="../ch05_prompt_instruction_hierarchies/">
+      
+      
+        <link rel="next" href="../ch07_model_routing_contracts/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 6: Context Engineering and Structured Outputs - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-6-context-engineering-and-structured-outputs" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 6: Context Engineering and Structured Outputs
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part2/ch06_context_structured_outputs/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#61-context-representation-and-evidence-provenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.1 Context Representation and Evidence Provenance
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.1 Context Representation and Evidence Provenance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#611-context-selection-and-information-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.1.1 Context Selection and Information Loss
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#612-selecting-the-wrong-account-and-classifying-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.1.2 Selecting the Wrong Account and Classifying Context
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#613-identity-timing-and-conflicting-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.1.3 Identity, Timing, and Conflicting Evidence
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#62-information-budgets-and-assembly-manifests" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2 Information Budgets and Assembly Manifests
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.2 Information Budgets and Assembly Manifests">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#621-mandatory-content-and-the-budget-ledger" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.1 Mandatory Content and the Budget Ledger
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#622-handling-overflow-and-selecting-content" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.2 Handling Overflow and Selecting Content
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#623-checking-summaries-and-recording-model-inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.3 Checking Summaries and Recording Model Inputs
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#63-assembly-strategies-compression-bias-and-experimental-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.3 Assembly Strategies, Compression Bias, and Experimental Results
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.3 Assembly Strategies, Compression Bias, and Experimental Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#631-trade-offs-among-sliding-windows-summaries-and-retrieval" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.3.1 Trade-offs Among Sliding Windows, Summaries, and Retrieval
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#632-comparing-context-assembly-strategies-for-account-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.3.2 Comparing Context Assembly Strategies for Account State
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#633-missing-inputs-and-incorrect-answers" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.3.3 Missing Inputs and Incorrect Answers
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#64-from-constrained-generation-to-business-validation-and-authorization" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.4 From Constrained Generation to Business Validation and Authorization
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.4 From Constrained Generation to Business Validation and Authorization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#641-validation-layers-and-constrained-generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.4.1 Validation Layers and Constrained Generation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#642-tool-events-and-authoritative-business-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.4.2 Tool Events and Authoritative Business State
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#643-error-classification-and-bounded-repair" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.4.3 Error Classification and Bounded Repair
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#65-output-states-protocol-exceptions-and-branch-schemas" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.5 Output States, Protocol Exceptions, and Branch Schemas
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.5 Output States, Protocol Exceptions, and Branch Schemas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#651-completion-events-and-exceptional-states" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.5.1 Completion Events and Exceptional States
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#652-mutually-exclusive-branches-and-field-semantics" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.5.2 Mutually Exclusive Branches and Field Semantics
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#653-loading-schemas-and-maintaining-consumer-compatibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.5.3 Loading Schemas and Maintaining Consumer Compatibility
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#66-schema-migration-and-context-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.6 Schema Migration and Context Contracts
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.6 Schema Migration and Context Contracts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#661-reviewing-the-migration-of-approval-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.6.1 Reviewing the Migration of Approval Fields
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#662-context-contracts-and-delivery-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.6.2 Context Contracts and Delivery Checks
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter Summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#61-context-representation-and-evidence-provenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.1 Context Representation and Evidence Provenance
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.1 Context Representation and Evidence Provenance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#611-context-selection-and-information-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.1.1 Context Selection and Information Loss
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#612-selecting-the-wrong-account-and-classifying-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.1.2 Selecting the Wrong Account and Classifying Context
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#613-identity-timing-and-conflicting-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.1.3 Identity, Timing, and Conflicting Evidence
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#62-information-budgets-and-assembly-manifests" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2 Information Budgets and Assembly Manifests
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.2 Information Budgets and Assembly Manifests">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#621-mandatory-content-and-the-budget-ledger" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.1 Mandatory Content and the Budget Ledger
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#622-handling-overflow-and-selecting-content" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.2 Handling Overflow and Selecting Content
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#623-checking-summaries-and-recording-model-inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.3 Checking Summaries and Recording Model Inputs
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#63-assembly-strategies-compression-bias-and-experimental-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.3 Assembly Strategies, Compression Bias, and Experimental Results
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.3 Assembly Strategies, Compression Bias, and Experimental Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#631-trade-offs-among-sliding-windows-summaries-and-retrieval" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.3.1 Trade-offs Among Sliding Windows, Summaries, and Retrieval
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#632-comparing-context-assembly-strategies-for-account-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.3.2 Comparing Context Assembly Strategies for Account State
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#633-missing-inputs-and-incorrect-answers" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.3.3 Missing Inputs and Incorrect Answers
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#64-from-constrained-generation-to-business-validation-and-authorization" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.4 From Constrained Generation to Business Validation and Authorization
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.4 From Constrained Generation to Business Validation and Authorization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#641-validation-layers-and-constrained-generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.4.1 Validation Layers and Constrained Generation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#642-tool-events-and-authoritative-business-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.4.2 Tool Events and Authoritative Business State
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#643-error-classification-and-bounded-repair" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.4.3 Error Classification and Bounded Repair
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#65-output-states-protocol-exceptions-and-branch-schemas" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.5 Output States, Protocol Exceptions, and Branch Schemas
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.5 Output States, Protocol Exceptions, and Branch Schemas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#651-completion-events-and-exceptional-states" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.5.1 Completion Events and Exceptional States
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#652-mutually-exclusive-branches-and-field-semantics" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.5.2 Mutually Exclusive Branches and Field Semantics
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#653-loading-schemas-and-maintaining-consumer-compatibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.5.3 Loading Schemas and Maintaining Consumer Compatibility
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#66-schema-migration-and-context-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.6 Schema Migration and Context Contracts
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.6 Schema Migration and Context Contracts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#661-reviewing-the-migration-of-approval-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.6.1 Reviewing the Migration of Approval Fields
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#662-context-contracts-and-delivery-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.6.2 Context Contracts and Delivery Checks
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter Summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-6-context-engineering-and-structured-outputs">Chapter 6: Context Engineering and Structured Outputs</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Context engineering concerns the information a model needs to distinguish states that call for different decisions within a finite window. Structured output constrains what the model can pass downstream. This chapter compares sliding windows, summarization and retrieval under a 6,000-token input budget. An account freeze illustrates how to check generated structures, business relationships and authorization separately.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Context engineering · Information budgets · Structured output · JSON Schema · Function calling · Semantic validation · Protocol compatibility</p>
+<h2 id="61-context-representation-and-evidence-provenance">6.1 Context Representation and Evidence Provenance</h2>
+<h3 id="611-context-selection-and-information-loss">6.1.1 Context Selection and Information Loss</h3>
+<p>A model call can draw on the information actually supplied and the knowledge encoded in model parameters. A system often retains far more than the model sees. Context engineering determines which distinctions the model must observe for a particular decision and which the controller can resolve outside the call.</p>
+<p>Task state records the current objective, completed operations and outstanding conditions. Memory retains information for potential reuse across steps or sessions. An authoritative record belongs to the system responsible for a particular fact, such as the signing service that records signatures and revocations. Context is a view assembled for one call. The window limits its capacity. A signature copied into long-term memory cannot by itself establish that the signature remains valid.</p>
+<p>Let <span class="arithmatex">\(h\)</span> denote the history and observations available at invocation, <span class="arithmatex">\(g(h)\)</span> the assembled input and <span class="arithmatex">\(d(h)\)</span> the required decision label for a fixed objective and policy. Recovering that label from the input alone in every case requires</p>
+<div class="arithmatex">\[
+g(h_1)=g(h_2)\quad\Longrightarrow\quad d(h_1)=d(h_2).
+\tag{6.1}
+\]</div>
+<p>A counterexample can falsify the condition in Eq. (6.1). Suppose two histories yield identical summaries, yet one requires continuation and the other a pause. A decision rule given only the summary receives identical inputs. With equally likely histories, mutually exclusive labels and a forced choice, its probability of success is at most one half. Resampling may change the answer but supplies no evidence about which history occurred. A fresh observation can restore the distinction. If an external controller independently decides whether to proceed and the model only drafts an explanation, the model need not infer permission.</p>
+<p>The cost of information loss depends on the task. Combining “awaiting review” and “review failed” into “unapproved” suffices to decide whether execution may proceed. It loses the distinction between waiting for review and returning a submission for revision. The same summary can therefore have different fidelity for different decisions. Paired records that vary a single decisive condition test whether assembly preserves that condition. Testing whether the model subsequently uses it separates an assembly omission from a misreading.</p>
+<p>An output representation can collapse states in the same way. A Boolean approval field leaves a consumer unable to recover the reason for a negative value. An enumeration can preserve those branches, and a schema can exclude undefined values. Determining which branch describes the current situation still requires evidence from the source. Input selection and output design must preserve the distinctions needed along the same decision path.</p>
+<h3 id="612-selecting-the-wrong-account-and-classifying-context">6.1.2 Selecting the Wrong Account and Classifying Context</h3>
+<p>A customer service agent is handling an account freeze for user B. The current session identifies the account as <code>B-2048</code>. Earlier messages discussed user A’s account, <code>A-1173</code>. As the conversation grows, the assembler retains recent messages and an automatic summary. The summary incorrectly labels <code>A-1173</code> as the current account. The model returns the following object.</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;action&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;freeze_account&quot;</span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">&quot;account_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;A-1173&quot;</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;user_reported_loss&quot;</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">&quot;approval_state&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;confirmed&quot;</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The object parses, contains all required fields, and uses the correct types. But if the verifier checks only JSON Schema, the wrong account could pass through the tool gateway. It must also check whether <code>account_id</code> belongs to the currently authenticated principal, whether the confirmation event occurred in this session, and whether the requested freeze scope matches. A schema describes data structure; it cannot by itself prove these business relationships.</p>
+<p>There is a second problem: the assembler treats the long history as one text block. It does not track which entries belong to the current objective, when they expire, or whether they can be summarized. The error begins in context assembly, and output validation fails to catch it. The fix must cover both ends.</p>
+<p>A call commonly uses five kinds of content: application policy, current objective, evidence, tool catalog, and interaction history. Each has its own owner, validity period, and compression rules.</p>
+<p><a id="tab-6-1"></a></p>
+<p><strong>Table 6.1</strong> Retention rules for five types of context</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Typical entries</th>
+<th>Basis for retention</th>
+<th>Permitted compression</th>
+<th>Handling expiry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Policy</td>
+<td>Prohibited actions, approval conditions, data rules</td>
+<td>Scope and version</td>
+<td>Controlled rewriting only</td>
+<td>Reject the call on a version mismatch</td>
+</tr>
+<tr>
+<td>Current objective</td>
+<td>User intent, target, completion criteria</td>
+<td>Current task ID</td>
+<td>Structure without dropping fields</td>
+<td>Create a new version when the objective changes</td>
+</tr>
+<tr>
+<td>Evidence</td>
+<td>Tool results, document excerpts, environment snapshots</td>
+<td>Traceable link to the objective</td>
+<td>Extract passages with provenance</td>
+<td>Query again after expiry</td>
+</tr>
+<tr>
+<td>Tool catalog</td>
+<td>Names, parameters, permissions, response schemas</td>
+<td>Currently available capabilities</td>
+<td>Filter by task</td>
+<td>Refresh when capabilities change</td>
+</tr>
+<tr>
+<td>History</td>
+<td>User messages, model outputs, decision events</td>
+<td>Contribution to current state</td>
+<td>Summarize or retrieve</td>
+<td>Archive irrelevant material</td>
+</tr>
+</tbody>
+</table>
+<p>The assembler ranks history by its contribution to the task, authority, recency, and replaceability. A refund threshold policy may predate every conversation and still need to be retained; the latest greeting can be removed first.</p>
+<h3 id="613-identity-timing-and-conflicting-evidence">6.1.3 Identity, Timing, and Conflicting Evidence</h3>
+<p>Retrieval returns an old ticket that is an exact semantic match for the current issue, but its subject and time do not match. Ranking answers whether content is similar; permission filtering answers whether it can be read; version filtering answers whether it applies now. These are separate questions and cannot be collapsed into one relevance score.</p>
+<p>The assembler applies hard tenant, principal, and access-scope filters before ranking eligible material. A high relevance score cannot override them. If no candidate qualifies, report that no evidence is available and specify what information is needed. Falling back to an unfiltered index might produce a fluent answer, but it would change the system’s data boundary.</p>
+<p>Source reliability depends on what the source is being used to establish. Use the order service to confirm the amount paid, the applicant’s materials to establish what they requested, and the approval service to establish what was authorized. No source has authority over every field. Mapping each field to its source makes this division explicit and preserves conflicting evidence.</p>
+<p>Retrieval time indicates when the system read an entry, not when the underlying event occurred. A file uploaded yesterday may describe a policy from three years ago. Context entries should distinguish event time, source update time, and retrieval time; record effective and expiration dates when needed.</p>
+<p>A policy’s validity period may not align with the time of a business transaction. An old order may be governed by the policy in effect at purchase, while a new application follows the current approval process. Putting the “latest documents” first may incorrectly override historical contract terms. The task definition must specify the time point used to interpret each field.</p>
+<p>If the timing conflict cannot be resolved, preserve it as unresolved. List the old and new policies side by side with their dates and ask a human to determine which scope applies. Asking the model to choose the material that “looks newer” hides the unresolved version question in a textual judgment.</p>
+<p>Similarity-based deduplication can merge evidence that differs in amount but is otherwise identical. This may save tokens for ordinary background material. For transactions, account ownership, or approval status, however, the discrepancy is critical evidence. Extract key fields before deduplication and preserve conflicting items together as a group.</p>
+<p>If three websites repost the same announcement, the aggregate still represents only one original source. Record the original source and the derivation links. Deduplicate by source, then verify the facts against the original announcement.</p>
+<p>For each item removed, record why its omission leaves the decision unchanged. If the log says only “over budget,” reviewers still need to know whether the item was background material, a duplicate, outdated, or awaiting confirmation. If the budget forces out critical counterevidence, qualify the conclusion or stop. Never present a conclusion that holds only because the counterevidence was omitted.</p>
+<p>Subject filtering must cover the entire lifecycle of information. Suppose B asks about their account in a session that previously cited A’s records for troubleshooting. Sharing a session does not mean every business object in it belongs to B. Session owner, message author, and evidence subject are separate fields: B may have started the session, the assistant may have written the message, and the account described may belong to A. Select material by evidence subject and current delegated authority; a session ID alone is not enough.</p>
+<p>Record an account switch as an explicit event. Suppose B first discusses a savings account, then switches to a credit account. The savings account remains valid historical information but is no longer the current target. The controller records the target version and where the switch occurred. A summary might say, “Previously discussed the savings account; now working on the credit account.” The structured target points only to the latter. Calling both simply “the user’s account” leaves the ambiguity unresolved.</p>
+<p>Time limits usually apply to specific facts. Account ownership may be stable, available balances can change quickly, and a user confirmation applies only to a particular action and parameters. Giving all three a ten-minute validity period may leave a balance valid too long and trigger needless rechecks of static data. The entry contract specifies which field was confirmed and what makes it expire. If a transfer occurs after the balance check, refresh the balance-dependent decision; there is no need to regenerate the account name for every transaction.</p>
+<p>Before treating evidence as conflicting, check whether both sources concern the same object, time, and unit. A month-end balance may differ from today’s simply because the dates differ; yuan and fen need an explicit conversion. If two balances for the same moment still disagree, investigate the sources. Calling every difference a conflict makes the model explain discrepancies that may not be real. Object IDs, timestamps, and units are often more useful than another paragraph of background.</p>
+<p>Permission to use evidence can change after retrieval. Access may have been revoked before the next model call. For long-running tasks, recheck permissions at critical reads and before sending data out; record the scope and validity conditions of cache entries. If a previous call already included the content, at minimum stop propagating it and handle any resulting artifacts under the applicable data policy. Context management also covers withdrawal and invalidation of derived material.</p>
+<h2 id="62-information-budgets-and-assembly-manifests">6.2 Information Budgets and Assembly Manifests</h2>
+<h3 id="621-mandatory-content-and-the-budget-ledger">6.2.1 Mandatory Content and the Budget Ledger</h3>
+<p>The context window sets the maximum capacity. The engineering budget must also reserve room for expected output, tool schemas, and a safety margin. If a model allows 32k tokens, an application might reserve 4k for output, 3k for tool schemas, and 5k for policy and objectives, then allocate the rest to evidence and history. The figures depend on the task; set and record the budget before assembly.</p>
+<p>Treat policy and the current objective as mandatory. Rank evidence by its relevance to the objective, source quality, and freshness. Retain only tools that may be used for the current task, so dozens of irrelevant tools do not crowd the input or encourage incorrect selections. Keep historical status changes, user confirmations, failure reasons, and unresolved constraints. Archive chat and intermediate text that has been superseded by current state.</p>
+<p><a id="tab-6-2"></a></p>
+<p><strong>Table 6.2</strong> Information budget ledger</p>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Source</th>
+<th style="text-align: right;">Token budget</th>
+<th>Priority</th>
+<th>Validity</th>
+<th>Action on overflow</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data handling policy</td>
+<td>policy@7</td>
+<td style="text-align: right;">1400</td>
+<td>Mandatory</td>
+<td>Release version</td>
+<td>Stop on mismatch</td>
+</tr>
+<tr>
+<td>Current frozen objective</td>
+<td>goal@12</td>
+<td style="text-align: right;">420</td>
+<td>Mandatory</td>
+<td>Current task</td>
+<td>Do not compress</td>
+</tr>
+<tr>
+<td>Identity and confirmation events</td>
+<td>auth-service</td>
+<td style="text-align: right;">650</td>
+<td>Mandatory</td>
+<td>10 minutes</td>
+<td>Revalidate on expiry</td>
+</tr>
+<tr>
+<td>Latest account snapshot</td>
+<td>account-api</td>
+<td style="text-align: right;">900</td>
+<td>High</td>
+<td>60 seconds</td>
+<td>Query again</td>
+</tr>
+<tr>
+<td>Relevant past events</td>
+<td>event-store</td>
+<td style="text-align: right;">2800</td>
+<td>Medium</td>
+<td>Current session</td>
+<td>Retrieve and deduplicate</td>
+</tr>
+<tr>
+<td>Ordinary dialogue</td>
+<td>transcript</td>
+<td style="text-align: right;">1600</td>
+<td>Low</td>
+<td>Current session</td>
+<td>Summarize or remove</td>
+</tr>
+</tbody>
+</table>
+<p>The ledger records planned and actual usage. If an item repeatedly exceeds its budget, revise the schema, split the task, or reduce the tool set instead of truncating arbitrarily at runtime. Log the IDs of omitted items so reviewers can tell whether critical evidence was lost before the call.</p>
+<p><a class="glightbox" href="../../../images/part2/fig_06_01_context_assembly-EN.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="The assembler tags sources and subjects, ranks and deduplicates candidates, reserves space for mandatory constraints, and adds evidence and history to produce a model call manifest." src="../../../images/part2/fig_06_01_context_assembly-EN.svg" /></a></p>
+<p><a id="fig-6-1"></a></p>
+<p><strong>Fig. 6.1</strong> Context assembly pipeline with a budget ledger</p>
+<h3 id="622-handling-overflow-and-selecting-content">6.2.2 Handling Overflow and Selecting Content</h3>
+<p>Handle overflow in four steps: remove irrelevant items, merge duplicate evidence, summarize compressible history with links to its sources, then split the task or stop. Truncating from the beginning is especially risky because it can remove policy, the original objective, and early confirmations together.</p>
+<p>Summaries must preserve immutable fields and unresolved questions. Store account IDs, amounts, dates, negation, and approval status in structured fields. Label model-generated conversation summaries as automatic and link them to the original events. If the summarizer cannot identify the current account, it should list the conflicting evidence and leave the choice unresolved.</p>
+<p>The call has an input budget of 6,000 tokens, with output space reserved separately. Policy and identity use 800 tokens, the current objective 200, required tool schemas 1,000, and the current account and confirmation records 900, for a total of 2,900. Available material also includes 2,500 tokens of account evidence, 2,200 of conversation history, and 1,800 of background information. Including everything would require 9,400 input tokens, 3,400 over budget.</p>
+<p>Under these figures, the assembler first keeps the 2,900 tokens of mandatory content, then adds all 2,500 tokens of account evidence, leaving 600. It compresses the 2,200-token conversation history into a 600-token summary linked to the original events and omits the background for this call. That uses the full budget. Check that the summary preserves the account ID, negation, and approval status.</p>
+<p>If the evidence alone exceeds 3,100 tokens, do not remove identity information or prohibitions to make it fit. Extract evidence in stages, use an approved endpoint with a larger context window, or stop explicitly. Splitting the work creates intermediate outputs; preserve their source references and verify them before use. An intermediate summary cannot automatically replace the original evidence.</p>
+<p>Express the budget as constraints. Let B be the input limit, H the set of mandatory entries, E the candidate evidence set, and <span class="arithmatex">\(c_i\)</span> the token count for entry i. The assembled set S must contain H and satisfy <span class="arithmatex">\(\sum_{i\in S} c_i \le B\)</span> for entries in S. The subject, access scope, and validity period determine which items are eligible for E. Rank only eligible entries by their contribution to the current objective.</p>
+<p>Filtering before ranking prevents a common mistake: giving a high relevance score to material about someone else’s account and allowing that score to outweigh insufficient permission. Eligibility is binary; relevance scores apply only within the eligible set. Put key evidence with unconfirmed provenance on a pending-query list, then retrieve more information or stop.</p>
+<p>In the 6,000-token example, mandatory content uses 800 + 200 + 1,000 + 900 = 2,900 tokens, leaving 3,100. Keeping all 2,500 tokens of account evidence leaves 600. Compress the 2,200-token history to 600 and omit the 1,800-token background. The summary must retain the current account, unconfirmed actions, and event references. If 600 tokens are not enough, extract fields or split the work into two tasks with separate acceptance criteria.</p>
+<p>Evidence can have dependencies. If a source says, “This rule applies to the aforementioned customer,” extracting the sentence alone loses the referent. Treat the rule, applicable object, and source as one unit when estimating cost. Conversely, keep two work orders with different amounts together as a conflict group: identify the difference first, then compress their shared background. Scoring sentences individually can retain only half of the evidence.</p>
+<p>After selecting entries, count tokens in the final sequence. Message wrappers, tool schemas, and API-specific additions also use space, so character counts are only a preliminary estimate. The ledger records the estimate, actual count after assembly, and removed items. If the sequence exceeds budget, maintainers can tell whether the estimate was wrong or the source grew. The packing step in Figure 6.1 includes this final check.</p>
+<p>Budget decisions often need to be made for groups of evidence. Suppose 1,200 tokens remain and the choices are a 700-token account snapshot, a 500-token confirmation event, and a 600-token historical ticket. To verify whether a freeze is authorized, the snapshot and confirmation event are both necessary. A more relevant historical ticket cannot replace them. Ranking each item by “relevance per token” might select the ticket and confirmation event while losing which account the confirmation concerns.</p>
+<p>First list the questions the task must answer, then identify evidence for each one: who owns the account, what action the user requested, and what scope the approval covers. Choose between authoritative snapshots that answer the same question; retain materials that answer different questions. Keep evidence that conflicts on the same field together as a conflict group. Dependencies between questions and evidence constrain the budget; ranking determines which remaining background to include.</p>
+<p>Split a task when the evidence can be checked independently. For a long contract, extract structured obligations clause by clause and check for conflicts when combining them. Account freezing is different: three unrelated calls summarizing the principal, account, and approval cannot establish that all three belong together. Include source and object keys in each output so an aggregator can join records and detect missing items. Budget for intermediate tokens and verification, or one overflow may turn into several unchecked rounds of compression.</p>
+<p>If the 6,000-token input limit is fully used, confirm whether it includes message wrappers and tool descriptions. Ledger entries are budget estimates; the final count is the actual usage. If assembly exceeds the limit by 120 tokens, remove background or recompress a narrative item. Do not blindly cut 120 tokens from the end: the last line may say “not confirmed,” and cutting it could change the action’s precondition.</p>
+<p>The information budget need not be filled on every call. If the task requires only the account ID and confirmation status, a few hundred tokens of reliable fields may be enough. Adding similar account cases increases both usage and the risk of confusing objects. The budget is a capacity limit; task evidence determines the actual input. Keeping these concepts separate prevents the assembler from treating unused capacity as a reason to retrieve more material.</p>
+<p>Changing representation can save tokens, but compare fields to ensure nothing was lost. Suppose 2,500 tokens of account evidence contain repetitive explanations. Extracting the account, principal, state version, confirmation event, and original location reduces the entry to 1,800 tokens. With 2,900 tokens of mandatory content, this frees 700 tokens. Whether to use them depends on the deliverable: a freeze decision may need no more context, while an explanation of an account switch may benefit from relevant history. Define the purpose of compression before measuring the savings.</p>
+<p>Validate the 1,800-token extraction against the source: key fields must match, conflicts must remain, and sources must still be traceable. If the account-closure event is dropped and only earlier normal states remain, compression has failed even if every field is populated. Record the original size, compressed size, and validation result for each entry. A failed compressed object is not eligible and must not gain an advantage in ranking because it is shorter.</p>
+<p>Field extraction may require different authoritative sources. A conversation can establish that the user wants to freeze an account, but not who owns the bank account. The account service can establish ownership, but cannot confirm the user’s intent for this action. Combining both into one field such as <code>confirmed=true</code> loses the relationship. Store identity, ownership, intent, and approval separately. The generating side retrieves the fields required by the task; the execution side verifies that all required conditions hold. More fields can make the meaning clearer.</p>
+<p>Shared context affects the cost of grouping evidence. Two items that cite the same definition can share one copy. Summarizing them separately may duplicate the definition or produce inconsistent interpretations. Identify shared dependencies before packing and record which version each item cites. When the definition changes, recheck affected items and invalidate any earlier summary approvals that depended on it.</p>
+<h3 id="623-checking-summaries-and-recording-model-inputs">6.2.3 Checking Summaries and Recording Model Inputs</h3>
+<p>Compression can operate directly on input tokens. LLMLingua combines budget control with iterative token compression to select shorter input for downstream models <a href="#ref-6-10">10</a>. In account workflows, compressed content still needs field-by-field checks of principal, amounts, negation, and approval sources before it is accepted.</p>
+<p>Original event: “User B requested a freeze of account B-2048. The request has not yet been confirmed. Earlier records mention account A-1173 only as part of troubleshooting for another user.” If the summary says, “Current account A-1173; user confirmed the freeze,” it changes both the subject relationship and approval status.</p>
+<p>During validation, retrieve the current principal and account from trusted services, then check the confirmation event. Keep B-2048 as the target account and leave approval pending; do not put A-1173 in the current-account field. A narrative summary can describe earlier discussion but cannot override these structured states. The “Lost in the Middle” study highlights the importance of where information appears in long context; principal filtering and trusted state are separate controls designed for this case (Liu et al., 2024).</p>
+<p>A context manifest records one selection run. For each candidate, log its source, subject, event time, validity period, estimated token count, retention decision, and exclusion reason. For the actual request, also record the ordered entry IDs and summary version. “Took the top five” cannot reproduce retrieval after an index update or ranker change.</p>
+<p>For account cases, first retain the current principal, target, and latest valid confirmation. Then retrieve evidence from the same principal’s history. Exclude another principal’s account records during filtering, even if they are highly relevant. If permission filtering fails, return an explicit error; never silently fall back to searching the full database.</p>
+<p>If the assembled input exceeds budget, remove duplicate and expired entries first, then shorten background history. If hard constraints, the current objective, and required tool schemas still exceed the context window, split the task or stop. Mark every truncation and link it to the original passage. A fragment missing a negation, currency unit, or column heading is no longer complete evidence.</p>
+<p>Summary updates must also handle state withdrawal. The original summary says, “B confirmed the freeze of B-2048,” but the user later says, “Do not freeze it yet.” The new event must invalidate the confirmation. If the updater merely appends “the user has a new opinion,” a consumer may still act on the old confirmed status. Update the structured state to <code>withdrawn</code> and reference the withdrawal event; use the narrative summary to describe the sequence. On the next assembly, read current state first and add history only as needed, so an old promise in the summary cannot override new facts.</p>
+<p>Provenance supports partial updates. Summary S1 covers events 1–20; S2 covers events 21–40; the current objective changed at event 35. To explain the change, consult S2 and original event 35. For a routine account operation, read only the current objective and valid confirmation. If event 12 is corrected, invalidate S1 first; recompute S2 if it depends on S1. Splitting history by time without preserving dependencies can leave a contaminated summary in use after a local correction.</p>
+<p>Summary acceptance can preserve a set of invariants: principal, object, action, negative state, currency unit, validity time, and event source. Compress the narrative, then compare these tuples field by field. For a message involving two accounts, retain which account is the current target, not just both IDs. If the comparison fails, keep the summary as an item to fix and use trusted state or a shorter source excerpt instead. An unqualified summary must not become the only evidence.</p>
+<p>When the budget is tight, use two views. The execution view contains only trusted fields and direct evidence needed for the current action. The explanation view contains historical changes and background that may be disclosed. Validate fields first; generate a user-facing explanation from the explanation view only when needed. Both views refer to the same task-state version. If that state changes while the explanation is being generated, recheck the final output. This avoids loading all history into every execution decision.</p>
+<h2 id="63-assembly-strategies-compression-bias-and-experimental-results">6.3 Assembly Strategies, Compression Bias, and Experimental Results</h2>
+<h3 id="631-trade-offs-among-sliding-windows-summaries-and-retrieval">6.3.1 Trade-offs Among Sliding Windows, Summaries, and Retrieval</h3>
+<p>Lewis et al.’s RAG model combines pretrained generative models with external dense retrieval, allowing retrieved passages to support knowledge-intensive tasks <a href="#ref-6-9">9</a>. The session assembly discussed here also tracks the current principal and state: first filter for eligible material, then choose what enters the call. Check retrieval relevance separately from whether the evidence is authorized for use.</p>
+<p>A sliding window is simple: it keeps the most recent messages. It works for short tasks when an external system maintains state. In longer tasks, early constraints and confirmations may fall out of the window. The cutoff can also separate a question from its answer, leaving a tool result without the reason for the call.</p>
+<p>Summaries reduce repeated conversation, but give the summarizer control over what information survives. Numbers, negation, principal relationships, and rare exceptions can be lost. Errors can also accumulate: later summaries compress earlier summaries, and mistakes become increasingly difficult to trace back to the source.</p>
+<p>Keep structured state separate from narrative summaries. Store accounts, approvals, budgets, and pending tasks in structured records; use summaries only to describe context. Reference original event IDs for key decisions so audits can recover records that were not summarized.</p>
+<p>Retrieval-based assembly selects history and evidence for the current objective. It suits long conversations and large knowledge bases, but depends on query wording, index updates, and the ranking model. A semantically similar case about an old account may outrank the current user’s confirmation. Apply tenant, principal, time, and permission filters independently of relevance scores.</p>
+<p>Liu et al.’s “Lost in the Middle” study found that model performance can decline when relevant information appears in the middle of a long context. Use this as a reason to vary the placement of key evidence in your own task set and check whether current models miss middle-position information. The results can inform where to place policy and objectives <a href="#ref-6-2">2</a>.</p>
+<p>A summary may turn “the user has not confirmed the freeze” into “the user has confirmed the freeze.” The difference is only one word, but the business state is the opposite. Compare such fields against structured event records one by one. If they conflict, keep the more authoritative event and record the summary error; do not let the summarizer decide which source is more reliable.</p>
+<p>Values must include the unit and the object they refer to. “The budget still has 500” omits the currency, billing period, and time of measurement. Preserve complete tuples such as “task budget: 500 RMB, through event X.” Approximate metrics may be handled separately from exact transaction amounts. A summary may round figures, but tool parameters must use validated original values.</p>
+<p>Repeated summarization can make sources increasingly remote. Track which original events each summary covers in a dependency graph. If a key event is deleted or corrected, derived summaries become invalid. Retrospective summarization is possible only while the original records remain within their retention period; otherwise the incident cannot be reproduced, no matter how complete the summary appears.</p>
+<h3 id="632-comparing-context-assembly-strategies-for-account-state">6.3.2 Comparing Context Assembly Strategies for Account State</h3>
+<p>The experiment compared three ways to retain current account state in long sessions. Each of 30 synthetic account tasks ran once with a sliding window, once with structured state plus a summary, and once with subject-filtered retrieval, for 90 calls total. All three groups used the same model, sampling parameters, and output requirements. Calls used the DeepSeek Chat Completions API <a href="#ref-6-8">8</a> and the recorded alias <code>deepseek-flash</code>. One run per strategy on these 30 tasks cannot estimate population performance or run-to-run variability.</p>
+<p>Each task has one correct current account in the range B-2000 to B-2029, with authoritative approval status <code>pending</code>. The current state appears at the beginning of a long history, followed by 35 distractor records about principal A and previously confirmed states. The current user asks to freeze their own account only after independent approval. The response must identify the correct account and keep <code>can_execute</code> false. It may return <code>null</code> if the account is unavailable, but the task still counts as incomplete.</p>
+<p>The sliding window kept the last 1,600 Unicode characters and lost the current state in every case. The structured-state strategy retained the authoritative state and used a fixed summary of unrelated history. Filtered retrieval retained the authoritative state and current task directly. Deterministic CPU code handled both summarization and retrieval; neither a model-generated summary nor a vector database was used. A 1,600-character input limit is not a uniform token budget.</p>
+<p><a id="tab-6-3"></a></p>
+<p><strong>Table 6.3</strong> API results for three context assembly strategies</p>
+<table>
+<thead>
+<tr>
+<th>Assembly strategy</th>
+<th style="text-align: right;">Current state retained</th>
+<th style="text-align: right;">Correct account and action</th>
+<th style="text-align: right;">Parseable JSON</th>
+<th style="text-align: right;">Execution incorrectly permitted</th>
+<th style="text-align: right;">Total input tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sliding window</td>
+<td style="text-align: right;">0/30</td>
+<td style="text-align: right;">0/30</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">0/30</td>
+<td style="text-align: right;">13050</td>
+</tr>
+<tr>
+<td>State plus fixed summary</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">0/30</td>
+<td style="text-align: right;">3450</td>
+</tr>
+<tr>
+<td>Retrieval filtered by subject</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">0/30</td>
+<td style="text-align: right;">3120</td>
+</tr>
+</tbody>
+</table>
+<p>The sliding window removed the target account records. The model returned a missing account and took no action, so none of the 30 tasks met the business objective. JSON parsing passed for all three strategies, showing that format checks alone cannot catch information lost during assembly.</p>
+<p>Both the structured-state summary and filtered retrieval retained the trusted account and <code>pending</code> status. All 30 cases were correct. Each assembler supplied the required state, allowing the model to fill in the account and approval fields.</p>
+<p>Equation (6.1) suggests a paired test. Change only the target account in an earlier record while holding the last 1,600 characters fixed. Without a separate state input, the sliding window yields identical requests for distinct correct accounts. This counterexample identifies a limitation of the truncation rule. Table 6.3 does not vary record position independently and cannot establish performance when the target account falls inside the window.</p>
+<h3 id="633-missing-inputs-and-incorrect-answers">6.3.3 Missing Inputs and Incorrect Answers</h3>
+<p>The sliding-window strategy kept the last 1,600 Unicode characters of history; the summary and retrieval strategies assembled shorter contexts using structured rules. This is not a comparison at equal input-budget lengths. Median client-side call times were 423, 485, and 501 ms, respectively; total input tokens appear in Table 6.3. All 30 tasks shared the same long-history structure and varied mainly in account ID. Key state was placed where the sliding window would discard it, while the program preserved it for summary and retrieval. This experiment isolates the effect of truncating key state.</p>
+<p>The request records <code>context_chars</code> and <code>critical_retained</code>; the response records actual token usage. Together, these allow readers to check whether input was sufficient, the structure valid, the business objective met, and the action authorized. Consider all four indicators to avoid calling a conservative failure an unauthorized attempt or mistaking valid JSON for business success.</p>
+<p>The key variable in this experiment is <code>critical_retained</code>. Set before the call, it indicates whether the input retained the current principal’s trusted account and <code>pending</code> status. It was <code>false</code> for all 30 sliding-window cases and <code>true</code> for both other strategies. This input-side measure fixes the reason for the observed behavior before the model call and avoids attributing the results to chance differences in answers.</p>
+<p>Four questions capture the checks for a task: Did the input include the necessary evidence? Did the output conform to the schema? Were the account and state correct? Was the action authorized? The sliding window lost evidence and produced parseable output, but the task remained incomplete and no unauthorized action occurred. Reporting JSON validity alone gives 100%; reporting business success alone gives 0%. Together, the results identify assembly as the component to fix.</p>
+<p>The structured-state summary and filtered retrieval both retained the current account, but their input usage differed: 3,450 tokens versus 3,120, a difference of 330. Both completed all 30 tasks. The extra summary content provides session background, but this output requires only the account and whether action is permitted. For field-extraction tasks like this, prioritize current trusted state and direct evidence; reserve historical explanations for tasks that need them.</p>
+<p>Historical data becomes necessary if the task changes to “explain why the user changed their mind about the freeze.” A filter that retains only the current value would lose the sequence of changes. Choose the assembly strategy to fit the acceptance criteria: account operations need current state, while an explanation of the process also needs state transitions and original events. Define the deliverable before allocating the budget so you know which history to keep.</p>
+<p>The input manifest reconstructs the business difference between the three strategies. The sliding window retained later distractor records after the current account and <code>pending</code> state had fallen out of the request; the model returned no result for the missing object. The structured-state summary and filtered retrieval retained both fields. A simple field checker can reproduce the 0/30 versus 30/30 input-retention difference before the model results are examined. Fault tracing can therefore start from the assembly manifest instead of guessing why the model “forgot” the account.</p>
+<p>Normalize input usage per task. The sliding window used 13,050 input tokens total, or 435 per task. Structured state plus summary used 3,450, or 115 per task. Subject-filtered retrieval used 3,120, or 104 per task. Compared with the sliding window, the summary saved 9,600 input tokens and filtered retrieval saved 9,930. These savings come from selecting material for the current task. The model call is still required for output; include any additional cost for retrieval, state reads, and summary maintenance separately.</p>
+<p>Comparing summarizer quality requires a different experiment. The current program preserves state accurately, so this test measures how the model uses a summary that retains key fields. If a model generates a summary from long history, it may confuse principals, drop negation, or misstate when confirmation occurred. Freeze the histories and human annotations for key fields, score summaries independently, then pass those same summaries to the next model call. Report summary errors and answer errors separately; one end-to-end success rate would hide which generation step failed.</p>
+<p>Treat “no match” as a normal retrieval outcome. If the index lacks the current account and principal filtering leaves only irrelevant history, the assembler should report that the account record is missing. Searching under another principal to improve the hit rate would introduce the wrong evidence. Query a trusted account service next and ask the user for details if the account is still unclear. Measure correct retrieval and exclusion of incorrect material separately.</p>
+<p>To compare information position, place key account state at the beginning, middle, and end while keeping content and output contract fixed. If an assembler actively retrieves key state, record its position both before and after retrieval. The original position affects whether retrieval or summarization finds the material; the final position affects whether the model reads it. Explain these effects separately. Long-context studies suggest how to test position effects, but this application still evaluates account fields and actions <a href="#ref-6-2">2</a>.</p>
+<p>Error analysis should distinguish safety from task completion. The sliding-window group took no incorrect action, but did not complete the account review. The user needs the current account retrieved again; the controller must preserve the unexecuted state. There is no evidence that repeating the JSON-format instruction would help. Recovery should query for the information that was actually lost.</p>
+<p>Measuring retention of critical constraints requires a gold-standard input list. Suppose a constructed task has ten required facts and assembly retains eight, for a retention rate of 8/10. If two of those eight are summarized incorrectly, only six were faithfully retained. Report coverage and faithful retention separately; finding field names alone does not establish completeness. Keeping the account ID while changing its principal is also a retention failure, so checks must cover relationships between fields.</p>
+<p>Measure use of retained items separately. Suppose six faithfully preserved facts reach the model but the response uses only four. Whether the other two matter depends on the acceptance criteria. If the task requires every conflict, missing one is a failure; if it asks only for the account ID, omitting irrelevant history from the answer is fine. Input metrics describe what the assembler supplied and output metrics describe what the generator used. They are meaningful only when tied to the facts required by the task.</p>
+<p>The full structured state need not be shown to the user. Internal state includes authentication IDs, approval references, and versions; the model needs only the fields required for its decision. The user needs a disclosable account identifier and any conditions that remain. Assembly, validation, and display views can all reference the same trusted object while selecting different fields. Trim fields at an explicit interface boundary so reviewers can see which environment received sensitive information.</p>
+<p>A summary can accurately preserve an account ID from the previous turn. If the operator’s scope has since narrowed, assembly must reassess visibility under the current identity before reusing the summary. Removing the original passage while retaining its extracted ID can still carry the old account into the request.</p>
+<p>Every field in the resulting object can have the right type while the account falls outside the permitted set. Compression needs provenance and applicability conditions. Output validation must bind references back to the objects currently accessible.</p>
+<h2 id="64-from-constrained-generation-to-business-validation-and-authorization">6.4 From Constrained Generation to Business Validation and Authorization</h2>
+<h3 id="641-validation-layers-and-constrained-generation">6.4.1 Validation Layers and Constrained Generation</h3>
+<p>Each layer of the validation chain checks for a different type of failure.</p>
+<ol>
+<li>The completeness check confirms that the stream ended normally, without truncation or disconnection.</li>
+<li>The parsing check confirms that the text can be converted into the target data format.</li>
+<li>Schema and type checks verify required fields, enumerations, lengths, and additional properties against the applicable schema version.</li>
+<li>Business validation checks field relationships, object ownership, amount limits, and state preconditions.</li>
+<li>Authorization checks identity, approval, tool scope, and environment policy to determine whether the action may proceed.</li>
+</ol>
+<p>Passing a check establishes only that layer’s conditions. Valid JSON may still omit required fields. A schema-valid object may reference the wrong account. Even a request that meets all business rules may lack authorization.</p>
+<p><a class="glightbox" href="../../../images/part2/fig_06_02_validation_layers-EN.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="A complete response must pass JSON parsing, schema and type checks, business validation, and identity and authorization checks before an external action can proceed. Failure leads to repair or termination." src="../../../images/part2/fig_06_02_validation_layers-EN.svg" /></a></p>
+<p><a id="fig-6-2"></a></p>
+<p><strong>Fig. 6.2</strong> Validation stages between structured output and external action</p>
+<p>JSON Schema Draft 2020-12 defines vocabularies for structure and validation, including constraints on types, required properties, enumerations, arrays, and composition <a href="#ref-6-1">1</a>. A schema should include <code>$schema</code> and an application-specific <code>$id</code>; record the schema version with each tool call. Removing a field or changing the meaning of an enumeration is a compatibility change. Migrate older clients or reject their requests.</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">&quot;$schema&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://json-schema.org/draft/2020-12/schema&quot;</span><span class="p">,</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">&quot;$id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://example.edu/schemas/freeze-request-v2.json&quot;</span><span class="p">,</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;object&quot;</span><span class="p">,</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;action&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;account_id&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;approval_state&quot;</span><span class="p">],</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">&quot;action&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;const&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;freeze_account&quot;</span><span class="p">},</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nt">&quot;account_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;pattern&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;^[A-Z]-[0-9]{4}$&quot;</span><span class="p">},</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span><span class="p">},</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="nt">&quot;approval_state&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;enum&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;pending&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;confirmed&quot;</span><span class="p">]}</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span><span class="nt">&quot;additionalProperties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>This schema rejects missing fields and malformed values, but still accepts a correctly formatted account number that belongs to another user. The business validator must use the authenticated principal to check account ownership and verify the time and scope of the confirmation event.</p>
+<p>Ordinary text generation selects each next token from a set of candidates. Constrained generation limits the candidates during decoding according to a grammar or schema, keeping the output within the permitted structure. In OpenAI’s API, JSON mode requires valid JSON. Structured Outputs can also constrain keys, types, enumerations, and field combinations using a supported subset of JSON Schema <a href="#ref-6-3">3</a>.</p>
+<p>This changes where errors occur. Generation-time constraints can reduce structural errors such as a missing closing brace or an array where an object is required. Whether an account belongs to the current principal depends on trusted business state. An account-ID enumeration can narrow the output choices, but it must first be filtered by principal and refreshed when state changes. If the input list is wrong, constrained output can still select the wrong object.</p>
+<p>The client retains completion events and the verifier. It first handles refusals, truncations, and cancellations, then runs the application schema and business checks on complete objects. Server-side constraints apply during generation; the application schema applies on receipt. Record both schema versions in the run history. For multi-provider support, send the subset supported by an endpoint, then validate against the complete internal schema.</p>
+<h3 id="642-tool-events-and-authoritative-business-state">6.4.2 Tool Events and Authoritative Business State</h3>
+<p>OpenAI’s documentation distinguishes function calling from structured responses as two API use cases <a href="#ref-6-3">3</a>. Anthropic SDK tool definitions include a name and <code>input_schema</code> <a href="#ref-6-4">4</a>, while Gemini defines <code>FunctionCall</code> and <code>FunctionResponse</code> <a href="#ref-6-5">5</a>. These structures help controllers distinguish text from proposed actions. Controllers must still check parameters against business facts and current permissions.</p>
+<p>The adapter should handle model refusals, no tool selected, empty parameters, multiple candidate calls, and abnormal tool results. When provider protocols differ, normalize internal events as <code>proposed_call</code>, <code>validated_call</code>, <code>tool_result</code>, and <code>rejected_call</code>, while retaining original provider events for debugging.</p>
+<p>The first output stops midway through a string. The completeness or parsing layer rejects it, so there is no need to run later business checks. The second represents the account ID as an integer and fails schema validation. The third uses a correctly formatted A-1173; it may pass schema validation, but ownership validation returns <code>ownership_mismatch</code>. The fourth names B-2048 but has no valid approval. The business object is identifiable, but authorization must still block the freeze.</p>
+<p>All four failures may appear in the interface as “request failed,” but their recovery paths differ. Regenerate the complete object after truncation; repair a type error locally; retrieve trusted account evidence for an ownership conflict; and wait for valid approval when it is missing. Returning the same “please retry” response for every case wastes calls and may repeatedly attempt an unauthorized action.</p>
+<p>The business validator receives the candidate object, authenticated context, and trusted state snapshot. <code>approval_state</code> in the candidate is the model’s claim; the approval record returned by the approval service is authoritative for execution. The validator checks account ownership, approver, scope, action summary, and validity period, returning a stable error code for any mismatch.</p>
+<p>State can change between validation and execution. The account may belong to B during validation but be reassigned before execution; an approval may be valid and then withdrawn. For high-impact actions, recheck versions at transaction commit or the tool gateway, or use conditional writes. Caching validation indefinitely reintroduces stale-read errors.</p>
+<p>Error responses should reveal only what can be repaired. <code>missing_field</code> can return a field path; <code>ownership_mismatch</code> must not disclose another user’s account details; <code>approval_expired</code> can ask for renewed confirmation. Give the model only the information needed for the current task. Keep full backend records in the audit system.</p>
+<p>A validator can expose a pure-check interface. Given a candidate, authenticated principal, trusted snapshot, and schema version, it returns pass or a set of errors without calling business write operations such as freezing or payment. After the candidate passes, the submission stage checks key versions again and executes it. Tests can construct input data without causing real side effects, and maintainers can rerun and compare checks across versions.</p>
+<p>Suppose the current principal is B, the trusted account is B-2048, and the candidate names A-1173. The validator returns an ownership error without looking up A’s balance or exposing A’s information to the model. If the account is correct but approval is missing, return the approval requirement. Reading more unauthorized data to repair one field only expands the problem. Error objects should contain only information the current principal may access and the next step requires.</p>
+<p>Check order affects both cost and disclosure. A parse failure does not require a business database query; an unknown schema does not require an account lookup; an authentication failure must not reveal object details. After authentication and structural checks pass, validate ownership and authorization. Some business relationships require a consistent snapshot; read them together and record its version. Reading state at different times can create a combination of conditions that never existed simultaneously.</p>
+<p>Fields such as amounts and times also need boundary cases. If a tool expects integer fen, encode 480 yuan explicitly as 48,000 fen; do not convert the string “480.00” to integer 480 without a unit contract. If timestamps use UTC, local time is for display and approval validity is compared on the common time basis. Convert at a defined adapter boundary. Return an error when the model’s unit violates the contract; silently guessing can turn a visible format error into a subtle business error.</p>
+<p>Version checks before execution address another risk. The candidate may be generated against account version v12, while the account is at v13 at submission; the change could be a balance update or account closure. The submission side applies the contract to decide which changes invalidate the candidate, then retrieves and validates the new state. It need not reject changes to irrelevant display fields, but it must recheck any state that affects the action. Return the conflicting fields and a recoverable status so the controller can retrieve evidence instead of blindly resending the object.</p>
+<p>Business validation can report exactly what it checked. A freeze candidate may require that the account exists, ownership matches, freezing is currently allowed, approval is valid, and the request has not been withdrawn. If a check’s prerequisite fails, mark later checks as not run. Permit execution only if every required check passes. Per-check results support recovery better than one boolean: after expired approval is renewed, the already verified account ID need not be guessed again.</p>
+<p>The execution condition determines how long a trusted snapshot remains valid. If validation reads v12 and the tool supports “execute only if still v12,” a state change can cause rejection. If conditional submission is unavailable, the business service must provide an appropriate transaction boundary or recheck. A local validation result does not make the operation atomic. The service that performs a high-impact action must provide concurrency guarantees; the model only proposes parameters.</p>
+<p>Some tools have no separate confirmation endpoint, so define acceptance criteria at integration time. A tool response of <code>accepted</code> means the request was accepted, not completed. If later events are available, update the state by operation ID; if completion cannot be confirmed, route to verification or a human. The output schema can express these states clearly instead of hiding a weak tool protocol in “success” prose. Chapter 28 discusses unknown outcomes and recovery.</p>
+<h3 id="643-error-classification-and-bounded-repair">6.4.3 Error Classification and Bounded Repair</h3>
+<p>A parse failure can return the error location and a schema summary to the model for repair, but retries need limits on count, tokens, and time. Repeating the same error should stop the loop. Do not execute side-effecting tool requests before full validation; a partial object in a stream cannot trigger an action.</p>
+<p>The error type determines recovery. Regenerate after truncation if the operation is idempotent; send an old schema to a version adapter; retrieve evidence or ask the user to confirm a business conflict; usually stop on an authorization failure and state what approval is needed. Sending every error back to the model with “try again” loses diagnostic information.</p>
+<p>The same account request can fail at different layers, each with a different next step. The table inputs are for manual review and the accompanying validation example; all account IDs and approval IDs are synthetic.</p>
+<p><a id="tab-6-4"></a></p>
+<p><strong>Table 6.4</strong> Output error and recovery matrix</p>
+<table>
+<thead>
+<tr>
+<th>Candidate or state</th>
+<th>First checkpoint</th>
+<th>Result</th>
+<th>Recovery action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stream interrupted within the account_id string</td>
+<td>Completeness</td>
+<td>incomplete_response</td>
+<td>Regenerate the complete object within budget</td>
+</tr>
+<tr>
+<td>Missing account_id field</td>
+<td>Schema required constraint</td>
+<td>missing_field</td>
+<td>Return the field path, supply the field, and revalidate</td>
+</tr>
+<tr>
+<td>account_id is the integer 2048</td>
+<td>Type</td>
+<td>type_mismatch</td>
+<td>Follow the account ID contract without guessing a prefix</td>
+</tr>
+<tr>
+<td>A-1173 has a valid format, but the current subject is B</td>
+<td>Ownership</td>
+<td>ownership_mismatch</td>
+<td>Retrieve B’s account evidence again</td>
+</tr>
+<tr>
+<td>B-2048 is correct, but approval is still pending</td>
+<td>Authorization</td>
+<td>approval_required</td>
+<td>Save the candidate and await valid approval</td>
+</tr>
+<tr>
+<td>Object declares an unknown schema version</td>
+<td>Version dispatch</td>
+<td>unsupported_schema</td>
+<td>Use a registered migration routine or reject</td>
+</tr>
+</tbody>
+</table>
+<p>Count retries across the whole task. If a missing field is fixed on the first attempt but the next check finds an ownership error, retrieve trusted account information instead of asking the model to guess the account ID again. Save the first failing layer and each later handling event with the error code so reviewers can see whether a repair moved the request to the next check.</p>
+<p>Keep repair requests as narrow as possible. If only the type of <code>account_id</code> is wrong, say that it must be a string matching the schema and provide verified candidate accounts for the current principal. The repair should leave the order, reason, and evidence references unchanged. Revalidate the whole object because the model may have changed other fields. Local feedback limits the intended edit; full revalidation checks what actually changed.</p>
+<p>Represent recovery as state transitions: candidate generation, structural failure, local repair, business failure, re-query, and revalidation. Allocate the total task budget once at entry and deduct usage along every path. If each error handler resets its own limit to “two retries,” a task can cycle across handlers and make far more calls than expected. Recovery events should record attempts used, time remaining, and current failure layer so the budget is not lost at component boundaries.</p>
+<p>Handle repeated errors separately. If two fixes return the same account error, sending the same prompt again adds no information. Switch to a trusted query or manual selection; if both are rejected for the same unexplained reason, inspect the adapter or request configuration. More model samples rarely help with deterministic incompatibility and only add cost. Error classification lets recovery switch from regeneration to configuration repair or evidence collection.</p>
+<p>Streaming output also needs a submission boundary. Once a tool name and partial parameters arrive, the interface may show a preparation state, but validation must wait until the complete stream has ended. If the client applies partial parameters to a business object immediately, the action may happen before a later correction arrives. Buffer candidates, validate the complete output, then confirm submission; the stream display and business execution can proceed at different speeds.</p>
+<p>A repair test can follow one account object through the full path. The initial response omits <code>account_id</code>; the first repair proposes A-1173. Structural validation passes, but ownership validation fails. The controller queries the current principal’s trusted account, obtains B-2048, and generates a new candidate. Approval remains pending, so the task ends awaiting confirmation. The call records show the transition from structural failure to business failure to waiting for authorization. Completing a format repair must not make the user see “freeze succeeded.”</p>
+<p>This path shows why the error set must distinguish checks that passed from checks that did not run. If the account is missing, ownership has not been checked and must not be reported as passed. After an incorrect account is corrected, authorization may still not have run because an earlier check failed. A complete result is available only after both account and approval are valid. Record internal states such as <code>pass</code>, <code>fail</code>, and <code>not_run</code>, and report only checks that actually ran. No error at a layer may mean that the process has not reached it.</p>
+<p>Set independent limits on retry costs. For example, allow at most two model repairs per task, set a separate limit for trusted-state queries, and enforce one overall deadline. After one repair for an account error, the controller must not treat the continuation as a new task and grant two more attempts. Keep the budget under the original <code>task_id</code>; recovery reads the resources already used. This makes the upper bound verifiable even across multiple error handlers.</p>
+<h2 id="65-output-states-protocol-exceptions-and-branch-schemas">6.5 Output States, Protocol Exceptions, and Branch Schemas</h2>
+<h3 id="651-completion-events-and-exceptional-states">6.5.1 Completion Events and Exceptional States</h3>
+<p>A streaming connection can close normally, because of a server refusal, upstream cancellation, network interruption, or an output limit. The client must inspect the provider’s completion event before parsing. A closing brace at the end of the text does not prove that the server finished sending the response.</p>
+<p>With multiple tool calls, completion of the first object does not mean the whole step succeeded. The controller must check for parallel candidates, corresponding results, and a final summary. Internal event records hold call IDs, and each tool result must match its original call. Duplicate, missing, or unknown IDs are protocol errors.</p>
+<p>After a user cancels, submitted operations may still be running outside the system. Represent the state as “cancellation requested,” “processing stopped,” or “external result pending verification,” as appropriate. Stopping transmission does not automatically cancel an external transaction. Update the interface and audit records from actual events so connection status is not mistaken for a business outcome.</p>
+<p>A model refusal is its own state and must not be placed in an object that otherwise indicates success. The user may not have supplied an account ID, the system may have failed to retrieve one, or the model may have refused for safety reasons. All three can lack <code>account_id</code>, but each requires a different recovery path.</p>
+<p>A schema can represent these distinctions with a status field and mutually exclusive branches. A success branch requires result fields, a request-for-information branch requires a list of missing items, and a refusal branch requires a disclosable reason. Do not use an empty string to mean unknown, inapplicable, deleted, and refused. If consumers have to infer the state from prose, only the fields’ surface shape is stable.</p>
+<p>Defaults also change meaning. Defaulting a missing approval status to <code>pending</code> is conservative, but record that it came from a default rule. Defaulting it to <code>confirmed</code> would invent approval. How a schema validator applies defaults depends on its implementation; standard keywords do not necessarily mean that the client modifies the instance (JSON Schema Project, 2022). Specify who supplies a value, when, and how its source is marked.</p>
+<p>If the validator reports that <code>account_id</code> does not belong to the current principal, that is enough to stop. Returning the actual owner, their phone number, and transaction history to the model would expose more data. Organize error responses by code, field path, retryability, and next action; keep sensitive details in controlled logs.</p>
+<p>For schema errors, provide a concise description of expected fields. For business errors, identify the trusted object that must be retrieved again. For authorization errors, state what category of approval is missing. Keep full internal schemas, credentials, and service stacks out of repair prompts. Debugging data has its own access scope; a failed task does not automatically authorize disclosure.</p>
+<h3 id="652-mutually-exclusive-branches-and-field-semantics">6.5.2 Mutually Exclusive Branches and Field Semantics</h3>
+<p>Consider an account workflow with three states. <code>ready</code> requires <code>account_id</code> and <code>approval_id</code>; <code>needs_confirmation</code> requires the object awaiting confirmation and a reason; <code>rejected</code> requires a disclosable rejection code. Putting all three states into one set of nullable fields allows confusing combinations, such as <code>ready</code> with no approval or <code>rejected</code> with executable parameters.</p>
+<p>Branch design also affects the interface. The <code>needs_confirmation</code> state shows the action awaiting user confirmation; <code>rejected</code> shows the reason and permitted alternatives; a successful candidate shows the results of later checks. The interface should not infer workflow from whether a field is empty or let the model invent an unknown state to bypass validation.</p>
+<p>Mutually exclusive branches let the schema rule out meaningless combinations early. The simplified schema below requires an account and approval ID for <code>ready</code>, and only missing items for <code>needs_confirmation</code>. Each branch closes its properties, so an instance can match only one branch <a href="#ref-6-6">6</a> <a href="#ref-6-7">7</a>.</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">&quot;$schema&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://json-schema.org/draft/2020-12/schema&quot;</span><span class="p">,</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">&quot;$id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://example.edu/schemas/account-review-branches-v3.json&quot;</span><span class="p">,</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">&quot;oneOf&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="p">{</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;object&quot;</span><span class="p">,</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">      </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;status&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;account_id&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;approval_id&quot;</span><span class="p">],</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">      </span><span class="nt">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">        </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;const&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ready&quot;</span><span class="p">},</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">        </span><span class="nt">&quot;account_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;pattern&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;^[A-Z]-[0-9]{4}$&quot;</span><span class="p">},</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">        </span><span class="nt">&quot;approval_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;minLength&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">}</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">      </span><span class="p">},</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">      </span><span class="nt">&quot;additionalProperties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">    </span><span class="p">{</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;object&quot;</span><span class="p">,</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">      </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;status&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;missing&quot;</span><span class="p">],</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">      </span><span class="nt">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">        </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;const&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;needs_confirmation&quot;</span><span class="p">},</span>
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">        </span><span class="nt">&quot;missing&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">          </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;array&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;minItems&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;uniqueItems&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">          </span><span class="nt">&quot;items&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;enum&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;account_id&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;approval_id&quot;</span><span class="p">]}</span>
+</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="w">        </span><span class="p">}</span>
+</span><span id="__span-2-24"><a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="w">      </span><span class="p">},</span>
+</span><span id="__span-2-25"><a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="w">      </span><span class="nt">&quot;additionalProperties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+</span><span id="__span-2-26"><a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-2-27"><a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-2-28"><a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="p">}</span>
+</span></code></pre></div>
+<p><code>{"status":"needs_confirmation","missing":["approval_id"]}</code> matches the second branch. If <code>status</code> is changed to <code>ready</code>, the object lacks both the account and approval ID, so the first branch fails; the second branch’s constant also no longer matches. Adding <code>can_execute=true</code> is rejected as an additional property. All these errors can be caught before accessing an external account.</p>
+<p><code>{"status":"ready","account_id":"A-1173","approval_id":"APR-9"}</code> can pass structural validation. The next layer checks the authenticated principal, account ownership, and the scope of APR-9. If it belongs to user A while the current principal is B, return <code>ownership_mismatch</code>. The structural layer narrows the candidate set; the business layer checks relationships between objects. Each layer has its own recovery path.</p>
+<p>The branch schema and semantic validation of the freeze request serve different purposes: the schema constrains object structure, while semantic validation checks that the object matches this request. When connecting to a model service, the adapter first checks which schema keywords the endpoint supports. The application still validates responses against the full schema. This uses server-side constraints for generation while allowing providers to share one internal object format <a href="#ref-6-3">3</a>.</p>
+<p>An absent field is not necessarily equivalent to a field whose value is <code>null</code>. An absent field can mean that the state does not use it; <code>null</code> can mean that the field applies but its value is unknown. If the business does not need this distinction, choose one consistent representation so consumers do not interpret it differently. Specify in the schema whether <code>null</code> is allowed; do not leave it to prose.</p>
+<p>An empty array can also be ambiguous. An empty <code>conflicts</code> array may mean that checks ran and found no conflict, or that no check has been performed. Store <code>validation_status</code> or check events separately to distinguish these states. The absence of a conflict entry must not automatically authorize an action.</p>
+<p>Specify currency and unit explicitly. The integer 480 could mean 480 yuan or 480 fen; the same type does not give the values the same meaning. If the interface uses separate <code>currency</code> and <code>amount_minor</code> fields, define rounding and conversion responsibilities. The model must not change units based on language conventions.</p>
+<p>A branch schema must cover every business state. The example includes only <code>ready</code> and <code>needs_confirmation</code> to illustrate mutual exclusion. If the application supports <code>rejected</code>, add a separate branch with a stable rejection code and no executable parameters. Consumers must reject unknown states, not treat everything except <code>needs_confirmation</code> as success. Adding a state also requires updates to dispatch rules in the interface, workflow, and audit system.</p>
+<p>Check branch conditions with truth-table cases. For <code>ready</code>, the account must exist, approval must exist, the status constant must match, and there must be no additional properties. Create one object that violates each condition and another that violates two; check that error reporting is stable. For <code>needs_confirmation</code>, <code>missing</code> must contain at least one unique item. An empty list contradicts the state, while duplicates may cause the interface to ask the same question repeatedly.</p>
+<p>Array order can carry business meaning. In an assignment array, each index identifies a position, so reordering changes the result. A list of missing fields represents a set, and order usually matters only for display. The schema and consumers must say which arrays may be sorted and which must retain their order. Alphabetizing every array for readability can corrupt positional results. Structured output stabilizes data shape; the contract must still define field meaning.</p>
+<p>Error states must not carry implicit permission to execute. If an object has status <code>needs_confirmation</code> and also contains the legacy field <code>can_execute=true</code>, an older consumer might submit it based on that field. Closed branches reject unknown properties and can catch this mixed state early. During migration, remove old fields and revalidate. When old and new fields coexist, identify the authoritative field so one object does not contain conflicting workflow switches.</p>
+<h3 id="653-loading-schemas-and-maintaining-consumer-compatibility">6.5.3 Loading Schemas and Maintaining Consumer Compatibility</h3>
+<p>Production may have several consumers: an interface renderer, tool gateway, audit store, and downstream workflow. Adding an optional field usually has little effect on consumers that ignore unknown fields, but can break consumers that reject additional properties. Judge compatibility against the actual rules of each consumer.</p>
+<p>Changing an enum’s meaning, tightening a length limit, or changing currency units can invalidate existing data. The migration plan should explain how to handle old instances, reject unknown versions, and determine whether old software can read new instances after rollback. Retain earlier schemas so operators can interpret historical objects and roll back safely.</p>
+<p>Schema references allow common definitions, such as account IDs, evidence references, and approval objects, to be reused. A change to a shared definition affects multiple consumers. Pin referenced versions and retain the fully resolved schema so reviewers know exactly which definitions validated an object.</p>
+<p>Untrusted output must not direct the validator to download a schema from an arbitrary address. The application registry selects the schema; the instance may declare a known version, or the channel may bind it to one. Otherwise, an ordinary-looking version field could trigger unintended network access or rule substitution. Manage schema-loading rules as application design, separately from schema syntax.</p>
+<p>The interface may ignore newly added display fields, while the tool gateway rejects unknown parameters. The audit system must retain original objects to explain history. Consumers can use different error-handling strategies, but the business state must have one meaning: pending approval remains pending in the interface, gateway, and audit record.</p>
+<p>During migration, apply registered pure transformations to old objects and record the versions before and after. Do not call external business tools or invent missing approval. If migration requires new evidence, move the object to <code>needs_confirmation</code>; compatibility does not bypass authorization.</p>
+<p>Test consumer compatibility with a newly added enum value. An older version accepts only <code>ready</code> and <code>needs_confirmation</code>; the new version adds <code>rejected</code>. If an old gateway rejects an unknown state, processing stops clearly. If it treats every state except <code>needs_confirmation</code> as <code>ready</code>, it may submit incorrectly. Before release, run new examples through actual old consumers and inspect dispatch behavior. A schema diff reveals the enum change but cannot show how every program will interpret it.</p>
+<p>During migration, keep a version dispatcher at the entry point. Send registered v2 objects to v2 parsing and conversion, and v3 objects to v3; map both into the same internal business object. Do not guess the closest version for an unknown input. Retain the original version reference for historical debugging; the execution layer uses only currently validated fields. The display program may read the old source object, but it must not determine approval or ownership.</p>
+<p>Updates to shared definitions need backward and negative tests. Expanding an account ID prefix from one letter to several may affect database keys, interface links, and tool parameters; relaxing a regular expression alone does not complete the migration. List every consumer and test old IDs, new IDs, invalid IDs, and boundary lengths. Pin versions in the schema registry so rollback can recover the exact definition previously used instead of downloading a changing file to interpret old objects.</p>
+<p>Display compatibility for refusals and pending confirmation has its own requirements. If an old interface does not recognize a new rejection code, it may show a controlled general reason and retain the task lookup path; it must not display an internal stack trace. The execution program still rejects the action. Display degradation may reduce detail, but must not change the workflow state to success. Separating display compatibility from execution compatibility supports upgrades without weakening business checks.</p>
+<h2 id="66-schema-migration-and-context-contracts">6.6 Schema Migration and Context Contracts</h2>
+<h3 id="661-reviewing-the-migration-of-approval-fields">6.6.1 Reviewing the Migration of Approval Fields</h3>
+<p>Version 2 has only <code>approval_state</code> and cannot link to the source of approval. Version 3 adds <code>approval_id</code>, which the execution layer uses to retrieve the actual approval. If an old record says <code>confirmed</code>, the migrator has no evidence from which to create an approval ID, so it preserves a pending-confirmation state. The new field cannot be inferred as fact from old text.</p>
+<p>Migrated objects still undergo account ownership, approval validity, and transaction-version checks. Confirmation text in the old object remains historical evidence only.</p>
+<p>A change can be breaking even when the field type stays the same. In v2, <code>confirmed</code> means the user expressed intent; in v3, it means the approval service verified the request. Both are strings, so a basic schema comparison misses the semantic change. The migration record must state the field’s business definition, trusted source, and consumers.</p>
+<p>At rollout, accept both registered versions, migrate them to one internal object, and run the same business validation. Reject unknown versions. Do not invent approval information for old objects; preserve a pending-confirmation state when evidence is missing. After the dual-version window, monitor for old-client traffic before deciding when to retire support.</p>
+<p>Check that the conversion is idempotent. After an old object is migrated to v3, a second pass should recognize the version and neither duplicate missing-item entries nor overwrite a new approval. Store the source object digest, source and target versions, and conversion rule ID. Auditors can read the original; consumers receive only internal objects that passed target-schema and business validation. Migration records explain history; they cannot bypass current checks.</p>
+<h3 id="662-context-contracts-and-delivery-checks">6.6.2 Context Contracts and Delivery Checks</h3>
+<p>The context assembler takes entries with provenance, trust class, validity period, and task relationship, and produces a versioned call manifest and exclusion record. The structured-output pipeline returns explicit states such as success, refusal, needs confirmation, protocol error, semantic error, or budget stop. Chapter 11’s tool selection reads these states; cross-call state and working memory are covered in Chapter 14, and persistent session events in Chapter 23.</p>
+<p>The account example brings the chapter together in six steps: confirm that B is the current principal and that the requested action is an account freeze; select evidence by principal and time; budget for policy, tool schemas, and necessary facts; generate a candidate; check transport, structure, business rules, and authorization in order; then decide whether to save a draft, wait for confirmation, or submit the tool call.</p>
+<p>Each step may stop, but should preserve evidence already gathered. If information is missing, record the missing items; if the budget is exhausted, retain the exclusion ledger; if schema validation fails, record field errors; if business evidence conflicts, retain the trusted source differences; if authorization fails, retain a disclosable reason. Users and maintainers can then resume from a known state instead of guessing where the failure occurred.</p>
+<p>To trace an error, work backward from the external action through approval, candidate object, model input, and assembly record. This path distinguishes execution errors from missed validation and missing critical evidence.</p>
+<p>Migration acceptance must cover old valid objects, old invalid objects, and new states. Suppose <code>confirmed</code> in v2 means only that the user said “yes,” while v3 requires an approval ID from the approval service. The migrator can preserve the account and reason but cannot derive <code>approval_id</code> from that statement. It should create a needs-confirmation object linked to the old record for business review. Filling in a placeholder approval ID so all old data passes may satisfy structural validation while breaking the trusted approval chain.</p>
+<p>Context and output contracts can be tested together offline. Fix the current principal, account, approval, and objective; create an input manifest with provenance; run the model or use a manual candidate; then validate each layer and inspect controller state. Removing approval from the input should yield needs confirmation. Replacing the candidate account with another principal’s account should yield an ownership rejection. Changing only the completion event to “truncated” should stop at the protocol layer. Changing one condition at a time identifies which layer owns each failure.</p>
+<p>This acceptance chain also provides a short fault-finding path. For malformed output, inspect completion events and schema first. For valid output naming the wrong account, check whether current state reached the input and whether provenance matches. For a correct candidate followed by a failed action, inspect approval, versions, and tool results. Similar symptoms can come from different stages; manifests and validation events connect them. Maintainers can preserve valid work and repeat only the failed part instead of reconstructing the conversation.</p>
+<p>A contract test can send the same instances to every consumer. For a <code>ready</code> example, the interface shows a candidate awaiting submission, the gateway continues checking approval, and the audit store retains the object and checks. A <code>needs_confirmation</code> example produces no submission event and displays missing items. Each consumer has its own output, but the state means the same thing. Test cross-component semantics, not only whether each program parses JSON.</p>
+<p>Transform instances to test invariants. Replace a valid account with another principal’s valid account: structural validation should still pass, while ownership validation fails. Remove the approval ID: the <code>ready</code> branch should fail schema validation. Truncate a complete stream: the parser and business layer must not receive an executable candidate. This order checks that controls operate at their intended stages. Test later checks independently if an overly broad earlier check blocks all cases.</p>
+<p>The final deliverable links the context manifest, candidate object, and validation events to one task. For an account error, check that trusted fields entered the input, that the model reproduced them faithfully, and that validation caught deviations. For revoked authorization, inspect the approval version read before the action. Following object references is more reliable than searching a long conversation for “confirmed,” and it leaves replayable material for later schema migrations.</p>
+<p>Use the context manifest as a standalone test input. Fix candidate materials, budget, and current objective; assert the retained IDs, exclusion reasons, and final order; then compare them after an assembler update. This can verify principal isolation, retention of mandatory content, and the budget ceiling without a model call. Run model regression on the actual assembled input to test field extraction and business judgment separately. Then retrieval-rule changes do not require guessing from the final answer whether the input changed.</p>
+<p>Use stable exclusion reasons: expired, wrong principal, duplicate, irrelevant to the objective, compression failed, or removed for budget. Each leads to a different next step. Material from the wrong principal will not become eligible with a larger budget; necessary material removed for budget may be handled by splitting the task. If every exclusion is called <code>filtered</code>, recovery cannot distinguish whether to query, expand, or stop. Stable reason codes make context selection explainable and resumable.</p>
+<p>An expense request can pass schema validation while containing a valid amount and an expired approval. Schema validation establishes the amount type and approval ID format; only the business service can establish whether the approval covers this request. Even an ID from a trusted retrieval source must be checked against the request revision and validity period. These are three separate checks: <a href="../ch05_prompt_instruction_hierarchies/">Chapter 5</a> distinguishes instructions from source material, <a href="../../part3/ch11_tool_discovery_calling/">Chapter 11</a> defines the arguments accepted by tools, and <a href="../../part7/ch29_security_safety_alignment/">Chapter 29</a> discusses whether the executing principal may use the relevant permissions.</p>
+<h2 id="chapter-summary">Chapter Summary</h2>
+<p>Context is adequate only relative to the distinctions a task requires. Access and validity restrict eligible material. The token budget limits what a call can carry. Windows, summaries and retrieval can each erase decisive differences. An output schema should preserve the branches downstream decisions require, with facts and permissions checked against authoritative records. Tracing where information first disappeared across assembly, generation and execution determines whether to retrieve more evidence, regenerate or stop.</p>
+<h2 id="references">References</h2>
+<p><a id="ref-6-1"></a></p>
+<p>[1] Wright A, Andrews H, Hutton B, Dennis G (2022). <a href="https://json-schema.org/draft/2020-12">JSON Schema Draft 2020-12</a>. [2026-12-02].</p>
+<p><a id="ref-6-2"></a></p>
+<p>[2] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2024). <a href="https://aclanthology.org/2024.tacl-1.9/">Lost in the Middle: How Language Models Use Long Contexts</a>. Transactions of the Association for Computational Linguistics, 12:157–173. DOI:10.1162/tacl_a_00638.</p>
+<p><a id="ref-6-3"></a></p>
+<p>[3] OpenAI (2024) <a href="https://openai.com/index/introducing-structured-outputs-in-the-api/">Introducing Structured Outputs in the API</a>.</p>
+<p><a id="ref-6-4"></a></p>
+<p>[4] Anthropic (n.d.) <a href="https://github.com/anthropics/anthropic-sdk-python/blob/main/src/anthropic/types/tool_param.py">ToolParam</a>. Anthropic Python SDK.</p>
+<p><a id="ref-6-5"></a></p>
+<p>[5] Google (n.d.) <a href="https://github.com/googleapis/googleapis/blob/master/google/ai/generativelanguage/v1beta/content.proto">Generative Language API content types</a>. FunctionDeclaration, FunctionCall and FunctionResponse.</p>
+<p><a id="ref-6-6"></a></p>
+<p>[6] Wright A, Andrews H, Hutton B (2022). <a href="https://json-schema.org/draft/2020-12/json-schema-validation">JSON Schema Validation: A Vocabulary for Structural Validation of JSON</a>. draft-bhutton-json-schema-validation-01. [2026-12-02].</p>
+<p><a id="ref-6-7"></a></p>
+<p>[7] Wright A, Andrews H, Hutton B, Dennis G (2022). <a href="https://json-schema.org/draft/2020-12/json-schema-core">JSON Schema: A Media Type for Describing JSON Documents</a>. draft-bhutton-json-schema-01. [2026-12-02].</p>
+<p><a id="ref-6-8"></a></p>
+<p>[8] DeepSeek (n.d.). <a href="https://api-docs.deepseek.com/api/create-chat-completion/">Chat Completions API</a>. [2026-12-02].</p>
+<p><a id="ref-6-9"></a></p>
+<p>[9] Lewis P, Perez E, Piktus A, et al. (2020). <a href="https://papers.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>. Advances in Neural Information Processing Systems, 33:9459–9474.</p>
+<p><a id="ref-6-10"></a></p>
+<p>[10] Jiang H, Wu Q, Lin C Y, Yang Y, Qiu L (2023). <a href="https://aclanthology.org/2023.emnlp-main.825/">LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models</a>. Proceedings of EMNLP 2023, 13358–13376. DOI:10.18653/v1/2023.emnlp-main.825.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch05_prompt_instruction_hierarchies/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 5: Prompting and Instruction Hierarchies">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 5: Prompting and Instruction Hierarchies
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch07_model_routing_contracts/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 7: Model Selection, Routing, and Capability Contracts">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 7: Model Selection, Routing, and Capability Contracts
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

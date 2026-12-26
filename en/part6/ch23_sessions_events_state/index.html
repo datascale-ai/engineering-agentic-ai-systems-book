@@ -1,0 +1,3628 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part6/ch23_sessions_events_state/">
+      
+      
+        <link rel="prev" href="../ch22_orchestration_runtime/">
+      
+      
+        <link rel="next" href="../ch24_streaming_interrupts/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 23: Sessions, Events, and State Machines - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-23-sessions-events-and-state-machines" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 23: Sessions, Events, and State Machines
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part6/ch23_sessions_events_state/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#231-session-histories-and-state-representations" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.1 Session histories and state representations
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="23.1 Session histories and state representations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2311-information-sufficient-for-the-next-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.1.1 Information sufficient for the next decision
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2312-current-values-event-sourcing-and-snapshots" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.1.2 Current values, event sourcing, and snapshots
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2313-duplicate-ticket-creation-from-disconnect-resends-and-stale-snapshots" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.1.3 Duplicate ticket creation from disconnect resends and stale snapshots
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2314-division-of-responsibilities-and-object-boundaries-across-chapters" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.1.4 Division of responsibilities and object boundaries across chapters
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#232-session-lifecycle-and-explicit-state-machines" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.2 Session lifecycle and explicit state machines
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="23.2 Session lifecycle and explicit state machines">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2321-six-mutually-exclusive-states-and-forbidden-transition-guards" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.2.1 Six mutually exclusive states and forbidden-transition guards
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2322-common-event-protocol-and-identifier-responsibilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.2.2 Common event protocol and identifier responsibilities
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#233-deterministic-reduction-command-idempotency-and-schema-evolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.3 Deterministic reduction, command idempotency, and schema evolution
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="23.3 Deterministic reduction, command idempotency, and schema evolution">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2331-deterministic-reducer-and-snapshot-equivalence-invariant" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.3.1 Deterministic reducer and snapshot equivalence invariant
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2332-command-idempotency-and-same-key-different-payload-conflict-detection" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.3.2 Command idempotency and same-key, different-payload conflict detection
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2333-read-time-schema-upcasting-and-a-minimal-runnable-reducer" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.3.3 Read-time schema upcasting and a minimal runnable reducer
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#234-client-reconnection-reconciliation-and-snapshot-interval-trade-offs" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.4 Client reconnection reconciliation and snapshot-interval trade-offs
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="23.4 Client reconnection reconciliation and snapshot-interval trade-offs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2341-monotonic-sequence-progression-and-gap-buffering-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.4.1 Monotonic sequence progression and gap-buffering rules
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2342-trade-offs-among-snapshot-interval-write-amplification-and-recovery-latency" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.4.2 Trade-offs among snapshot interval, write amplification, and recovery latency
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#235-controlled-experiment-replay-consistency-and-fault-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.5 Controlled experiment: replay consistency and fault recovery
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="23.5 Controlled experiment: replay consistency and fault recovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2351-experimental-design-and-20-fault-variants" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.5.1 Experimental design and 20 fault variants
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2352-results-state-convergence-and-duplicate-write-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.5.2 Results: state convergence and duplicate-write verification
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2353-experimental-scope-and-uncovered-distributed-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.5.3 Experimental scope and uncovered distributed boundaries
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#236-applying-session-state-machines-and-event-logs-to-deployed-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.6 Applying session state machines and event logs to deployed services
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="23.6 Applying session state machines and event logs to deployed services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2361-selecting-a-persistence-pattern-by-session-lifetime-and-audit-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.6.1 Selecting a persistence pattern by session lifetime and audit requirements
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2362-deriving-recovery-verification-scenarios-from-reliability-objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.6.2 Deriving recovery verification scenarios from reliability objectives
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2363-locating-state-inconsistency-faults-from-operational-signals" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.6.3 Locating state-inconsistency faults from operational signals
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#231-session-histories-and-state-representations" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.1 Session histories and state representations
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="23.1 Session histories and state representations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2311-information-sufficient-for-the-next-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.1.1 Information sufficient for the next decision
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2312-current-values-event-sourcing-and-snapshots" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.1.2 Current values, event sourcing, and snapshots
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2313-duplicate-ticket-creation-from-disconnect-resends-and-stale-snapshots" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.1.3 Duplicate ticket creation from disconnect resends and stale snapshots
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2314-division-of-responsibilities-and-object-boundaries-across-chapters" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.1.4 Division of responsibilities and object boundaries across chapters
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#232-session-lifecycle-and-explicit-state-machines" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.2 Session lifecycle and explicit state machines
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="23.2 Session lifecycle and explicit state machines">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2321-six-mutually-exclusive-states-and-forbidden-transition-guards" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.2.1 Six mutually exclusive states and forbidden-transition guards
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2322-common-event-protocol-and-identifier-responsibilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.2.2 Common event protocol and identifier responsibilities
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#233-deterministic-reduction-command-idempotency-and-schema-evolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.3 Deterministic reduction, command idempotency, and schema evolution
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="23.3 Deterministic reduction, command idempotency, and schema evolution">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2331-deterministic-reducer-and-snapshot-equivalence-invariant" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.3.1 Deterministic reducer and snapshot equivalence invariant
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2332-command-idempotency-and-same-key-different-payload-conflict-detection" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.3.2 Command idempotency and same-key, different-payload conflict detection
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2333-read-time-schema-upcasting-and-a-minimal-runnable-reducer" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.3.3 Read-time schema upcasting and a minimal runnable reducer
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#234-client-reconnection-reconciliation-and-snapshot-interval-trade-offs" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.4 Client reconnection reconciliation and snapshot-interval trade-offs
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="23.4 Client reconnection reconciliation and snapshot-interval trade-offs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2341-monotonic-sequence-progression-and-gap-buffering-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.4.1 Monotonic sequence progression and gap-buffering rules
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2342-trade-offs-among-snapshot-interval-write-amplification-and-recovery-latency" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.4.2 Trade-offs among snapshot interval, write amplification, and recovery latency
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#235-controlled-experiment-replay-consistency-and-fault-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.5 Controlled experiment: replay consistency and fault recovery
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="23.5 Controlled experiment: replay consistency and fault recovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2351-experimental-design-and-20-fault-variants" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.5.1 Experimental design and 20 fault variants
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2352-results-state-convergence-and-duplicate-write-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.5.2 Results: state convergence and duplicate-write verification
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2353-experimental-scope-and-uncovered-distributed-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.5.3 Experimental scope and uncovered distributed boundaries
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#236-applying-session-state-machines-and-event-logs-to-deployed-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.6 Applying session state machines and event logs to deployed services
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="23.6 Applying session state machines and event logs to deployed services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2361-selecting-a-persistence-pattern-by-session-lifetime-and-audit-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.6.1 Selecting a persistence pattern by session lifetime and audit requirements
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2362-deriving-recovery-verification-scenarios-from-reliability-objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.6.2 Deriving recovery verification scenarios from reliability objectives
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2363-locating-state-inconsistency-faults-from-operational-signals" class="md-nav__link">
+    <span class="md-ellipsis">
+      23.6.3 Locating state-inconsistency faults from operational signals
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-23-sessions-events-and-state-machines">Chapter 23: Sessions, Events, and State Machines</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Durable sessions preserve business facts across disconnects, approval delays, and restarts. This chapter compares current state, event history, and snapshots, then examines a six-state lifecycle, command deduplication, deterministic reduction, and schema evolution. Three sessions and twenty failure variants test replay, gap handling, and duplicate writes and delimit what a single log can establish about external consistency.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Session lifecycle · Event sourcing · Explicit state machine · Deterministic reducer · Snapshots and incremental replay · Reconnection reconciliation · Command idempotency · Schema evolution</p>
+<p><a href="../../part3/ch12_action_execution/">External action and idempotency semantics in Chapter 12</a>, <a href="../../part4/ch14_state_working_memory_context/">business state and working memory in Chapter 14</a>, and <a href="../ch22_orchestration_runtime/">the execution runtime in Chapter 22</a> jointly constrain session recovery. <a href="../ch24_streaming_interrupts/">Chapter 24</a> examines streaming and interruption within a turn.</p>
+<h2 id="231-session-histories-and-state-representations">23.1 Session histories and state representations</h2>
+<h3 id="2311-information-sufficient-for-the-next-decision">23.1.1 Information sufficient for the next decision</h3>
+<p>Session state compresses interaction history. Consider two histories mapped to the same state. If the same subsequent command permits different actions or requires different business outcomes, the representation has discarded a distinction the decision needs. Sufficiency depends on the questions the service must answer. A display, an authorization decision, and an audit often require different levels of historical detail.</p>
+<p>Two applications may both display “approved” even though the payee on one changed after approval. Approval status alone cannot determine whether payment may proceed. Binding approval to the application revision and comparing it with the current revision at execution restores that distinction. Explaining who made the change and why still requires a change record.</p>
+<h3 id="2312-current-values-event-sourcing-and-snapshots">23.1.2 Current values, event sourcing, and snapshots</h3>
+<p>Overwriting a value suits queries concerned only with the latest state. Conditional updates can reject writes based on obsolete revisions. Event sourcing makes accepted changes authoritative and derives current values from ordered history. The same history can supply a work queue and an audit view whose projections advance at different rates. A read that includes its processed position allows the caller to determine whether a recently acknowledged change is visible.</p>
+<p>A snapshot reuses computation over a particular prefix. Suppose it covers event 80, the server has confirmed events through 83, and only 81 and 83 have reached the client since the snapshot. The highest observed position is 83, but contiguous reduction reaches only 81. Resuming from the highest observed position would skip event 82 on reconnection.</p>
+<p>A composition law tests whether a snapshot can replace a prefix. Write <span class="arithmatex">\(F(s,h)\)</span> for the state obtained by applying history <span class="arithmatex">\(h\)</span> to state <span class="arithmatex">\(s\)</span>. For prefix <span class="arithmatex">\(u\)</span> and suffix <span class="arithmatex">\(v\)</span>, sequential reduction gives <span class="arithmatex">\(F(s,uv)=F(F(s,u),v)\)</span>. If <span class="arithmatex">\(C\)</span> denotes saving and loading a snapshot, <span class="arithmatex">\(F(C(F(s,u)),v)\)</span> must also be business-equivalent to the left side. Storage formats may change provided subsequent legal commands encounter equivalent decision conditions.</p>
+<p>A snapshot might preserve the ticket number and completion status but omit processed command identifiers. With an empty suffix both displays agree. With a redelivered command, full history recognizes the duplicate while snapshot recovery may write again. Cutting snapshots immediately before and after acknowledgment and resubmitting the command directly tests whether this information survives persistence.</p>
+<h3 id="2313-duplicate-ticket-creation-from-disconnect-resends-and-stale-snapshots">23.1.3 Duplicate ticket creation from disconnect resends and stale snapshots</h3>
+<p>Consider a constructed scenario. An enterprise policy research and ticketing assistant lets employees initiate a domestic travel reimbursement session for CNY 250. The business requires that when a user switches mobile networks, refreshes the browser, or reopens the session hours later while waiting for supervisor approval, the interface displays accurate current progress and the external ticketing system never creates duplicate tickets. The first version writes conversation messages to a chat-history table and periodically overwrites a JSON snapshot of the current session object; its designers assume that resending a request when the client misses a receipt, or reading the latest snapshot on reconnect, suffices to restore consistent state.</p>
+<p>The failure occurs during a cellular handover. After the frontend sends a “create ticket” request, the server calls the external ticketing interface and creates <code>TK-1001</code>, but the network connection drops before the receipt reaches the frontend. The client times out, reconnects, and automatically resends the same request. Because the server maintains no idempotency ledger indexed by client command identifier, it treats the retry as a fresh submission, calls the ticketing interface again, and creates a duplicate ticket <code>TK-1002</code>. Shortly afterward, another service replica restores the interface from a stale snapshot that has not been refreshed; the page still shows “Not yet submitted,” prompting the employee to submit manually a third time.</p>
+<p>Placing the client request timeline beside server-confirmed business facts exposes three structural gaps. First, the system conflates client intent to act with durable facts already confirmed by the server, leaving resent requests without a basis for deduplication or receipt reuse. Second, snapshots are not bound to a monotonically increasing authoritative sequence number assigned by the server, so recipients cannot tell whether a snapshot leads or lags the latest events. Third, session progress is inferred from scattered boolean flags and trailing chat text, without an explicit state machine to block illegal writes during terminal states or approval pauses.</p>
+<p><strong>Reliable recovery requires separating a replayable log of facts from discardable query views.</strong> The corresponding architectural fix spans four boundaries: maintaining an ingress command idempotency ledger indexed by <code>command_id</code> that verifies payload digests; treating an append-only event log with server-assigned monotonically increasing sequence numbers as the single source of truth; tagging every snapshot with an exact <code>last_sequence</code> so reconnection rejects regression to older watermarks and fetches trailing incremental events; and reconstructing state through a pure-function reducer free of external I/O. The controlled experiment in Sect. 23.5 tests the convergence behavior of these boundaries under 20 interruption, gap, reordering, duplication, and cross-version faults.</p>
+<h3 id="2314-division-of-responsibilities-and-object-boundaries-across-chapters">23.1.4 Division of responsibilities and object boundaries across chapters</h3>
+<p>This book divides state-related responsibilities across three layers: <a href="../../part4/ch14_state_working_memory_context/">Chapter 14</a> defines the semantics, provenance, and summary boundaries of business state fields; this chapter establishes how that state is persisted and consistently recovered through commands, events, explicit state machines, and snapshots; and <a href="../ch24_streaming_interrupts/">Chapter 24</a> handles millisecond-scale streaming output and interruption cleanup within a single interaction turn. For external tool writes, unknown-timeout outcomes, and compensation semantics, this chapter connects directly to the action contract in <a href="../../part3/ch12_action_execution/">Chapter 12</a> and the execution lifecycle in <a href="../ch22_orchestration_runtime/">Chapter 22</a>.</p>
+<p>Systems differ in which artifacts they retain for recovery. Event sourcing reconstructs state from an event sequence <a href="#ref-23-1">1</a>. Temporal requires workflow replay to produce a command sequence consistent with recorded history, typically delegating external I/O to Activities <a href="#ref-23-2">2</a>. LangGraph checkpoints save thread-scoped graph state <a href="#ref-23-3">3</a>, with cross-process recovery depending on the backing store. Anthropic's long-running coding harness bridges multiple context windows through progress files and version-control records <a href="#ref-23-4">4</a>. DeepSeek Harness adopts a plugin-based organization <a href="#ref-23-5">5</a>. Under this chapter's plugin interface, the replayer reads events and reconstructs state without invoking external write interfaces. When a command has been dispatched without a receipt, whether to retry still depends on the external interface's idempotency semantics and outcome-verification mechanism.</p>
+<p>To prevent implementations from conflating intent, fact, and cache again, Table 23.1 defines the four core objects in session persistence.</p>
+<p><a id="tab-23-1"></a></p>
+<p><strong>Table 23.1</strong> Four core objects in session persistence</p>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Semantic nature</th>
+<th>Mutability and truth status</th>
+<th>Core identifiers</th>
+<th>Handling during faults and reconnection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command</td>
+<td>Pending external intent awaiting review</td>
+<td>Can be rejected, fail validation, or be deduplicated; not a source of truth</td>
+<td><code>command_id</code>, payload digest</td>
+<td>Return existing receipt on match; raise conflict error on same key with different payload</td>
+</tr>
+<tr>
+<td>Event</td>
+<td>Durable, confirmed objective fact</td>
+<td>Append-only and read-only; never mutated in place; corrections append new events</td>
+<td><code>event_id</code>, authoritative <code>sequence</code></td>
+<td>Serves as single source of truth for full replay, gap backfill, and audit</td>
+</tr>
+<tr>
+<td>Materialized state</td>
+<td>Current view reduced up to a sequence number</td>
+<td>In-memory or read-only query projection; rebuildable from the log at any time</td>
+<td><code>session_id</code>, <code>last_sequence</code></td>
+<td>Advances over contiguous sequence numbers; not used directly for cross-node synchronization</td>
+</tr>
+<tr>
+<td>Snapshot</td>
+<td>Read-only cache of materialized state at an exact sequence number</td>
+<td>Derived acceleration artifact; not a source of truth; safely discardable and recomputable</td>
+<td><code>session_id</code>, <code>last_sequence</code></td>
+<td>Loaded only when watermark is at least the local state, followed by mandatory tail-event catch-up</td>
+</tr>
+</tbody>
+</table>
+<p>Separating these four objects assigns clear fault responsibilities to each layer: ingress handles command validation and idempotency, storage handles atomic event appending and monotonic ordering, the reduction layer performs pure in-memory state transitions, and snapshots act solely as a cache that shortens recovery latency.</p>
+<h2 id="232-session-lifecycle-and-explicit-state-machines">23.2 Session lifecycle and explicit state machines</h2>
+<h3 id="2321-six-mutually-exclusive-states-and-forbidden-transition-guards">23.2.1 Six mutually exclusive states and forbidden-transition guards</h3>
+<p>Relying on an <code>is_done</code> boolean flag or the final natural-language message to infer session progress introduces ambiguity during human-approval pauses, unknown tool-call outcomes, or mid-session user cancellations. This chapter defines six mutually exclusive session states partitioned into three non-terminal states and three terminal states:</p>
+<ul>
+<li><code>created</code>: the session has been registered with a bound <code>session_id</code> and initial schema version, and no execution turn has started yet.</li>
+<li><code>running</code>: an active turn (<code>turn_id</code>) is underway, permitting controlled reasoning and authorized tool invocations; write operations must first record an intent event and then append a commit event after remote confirmation.</li>
+<li><code>paused</code>: the session is suspended awaiting human approval, an external callback, or additional user input; execution slots have been released under the rules of <a href="../ch22_orchestration_runtime/">Chapter 22</a>, and a recovery checkpoint has been persisted.</li>
+<li><code>completed</code>: the session has ended normally after its business goal passed independent postcondition verification.</li>
+<li><code>cancelled</code>: the user or control plane initiated cancellation; local compute resources are released, while previously committed external side effects remain recorded in state and the event ledger rather than being erased.</li>
+<li><code>failed</code>: the session terminated due to an unrecoverable error, exhausted budget, or contract violation, preserving the complete event chain for fault diagnosis.</li>
+</ul>
+<p>An explicit state machine does more than document nominal workflows; it enforces hard guards that block illegal transitions. Figure 23.1 uses solid arrows for valid event-driven transitions and red dashed arrows for four classes of forbidden transitions that the reducer must reject by raising an exception: first, jumping directly from <code>created</code> to <code>completed</code> without an execution turn and independent verification; second, reopening any state in the terminal domain (<code>completed</code>, <code>cancelled</code>, <code>failed</code>) back to <code>running</code>—any subsequent user need must start a new session that explicitly references the parent session identifier; third, flipping <code>cancelled</code> into <code>completed</code> upon receiving a late tool-success report—late facts may only be recorded on an independent audit or compensation trail; fourth, silently overwriting <code>failed</code> with <code>completed</code>.</p>
+<p><a class="glightbox" href="../../../images/ch23/fig-23-01-session-fsm-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Two-section session state diagram separating Accepted events above from Rejected transitions below. In the upper section, solid transitions move a session from created to running, cycle between running and paused on approval or pause events, reach completed from running, or enter cancelled or failed from any nonterminal state. The lower section lists four forbidden dashed transitions—skipping directly from created to completed, reopening any terminal state to running, or overwriting cancelled or failed with completed." src="../../../images/ch23/fig-23-01-session-fsm-en.svg" /></a></p>
+<p><a id="fig-23-1"></a></p>
+<p><strong>Fig. 23.1</strong> Explicit session state machine and forbidden-transition rules. Solid arrows indicate valid event-driven state transitions, and red dashed arrows indicate illegal transitions rejected by the reducer; once a terminal state is established, it forms an irreversible closed domain</p>
+<p>In concrete implementations, these rules collapse into a discrete lookup table of valid transitions. Specifically, <code>created</code> accepts only <code>turn_started</code>, <code>session_cancelled</code>, and <code>session_failed</code>; <code>running</code> accepts in-turn events <code>turn_started</code>, <code>tool_intent_recorded</code>, <code>tool_effect_committed</code>, and <code>turn_completed</code>, transitions to <code>paused</code> via <code>approval_requested</code> or <code>session_paused</code>, or terminates via the three terminal events; <code>paused</code> transitions back to <code>running</code> only via <code>approval_granted</code> or <code>session_resumed</code>, or terminates via cancellation or failure events; and all three terminal states have an empty set of outgoing transitions.</p>
+<h3 id="2322-common-event-protocol-and-identifier-responsibilities">23.2.2 Common event protocol and identifier responsibilities</h3>
+<p>Reconnection and recovery faults frequently arise from conflating identifiers. Writing a post-reconnect connection identifier into <code>session_id</code> fragments historical logs, and treating client local timestamps as event order breaks state-machine preconditions under device clock skew. The <code>event-v2</code> event envelope defined in this chapter enforces structural constraints with JSON Schema Draft 2020-12 <a href="#ref-23-7">7</a> and follows CloudEvents 1.0.2 conventions for event uniqueness and producer namespaces <a href="#ref-23-6">6</a>; its cross-chapter field mappings are registered in <a href="../../appendix_c_schemas/">Appendix C</a>.</p>
+<p>The complete event envelope specifies 9 required fields (<code>schema_version</code>, <code>session_id</code>, <code>turn_id</code>, <code>event_id</code>, <code>sequence</code>, <code>event_type</code>, <code>occurred_at_ms</code>, <code>producer</code>, <code>payload</code>) and 3 nullable correlation fields (<code>command_id</code>, <code>correlation_id</code>, <code>causation_id</code>), and schema validation rejects undeclared additional properties so implicit fields cannot enter production paths unnoticed. Table 23.2 summarizes the authoritative generators and misuse boundaries for core identifier and timestamp fields.</p>
+<p><a id="tab-23-2"></a></p>
+<p><strong>Table 23.2</strong> Common session event field specification (<code>event-v2</code>, aligned with Appendix C)</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type and constraints</th>
+<th>Authoritative generator</th>
+<th>Core responsibility</th>
+<th>Misuse boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>session_id</code></td>
+<td>Non-empty string, max length 128</td>
+<td>Session ingress service</td>
+<td>Identifies the complete durable session and its independent event-stream partition</td>
+<td>Must not be regenerated on disconnect, reconnect, or process restart</td>
+</tr>
+<tr>
+<td><code>turn_id</code></td>
+<td>Non-empty string, max length 128</td>
+<td>Session coordinator</td>
+<td>Identifies a single user–agent interaction turn within the session</td>
+<td>Does not replace <code>session_id</code>; distinct from <code>generation_id</code> in <a href="../ch24_streaming_interrupts/">Chapter 24</a></td>
+</tr>
+<tr>
+<td><code>event_id</code></td>
+<td>Non-empty string, max length 128</td>
+<td>Event producer</td>
+<td>Uniquely identifies a single fact within the <code>producer</code> namespace <a href="#ref-23-6">6</a></td>
+<td>Remains unchanged when redelivering the same event; never reused across distinct facts</td>
+</tr>
+<tr>
+<td><code>sequence</code></td>
+<td>Positive integer, incrementing from 1</td>
+<td>Authoritative event store</td>
+<td>Strict contiguous total order within a session; governs reduction and backfill watermarks</td>
+<td>Never assigned by client clocks or concurrent worker threads</td>
+</tr>
+<tr>
+<td><code>schema_version</code></td>
+<td><code>event-v1</code> or <code>event-v2</code></td>
+<td>Event producer</td>
+<td>Explicitly declares event payload version for routing to the read-time upcaster</td>
+<td>Unknown major versions must never be silently ignored or filled with guessed values</td>
+</tr>
+<tr>
+<td><code>command_id</code></td>
+<td>Nullable string</td>
+<td>Client or trigger source</td>
+<td>Identifies the command triggering this event to support server-side receipt deduplication</td>
+<td>Commands represent pending intent and cannot substitute for durable <code>event_id</code></td>
+</tr>
+<tr>
+<td><code>occurred_at_ms</code></td>
+<td>Nonnegative integer (ms)</td>
+<td>Authoritative server clock</td>
+<td>Audit timeline, approval timeouts, and phase-duration observation</td>
+<td>Never used as the sole ordering criterion for distributed state</td>
+</tr>
+<tr>
+<td><code>causation_id</code> / <code>correlation_id</code></td>
+<td>Nullable string</td>
+<td>Authoritative server</td>
+<td>Links the direct antecedent event and end-to-end trace context</td>
+<td>For diagnostics and audit correlation only; never constitutes tool-execution authorization</td>
+</tr>
+</tbody>
+</table>
+<p>For event types, the protocol fixes an enumeration of 12 lifecycle facts: <code>session_created</code>, <code>turn_started</code>, <code>tool_intent_recorded</code>, <code>tool_effect_committed</code>, <code>approval_requested</code>, <code>approval_granted</code>, <code>session_paused</code>, <code>session_resumed</code>, <code>turn_completed</code>, <code>session_completed</code>, <code>session_cancelled</code>, and <code>session_failed</code>. Write operations are deliberately split into two separate events—recording intent and confirming commit: the first persists <code>operation_id</code> and the payload digest before invoking the remote tool, and the second records the outcome after receiving external evidence (such as <code>ticket_id</code>). This split enables crash recovery to distinguish uncommitted in-flight intent from confirmed external facts.</p>
+<h2 id="233-deterministic-reduction-command-idempotency-and-schema-evolution">23.3 Deterministic reduction, command idempotency, and schema evolution</h2>
+<h3 id="2331-deterministic-reducer-and-snapshot-equivalence-invariant">23.3.1 Deterministic reducer and snapshot equivalence invariant</h3>
+<p>Event sourcing requires current state to be completely determined by initial state and the ordered event stream <a href="#ref-23-1">1</a>. Let <span class="arithmatex">\(S_0\)</span> denote the initial session state, <span class="arithmatex">\(E_{1..n}=[e_1, e_2, \dots, e_n]\)</span> the event sequence arranged in strict contiguous order of authoritative sequence numbers within one session, <span class="arithmatex">\(\upsilon(\cdot)\)</span> a side-effect-free read-time schema upcasting function, and <span class="arithmatex">\(\delta(\cdot,\cdot)\)</span> a pure-function state transition rule. The materialized state at step <span class="arithmatex">\(k\)</span> and the snapshot equivalence invariant are:</p>
+<div class="arithmatex">\[
+S_k = \delta\bigl(S_{k-1},\, \upsilon(e_k)\bigr), \qquad
+\forall m \in \{0, 1, \dots, n\}:\;
+\mathrm{reduce}\bigl(S_m,\, [e_{m+1}, \dots, e_n]\bigr) \equiv \mathrm{reduce}\bigl(S_0,\, [e_1, \dots, e_n]\bigr).
+\tag{23.1}
+\]</div>
+<p>The equivalence relation <span class="arithmatex">\(\equiv\)</span> in Eq. (23.1) compares core business state (current status name, applied sequence number, completed turns, pending intents set, committed effects set, approval status, and seen event IDs) and excludes purely diagnostic counters tied to the loading path (such as how many <code>event-v1</code> upcasts occurred during a given replay). As long as this invariant holds, the system can discard and rebuild snapshots at any time, or resume from any valid checkpoint, without introducing path-dependent state drift.</p>
+<p>Temporal's determinism constraint governs the command sequence generated during replay <a href="#ref-23-2">2</a>. This chapter enforces a stricter pure-function requirement: inside <span class="arithmatex">\(\delta\)</span>, code must never read the system wall clock, generate random numbers or UUIDs, iterate over unordered hash maps to produce runtime-dependent output, or issue any network or tool call. Every nondeterministic outcome—external ticket numbers, approver identifiers, tool failure reasons, and server timestamps—must be generated during the first live execution and frozen into the event payload. Regardless of how many times history is replayed across process restarts, client reconnections, or offline regression runs, the reducer consumes only immutable payloads to derive in-memory state, structurally preventing valid replay from re-triggering external side effects.</p>
+<h3 id="2332-command-idempotency-and-same-key-different-payload-conflict-detection">23.3.2 Command idempotency and same-key, different-payload conflict detection</h3>
+<p>Deterministic reduction guarantees that replaying events never re-invokes tools, yet a client reconnecting after a dropped connection resubmits a pending command that has not yet become an event. Without ingress idempotency checks, the same expense submission is accepted twice and appends two distinct pairs of write events; faithfully replaying the log still yields two tickets.</p>
+<p>Let a client submit command <span class="arithmatex">\((\mathrm{cmd}, h)\)</span>, where <span class="arithmatex">\(\mathrm{cmd}\)</span> is <code>command_id</code> and <span class="arithmatex">\(h = \mathrm{digest}(\mathrm{payload})\)</span> is the cryptographic digest of the canonically serialized payload; let <span class="arithmatex">\(R\)</span> be the server's persisted command-receipt ledger and <span class="arithmatex">\(\mathcal{T}=\{\mathrm{completed}, \mathrm{cancelled}, \mathrm{failed}\}\)</span> be the set of terminal states. The server ingress adjudication rule must satisfy:</p>
+<div class="arithmatex">\[
+\mathrm{Handle}(\mathrm{cmd}, h, S) =
+\begin{cases}
+\mathrm{ReplayReceipt}(R[\mathrm{cmd}]), &amp; \mathrm{cmd} \in R \;\land\; R[\mathrm{cmd}].h = h, \\
+\mathrm{RejectConflict}, &amp; \mathrm{cmd} \in R \;\land\; R[\mathrm{cmd}].h \neq h, \\
+\mathrm{RejectTerminal}, &amp; \mathrm{cmd} \notin R \;\land\; S.\mathrm{status} \in \mathcal{T}, \\
+\mathrm{CommitAndRecord}(\mathrm{cmd}, h), &amp; \text{otherwise}.
+\end{cases}
+\tag{23.2}
+\]</div>
+<p>The evaluation order of the four branches in Eq. (23.2) carries distinct semantic meaning. First check <span class="arithmatex">\(\mathrm{cmd} \in R\)</span>: if the command was previously persisted and the retry payload digest matches the stored record exactly, the server returns the original receipt idempotently even if the session has since entered a terminal state, letting the disconnected client confirm the result cleanly. If the command key matches while the payload digest differs, the client has erroneously reused an old idempotency key to submit new parameters, and the server must raise an explicit conflict error instead of silently returning the old ticket or overwriting state (see <a href="../../appendix_c_schemas/">Appendix C</a> on mandatory same-identity, different-content checks). Only for a previously unseen command does the server check whether the session has entered <span class="arithmatex">\(\mathcal{T}\)</span>; once terminal, any new write command is rejected with <code>terminal_session</code>.</p>
+<p><strong>Example 23.1. Event-by-event trace of approval pause, disconnect resend, and same-key, different-payload conflict.</strong> Consider the intercity travel reimbursement session <code>S23-02-approval</code> (reimbursement amount CNY 480):</p>
+<ol>
+<li>The server appends <code>seq=1</code> (<code>session_created</code>) and <code>seq=2</code> (<code>turn_started</code>, <code>t1</code>), transitioning status from <code>created</code> to <code>running</code>.</li>
+<li>Because the amount exceeds the automatic approval threshold, the server appends <code>seq=3</code> (<code>approval_requested</code>, <code>apr-201</code>), transitions to <code>paused</code>, writes snapshot <span class="arithmatex">\(S_3\)</span> (<code>last_sequence=3</code>, <code>approval_pending=true</code>), and releases compute resources.</li>
+<li>Hours later, supervisor <code>mgr-01</code> approves the request; the server loads <span class="arithmatex">\(S_3\)</span> and appends <code>seq=4</code> (<code>approval_granted</code>, <code>t2</code>), restoring status to <code>running</code>.</li>
+<li>The client submits write command <code>cmd-5</code> (<code>op-s2-1</code>, payload digest <code>h = sha256:bbb2</code>). The server first appends <code>seq=5</code> (<code>tool_intent_recorded</code>), calls the external ticketing service to create <code>TK-1001</code>, then appends <code>seq=6</code> (<code>tool_effect_committed</code>), persisting receipt <code>R[cmd-5] = (seq=6, h=sha256:bbb2)</code> and snapshot <span class="arithmatex">\(S_6\)</span>.</li>
+<li>If the connection drops before the receipt returns and the client resends the same <code>cmd-5</code> with <code>sha256:bbb2</code>, the first branch of Eq. (23.2) matches; the server returns the stored receipt directly, and external ticketing invocations remain at 1.</li>
+<li>If the client changes the amount to CNY 680 (producing a new digest <span class="arithmatex">\(h' \neq h\)</span>) and erroneously reuses <code>cmd-5</code>, the second branch matches; the server rejects the request immediately with an error, preventing the CNY 480 ticket from being returned as a success receipt for the CNY 680 request.</li>
+<li>After <code>seq=7</code> (<code>turn_completed</code>) and <code>seq=8</code> (<code>session_completed</code>) move the session into a terminal state, a delayed network packet carrying a new write command <code>cmd-late-99</code> hits the third branch; the server rejects it with <code>terminal_session</code>, leaving the external ticket unique.</li>
+</ol>
+<h3 id="2333-read-time-schema-upcasting-and-a-minimal-runnable-reducer">23.3.3 Read-time schema upcasting and a minimal runnable reducer</h3>
+<p>Long-lived systems inevitably undergo event-format evolution. In this chapter's cross-version scenario, <code>event-v1</code> omits the three trace fields (<code>command_id</code>, <code>correlation_id</code>, <code>causation_id</code>) and uses the legacy field name <code>ticket_ref</code> in ticket-commit payloads; upgrading to <code>event-v2</code> adds those trace fields to the standard envelope and renames the ticket identifier to <code>ticket_id</code>. Rewriting historical event tables in place breaks immutable audit trails and hash verification, whereas scattering <code>if version == "event-v1"</code> branches throughout the reducer quickly bloats state-transition logic.</p>
+<p>Event-sourced systems can convert legacy records during deserialization using a schema upcaster while keeping the original records untouched <a href="#ref-23-8">8</a>. This chapter requires the conversion to be free of external side effects: raw events on disk stay byte-for-byte unchanged, the read path deterministically maps <code>event-v1</code> to <code>event-v2</code> (filling default nullable fields and renaming <code>ticket_ref</code> to <code>ticket_id</code>), and the reducer itself targets only the latest schema. Encountering an unregistered major version raises an exception immediately rather than silently ignoring the event.</p>
+<p>Listing 23.1 provides a self-contained minimal implementation covering state-machine guards, read-time schema upcasting, deterministic reduction, incremental replay from snapshots, and the command idempotency and same-key, different-payload conflict checks from Eq. (23.2).</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">deepcopy</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">ALLOWED</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="s2">&quot;created&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;turn_started&quot;</span><span class="p">:</span> <span class="s2">&quot;running&quot;</span><span class="p">,</span> <span class="s2">&quot;session_cancelled&quot;</span><span class="p">:</span> <span class="s2">&quot;cancelled&quot;</span><span class="p">,</span> <span class="s2">&quot;session_failed&quot;</span><span class="p">:</span> <span class="s2">&quot;failed&quot;</span><span class="p">},</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="s2">&quot;running&quot;</span><span class="p">:</span> <span class="p">{</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>        <span class="s2">&quot;turn_started&quot;</span><span class="p">:</span> <span class="s2">&quot;running&quot;</span><span class="p">,</span> <span class="s2">&quot;tool_intent_recorded&quot;</span><span class="p">:</span> <span class="s2">&quot;running&quot;</span><span class="p">,</span> <span class="s2">&quot;tool_effect_committed&quot;</span><span class="p">:</span> <span class="s2">&quot;running&quot;</span><span class="p">,</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="s2">&quot;approval_requested&quot;</span><span class="p">:</span> <span class="s2">&quot;paused&quot;</span><span class="p">,</span> <span class="s2">&quot;session_paused&quot;</span><span class="p">:</span> <span class="s2">&quot;paused&quot;</span><span class="p">,</span> <span class="s2">&quot;turn_completed&quot;</span><span class="p">:</span> <span class="s2">&quot;running&quot;</span><span class="p">,</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="s2">&quot;session_completed&quot;</span><span class="p">:</span> <span class="s2">&quot;completed&quot;</span><span class="p">,</span> <span class="s2">&quot;session_cancelled&quot;</span><span class="p">:</span> <span class="s2">&quot;cancelled&quot;</span><span class="p">,</span> <span class="s2">&quot;session_failed&quot;</span><span class="p">:</span> <span class="s2">&quot;failed&quot;</span><span class="p">,</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="p">},</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="s2">&quot;paused&quot;</span><span class="p">:</span> <span class="p">{</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="s2">&quot;approval_granted&quot;</span><span class="p">:</span> <span class="s2">&quot;running&quot;</span><span class="p">,</span> <span class="s2">&quot;session_resumed&quot;</span><span class="p">:</span> <span class="s2">&quot;running&quot;</span><span class="p">,</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>        <span class="s2">&quot;session_cancelled&quot;</span><span class="p">:</span> <span class="s2">&quot;cancelled&quot;</span><span class="p">,</span> <span class="s2">&quot;session_failed&quot;</span><span class="p">:</span> <span class="s2">&quot;failed&quot;</span><span class="p">,</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="p">},</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="s2">&quot;completed&quot;</span><span class="p">:</span> <span class="p">{},</span> <span class="s2">&quot;cancelled&quot;</span><span class="p">:</span> <span class="p">{},</span> <span class="s2">&quot;failed&quot;</span><span class="p">:</span> <span class="p">{},</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="p">}</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">TERMINAL</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;completed&quot;</span><span class="p">,</span> <span class="s2">&quot;cancelled&quot;</span><span class="p">,</span> <span class="s2">&quot;failed&quot;</span><span class="p">}</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="k">class</span><span class="w"> </span><span class="nc">StateTransitionError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="k">pass</span>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="k">class</span><span class="w"> </span><span class="nc">IdempotencyConflictError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>    <span class="k">pass</span>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="k">def</span><span class="w"> </span><span class="nf">payload_digest</span><span class="p">(</span><span class="n">payload</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>    <span class="n">raw</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">separators</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="p">,</span> <span class="s2">&quot;:&quot;</span><span class="p">),</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">&quot;utf-8&quot;</span><span class="p">))</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">]</span>
+</span></code></pre></div>
+<p>Concatenate the blocks of this listing in order, preserving indentation. Before reduction, old payloads move to the current schema. Mutating the original event would change the input to a second replay.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">upcast_event</span><span class="p">(</span><span class="n">raw_event</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">ev</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">raw_event</span><span class="p">)</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">version</span> <span class="o">=</span> <span class="n">ev</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;schema_version&quot;</span><span class="p">)</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="k">if</span> <span class="n">version</span> <span class="o">==</span> <span class="s2">&quot;event-v1&quot;</span><span class="p">:</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>        <span class="n">ev</span><span class="p">[</span><span class="s2">&quot;schema_version&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;event-v2&quot;</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        <span class="n">ev</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;command_id&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>        <span class="n">ev</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;correlation_id&quot;</span><span class="p">,</span> <span class="n">ev</span><span class="p">[</span><span class="s2">&quot;session_id&quot;</span><span class="p">])</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="n">ev</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;causation_id&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="k">if</span> <span class="s2">&quot;ticket_ref&quot;</span> <span class="ow">in</span> <span class="n">ev</span><span class="p">[</span><span class="s2">&quot;payload&quot;</span><span class="p">]</span> <span class="ow">and</span> <span class="s2">&quot;ticket_id&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ev</span><span class="p">[</span><span class="s2">&quot;payload&quot;</span><span class="p">]:</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>            <span class="n">ev</span><span class="p">[</span><span class="s2">&quot;payload&quot;</span><span class="p">][</span><span class="s2">&quot;ticket_id&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">ev</span><span class="p">[</span><span class="s2">&quot;payload&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;ticket_ref&quot;</span><span class="p">)</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="k">return</span> <span class="n">ev</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="k">if</span> <span class="n">version</span> <span class="o">==</span> <span class="s2">&quot;event-v2&quot;</span><span class="p">:</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="k">return</span> <span class="n">ev</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;unsupported schema_version: </span><span class="si">{</span><span class="n">version</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="k">def</span><span class="w"> </span><span class="nf">initial_state</span><span class="p">(</span><span class="n">session_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="k">return</span> <span class="p">{</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        <span class="s2">&quot;session_id&quot;</span><span class="p">:</span> <span class="n">session_id</span><span class="p">,</span> <span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;created&quot;</span><span class="p">,</span> <span class="s2">&quot;last_sequence&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>        <span class="s2">&quot;pending_intents&quot;</span><span class="p">:</span> <span class="p">{},</span> <span class="s2">&quot;committed_effects&quot;</span><span class="p">:</span> <span class="p">{},</span> <span class="s2">&quot;seen_event_ids&quot;</span><span class="p">:</span> <span class="p">[],</span>
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="p">}</span>
+</span></code></pre></div>
+<p>Reduction advances only through legal contiguous transitions. Calling the ticket service from replay could create a ticket on every recovery.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">apply_event</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">raw_event</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">ev</span> <span class="o">=</span> <span class="n">upcast_event</span><span class="p">(</span><span class="n">raw_event</span><span class="p">)</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">dedup_key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">ev</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;producer&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;session-authority&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">ev</span><span class="p">[</span><span class="s1">&#39;event_id&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="k">if</span> <span class="n">dedup_key</span> <span class="ow">in</span> <span class="n">state</span><span class="p">[</span><span class="s2">&quot;seen_event_ids&quot;</span><span class="p">]</span> <span class="ow">or</span> <span class="n">ev</span><span class="p">[</span><span class="s2">&quot;sequence&quot;</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">state</span><span class="p">[</span><span class="s2">&quot;last_sequence&quot;</span><span class="p">]:</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        <span class="k">return</span> <span class="n">state</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="k">if</span> <span class="n">ev</span><span class="p">[</span><span class="s2">&quot;sequence&quot;</span><span class="p">]</span> <span class="o">!=</span> <span class="n">state</span><span class="p">[</span><span class="s2">&quot;last_sequence&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;sequence gap: expected </span><span class="si">{</span><span class="n">state</span><span class="p">[</span><span class="s1">&#39;last_sequence&#39;</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">ev</span><span class="p">[</span><span class="s1">&#39;sequence&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">nxt</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">etype</span><span class="p">,</span> <span class="n">payload</span> <span class="o">=</span> <span class="n">ev</span><span class="p">[</span><span class="s2">&quot;event_type&quot;</span><span class="p">],</span> <span class="n">ev</span><span class="p">[</span><span class="s2">&quot;payload&quot;</span><span class="p">]</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="k">if</span> <span class="n">etype</span> <span class="o">==</span> <span class="s2">&quot;session_created&quot;</span><span class="p">:</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>        <span class="k">if</span> <span class="n">state</span><span class="p">[</span><span class="s2">&quot;last_sequence&quot;</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>            <span class="k">raise</span> <span class="n">StateTransitionError</span><span class="p">(</span><span class="s2">&quot;duplicate session_created&quot;</span><span class="p">)</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="n">nxt</span><span class="p">[</span><span class="s2">&quot;status&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;created&quot;</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="k">else</span><span class="p">:</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="k">if</span> <span class="n">etype</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ALLOWED</span><span class="p">[</span><span class="n">state</span><span class="p">[</span><span class="s2">&quot;status&quot;</span><span class="p">]]:</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>            <span class="k">raise</span> <span class="n">StateTransitionError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;forbidden transition: </span><span class="si">{</span><span class="n">state</span><span class="p">[</span><span class="s1">&#39;status&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> + </span><span class="si">{</span><span class="n">etype</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>        <span class="n">nxt</span><span class="p">[</span><span class="s2">&quot;status&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">ALLOWED</span><span class="p">[</span><span class="n">state</span><span class="p">[</span><span class="s2">&quot;status&quot;</span><span class="p">]][</span><span class="n">etype</span><span class="p">]</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="k">if</span> <span class="n">etype</span> <span class="o">==</span> <span class="s2">&quot;tool_intent_recorded&quot;</span><span class="p">:</span>
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>        <span class="n">nxt</span><span class="p">[</span><span class="s2">&quot;pending_intents&quot;</span><span class="p">][</span><span class="n">payload</span><span class="p">[</span><span class="s2">&quot;operation_id&quot;</span><span class="p">]]</span> <span class="o">=</span> <span class="n">payload</span><span class="p">[</span><span class="s2">&quot;tool&quot;</span><span class="p">]</span>
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="k">elif</span> <span class="n">etype</span> <span class="o">==</span> <span class="s2">&quot;tool_effect_committed&quot;</span><span class="p">:</span>
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>        <span class="n">op_id</span> <span class="o">=</span> <span class="n">payload</span><span class="p">[</span><span class="s2">&quot;operation_id&quot;</span><span class="p">]</span>
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>        <span class="n">nxt</span><span class="p">[</span><span class="s2">&quot;pending_intents&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">op_id</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>        <span class="n">nxt</span><span class="p">[</span><span class="s2">&quot;committed_effects&quot;</span><span class="p">][</span><span class="n">op_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">payload</span><span class="p">[</span><span class="s2">&quot;ticket_id&quot;</span><span class="p">]</span>
+</span><span id="__span-2-24"><a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    <span class="n">nxt</span><span class="p">[</span><span class="s2">&quot;last_sequence&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">ev</span><span class="p">[</span><span class="s2">&quot;sequence&quot;</span><span class="p">]</span>
+</span><span id="__span-2-25"><a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    <span class="n">nxt</span><span class="p">[</span><span class="s2">&quot;seen_event_ids&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dedup_key</span><span class="p">)</span>
+</span><span id="__span-2-26"><a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>    <span class="k">return</span> <span class="n">nxt</span>
+</span></code></pre></div>
+<p>A snapshot saves prefix computation. Redelivery needs a receipt lookup and a payload comparison so that a changed request cannot inherit approval by reusing a key.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">replay_from_snapshot</span><span class="p">(</span><span class="n">session_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">events</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="n">snapshot</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">state</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">snapshot</span><span class="p">)</span> <span class="k">if</span> <span class="n">snapshot</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">initial_state</span><span class="p">(</span><span class="n">session_id</span><span class="p">)</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">tail</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">((</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">events</span> <span class="k">if</span> <span class="n">e</span><span class="p">[</span><span class="s2">&quot;sequence&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">state</span><span class="p">[</span><span class="s2">&quot;last_sequence&quot;</span><span class="p">]),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="n">e</span><span class="p">[</span><span class="s2">&quot;sequence&quot;</span><span class="p">])</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="k">for</span> <span class="n">ev</span> <span class="ow">in</span> <span class="n">tail</span><span class="p">:</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>        <span class="n">state</span> <span class="o">=</span> <span class="n">apply_event</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">ev</span><span class="p">)</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="k">return</span> <span class="n">state</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">check_command</span><span class="p">(</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">receipts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]],</span> <span class="n">status</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">command_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">payload</span><span class="p">:</span> <span class="nb">dict</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="n">digest</span> <span class="o">=</span> <span class="n">payload_digest</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="k">if</span> <span class="n">command_id</span> <span class="ow">in</span> <span class="n">receipts</span><span class="p">:</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>        <span class="n">saved_digest</span><span class="p">,</span> <span class="n">receipt</span> <span class="o">=</span> <span class="n">receipts</span><span class="p">[</span><span class="n">command_id</span><span class="p">]</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>        <span class="k">if</span> <span class="n">saved_digest</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>            <span class="k">raise</span> <span class="n">IdempotencyConflictError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;payload mismatch for </span><span class="si">{</span><span class="n">command_id</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>        <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;deduplicated&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">receipt</span><span class="p">}</span>
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>    <span class="k">if</span> <span class="n">status</span> <span class="ow">in</span> <span class="n">TERMINAL</span><span class="p">:</span>
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>        <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;deduplicated&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">&quot;accepted&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">&quot;reason&quot;</span><span class="p">:</span> <span class="s2">&quot;terminal_session&quot;</span><span class="p">}</span>
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>    <span class="k">return</span> <span class="kc">None</span>
+</span></code></pre></div>
+<p>The demonstration replays one history from an empty state and from the snapshot after event three. If the states diverge, the last sequence covered by the snapshot identifies the boundary to check for a repeated event.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">demonstrate</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">sid</span> <span class="o">=</span> <span class="s2">&quot;S23-demo&quot;</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">events</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>        <span class="p">{</span><span class="s2">&quot;schema_version&quot;</span><span class="p">:</span> <span class="s2">&quot;event-v1&quot;</span><span class="p">,</span> <span class="s2">&quot;session_id&quot;</span><span class="p">:</span> <span class="n">sid</span><span class="p">,</span> <span class="s2">&quot;event_id&quot;</span><span class="p">:</span> <span class="s2">&quot;e1&quot;</span><span class="p">,</span> <span class="s2">&quot;sequence&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;event_type&quot;</span><span class="p">:</span> <span class="s2">&quot;session_created&quot;</span><span class="p">,</span> <span class="s2">&quot;payload&quot;</span><span class="p">:</span> <span class="p">{}},</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>        <span class="p">{</span><span class="s2">&quot;schema_version&quot;</span><span class="p">:</span> <span class="s2">&quot;event-v1&quot;</span><span class="p">,</span> <span class="s2">&quot;session_id&quot;</span><span class="p">:</span> <span class="n">sid</span><span class="p">,</span> <span class="s2">&quot;event_id&quot;</span><span class="p">:</span> <span class="s2">&quot;e2&quot;</span><span class="p">,</span> <span class="s2">&quot;sequence&quot;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">&quot;event_type&quot;</span><span class="p">:</span> <span class="s2">&quot;turn_started&quot;</span><span class="p">,</span> <span class="s2">&quot;payload&quot;</span><span class="p">:</span> <span class="p">{}},</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>        <span class="p">{</span><span class="s2">&quot;schema_version&quot;</span><span class="p">:</span> <span class="s2">&quot;event-v1&quot;</span><span class="p">,</span> <span class="s2">&quot;session_id&quot;</span><span class="p">:</span> <span class="n">sid</span><span class="p">,</span> <span class="s2">&quot;event_id&quot;</span><span class="p">:</span> <span class="s2">&quot;e3&quot;</span><span class="p">,</span> <span class="s2">&quot;sequence&quot;</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">&quot;event_type&quot;</span><span class="p">:</span> <span class="s2">&quot;tool_intent_recorded&quot;</span><span class="p">,</span> <span class="s2">&quot;payload&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;operation_id&quot;</span><span class="p">:</span> <span class="s2">&quot;op-1&quot;</span><span class="p">,</span> <span class="s2">&quot;tool&quot;</span><span class="p">:</span> <span class="s2">&quot;create_ticket&quot;</span><span class="p">}},</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>        <span class="p">{</span><span class="s2">&quot;schema_version&quot;</span><span class="p">:</span> <span class="s2">&quot;event-v1&quot;</span><span class="p">,</span> <span class="s2">&quot;session_id&quot;</span><span class="p">:</span> <span class="n">sid</span><span class="p">,</span> <span class="s2">&quot;event_id&quot;</span><span class="p">:</span> <span class="s2">&quot;e4&quot;</span><span class="p">,</span> <span class="s2">&quot;sequence&quot;</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">&quot;event_type&quot;</span><span class="p">:</span> <span class="s2">&quot;tool_effect_committed&quot;</span><span class="p">,</span> <span class="s2">&quot;payload&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;operation_id&quot;</span><span class="p">:</span> <span class="s2">&quot;op-1&quot;</span><span class="p">,</span> <span class="s2">&quot;ticket_ref&quot;</span><span class="p">:</span> <span class="s2">&quot;TK-1001&quot;</span><span class="p">}},</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>        <span class="p">{</span><span class="s2">&quot;schema_version&quot;</span><span class="p">:</span> <span class="s2">&quot;event-v2&quot;</span><span class="p">,</span> <span class="s2">&quot;session_id&quot;</span><span class="p">:</span> <span class="n">sid</span><span class="p">,</span> <span class="s2">&quot;event_id&quot;</span><span class="p">:</span> <span class="s2">&quot;e5&quot;</span><span class="p">,</span> <span class="s2">&quot;sequence&quot;</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">&quot;event_type&quot;</span><span class="p">:</span> <span class="s2">&quot;session_completed&quot;</span><span class="p">,</span> <span class="s2">&quot;payload&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;verified&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">}},</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="p">]</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="n">snap3</span> <span class="o">=</span> <span class="n">replay_from_snapshot</span><span class="p">(</span><span class="n">sid</span><span class="p">,</span> <span class="n">events</span><span class="p">[:</span><span class="mi">3</span><span class="p">])</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="n">full_state</span><span class="p">,</span> <span class="n">tail_state</span> <span class="o">=</span> <span class="n">replay_from_snapshot</span><span class="p">(</span><span class="n">sid</span><span class="p">,</span> <span class="n">events</span><span class="p">),</span> <span class="n">replay_from_snapshot</span><span class="p">(</span><span class="n">sid</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">snap3</span><span class="p">)</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="k">assert</span> <span class="n">full_state</span> <span class="o">==</span> <span class="n">tail_state</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="k">assert</span> <span class="n">full_state</span><span class="p">[</span><span class="s2">&quot;committed_effects&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="p">{</span><span class="s2">&quot;op-1&quot;</span><span class="p">:</span> <span class="s2">&quot;TK-1001&quot;</span><span class="p">}</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">full_state</span><span class="p">[</span><span class="s2">&quot;pending_intents&quot;</span><span class="p">]</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    <span class="k">assert</span> <span class="s2">&quot;ticket_ref&quot;</span> <span class="ow">in</span> <span class="n">events</span><span class="p">[</span><span class="mi">3</span><span class="p">][</span><span class="s2">&quot;payload&quot;</span><span class="p">]</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>    <span class="n">receipts</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;cmd-3&quot;</span><span class="p">:</span> <span class="p">(</span><span class="n">payload_digest</span><span class="p">({</span><span class="s2">&quot;op&quot;</span><span class="p">:</span> <span class="s2">&quot;op-1&quot;</span><span class="p">,</span> <span class="s2">&quot;amount&quot;</span><span class="p">:</span> <span class="mi">250</span><span class="p">}),</span> <span class="p">{</span><span class="s2">&quot;accepted&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;ticket_id&quot;</span><span class="p">:</span> <span class="s2">&quot;TK-1001&quot;</span><span class="p">})}</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>    <span class="k">assert</span> <span class="n">check_command</span><span class="p">(</span><span class="n">receipts</span><span class="p">,</span> <span class="s2">&quot;running&quot;</span><span class="p">,</span> <span class="s2">&quot;cmd-3&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;op&quot;</span><span class="p">:</span> <span class="s2">&quot;op-1&quot;</span><span class="p">,</span> <span class="s2">&quot;amount&quot;</span><span class="p">:</span> <span class="mi">250</span><span class="p">})[</span><span class="s2">&quot;deduplicated&quot;</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">True</span>
+</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>    <span class="k">assert</span> <span class="n">check_command</span><span class="p">(</span><span class="n">receipts</span><span class="p">,</span> <span class="s2">&quot;completed&quot;</span><span class="p">,</span> <span class="s2">&quot;cmd-late&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;op&quot;</span><span class="p">:</span> <span class="s2">&quot;op-2&quot;</span><span class="p">})[</span><span class="s2">&quot;reason&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;terminal_session&quot;</span>
+</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>    <span class="k">for</span> <span class="n">call</span><span class="p">,</span> <span class="n">exc</span> <span class="ow">in</span> <span class="p">(</span>
+</span><span id="__span-4-20"><a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>        <span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">check_command</span><span class="p">(</span><span class="n">receipts</span><span class="p">,</span> <span class="s2">&quot;running&quot;</span><span class="p">,</span> <span class="s2">&quot;cmd-3&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;op&quot;</span><span class="p">:</span> <span class="s2">&quot;op-1&quot;</span><span class="p">,</span> <span class="s2">&quot;amount&quot;</span><span class="p">:</span> <span class="mi">480</span><span class="p">}),</span> <span class="n">IdempotencyConflictError</span><span class="p">),</span>
+</span><span id="__span-4-21"><a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>        <span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">apply_event</span><span class="p">(</span><span class="n">full_state</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;schema_version&quot;</span><span class="p">:</span> <span class="s2">&quot;event-v2&quot;</span><span class="p">,</span> <span class="s2">&quot;session_id&quot;</span><span class="p">:</span> <span class="n">sid</span><span class="p">,</span> <span class="s2">&quot;event_id&quot;</span><span class="p">:</span> <span class="s2">&quot;e6&quot;</span><span class="p">,</span> <span class="s2">&quot;sequence&quot;</span><span class="p">:</span> <span class="mi">6</span><span class="p">,</span> <span class="s2">&quot;event_type&quot;</span><span class="p">:</span> <span class="s2">&quot;turn_started&quot;</span><span class="p">,</span> <span class="s2">&quot;payload&quot;</span><span class="p">:</span> <span class="p">{}}),</span> <span class="n">StateTransitionError</span><span class="p">),</span>
+</span><span id="__span-4-22"><a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>    <span class="p">):</span>
+</span><span id="__span-4-23"><a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>        <span class="k">try</span><span class="p">:</span>
+</span><span id="__span-4-24"><a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>            <span class="n">call</span><span class="p">()</span>
+</span><span id="__span-4-25"><a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>            <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;expected </span><span class="si">{</span><span class="n">exc</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span id="__span-4-26"><a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>        <span class="k">except</span> <span class="n">exc</span><span class="p">:</span>
+</span><span id="__span-4-27"><a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>            <span class="k">pass</span>
+</span><span id="__span-4-28"><a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>
+</span><span id="__span-4-29"><a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+</span><span id="__span-4-30"><a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a>    <span class="n">demonstrate</span><span class="p">()</span>
+</span></code></pre></div>
+<p><em>Listing 23.1 Minimal deterministic session reducer, read-time upcasting, command idempotency conflict detection, and incremental replay from snapshots. Implemented with the Python 3.11+ standard library; assertions verify snapshot equivalence, raw-log immutability, rejection of same-key, different-payload commands, and blocking of forbidden terminal-state transitions.</em></p>
+<p>Listing 23.1 consolidates four core invariants into pure in-memory functions: full replay and incremental replay from <code>snap3</code> produce identical outputs; the legacy field <code>ticket_ref</code> in raw <code>events[3]</code> is never mutated in place; resending <code>cmd-3</code> with the original payload hits the idempotent receipt, whereas resending it with a changed amount raises <code>IdempotencyConflictError</code>; and once the session enters <code>completed</code>, a late write command returns <code>terminal_session</code> while injecting <code>turn_started</code> triggers <code>StateTransitionError</code>.</p>
+<p>The engineering boundaries left outside this minimal implementation must also be stated explicitly: <code>apply_event</code> and <code>check_command</code> run in single-process memory without a transactional durable log, concurrent write locks, or cross-process leases, and they do not simulate the half-committed recovery path in which an external ticket was created before a crash prevented persisting the local commit event. Production systems must place the command-receipt table and event append inside the same database transaction and, whenever leftover <code>pending_intents</code> are detected, query the external service by <code>operation_id</code> to verify the actual commit status first.</p>
+<h2 id="234-client-reconnection-reconciliation-and-snapshot-interval-trade-offs">23.4 Client reconnection reconciliation and snapshot-interval trade-offs</h2>
+<h3 id="2341-monotonic-sequence-progression-and-gap-buffering-rules">23.4.1 Monotonic sequence progression and gap-buffering rules</h3>
+<p>Real network channels naturally experience retransmissions, dropped-packet gaps, and out-of-order arrivals. If a client updates its display immediately upon receiving an event that skips earlier sequence numbers, it can miss intermediate approval or commit facts and raise spurious state-machine exceptions because prior transitions have not been applied. If a reconnecting client overwrites a higher-watermark in-memory view with a stale local or remote snapshot, the interface regresses in time and can induce the user to submit again.</p>
+<p>A reliable client reconciler enforces server authority and maintains a pair <span class="arithmatex">\((S, B)\)</span>, where <span class="arithmatex">\(S\)</span> is the local materialized state up to contiguous sequence number <span class="arithmatex">\(S.\mathrm{seq}\)</span> and <span class="arithmatex">\(B\)</span> is an out-of-order staging buffer indexed by <code>sequence</code>. Writing <span class="arithmatex">\(k(e) = (e.\mathrm{producer}, e.\mathrm{id})\)</span> for the producer-scoped event deduplication key, the reconciler applies the following mutually exclusive rule upon receiving an event <span class="arithmatex">\(e\)</span>:</p>
+<div class="arithmatex">\[
+\mathrm{Action}(e, S, B) =
+\begin{cases}
+\mathrm{IgnoreDup}, &amp; e.\mathrm{seq} \le S.\mathrm{seq} \;\lor\; k(e) \in S.\mathrm{seen}, \\
+\mathrm{ApplyAndDrain}\bigl(\delta(S, \upsilon(e)),\, B\bigr), &amp; k(e) \notin S.\mathrm{seen} \;\land\; e.\mathrm{seq} = S.\mathrm{seq} + 1, \\
+\mathrm{Buffer}(B \cup \{e\}) \;\land\; \mathrm{Backfill}(S.\mathrm{seq}), &amp; k(e) \notin S.\mathrm{seen} \;\land\; e.\mathrm{seq} &gt; S.\mathrm{seq} + 1.
+\end{cases}
+\tag{23.3}
+\]</div>
+<p>Here <span class="arithmatex">\(\mathrm{ApplyAndDrain}\)</span> applies <span class="arithmatex">\(e\)</span> and then repeatedly checks whether <span class="arithmatex">\(S.\mathrm{seq}+1\)</span> is already waiting in buffer <span class="arithmatex">\(B\)</span>, popping and reducing consecutive entries until the next boundary is reached; <span class="arithmatex">\(\mathrm{Backfill}(S.\mathrm{seq})\)</span> requests the missing range strictly greater than <span class="arithmatex">\(S.\mathrm{seq}\)</span> from the authoritative server. Snapshot loading enforces a monotonic watermark guard: a candidate snapshot may replace the local view only when <span class="arithmatex">\(S_{\mathrm{snap}}.\mathrm{seq} \ge S.\mathrm{seq}\)</span>, and replacement immediately issues <span class="arithmatex">\(\mathrm{Backfill}(S_{\mathrm{snap}}.\mathrm{seq})\)</span> to catch up on trailing increments. Figure 23.2 shows the complete sequence coordinating disconnect resends, idempotent deduplication, stale-snapshot loading, and gap backfill.</p>
+<p><a class="glightbox" href="../../../images/ch23/fig-23-02-snapshot-replay-reconnect-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Three-column sequence diagram connecting Client, Session server, and Ticket service through a post-commit disconnect and recovery. After the server creates ticket TK-1001 and persists the receipt before the client disconnects, retrying cmd-3 hits the receipt ledger and returns the stored receipt without a second external call. On reconnect with a stale local snapshot, the client requests subsequent events and replays missing facts so the database retains one ticket and the reconstructed core business state matches the server’s." src="../../../images/ch23/fig-23-02-snapshot-replay-reconnect-en.svg" /></a></p>
+<p><a id="fig-23-2"></a></p>
+<p><strong>Fig. 23.2</strong> Reconnection reconciliation sequence combining snapshots with incremental event replay. Resending the same command after disconnect hits the server idempotency ledger, avoiding duplicate external ticket creation; loading a stale snapshot on reconnect requests authoritative gap backfill by sequence number and converges via the deterministic reducer to a consistent terminal state</p>
+<p>In deployment, the out-of-order buffer <span class="arithmatex">\(B\)</span> should also carry a capacity bound (for example, staging at most a few dozen pending frames or enforcing a wait deadline): when a long disconnection creates a wide gap, clearing <span class="arithmatex">\(B\)</span> and fetching the latest snapshot plus trailing increments from the server keeps client memory bounded more effectively than accumulating pushed frames. Table 23.3 summarizes the observable signals and decision rules for six classes of reconnection and delivery anomalies.</p>
+<p><a id="tab-23-3"></a></p>
+<p><strong>Table 23.3</strong> Decision matrix for client reconnection and delivery-anomaly reconciliation</p>
+<table>
+<thead>
+<tr>
+<th>Anomaly</th>
+<th>Observable signal</th>
+<th>Client and server decision rule</th>
+<th>Resulting state and safety guarantee</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Duplicate command resend</td>
+<td>Same <code>command_id</code> arrives at the server again</td>
+<td>When a persisted receipt exists, verify the payload digest and reuse the original receipt; reject on digest conflict</td>
+<td>No duplicate tool invocation in the local fixture; production writes also rely on external idempotency keys or lookup by <code>operation_id</code></td>
+</tr>
+<tr>
+<td>Duplicate event delivery</td>
+<td>Arriving sequence is at most <code>last_sequence</code>, or <code>(producer, event_id)</code> has already been seen</td>
+<td>Client discards idempotently by <code>(producer, event_id)</code> and increments the duplicate-ignored counter</td>
+<td>Local materialized state stays unchanged, and same-ID events from distinct producers are not conflated</td>
+</tr>
+<tr>
+<td>Sequence gap</td>
+<td>Arriving sequence exceeds <code>last_sequence + 1</code></td>
+<td>Forbid skipping ahead; stage in <code>buffer</code> and immediately request backfill from the authoritative server</td>
+<td>Once missing sequence numbers arrive, drain the buffer in strict order</td>
+</tr>
+<tr>
+<td>Out-of-order arrival</td>
+<td>Higher sequence number arrives before earlier events</td>
+<td>Automatically stage in the gap buffer and reduce contiguously once predecessors arrive</td>
+<td>Eliminates spurious state-machine exceptions caused by reordering</td>
+</tr>
+<tr>
+<td>Stale snapshot overwrite</td>
+<td>Candidate snapshot sequence is less than current state sequence</td>
+<td>Reject regression to a lower watermark; if snapshot watermark is at least current state, load and immediately fetch tail events</td>
+<td>Eliminates UI time regression that could trigger duplicate submissions</td>
+</tr>
+<tr>
+<td>Legacy schema upcasting</td>
+<td>Backfill or replay stream contains <code>event-v1</code> records</td>
+<td>Transform losslessly into <code>event-v2</code> at the read entry via a deterministic upcaster while leaving the raw log unchanged</td>
+<td>Cross-version snapshots and new tail events converge consistently</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2342-trade-offs-among-snapshot-interval-write-amplification-and-recovery-latency">23.4.2 Trade-offs among snapshot interval, write amplification, and recovery latency</h3>
+<p>Denser snapshots are not always better. Suppose a session accumulates <span class="arithmatex">\(N\)</span> events with mean event size <span class="arithmatex">\(b_e\)</span>, mean serialized snapshot size <span class="arithmatex">\(b_s\)</span>, snapshot load time <span class="arithmatex">\(t_s\)</span>, and per-event upcasting plus reduction time <span class="arithmatex">\(t_r\)</span>. If a snapshot is persisted at a fixed stride of every <span class="arithmatex">\(K\)</span> events (<span class="arithmatex">\(1 \le K \le N\)</span>) and all historical snapshots are retained, cumulative storage consumption, worst-case recovery time, and expected recovery time under uniformly distributed failure positions are approximately:</p>
+<div class="arithmatex">\[
+\mathrm{Bytes}(N, K) = N b_e + \left\lfloor \frac{N}{K} \right\rfloor b_s,
+\qquad
+T_{\mathrm{rec}}^{\max}(K) = t_s + (K - 1)\, t_r,
+\qquad
+\mathbb{E}[T_{\mathrm{rec}}(K)] \approx t_s + \frac{K - 1}{2}\, t_r.
+\tag{23.4}
+\]</div>
+<p>Equation (23.4) captures two complementary constraints: shortening <span class="arithmatex">\(K\)</span> reduces tail-replay latency linearly while increasing snapshot write volume in proportion to <span class="arithmatex">\(1/K\)</span>; once tail-replay time <span class="arithmatex">\((K-1)t_r\)</span> is already well below snapshot load time <span class="arithmatex">\(t_s\)</span>, taking snapshots more frequently barely reduces recovery latency while substantially amplifying write I/O. Even when online storage prunes older snapshots to hold resident snapshot space at <span class="arithmatex">\(O(b_s)\)</span>, amortized snapshot write amplification per event stays proportional to <span class="arithmatex">\(b_s / K\)</span>.</p>
+<p><strong>Example 23.2. Snapshot-interval sizing for a long-running session.</strong> Suppose a long-running research and approval session ultimately produces <span class="arithmatex">\(N=1{,}000\)</span> events, with mean event size <span class="arithmatex">\(b_e=1\,\mathrm{KB}\)</span>, materialized state snapshot size <span class="arithmatex">\(b_s=40\,\mathrm{KB}\)</span>, snapshot read and deserialization time <span class="arithmatex">\(t_s=12\,\mathrm{ms}\)</span>, and per-event upcasting plus reduction time <span class="arithmatex">\(t_r=0.4\,\mathrm{ms}\)</span>. Compare three settings:</p>
+<ul>
+<li><strong>No snapshots (full replay)</strong>: storage consists solely of the <span class="arithmatex">\(1{,}000\,\mathrm{KB}\)</span> event log, but every cold recovery must replay all 1,000 events, taking <span class="arithmatex">\(1{,}000 \times 0.4 = 400\,\mathrm{ms}\)</span>.</li>
+<li><strong>High-frequency snapshots (<span class="arithmatex">\(K=5\)</span>)</strong>: produces <span class="arithmatex">\(\lfloor 1000/5 \rfloor = 200\)</span> snapshots totaling <span class="arithmatex">\(8{,}000\,\mathrm{KB}\)</span> of snapshot writes and <span class="arithmatex">\(9{,}000\,\mathrm{KB}\)</span> overall (9 times the event log); worst-case recovery is <span class="arithmatex">\(12 + 4 \times 0.4 = 13.6\,\mathrm{ms}\)</span> and expected recovery is about <span class="arithmatex">\(12.8\,\mathrm{ms}\)</span>. Most of the time is already spent in <span class="arithmatex">\(t_s\)</span>, so frequent writes offer little gain.</li>
+<li><strong>Balanced snapshots (<span class="arithmatex">\(K=50\)</span>)</strong>: produces 20 snapshots totaling <span class="arithmatex">\(800\,\mathrm{KB}\)</span> of snapshot writes and <span class="arithmatex">\(1{,}800\,\mathrm{KB}\)</span> overall (1.8 times the log); worst-case recovery is <span class="arithmatex">\(12 + 49 \times 0.4 = 31.6\,\mathrm{ms}\)</span> and expected recovery is about <span class="arithmatex">\(21.8\,\mathrm{ms}\)</span>, cutting recovery time by more than an order of magnitude relative to full replay while keeping write amplification bounded.</li>
+</ul>
+<p>In deployed services, fixed-stride persistence at interval <span class="arithmatex">\(K\)</span> is typically paired with <strong>event-driven checkpoints</strong>: writing a snapshot immediately whenever a session enters a long pause through <code>approval_requested</code> or <code>session_paused</code>, or right after committing a high-value external side effect, so recovery hours later starts close to cost <span class="arithmatex">\(t_s\)</span>.</p>
+<h2 id="235-controlled-experiment-replay-consistency-and-fault-recovery">23.5 Controlled experiment: replay consistency and fault recovery</h2>
+<h3 id="2351-experimental-design-and-20-fault-variants">23.5.1 Experimental design and 20 fault variants</h3>
+<p>The controlled replay-and-recovery experiment in Sect. 23.5 evaluates convergence and side-effect isolation for the event-log-plus-snapshot design in a local deterministic environment. Three complete sessions cover distinct business paths:</p>
+<ol>
+<li><code>S23-01-standard</code> (standard ticket creation): 5 commands generate 6 <code>event-v2</code> events (the write command splits into <code>tool_intent_recorded</code> at <code>seq=3</code> and <code>tool_effect_committed</code> at <code>seq=4</code>), snapshots are saved at sequences 3 and 6, and the session finishes with 1 external ticket <code>TK-1001</code>.</li>
+<li><code>S23-02-approval</code> (approval pause and resumption): 7 commands generate 8 <code>event-v2</code> events; at <code>seq=3</code>, <code>approval_requested</code> transitions the session to <code>paused</code> and saves a checkpoint; after approval resumes execution at <code>seq=4</code>, sequences <code>5</code>–<code>6</code> complete ticket creation and save a snapshot, producing 1 external ticket.</li>
+<li><code>S23-03-schema-upgrade</code> (cross-version upgrade): 5 commands generate 6 events—the first 4 in <code>event-v1</code> (omitting trace fields and using <code>ticket_ref</code> in the commit payload) and the last 2 in <code>event-v2</code>—testing read-time schema upcasting and cross-version replay.</li>
+</ol>
+<p>Building on these three sessions, the experiment constructs 20 interruption, reconnection, and delivery-anomaly variants (<code>V23-01</code> through <code>V23-20</code>), mapped cyclically onto the three base sessions (7 variants each on <code>S23-01-standard</code> and <code>S23-02-approval</code>, and 6 on <code>S23-03-schema-upgrade</code>). Table 23.4 summarizes the fault categories.</p>
+<p><a id="tab-23-4"></a></p>
+<p><strong>Table 23.4</strong> Fault categories and covered variants in the Sect. 23.5 replay-and-recovery experiment</p>
+<table>
+<thead>
+<tr>
+<th>Fault category</th>
+<th>Variant IDs and test scenarios</th>
+<th>Primary mechanism verified</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal delivery and cold restart</td>
+<td><code>V23-01</code> (in-order delivery), <code>V23-11</code> (reconnect during approval pause), <code>V23-17</code> (full cold restart)</td>
+<td>Baseline total-order reduction and pause-checkpoint recovery</td>
+</tr>
+<tr>
+<td>Duplicate and late write commands</td>
+<td><code>V23-02</code> (disconnect resend after write), <code>V23-03</code> (same write command repeated 3 times), <code>V23-19</code> (double-flap reconnect), <code>V23-13</code> (late write command after terminal state)</td>
+<td>Server command idempotency ledger and terminal write guard</td>
+</tr>
+<tr>
+<td>Gaps, reordering, and duplicate storms</td>
+<td><code>V23-04</code> (drop <code>seq=2</code>), <code>V23-05</code> (drop <code>seq=4</code>), <code>V23-06</code> (reversed tail events), <code>V23-07</code> (adjacent event swap), <code>V23-10</code> (full-stream double delivery storm), <code>V23-16</code> (post-snapshot gap plus duplicates)</td>
+<td>Client gap detection, out-of-order buffer, authoritative backfill, and event deduplication</td>
+</tr>
+<tr>
+<td>Stale-snapshot recovery and regression guard</td>
+<td><code>V23-08</code> (resume from <code>seq=3</code> snapshot), <code>V23-09</code> (attempt to overwrite terminal state with stale snapshot), <code>V23-18</code> (cold restart from legacy-version snapshot), <code>V23-20</code> (approval-session snapshot plus tail replay)</td>
+<td>Snapshot monotonic watermark guard and trailing incremental catch-up</td>
+</tr>
+<tr>
+<td>Lifecycle and cross-version boundaries</td>
+<td><code>V23-12</code> (cross-version full replay), <code>V23-14</code> (post-commit cancellation preserving facts), <code>V23-15</code> (illegal terminal-state resurrection transition)</td>
+<td>Read-time schema upcasting, cancellation semantics, and explicit state-machine forbidden table</td>
+</tr>
+</tbody>
+</table>
+<p>The experiment runs this chapter's <code>events_plus_snapshots</code> implementation alongside an executed <code>chat_text_only</code> baseline (<code>NaiveChatTextBaseline</code>, which omits the command idempotency ledger, authoritative sequence numbers and gap backfill, snapshot watermark guards, <code>event-v1</code> read-time upcasting, and terminal-state guards). For <code>events_plus_snapshots</code>, every variant exercises the authoritative server, deterministic reducer, schema upcaster, and client reconciler end to end and checks four independent acceptance criteria: exact agreement on core state fields (excluding the <code>schema_migrations</code> counter) across the client-reconciled final state, authoritative server final state, full replay from zero, and incremental replay from the first snapshot (<code>seq=3</code>); zero duplicate side effects in the external ticket ledger; explicit interception of illegal state transitions and post-terminal late write commands; and lossless convergence of legacy <code>event-v1</code> records without modifying the raw log. The <code>chat_text_only</code> baseline executes on the same 20 fault streams to count how many final core states match authoritative ground truth and how many duplicate tickets are actually produced.</p>
+<h3 id="2352-results-state-convergence-and-duplicate-write-verification">23.5.2 Results: state convergence and duplicate-write verification</h3>
+<p>Table 23.5 summarizes the comparative measurements across all 20 fault variants.</p>
+<p><a id="tab-23-5"></a></p>
+<p><strong>Table 23.5</strong> Controlled replay measurements across 20 interruption, reconnection, and delivery variants</p>
+<table>
+<thead>
+<tr>
+<th>Evaluation dimension</th>
+<th style="text-align: right;"><code>chat_text_only</code> (chat-transcript baseline)</th>
+<th style="text-align: right;"><code>events_plus_snapshots</code> (this chapter)</th>
+<th>Mechanism explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Variants with consistent final state (of 20)</td>
+<td style="text-align: right;">3 / 20 (15%)</td>
+<td style="text-align: right;">20 / 20 (100%)</td>
+<td>Transcript history lacks monotonic sequence numbers, gap backfill, read-time upcasting, and snapshot watermarks</td>
+</tr>
+<tr>
+<td>Duplicate writes in simulated ledger</td>
+<td style="text-align: right;">6 (4 variants affected)</td>
+<td style="text-align: right;">0 (1 ticket recorded per variant across all 20)</td>
+<td>Command idempotency ledger and terminal write guard control local simulated calls; does not verify remote-service atomicity</td>
+</tr>
+<tr>
+<td>Sequence-gap and reordering recovery (5 variants)</td>
+<td style="text-align: right;">0 / 5</td>
+<td style="text-align: right;">5 / 5 (all detected gaps and converged)</td>
+<td>Out-of-order events stage in buffer while authoritative server backfills missing range</td>
+</tr>
+<tr>
+<td>Duplicate-event storm filtering (<code>V23-10</code>)</td>
+<td style="text-align: right;">Unsupported</td>
+<td style="text-align: right;">Filtered 6 duplicate deliveries; final state unchanged</td>
+<td>Idempotent discard keyed by <code>(producer, event_id)</code> and <code>last_sequence</code></td>
+</tr>
+<tr>
+<td>Stale-snapshot catch-up and regression guard (4 variants)</td>
+<td style="text-align: right;">Unsupported</td>
+<td style="text-align: right;">4 / 4 reconciled (including overwrite guard in <code>V23-09</code>)</td>
+<td>Snapshot watermark guard rejects regression and fetches tail events</td>
+</tr>
+<tr>
+<td>Cross-version <code>v1</code> to <code>v2</code> replay (6 variants)</td>
+<td style="text-align: right;">Unsupported</td>
+<td style="text-align: right;">6 / 6 converged consistently (4 events upcast per variant)</td>
+<td>Read-time schema upcaster isolates payload field differences</td>
+</tr>
+<tr>
+<td>Terminal-state resurrection blocking (<code>V23-15</code>)</td>
+<td style="text-align: right;">No guard</td>
+<td style="text-align: right;">Intercepted by raising <code>StateTransitionError</code></td>
+<td>Closed terminal-state domain in explicit state machine</td>
+</tr>
+</tbody>
+</table>
+<p>The measurements illuminate how the protocol layers interact along three specific paths. First, across the 5 gap and reordering variants (<code>V23-04</code>–<code>V23-07</code> and <code>V23-16</code>), the client recorded <code>gaps_detected = 1</code> in every case and safely discarded delayed duplicate push frames after backfill caught up (filtering 3 already-applied events each in <code>V23-04</code>, <code>V23-05</code>, and <code>V23-07</code>, 4 in <code>V23-06</code>, and 1 in <code>V23-16</code>), while the full-stream double-delivery storm <code>V23-10</code> filtered all 6 duplicate events. Gap backfill and idempotent event deduplication must operate together: once authoritative backfill advances the client to the latest sequence number, delayed transport frames turn into duplicates handled by the deduplication rule.</p>
+<p>Second, three boundary variants confirm the role of business-semantic guards. In <code>V23-14</code> (post-commit cancellation), the session receives a cancel command after <code>TK-1001</code> has been persisted; final state settles strictly at <code>cancelled</code> (8 events), <code>committed_effects</code> retains <code>TK-1001</code> intact, and the external side-effect count stays 1—consistent with Table 22.3 in <a href="../ch22_orchestration_runtime/">Chapter 22</a>: cancellation stops further actions and never fabricates the impression that a committed write never occurred. In <code>V23-13</code>, the delayed write command <code>cmd-late-99</code> arriving after <code>completed</code> is rejected with <code>terminal_session</code>. In <code>V23-15</code>, injecting <code>turn_started</code> into a finished session is intercepted by the explicit state machine raising <code>StateTransitionError</code>.</p>
+<p>Third, the executed <code>chat_text_only</code> baseline maintained core state consistency in only 3 of 20 scenarios (15%)—fault-free in-order delivery (<code>V23-01</code>), in-order post-commit cancellation (<code>V23-14</code>), and clean full cold restart (<code>V23-17</code>)—and produced 6 duplicate external ticket writes across 4 resend or post-terminal write variants (<code>V23-02</code>, <code>V23-03</code>, <code>V23-13</code>, <code>V23-19</code>): the three resends in <code>V23-03</code> directly created 3 extra tickets, while <code>V23-02</code>, <code>V23-13</code>, and <code>V23-19</code> each produced 1 extra ticket.</p>
+<h3 id="2353-experimental-scope-and-uncovered-distributed-boundaries">23.5.3 Experimental scope and uncovered distributed boundaries</h3>
+<p>Interpreting Table 23.5 accurately requires stating both the applicable scope of this controlled experiment and the unverified boundaries:</p>
+<ol>
+<li><strong>Nature of the baseline model</strong>: Although <code>chat_text_only</code> ran across all 20 variants, it remains an offline deterministic baseline disconnected from any live large language model or production database. The 3/20 consistency result and 6 duplicate side effects demonstrate structural risks from missing architectural mechanisms rather than incident probabilities for a specific deployed service.</li>
+<li><strong>Cyclic mapping between variants and base sessions</strong>: The 20 variants pair cyclically with the 3 base sessions, so <code>event-v1</code>-to-<code>event-v2</code> read-time upcasting and mixed-version recovery are verified across all 6 <code>S23-03-schema-upgrade</code> variants (<code>V23-03</code>, <code>V23-06</code>, <code>V23-09</code>, <code>V23-12</code>, <code>V23-15</code>, <code>V23-18</code>, each upcasting 4 legacy events, with <code>V23-18</code> verifying legacy-snapshot plus new-tail replay). By cyclic indexing, <code>V23-20</code> maps onto the all-<code>event-v2</code> approval session and verifies snapshot-plus-tail replay on an approval workflow (<code>stale_snapshots_reconciled = 1</code>, migration count 0).</li>
+<li><strong>Mid-write crash window and same-key, different-payload tampering</strong>: The external ticketing service is simulated by an in-process ledger and the server idempotency table is indexed by <code>command_id</code>. The 20 variants neither inject the half-committed fault in which a remote ticket is created before a process crash prevents persisting local <code>tool_effect_committed</code> nor isolate same-key, different-payload tampering. The former requires combining external idempotency keys with startup reconciliation queries (see <a href="../../part3/ch12_action_execution/">Chapter 12</a> and <a href="../ch22_orchestration_runtime/">Chapter 22</a>); the latter requires enforcing payload-digest checks at ingress as specified in Eq. (23.2) and Listing 23.1.</li>
+<li><strong>Distributed limitations of a single authoritative in-memory log</strong>: The experiment executes inside one process over a single authoritative log and synchronous backfill channel. It does not cover write-ahead log (WAL) flush failures on disk, stale reads arising from multi-datacenter primary–replica replication lag, hot/cold archival tiering for very long histories, or coordination between immutable event logs and crypto-shredding for privacy-regulated deletion. Cross-process storage and deletion-compliance questions are examined further in <a href="../../part4/ch15_long_term_memory/">Chapter 15</a>, <a href="../../part7/ch29_security_safety_alignment/">Chapter 29</a>, <a href="../../part9/ch36_reference_implementation/">Chapter 36</a>, and <a href="../../part9/ch38_regression_fault_injection/">Chapter 38</a>.</li>
+</ol>
+<h2 id="236-applying-session-state-machines-and-event-logs-to-deployed-services">23.6 Applying session state machines and event logs to deployed services</h2>
+<h3 id="2361-selecting-a-persistence-pattern-by-session-lifetime-and-audit-requirements">23.6.1 Selecting a persistence pattern by session lifetime and audit requirements</h3>
+<p>Adopting this protocol in a deployed service does not require deploying the heaviest distributed event platform for every workload. Architectural selection should first answer three questions: do sessions span process restarts and multi-hour human waits, does the workflow perform irreversible external writes, and do compliance or regression evaluations require full timeline replay? Table 23.6 compares five common persistence patterns and their operating conditions.</p>
+<p><a id="tab-23-6"></a></p>
+<p><strong>Table 23.6</strong> Session persistence and checkpoint patterns and their conditions</p>
+<table>
+<thead>
+<tr>
+<th>Persistence pattern</th>
+<th>Suitable session workload</th>
+<th>Core mechanisms and costs to bear</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In-memory state + conversation history cache</td>
+<td>Sub-minute read-only Q&amp;A where recomputation after page refresh is acceptable</td>
+<td>Simplest to implement, but process restart loses progress; unsuitable for external writes</td>
+</tr>
+<tr>
+<td>Relational current-state table + idempotency receipt table</td>
+<td>Single-step or shallow tool writes without full timeline replay requirements</td>
+<td>Uses row locks and unique indexes to prevent duplicate submission, but cannot easily audit intermediate states or replay regressions</td>
+</tr>
+<tr>
+<td>Relational append-only event table + periodic snapshots</td>
+<td>Small-to-medium-scale long sessions, human-approval pauses, and strong audit replay</td>
+<td>Enforces unique primary key on <code>(session_id, sequence)</code> and commits receipts and events in one transaction; requires snapshot pruning and schema upcasting</td>
+</tr>
+<tr>
+<td>Durable workflow or checkpoint engine</td>
+<td>Complex multi-branch orchestration, multi-day approvals, and timer wakeups</td>
+<td>Examples include Temporal deterministic history replay <a href="#ref-23-2">2</a> and LangGraph thread checkpoints <a href="#ref-23-3">3</a>; must honor engine determinism and version-routing rules</td>
+</tr>
+<tr>
+<td>Partitioned log stream + independent materialized projections</td>
+<td>High-throughput multi-tenant workloads, multiple read views, and long-term hot/cold archiving</td>
+<td>Strong read/write scaling separation, but introduces eventual-consistency read lag, cross-region replication, and archive-index operational costs</td>
+</tr>
+</tbody>
+</table>
+<p>For most enterprise agent services, a relational append-only event table paired with periodic snapshots is the most practical starting pattern. Deployment relies on three database disciplines: first, enforce a unique constraint on <code>(session_id, sequence)</code> on the event table so atomic database conflict detection prevents forked double writes, paired with the execution generations in <a href="../ch22_orchestration_runtime/">Chapter 22</a> to reject writes from stale workers; second, commit the <code>(session_id, command_id, payload_digest, receipt)</code> idempotency receipt table and event append inside the same local transaction to avoid a window in which an event is written without its receipt; third, when privacy regulations require deleting a specific user's data, apply <strong>crypto-shredding</strong>—encrypting payload fields that contain personal sensitive information under a subject-specific key before appending immutable events and destroying that key upon a deletion request so the sensitive data become unrecoverable without breaking sequence continuity or structural audit chains (see <a href="../../part4/ch15_long_term_memory/">Chapter 15</a> and <a href="../../part7/ch29_security_safety_alignment/">Chapter 29</a> for security and deletion-propagation boundaries).</p>
+<p>From a book-wide integration perspective, this chapter's event and state-machine protocol forms a central handoff in <a href="../../appendix_c_schemas/">Appendix C</a>: upstream, it inherits <code>Event</code> semantics from <a href="../../part1/ch03_agent_architecture/">Chapter 3</a>, business state fields from <a href="../../part4/ch14_state_working_memory_context/">Chapter 14</a>, and multi-agent message correlation from <a href="../../part5/ch19_multi_agent_communication/">Chapter 19</a>; downstream, it supplies the durable state contract for <a href="../ch22_orchestration_runtime/">Chapter 22</a>, defines <code>session_id</code> and <code>turn_id</code> scopes for <a href="../ch24_streaming_interrupts/">Chapter 24</a>, and is validated in the cross-process reference implementation of <a href="../../part9/ch36_reference_implementation/">Chapter 36</a> and trajectory-replay regression tests of <a href="../../part9/ch38_regression_fault_injection/">Chapter 38</a>.</p>
+<h3 id="2362-deriving-recovery-verification-scenarios-from-reliability-objectives">23.6.2 Deriving recovery verification scenarios from reliability objectives</h3>
+<p>Pre-release acceptance should go beyond verifying clear network paths and map every state-consistency commitment onto an independently testable fault input and verification observable. Table 23.7 lists five foundational verification scenarios.</p>
+<p><a id="tab-23-7"></a></p>
+<p><strong>Table 23.7</strong> Session reliability objectives, design mechanisms, and verification inputs</p>
+<table>
+<thead>
+<tr>
+<th>Service reliability objective</th>
+<th>Core design mechanism</th>
+<th>Fault input to inject</th>
+<th>Primary observables to verify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Control duplicate external writes after disconnect resends</td>
+<td>Server <code>command_id</code> idempotency ledger and external <code>operation_id</code> lookup</td>
+<td>Drop the receipt after write commit; client resends the same command 2–3 times</td>
+<td>Actual record count at external service, server deduplication count, and consistency with original receipt</td>
+</tr>
+<tr>
+<td>Prevent silent wrong writes from misusing an idempotency key</td>
+<td>Same-key, different-payload digest check from Eq. (23.2)</td>
+<td>Reuse a committed <code>command_id</code> while modifying key business parameters</td>
+<td>Conflict rejection error code, unchanged external record, and audit alert entry</td>
+</tr>
+<tr>
+<td>Client convergence under gaps and out-of-order arrivals</td>
+<td>Monotonic sequence progression, bounded out-of-order buffer, and authoritative backfill</td>
+<td>Drop intermediate sequences, reverse tail event order, and double-replay the push stream</td>
+<td><code>gaps_detected</code>, <code>duplicates_ignored</code>, and final state digest</td>
+</tr>
+<tr>
+<td>Side-effect-free recovery after crash restart and schema upgrade</td>
+<td>Read-time schema upcasting, deterministic reduction, and snapshot-plus-tail replay</td>
+<td>Cold-restart from a legacy-version snapshot, catch up with new-version tail events, and monitor tool stubs</td>
+<td>Zero secondary external tool invocations; core state fields match between snapshot replay and full replay</td>
+</tr>
+<tr>
+<td>Closed terminal states and fact retention after cancellation</td>
+<td>Explicit state-machine forbidden table and two-phase write events</td>
+<td>Cancel after <code>tool_effect_committed</code>; inject a new write command or restart event after <code>completed</code></td>
+<td>Final state is strictly <code>cancelled</code> while retaining ticket receipt; illegal transitions and late writes are rejected</td>
+</tr>
+</tbody>
+</table>
+<p>In continuous integration, whenever event payloads undergo a version upgrade, anonymized real trajectories from prior versions should enter the regression suite to verify that full replay and incremental replay from every snapshot watermark match identically, preventing a code change from silently breaking the equivalence invariant in Eq. (23.1).</p>
+<h3 id="2363-locating-state-inconsistency-faults-from-operational-signals">23.6.3 Locating state-inconsistency faults from operational signals</h3>
+<p>When production exhibits a stalled interface, duplicate tickets, or recovery errors, HTTP status codes alone rarely isolate the root cause. Service observability logs should correlate five dimensions—<code>session_id</code>, <code>turn_id</code>, <code>command_id</code>, <code>sequence</code>, and <code>schema_version</code>—and diagnose layer by layer using the signal combinations in Table 23.8.</p>
+<p><a id="tab-23-8"></a></p>
+<p><strong>Table 23.8</strong> Common operational signal combinations and diagnostic paths for session-state anomalies</p>
+<table>
+<thead>
+<tr>
+<th>Observed operational signal combination</th>
+<th>Root-cause hypothesis to verify first</th>
+<th>Further evidence to collect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Duplicate tickets appear in the external system while the event log records only 1 <code>tool_effect_committed</code></td>
+<td>Retry after a mid-write crash did not query by <code>operation_id</code> first, or the client generated a fresh <code>command_id</code> on resend</td>
+<td>External ticket creation timestamps, client request <code>command_id</code> list, and leftover <code>pending_intents</code> records</td>
+</tr>
+<tr>
+<td>Frequent ingress idempotency-conflict errors (same key, different payload)</td>
+<td>Frontend retry logic failed to refresh <code>command_id</code> after user parameter edits, or a proxy cache erroneously reused request headers</td>
+<td>Payload digests before and after conflict, client request build version, and UI interaction logs</td>
+</tr>
+<tr>
+<td>Client gap-backfill rate spikes and out-of-order buffer frequently hits capacity</td>
+<td>Multi-replica read lag on the server causes pushes to trail the primary store, or push-channel partition routing is unbalanced</td>
+<td>Primary–replica lag, push event ordering, backfill gap span, and snapshot reload counts</td>
+</tr>
+<tr>
+<td>Offline audit finds state-digest mismatch between incremental snapshot replay and full replay</td>
+<td>Nondeterministic operation accidentally entered the reducer (clock, random values, unordered iteration), or snapshot serialization omitted fields</td>
+<td>Sequence-by-sequence diff to locate divergence <code>sequence</code>, triggering event payload, and corresponding code version</td>
+</tr>
+<tr>
+<td>Resuming after hours in approval pause raises <code>StateTransitionError</code> or unsupported-version errors</td>
+<td>Rolling deployment during the pause altered the state-machine transition table or removed a legacy read-time upcasting path</td>
+<td>Paused snapshot <code>schema_version</code>, deployment release records, and version boundary in the event stream</td>
+</tr>
+</tbody>
+</table>
+<p>Every explanation in Table 23.8 must be confirmed against specific event traces rather than scaling capacity blindly or resetting sessions on a single metric. Grounding diagnosis in four explicit layers—command ingress, event ordering, reduction logic, and external reconciliation—ensures remediation preserves existing audit evidence.</p>
+<p>A replay can reconstruct the session state “creation requested, confirmation not yet received.” Even when the event sequence is contiguous, that state does not prove the ticket does not exist. Recovery logic should query the business service separately after replay finishes and record the verification outcome as a new fact. Invoking write tools again while applying historical events risks mutating the very business state being observed every time a view is rebuilt.</p>
+<p>Replay checks should vary both snapshot cuts and delivery batches. Recovery from an empty state and from snapshots on either side of a change should yield the same business projection for a fixed committed history. Failures confined to cuts spanning a schema change suggest comparing the field semantics used by snapshot decoding and event migration.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>State reliability in long-running interactive agents comes from strict separation of responsibilities: constraining lifecycle boundaries through an explicit state machine with irreversible terminal-state guards, treating an append-only event log with server-assigned monotonic sequence numbers as the single source of truth, and keeping pending commands, recorded events, materialized views, and derived snapshots cleanly separated. Combining a deterministic reducer free of external I/O, <code>command_id</code> deduplication, and a read-time schema upcaster, the 20-variant replay harness preserves final-state consistency across all covered variants with zero duplicate ticket entries in the in-process ledger, while Listing 23.1 further illustrates same-key, different-payload digest conflict detection. In production systems, guarantees over external side effects still depend on external interface idempotency, durable transaction boundaries, and outcome-reconciliation workflows.</p>
+<p>A watermark identifies the contiguous prefix the client has processed. If event 12 is permanently missing, receipt of events 13 through 100 leaves the watermark at 11. To catch up to a given prefix, the client needs access to the authoritative service, repair of each gap within finite time through redelivery or a consistent snapshot, and the same replay semantics as the server. The 20 variants in Sect. 23.5 exercise this process against a single authoritative log. With continuing appends, processing capacity also determines how far the client falls behind.</p>
+<p>Recovery must preserve confirmed events, yet presentation may have to discard late output. <a href="../ch24_streaming_interrupts/">Chapter 24</a> examines how an interruption separates these obligations.</p>
+<h2 id="references">References</h2>
+<p><a id="ref-23-1"></a></p>
+<p>[1] Fowler M (2005) Event Sourcing. martinfowler.com, Dec 2005. <a href="https://martinfowler.com/eaaDev/EventSourcing.html">Technical article</a>. Accessed 27 Nov 2026. Foundational source for event sourcing, state replay, and snapshot reconstruction.</p>
+<p><a id="ref-23-2"></a></p>
+<p>[2] Temporal Technologies (n.d.) Deterministic Constraints and Event History Replay. Temporal Documentation. <a href="https://docs.temporal.io/workflow-definition">Official documentation</a>. Accessed 27 Nov 2026. Industrial practice for deterministic replay constraints and isolating nondeterministic side effects in Activities.</p>
+<p><a id="ref-23-3"></a></p>
+<p>[3] LangChain (n.d.) Persistence. LangGraph documentation. <a href="https://docs.langchain.com/oss/python/langgraph/persistence">Official documentation</a>.</p>
+<p><a id="ref-23-4"></a></p>
+<p>[4] Anthropic (2025) Effective Harnesses for Long-Running Agents. Anthropic Engineering Blog, Nov 2025. <a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Technical article</a>. Accessed 27 Nov 2026. Discusses cross-session progress records and feature checklists.</p>
+<p><a id="ref-23-5"></a></p>
+<p>[5] DeepSeek-AI (2026) DeepSeek Harness: Everything is a Plugin. GitHub. <a href="https://github.com/deepseek-ai/deepseek-harness">Project repository</a>.</p>
+<p><a id="ref-23-6"></a></p>
+<p>[6] Cloud Native Computing Foundation (2022) CloudEvents Specification v1.0.2, Required Attributes (id and source). <a href="https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md">Specification</a>.</p>
+<p><a id="ref-23-7"></a></p>
+<p>[7] JSON Schema (2022) JSON Schema Validation: A Vocabulary for Structural Validation of JSON, Draft 2020-12, §6. <a href="https://json-schema.org/draft/2020-12/json-schema-validation">Specification</a>.</p>
+<p><a id="ref-23-8"></a></p>
+<p>[8] Microsoft (n.d.) Event Sourcing Pattern. Azure Architecture Center, Issues and considerations. <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing">Official documentation</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch22_orchestration_runtime/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 22: Agent Orchestration and Execution Runtimes">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 22: Agent Orchestration and Execution Runtimes
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch24_streaming_interrupts/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

@@ -1,0 +1,3701 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part6/ch24_streaming_interrupts/">
+      
+      
+        <link rel="prev" href="../ch23_sessions_events_state/">
+      
+      
+        <link rel="next" href="../ch25_multimodal_realtime/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-24-streaming-pipelines-flow-control-and-user-interrupts" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part6/ch24_streaming_interrupts/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#241-streaming-computation-and-incremental-interaction" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.1 Streaming computation and incremental interaction
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="24.1 Streaming computation and incremental interaction">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2411-units-of-generation-transmission-and-commitment" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.1.1 Units of generation, transmission, and commitment
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2412-pipeline-concurrency-and-control-signals" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.1.2 Pipeline concurrency and control signals
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2413-four-incremental-stream-classes-and-commit-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.1.3 Four incremental stream classes and commit boundaries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2414-revocable-output-across-multiple-buffers" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.1.4 Revocable output across multiple buffers
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#242-rate-mismatch-bounded-buffering-and-hysteresis-backpressure" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.2 Rate mismatch, bounded buffering, and hysteresis backpressure
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="24.2 Rate mismatch, bounded buffering, and hysteresis backpressure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2421-backlog-model-under-producerconsumer-rate-mismatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.2.1 Backlog model under producer–consumer rate mismatch
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2422-highlow-watermark-hysteresis-backpressure-and-buffering-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.2.2 High/low watermark hysteresis backpressure and buffering contracts
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#243-out-of-band-cancellation-propagation-generation-fencing-and-race-handling" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.3 Out-of-band cancellation propagation, generation fencing, and race handling
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="24.3 Out-of-band cancellation propagation, generation fencing, and race handling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2431-out-of-band-control-channel-and-generation-fence-admission" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.3.1 Out-of-band control channel and generation-fence admission
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2432-residual-playback-and-late-results-in-a-voice-assistant" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.3.2 Residual playback and late results in a voice assistant
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2433-minimal-runnable-implementation-watermark-backpressure-out-of-band-interrupts-and-generation-fencing" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.3.3 Minimal runnable implementation: watermark backpressure, out-of-band interrupts, and generation fencing
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2434-four-frequent-race-conditions-and-irreversible-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.3.4 Four frequent race conditions and irreversible boundaries
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#244-five-timestamp-interrupt-latency-decomposition-and-observability-definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.4 Five-timestamp interrupt latency decomposition and observability definitions
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="24.4 Five-timestamp interrupt latency decomposition and observability definitions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2441-five-timestamp-model-from-the-users-physical-trigger" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.4.1 Five-timestamp model from the user's physical trigger
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2442-worked-example-latency-accounting-under-full-watermark-backpressure-and-late-callbacks" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.4.2 Worked example: latency accounting under full-watermark backpressure and late callbacks
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#245-three-tier-controlled-experiments-and-evidence-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.5 Three-tier controlled experiments and evidence boundaries
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="24.5 Three-tier controlled experiments and evidence boundaries">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2451-discrete-event-simulation-design-and-40-deterministic-test-cases" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.5.1 Discrete-event simulation design and 40 deterministic test cases
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2452-discrete-event-simulation-results-and-tail-latency-trade-offs" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.5.2 Discrete-event simulation results and tail-latency trade-offs
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2453-real-asynchronous-streaming-wall-clock-measurements-local-loopback-and-live-llm-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.5.3 Real asynchronous streaming wall-clock measurements: local loopback and live LLM comparison
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2454-measurement-definitions-reproducibility-and-evidence-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.5.4 Measurement definitions, reproducibility, and evidence boundaries
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#246-applying-streaming-flow-control-and-interrupts-to-deployed-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.6 Applying streaming flow control and interrupts to deployed services
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="24.6 Applying streaming flow control and interrupts to deployed services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2461-selecting-streaming-transport-and-buffering-architectures-by-interaction-pattern" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.6.1 Selecting streaming transport and buffering architectures by interaction pattern
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2462-deriving-streaming-verification-scenarios-from-service-objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.6.2 Deriving streaming verification scenarios from service objectives
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2463-locating-streaming-bottlenecks-and-interrupt-anomalies-from-operational-signals" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.6.3 Locating streaming bottlenecks and interrupt anomalies from operational signals
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#241-streaming-computation-and-incremental-interaction" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.1 Streaming computation and incremental interaction
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="24.1 Streaming computation and incremental interaction">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2411-units-of-generation-transmission-and-commitment" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.1.1 Units of generation, transmission, and commitment
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2412-pipeline-concurrency-and-control-signals" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.1.2 Pipeline concurrency and control signals
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2413-four-incremental-stream-classes-and-commit-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.1.3 Four incremental stream classes and commit boundaries
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2414-revocable-output-across-multiple-buffers" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.1.4 Revocable output across multiple buffers
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#242-rate-mismatch-bounded-buffering-and-hysteresis-backpressure" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.2 Rate mismatch, bounded buffering, and hysteresis backpressure
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="24.2 Rate mismatch, bounded buffering, and hysteresis backpressure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2421-backlog-model-under-producerconsumer-rate-mismatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.2.1 Backlog model under producer–consumer rate mismatch
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2422-highlow-watermark-hysteresis-backpressure-and-buffering-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.2.2 High/low watermark hysteresis backpressure and buffering contracts
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#243-out-of-band-cancellation-propagation-generation-fencing-and-race-handling" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.3 Out-of-band cancellation propagation, generation fencing, and race handling
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="24.3 Out-of-band cancellation propagation, generation fencing, and race handling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2431-out-of-band-control-channel-and-generation-fence-admission" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.3.1 Out-of-band control channel and generation-fence admission
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2432-residual-playback-and-late-results-in-a-voice-assistant" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.3.2 Residual playback and late results in a voice assistant
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2433-minimal-runnable-implementation-watermark-backpressure-out-of-band-interrupts-and-generation-fencing" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.3.3 Minimal runnable implementation: watermark backpressure, out-of-band interrupts, and generation fencing
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2434-four-frequent-race-conditions-and-irreversible-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.3.4 Four frequent race conditions and irreversible boundaries
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#244-five-timestamp-interrupt-latency-decomposition-and-observability-definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.4 Five-timestamp interrupt latency decomposition and observability definitions
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="24.4 Five-timestamp interrupt latency decomposition and observability definitions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2441-five-timestamp-model-from-the-users-physical-trigger" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.4.1 Five-timestamp model from the user's physical trigger
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2442-worked-example-latency-accounting-under-full-watermark-backpressure-and-late-callbacks" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.4.2 Worked example: latency accounting under full-watermark backpressure and late callbacks
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#245-three-tier-controlled-experiments-and-evidence-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.5 Three-tier controlled experiments and evidence boundaries
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="24.5 Three-tier controlled experiments and evidence boundaries">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2451-discrete-event-simulation-design-and-40-deterministic-test-cases" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.5.1 Discrete-event simulation design and 40 deterministic test cases
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2452-discrete-event-simulation-results-and-tail-latency-trade-offs" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.5.2 Discrete-event simulation results and tail-latency trade-offs
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2453-real-asynchronous-streaming-wall-clock-measurements-local-loopback-and-live-llm-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.5.3 Real asynchronous streaming wall-clock measurements: local loopback and live LLM comparison
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2454-measurement-definitions-reproducibility-and-evidence-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.5.4 Measurement definitions, reproducibility, and evidence boundaries
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#246-applying-streaming-flow-control-and-interrupts-to-deployed-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.6 Applying streaming flow control and interrupts to deployed services
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="24.6 Applying streaming flow control and interrupts to deployed services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2461-selecting-streaming-transport-and-buffering-architectures-by-interaction-pattern" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.6.1 Selecting streaming transport and buffering architectures by interaction pattern
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2462-deriving-streaming-verification-scenarios-from-service-objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.6.2 Deriving streaming verification scenarios from service objectives
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2463-locating-streaming-bottlenecks-and-interrupt-anomalies-from-operational-signals" class="md-nav__link">
+    <span class="md-ellipsis">
+      24.6.3 Locating streaming bottlenecks and interrupt anomalies from operational signals
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-24-streaming-pipelines-flow-control-and-user-interrupts">Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Streaming allows users to receive part of a response while generation continues. Two questions then arise. How much output is waiting for presentation, and which fragments still belong to the active turn? Production and consumption rates govern the backlog. Turn state and commit boundaries determine whether a fragment remains eligible for use. This chapter derives the relation between queue depth and drain time and examines watermark backpressure, out-of-band cancellation, and generation checks. A voice assistant illustrates why residual audio and late tool results require different responses. Five timestamps distinguish the end of user-visible output from producer exit. Forty deterministic simulations, local loopback measurements, and live streaming calls provide distinct evidence about event timing, connection behavior, and service response.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Streaming pipelines · Backpressure · High/low buffer watermarks · User interrupts · Out-of-band cancellation propagation · Generation fencing · Visible stop latency · Stale-output cleanup</p>
+<h2 id="241-streaming-computation-and-incremental-interaction">24.1 Streaming computation and incremental interaction</h2>
+<h3 id="2411-units-of-generation-transmission-and-commitment">24.1.1 Units of generation, transmission, and commitment</h3>
+<p>Streaming lets a downstream stage process part of its input while the rest is still arriving. During response generation, the model completes a token, the client receives a message, and the user sees text at three distinct instants. Even at a constant decoding rate, a gateway that batches small messages or a client that waits for a full sentence changes when the user first sees content. The endpoint of a time-to-first-token (TTFT) measurement determines which part of the wait it explains. Model output, client receipt, and screen presentation call for separate timestamps.</p>
+<p>A pipeline consists of processing stages and the channels between them. Each stage can change both the representation and the number of items. A decoder emits tokens, a protocol parser reconstructs events from bytes, a segmenter groups text fragments into sentences, and a synthesizer converts each sentence into multiple audio blocks. A network packet may contain part of one event or several events. Rates and queue depths become comparable only after the input and output units at each stage have been specified.</p>
+<p>Whether a stage can act early depends on what later input could change. An append-only display can usually show characters as soon as they have been decoded. A speech synthesizer may benefit from waiting for punctuation to place a pause. Even when a prefix of a structured call parses successfully, subsequent input may alter the meaning of the request. The executor needs a reliable end-of-call signal and must check the scope of the operation against the complete arguments. A common transport can thus support consumers with distinct waiting requirements.</p>
+<p>A <strong>commit boundary</strong> marks the point at which a stage releases a result for use and loses the ability to retract it unilaterally. The boundary depends on the operation. An application can erase text from the screen, but a user may already have acted on it. A remote service may have changed a record before the client reads the response. Discarding a fragment locally establishes only that local processing of the fragment has stopped.</p>
+<h3 id="2412-pipeline-concurrency-and-control-signals">24.1.2 Pipeline concurrency and control signals</h3>
+<p>Pipeline stages can work on different fragments at the same time. Suppose two stages take 10 ms and 30 ms per fragment, respectively, with one output per input. In the absence of queueing and transport overhead, the first fragment still needs 40 ms to traverse both stages. With a continuous supply of work, the second stage then finishes a fragment every 30 ms. For <span class="arithmatex">\(n\)</span> fragments, serial processing takes <span class="arithmatex">\(40n\)</span> ms and pipelined processing takes <span class="arithmatex">\(40+30(n-1)\)</span> ms. Overlap reduces total processing time while leaving the first fragment on the full path through both stages.</p>
+<p>This calculation assumes concurrent stages, fixed service times, and sufficient input to keep the downstream stage supplied. If the second stage needs the entire batch before it can start, the benefit of overlap within that batch disappears. If the first stage runs continuously at peak rate, unfinished work accumulates between the stages. A larger buffer absorbs short bursts. The slower stage still limits sustained throughput.</p>
+<p>A data channel carries content for consumption in order. A control channel carries demand, pause requests, and cancellations. Pausing generally preserves queued data for later use. Canceling a turn may invalidate its entire backlog. If a stop request must wait behind the content it invalidates, control delay peaks precisely when a prompt response matters most. Scheduling control signals separately reduces that wait but creates an ordering problem. A cancellation can overtake earlier data, so each receiver needs to identify the turn to which each fragment belongs.</p>
+<p>Granularity also changes the wait for initial output. Suppose fragments arrive every 20 ms and the sender batches four per call. The fragments wait 60, 40, 20, and 0 ms, respectively, adding 30 ms on average. With fixed call overhead, batching reduces call count to one quarter. This calculation assumes uninterrupted arrivals. A lone final fragment can wait indefinitely without a flush timer or end signal.</p>
+<p>Revisable transcripts impose a separate semantic constraint. Provisional text can appear with a revision identifier. Incomplete tool arguments reaching a flush deadline can only be staged downstream. Displayed text admits replacement, while executing the arguments may cause an external effect. Transport latency and eligibility to act therefore require separate conditions.</p>
+<h3 id="2413-four-incremental-stream-classes-and-commit-boundaries">24.1.3 Four incremental stream classes and commit boundaries</h3>
+<p><a href="../ch22_orchestration_runtime/">Chapter 22</a> examines how cancellation reaches a running task. <a href="../ch23_sessions_events_state/">Chapter 23</a> defines session and turn identity. Streaming adds a decision at each consumer about whether an arriving fragment remains valid. The Pipecat pipeline <a href="#ref-24-3">3</a> and the LiveKit Agents cascade <a href="#ref-24-4">4</a> illustrate different ways to divide processing into stages. Table 24.1 classifies four types of increments by downstream use.</p>
+<p>The DeepSeek-R1 paper discusses how reasoning traces and final answers are generated <a href="#ref-24-1">1</a>, whereas the serving interface governs which fields an application actually receives. In DeepSeek Chat Completions streaming responses, depending on the model and request options, a delta object can carry <code>reasoning_content</code>, <code>content</code>, or <code>tool_calls</code> <a href="#ref-24-2">2</a>. Server-Sent Events (SSE) specifies how event streams are framed and parsed <a href="#ref-24-6">6</a>, not the order in which those fields appear. A voice system additionally synthesizes audio chunks from speakable text. Tool design requires explicit invocation conditions and argument semantics <a href="#ref-24-7">7</a>; this chapter permits tool execution only after argument fragments assemble into a complete payload that passes schema and authorization checks.</p>
+<p><a id="tab-24-1"></a></p>
+<p><strong>Table 24.1</strong> Presentation boundaries, commit conditions, and interrupt semantics for the four incremental stream classes</p>
+<table>
+<thead>
+<tr>
+<th>Stream class</th>
+<th>Typical protocol payload</th>
+<th>Presentable or executable boundary</th>
+<th>Handling required on interrupt</th>
+<th>Irreversible scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Internal reasoning delta</td>
+<td>SSE <code>reasoning_content</code></td>
+<td>Collapsible display in a controlled UI only; never a basis for authorization or business state</td>
+<td>Stop rendering immediately and discard unread fragments</td>
+<td>Already displayed text only; no external write state involved</td>
+</tr>
+<tr>
+<td>User-facing text chunk</td>
+<td>SSE <code>content</code></td>
+<td>Incremental rendering by token or punctuation; segmented into semantic clauses for synthesis</td>
+<td>Stop incremental rendering immediately and flush pending clause buffers</td>
+<td>Characters already rendered on screen remain historical fact</td>
+</tr>
+<tr>
+<td>Structured tool-call event</td>
+<td>SSE <code>tool_calls</code> argument fragments</td>
+<td>Must wait for fragment closure and pass JSON parsing, schema validation, and authorization before dispatch</td>
+<td>Discard unclosed fragments immediately and forbid execution; route dispatched calls through cancellation and outcome reconciliation</td>
+<td>Remote write operations already committed to storage before cancellation</td>
+</tr>
+<tr>
+<td>Media audio chunk</td>
+<td>20–40 ms synthesized audio frames</td>
+<td>Constrained by physical time: 1 s of audio requires 1 s of playback</td>
+<td>Abort synthesis requests and flush the pending playback queue</td>
+<td>In-flight frames already submitted to sound-card hardware buffers (in the simulation, at most 1 frame)</td>
+</tr>
+</tbody>
+</table>
+<p>Table 24.1 defines the cross-chapter interface floor. Consistent with structured output validation in <a href="../../part2/ch06_context_structured_outputs/">Chapter 6</a> and external side-effect semantics in <a href="../../part3/ch12_action_execution/">Chapter 12</a>, an unclosed tool-argument stream must never trigger an external write. If streaming fragments have arrived only up to <code>{"op":"create_ticket","amount":350</code> without a closing brace when the user interrupts, the parser must invalidate the incomplete invocation in full rather than guessing missing fields or submitting a partial ticket.</p>
+<h3 id="2414-revocable-output-across-multiple-buffers">24.1.4 Revocable output across multiple buffers</h3>
+<p>A streaming path buffers data in several places. Servers may count tokens, network stacks count bytes, and devices count sample frames. For speech interruption, synthesized segments can first be expressed in playback time and then classified by whether they can be withdrawn. Speaking rate and pauses affect the mapping from text tokens to duration, so token counts cannot simply be added to audio frame counts.</p>
+<p>Suppose successive segments of one turn occupy 120 ms on the server, 60 ms in the client application, and 40 ms on the device. If the first two layers can flush immediately, the device still plays its committed 40 ms. If the application can only stop accepting new data and continues forwarding its queue, residual playback can reach 100 ms. Identical backlogs produce different audible results.</p>
+<p>This calculation assumes disjoint segments, continuous playback, and immediate control. In practice the same frame can appear in both send and receive buffers, and playback advances while cancellation propagates. Taking the union of media time intervals within a generation avoids counting replicas twice. Trimming the intervals at the playback position when cancellation takes effect identifies stale content still awaiting presentation.</p>
+<h2 id="242-rate-mismatch-bounded-buffering-and-hysteresis-backpressure">24.2 Rate mismatch, bounded buffering, and hysteresis backpressure</h2>
+<h3 id="2421-backlog-model-under-producerconsumer-rate-mismatch">24.2.1 Backlog model under producer–consumer rate mismatch</h3>
+<p>Production and consumption rates must use the same unit at the same queue boundary. There is no fixed conversion between generated tokens per second and audio frames played per second. For variable-duration blocks, summing their unplayed durations estimates the remaining wait at normal playback speed. With equal frame durations, the frame count suffices to describe this workload.</p>
+<p>Let a single buffer stage have bounded capacity <span class="arithmatex">\(B\)</span> (in frames or chunks), effective upstream production rate <span class="arithmatex">\(r_p\)</span> (frames/s), and downstream consumption rate <span class="arithmatex">\(r_c\)</span> (frames/s, with per-frame consumption period <span class="arithmatex">\(\tau_c = 1/r_c\)</span>). Over an interval <span class="arithmatex">\([0, t]\)</span> of continuous production without backpressure or proactive drops, the backlog depth <span class="arithmatex">\(Q(t)\)</span> evolving from initial depth <span class="arithmatex">\(Q(0)\)</span> and the natural drain time <span class="arithmatex">\(T_{\mathrm{drain}}\)</span> required after upstream production stops at time <span class="arithmatex">\(t_s\)</span> satisfy</p>
+<div class="arithmatex">\[
+Q(t) = \min\!\Big(B,\;\max\big(0,\; Q(0) + (r_p - r_c)\,t\big)\Big),
+\qquad
+T_{\mathrm{drain}}(Q) = Q\,\tau_c = \frac{Q}{r_c}.
+\tag{24.1}
+\]</div>
+<p>For an unbounded queue, Eq. (24.1) corresponds to <span class="arithmatex">\(B \to \infty\)</span>: whenever <span class="arithmatex">\(r_p &gt; r_c\)</span>, both backlog depth <span class="arithmatex">\(Q(t)\)</span> and natural drain time <span class="arithmatex">\(T_{\mathrm{drain}}\)</span> grow linearly with elapsed time. Equation (24.1) assumes approximately stationary rates over a short window; actual models produce bursty output and networks introduce jitter, so real peak backlogs often exceed mean-rate estimates.</p>
+<p>Clipping at capacity describes only the contents of this queue. Once it fills, excess arrivals must wait, be rejected, or accumulate elsewhere. An unbounded buffer at the inlet can keep the local depth stable while end-to-end delay continues to grow. The drain estimate assumes a positive consumption rate, no further arrivals, and no flushing. It excludes the remaining service time of a frame already playing.</p>
+<p><strong>Example 24.1. How rate mismatch pushes cancellation latency beyond half a second.</strong> Suppose upstream streaming produces at <span class="arithmatex">\(r_p = 125\)</span> frames/s (1 frame every 8 ms on average) and downstream speech playback consumes at <span class="arithmatex">\(\tau_c = 35\)</span> ms/frame (<span class="arithmatex">\(r_c \approx 28.57\)</span> frames/s). The net backlog rate is <span class="arithmatex">\(r_p - r_c \approx 96.43\)</span> frames/s. With an unbounded queue, just <span class="arithmatex">\(t = 0.20\)</span> s of continuous generation from an empty queue accumulates roughly 19 frames, whose natural drain time reaches <span class="arithmatex">\(19 \times 35 = 665\)</span> ms. Even with a hard capacity limit <span class="arithmatex">\(B = 16\)</span> frames, the queue saturates in <span class="arithmatex">\(16 / 96.43 \approx 0.166\)</span> s; if the user clicks Stop at saturation and the system halts upstream production without flushing that buffer, draining the 16 queued frames alone takes <span class="arithmatex">\(T_{\mathrm{drain}}(16) = 16 \times 35 = 560\)</span> ms. Adding a 10 ms ingress detection delay raises visible stop latency to 570 ms.</p>
+<p>Example 24.1 establishes a key engineering conclusion: <strong>a bounded queue alone caps memory but does not automatically eliminate drain latency.</strong> Keeping memory bounded while maintaining responsive interrupts requires designing runtime backpressure throttling and interrupt-time queue flushing as separate, coordinated mechanisms.</p>
+<h3 id="2422-highlow-watermark-hysteresis-backpressure-and-buffering-contracts">24.2.2 High/low watermark hysteresis backpressure and buffering contracts</h3>
+<p>Drawing on Transmission Control Protocol (TCP) sliding-window flow control <a href="#ref-24-8">8</a> and the Reactive Streams non-blocking backpressure specification <a href="#ref-24-5">5</a>, when downstream consumption lags upstream output, the buffer layer should signal the producer to pause pulling—a mechanism known as <em>backpressure</em>. Using a single threshold (for instance, pausing at 12 frames and resuming at 11 frames) causes every single consumed frame to toggle production on and off, driving upstream coroutines, socket reads, and the scheduler into high-frequency oscillation.</p>
+<p>Production designs instead define a hysteresis band bounded by a <strong>high watermark</strong> <span class="arithmatex">\(L_{\mathrm{high}}\)</span> and a <strong>low watermark</strong> <span class="arithmatex">\(L_{\mathrm{low}}\)</span>: when queue depth <span class="arithmatex">\(q\)</span> reaches <span class="arithmatex">\(q \ge L_{\mathrm{high}}\)</span>, the buffer sets a pause flag and stops pulling from upstream; it stays paused until consumption drains the queue to <span class="arithmatex">\(q \le L_{\mathrm{low}}\)</span>, at which point backpressure is released. Watermark parameters must satisfy the hysteresis and underflow-prevention constraints</p>
+<div class="arithmatex">\[
+0 &lt; L_{\mathrm{low}} &lt; L_{\mathrm{high}} \le B,
+\qquad
+\Delta_{\mathrm{hyst}} = L_{\mathrm{high}} - L_{\mathrm{low}} \ge 1,
+\qquad
+T_{\mathrm{cool}} = \frac{L_{\mathrm{high}} - L_{\mathrm{low}}}{r_c} = \Delta_{\mathrm{hyst}}\,\tau_c.
+\tag{24.2}
+\]</div>
+<p>In Eq. (24.2), <span class="arithmatex">\(T_{\mathrm{cool}}\)</span> denotes the nominal pause duration. With continuous consumption at a constant rate and no arrivals during the pause, the nominal time from the high to the low watermark is <span class="arithmatex">\(\Delta_{\mathrm{hyst}}/r_c\)</span> seconds. In-flight arrivals can extend it. With discrete frames, the first dequeue may follow immediately after the pause, so frame timing also matters. The low watermark should cover the wait from resuming pulls to receiving the first new frame. Free slots above the high watermark accommodate arrivals already in flight. With <span class="arithmatex">\(B=16\)</span>, watermarks of 12 and 4, and 24 ms per frame, the nominal drain interval is 192 ms, the reserve is 96 ms, and four slots remain free. If resumption takes 120 ms, playback may stall for about 24 ms even though the buffer never overflowed.</p>
+<p><a class="glightbox" href="../../../images/ch24/fig-24-01-streaming-pipeline-buffers-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Streaming pipeline and out-of-band cancellation diagram. The upper Data flow and backpressure track links Producer, bounded buffer Q1 (with watermark feedback to pause and resume the producer), TTS and Q2, and Presentation. Below, a horizontal Interrupt bus carrying CancelToken bypasses both FIFO queues to signal all four stages and drive three coordinated actions—fencing old output by advancing generation, stopping the producer to free resources, and flushing both queues—above a note that already-played audio cannot be recalled and committed remote writes still need review." src="../../../images/ch24/fig-24-01-streaming-pipeline-buffers-en.svg" /></a></p>
+<p><a id="fig-24-1"></a></p>
+<p><strong>Fig. 24.1</strong> Streaming pipeline, watermarked buffers, and out-of-band interrupt bus from model to UI and playback sink. Upstream multi-channel streams pass through bounded watermarked buffer <code>Q1</code> and media chunk queue <code>Q2</code> to presentation sinks; hitting the high watermark applies backpressure upstream, while user interrupts travel over the lower out-of-band bus to bypass FIFO queues and reach all stages directly</p>
+<p>As Fig. 24.1 illustrates, an end-to-end streaming chain spans multiple buffer boundaries, each requiring an explicit capacity, backpressure action, cancellation flush rule, and owning component rather than being lumped into a single opaque queue. Table 24.2 specifies the governance contract for each layer.</p>
+<p><a id="tab-24-2"></a></p>
+<p><strong>Table 24.2</strong> Buffer governance contract across stages of a streaming pipeline</p>
+<table>
+<thead>
+<tr>
+<th>Buffer stage</th>
+<th>Typical capacity and watermarks</th>
+<th>Backpressure policy</th>
+<th>Cleanup action on cancellation</th>
+<th>Owning component</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model SSE parse buffer (<code>Q0</code>)</td>
+<td>Capacity 8 frames; high 6, low 2</td>
+<td>Pause reading the network socket to trigger transport-layer receive-window flow control</td>
+<td>Close upstream stream connection and discard unclosed tool JSON fragments</td>
+<td>Model streaming adapter</td>
+</tr>
+<tr>
+<td>Text segmentation and action routing buffer (<code>Q1</code>)</td>
+<td>Capacity 16 frames; high 12, low 4</td>
+<td>Set backpressure pause flag and notify upstream to pause pulling</td>
+<td>Flush immediately by obsolete <code>generation_id</code></td>
+<td>Stream coordinator (this chapter)</td>
+</tr>
+<tr>
+<td>Speech synthesis and audio chunk buffer (<code>Q2</code>)</td>
+<td>Capacity 16 frames (approx. 320–560 ms of audio); high 12, low 4</td>
+<td>Pause feeding new clauses to the speech synthesizer</td>
+<td>Abort synthesis requests, reset word-level timestamps, and flush pending playback queue</td>
+<td>Media subsystem (Chapter 25)</td>
+</tr>
+<tr>
+<td>Client presentation and sound-card DMA buffer</td>
+<td>1 to 2 frames at minimum hardware granularity</td>
+<td>Cannot backpressure upstream; drop stale frames directly</td>
+<td>Stop writing new frames; in the simulation, at most 1 audio frame already in sound-card DMA plays to completion</td>
+<td>Frontend UI and playback sink</td>
+</tr>
+</tbody>
+</table>
+<p>Backpressure propagation has protocol limits. When <code>Q1</code> applies backpressure to <code>Q0</code> and pauses socket reads, TCP receive-window shrinkage does slow the remote sender <a href="#ref-24-8">8</a>, yet commercial LLM gateways typically enforce write timeouts or internal server-side buffers, so holding reads paused for too long can cause the server to terminate the connection. Watermark backpressure is therefore suited to absorbing transient rate fluctuations rather than suspending upstream inference connections indefinitely.</p>
+<h2 id="243-out-of-band-cancellation-propagation-generation-fencing-and-race-handling">24.3 Out-of-band cancellation propagation, generation fencing, and race handling</h2>
+<h3 id="2431-out-of-band-control-channel-and-generation-fence-admission">24.3.1 Out-of-band control channel and generation-fence admission</h3>
+<p>If interrupt signals share a FIFO queue with queued audio, deeper audio backlogs delay cancellation precisely when fast stopping matters most. Pipecat assigns <code>InterruptionFrame</code> to high-priority system frames, with ordering still preserved within the same priority class, while data frames and control frames are processed sequentially in normal queues <a href="#ref-24-3">3</a>. LiveKit Agents provides configurable interruption policies <a href="#ref-24-4">4</a>. Neither mechanism by itself guarantees that every buffer stage empties at the same instant. Following the control-plane and data-plane separation in <a href="../ch22_orchestration_runtime/">Chapter 22</a>, this chapter invalidates the old generation first and then cancels work that can still be aborted. Even if a chunk arrives after the cancellation signal, the playback sink rejects it by generation.</p>
+<p>The <code>session_id</code> from <a href="../ch23_sessions_events_state/">Chapter 23</a> alone cannot isolate old and new outputs on a low-latency stream: within one session, a user may regenerate the same turn mid-stream or preempt directly into a new turn. Every streaming chunk and asynchronous tool call must therefore be bound at creation time to an immutable identity tuple <span class="arithmatex">\((\texttt{session\_id},\, \texttt{turn\_id},\, \texttt{generation\_id},\, \texttt{seq},\, \texttt{channel})\)</span>, where <code>generation_id</code> is a strictly monotonically increasing output generation counter <span class="arithmatex">\(g \in \mathbb{Z}^+\)</span> within the session. Whenever the out-of-band control channel accepts a stop, regeneration, or new-turn preemption request, the coordinator atomically increments the active generation <span class="arithmatex">\(g_{\mathrm{act}}\)</span> by 1.</p>
+<p>Let the session's active identity be <span class="arithmatex">\((s_{\mathrm{act}}, g_{\mathrm{act}})\)</span>, and let any event <span class="arithmatex">\(e\)</span> arriving at a downstream buffer, renderer, or tool callback entry point carry source identity <span class="arithmatex">\((s_e, g_e)\)</span> together with an executable completeness flag <span class="arithmatex">\(c_e \in \{0, 1\}\)</span> (with <span class="arithmatex">\(c_e = 1\)</span> for text and audio chunks, and <span class="arithmatex">\(c_e = 1\)</span> for tool-call events only when argument fragments have closed completely and passed schema and authorization checks). The <strong>generation-fence</strong> admission predicate is defined as</p>
+<div class="arithmatex">\[
+\mathcal{A}(e;\, s_{\mathrm{act}}, g_{\mathrm{act}})
+= \mathbb{I}\!\left[\, s_e = s_{\mathrm{act}} \;\land\; g_e = g_{\mathrm{act}} \;\land\; c_e = 1 \,\right].
+\tag{24.3}
+\]</div>
+<p>Equation (24.3) establishes eligibility at the instant of the check. A consumer that waits for another coroutine after passing the check may resume after cancellation and write a stale result into the next turn. Local state can be protected by serializing the check and write in one step or by conditioning the write on the version. Cross-process commits require cooperation from the receiver. Late results stay out of the active context, while evidence of external effects remains available for reconciliation. A cancellation also carries a target generation. Requests for an earlier generation are idempotent no-ops.</p>
+<h3 id="2432-residual-playback-and-late-results-in-a-voice-assistant">24.3.2 Residual playback and late results in a voice assistant</h3>
+<p>Consider a constructed scenario. An enterprise policy assistant supports streaming text rendering, streaming speech playback, and travel-expense ticket tool calls. Product requirements call for delivering the first token and the first spoken sentence as soon as possible after a query, while letting the user click Stop or barge in at any time so stale output falls silent within tens of milliseconds and never leaks into the next answer. The initial implementation assumes that resetting the frontend button and hiding the active message bubble completes cancellation, and that backend tasks will exit automatically once the browser closes the stream connection.</p>
+<p>A voice query exposes the flaw in that assumption. A user asks, “Look up the 2026 overseas business-travel lodging cap and draft an expense ticket.” The model begins streaming explanatory text to the speech synthesizer while issuing a slower overseas-policy lookup tool call. At 150 ms, the user realizes they named the wrong destination and immediately barges in to ask about domestic travel instead. The interface switches to “Stopped” at once, yet the speaker keeps playing eight queued audio segments, each containing several frames, for nearly a second. After 95 ms, the stale overseas-policy tool returns; because the backend callback entry point does not verify the turn generation, the overseas lodging cap is written directly into the active domestic-travel context, causing the new answer to cite the wrong region's limit.</p>
+<p>Comparing timestamps across the model producer, parse buffer, speech-synthesis queue, playback sink, and tool callback isolates three independent failure points. First, the frontend state transition produced no cancellation signal propagating downstream, so the upstream model and speech synthesizer kept consuming compute and enqueuing new chunks. Second, an unflushed first-in, first-out (FIFO) queue sat between the producer and the playback sink; even if upstream production stopped, queued audio chunks still drained one by one at a fixed physical cadence. Third, asynchronous tool callbacks and streaming chunks lacked a monotonic generation identifier and admission filter, allowing late results to cross turn boundaries.</p>
+<p>The two effects can occur independently. Flushing pending audio still allows a late lookup to change the evidence for the new turn. Checking the generation only at the tool callback leaves stale audio playing. Evaluation therefore requires both the playback time of the last old frame and a record of the results admitted to the new turn. Producer exit is a third, distinct observation.</p>
+<h3 id="2433-minimal-runnable-implementation-watermark-backpressure-out-of-band-interrupts-and-generation-fencing">24.3.3 Minimal runnable implementation: watermark backpressure, out-of-band interrupts, and generation fencing</h3>
+<p>Listing 24.1 models one session with a single producer and a single consumer on one event loop. The queue carries text. A separate path receives results from an authorized read-only policy query. A protocol adapter correlates requests, assembles messages, and sets <code>final</code> on receipt of the end event. A parseable JSON prefix alone cannot establish completeness. The receiver checks generation, completion, fields, and values without invoking a tool.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">class</span><span class="w"> </span><span class="nc">Chunk</span><span class="p">:</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">generation_id</span><span class="p">:</span> <span class="nb">int</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">seq</span><span class="p">:</span> <span class="nb">int</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">payload</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="k">class</span><span class="w"> </span><span class="nc">BoundedInterruptibleStream</span><span class="p">:</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">16</span><span class="p">,</span> <span class="n">high</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">12</span><span class="p">,</span> <span class="n">low</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="n">high</span> <span class="o">&lt;=</span> <span class="n">cap</span><span class="p">:</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;expected 0 &lt; low &lt; high &lt;= cap&quot;</span><span class="p">)</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="p">:</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Queue</span><span class="p">[</span><span class="n">Chunk</span><span class="p">]</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Queue</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="n">cap</span><span class="p">)</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">high</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">low</span> <span class="o">=</span> <span class="n">high</span><span class="p">,</span> <span class="n">low</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">active_gen</span> <span class="o">=</span> <span class="mi">1</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">cancel_event</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">bp_allow</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">bp_allow</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">paused</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">bp_pauses</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">bp_resumes</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">flushed</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">accepted_results</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">stale_count</span> <span class="o">=</span> <span class="mi">0</span>
+</span></code></pre></div>
+<p>Concatenate the blocks in order with class indentation intact. A producer waiting for the low watermark must remain cancellable. If both signals arrive together, the generation check after wakeup determines admission.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">push</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chunk</span><span class="p">:</span> <span class="n">Chunk</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>        <span class="k">if</span> <span class="n">chunk</span><span class="o">.</span><span class="n">generation_id</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">active_gen</span><span class="p">:</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>            <span class="k">return</span> <span class="kc">False</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>        <span class="n">gen_cancel</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cancel_event</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">qsize</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">high</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">paused</span><span class="p">:</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">paused</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">bp_pauses</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">bp_allow</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">paused</span><span class="p">:</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>            <span class="n">wait_bp</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bp_allow</span><span class="o">.</span><span class="n">wait</span><span class="p">())</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>            <span class="n">wait_cancel</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">gen_cancel</span><span class="o">.</span><span class="n">wait</span><span class="p">())</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>            <span class="n">tasks</span> <span class="o">=</span> <span class="p">(</span><span class="n">wait_bp</span><span class="p">,</span> <span class="n">wait_cancel</span><span class="p">)</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>            <span class="k">try</span><span class="p">:</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>                <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">tasks</span><span class="p">,</span> <span class="n">return_when</span><span class="o">=</span><span class="n">asyncio</span><span class="o">.</span><span class="n">FIRST_COMPLETED</span><span class="p">)</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>            <span class="k">finally</span><span class="p">:</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>                <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">tasks</span><span class="p">:</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>                    <span class="n">task</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>                <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="o">*</span><span class="n">tasks</span><span class="p">,</span> <span class="n">return_exceptions</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>            <span class="k">if</span> <span class="n">chunk</span><span class="o">.</span><span class="n">generation_id</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">active_gen</span> <span class="ow">or</span> <span class="n">gen_cancel</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>                <span class="k">return</span> <span class="kc">False</span>
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">put_nowait</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>        <span class="k">return</span> <span class="kc">True</span>
+</span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
+</span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">pull</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Chunk</span><span class="p">:</span>
+</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>        <span class="n">chunk</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+</span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span>  <span class="c1"># Queue tracks handoff only.</span>
+</span><span id="__span-1-27"><a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">paused</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">qsize</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">low</span><span class="p">:</span>
+</span><span id="__span-1-28"><a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">paused</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="__span-1-29"><a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">bp_resumes</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span id="__span-1-30"><a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">bp_allow</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+</span><span id="__span-1-31"><a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>        <span class="k">return</span> <span class="n">chunk</span>
+</span></code></pre></div>
+<p>Advancing the generation invalidates old chunks. Draining retrieves only chunks still queued. The renderer must recheck the generation at display time. Signaling cancellation merely notifies the producer, whose exit requires an actual return.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">interrupt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target_gen</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>        <span class="k">if</span> <span class="n">target_gen</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">active_gen</span><span class="p">:</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>            <span class="k">return</span> <span class="kc">False</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>        <span class="n">old_cancel</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cancel_event</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">active_gen</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">cancel_event</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="n">old_cancel</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">accepted_results</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="k">while</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">empty</span><span class="p">():</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">get_nowait</span><span class="p">()</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">flushed</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">paused</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">bp_allow</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="k">return</span> <span class="kc">True</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">admit_result</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">gen</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">raw</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">final</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>        <span class="k">if</span> <span class="n">gen</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">active_gen</span><span class="p">:</span>
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">stale_count</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>            <span class="k">return</span> <span class="kc">False</span>
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">final</span><span class="p">:</span>
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>            <span class="k">return</span> <span class="kc">False</span>
+</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>        <span class="k">try</span><span class="p">:</span>
+</span><span id="__span-2-24"><a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>            <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+</span><span id="__span-2-25"><a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>        <span class="k">except</span> <span class="n">json</span><span class="o">.</span><span class="n">JSONDecodeError</span><span class="p">:</span>
+</span><span id="__span-2-26"><a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>            <span class="k">return</span> <span class="kc">False</span>
+</span><span id="__span-2-27"><a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">!=</span> <span class="p">{</span><span class="s2">&quot;policy&quot;</span><span class="p">,</span> <span class="s2">&quot;limit&quot;</span><span class="p">}:</span>
+</span><span id="__span-2-28"><a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>            <span class="k">return</span> <span class="kc">False</span>
+</span><span id="__span-2-29"><a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>        <span class="k">if</span> <span class="n">data</span><span class="p">[</span><span class="s2">&quot;policy&quot;</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;domestic&quot;</span><span class="p">,</span> <span class="s2">&quot;overseas&quot;</span><span class="p">):</span>
+</span><span id="__span-2-30"><a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>            <span class="k">return</span> <span class="kc">False</span>
+</span><span id="__span-2-31"><a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">&quot;limit&quot;</span><span class="p">])</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span> <span class="ow">or</span> <span class="n">data</span><span class="p">[</span><span class="s2">&quot;limit&quot;</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="__span-2-32"><a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>            <span class="k">return</span> <span class="kc">False</span>
+</span><span id="__span-2-33"><a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">accepted_results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</span><span id="__span-2-34"><a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>        <span class="k">return</span> <span class="kc">True</span>
+</span></code></pre></div>
+<p>The demonstration interrupts a running event loop. If only the consumer could unblock a producer, stopping consumption on interruption could strand the old task.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">demonstrate</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">stream</span> <span class="o">=</span> <span class="n">BoundedInterruptibleStream</span><span class="p">(</span><span class="n">cap</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="k">for</span> <span class="n">seq</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">12</span><span class="p">):</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>        <span class="n">ok</span> <span class="o">=</span> <span class="k">await</span> <span class="n">stream</span><span class="o">.</span><span class="n">push</span><span class="p">(</span><span class="n">Chunk</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">seq</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;tok-</span><span class="si">{</span><span class="n">seq</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">))</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>        <span class="k">assert</span> <span class="n">ok</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">blocked_1</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">stream</span><span class="o">.</span><span class="n">push</span><span class="p">(</span><span class="n">Chunk</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="s2">&quot;tok-12&quot;</span><span class="p">)))</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="k">assert</span> <span class="n">stream</span><span class="o">.</span><span class="n">paused</span> <span class="ow">and</span> <span class="n">stream</span><span class="o">.</span><span class="n">bp_pauses</span> <span class="o">==</span> <span class="mi">1</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>        <span class="k">await</span> <span class="n">stream</span><span class="o">.</span><span class="n">pull</span><span class="p">()</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">resumed</span> <span class="o">=</span> <span class="k">await</span> <span class="n">blocked_1</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="k">assert</span> <span class="n">resumed</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="k">assert</span> <span class="ow">not</span> <span class="n">stream</span><span class="o">.</span><span class="n">paused</span> <span class="ow">and</span> <span class="n">stream</span><span class="o">.</span><span class="n">bp_resumes</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">stream</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">qsize</span><span class="p">()</span> <span class="o">==</span> <span class="mi">5</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    <span class="n">result</span> <span class="o">=</span> <span class="s1">&#39;{&quot;policy&quot;:&quot;overseas&quot;,&quot;limit&quot;:2200}&#39;</span>
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>    <span class="k">assert</span> <span class="ow">not</span> <span class="n">stream</span><span class="o">.</span><span class="n">admit_result</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">final</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>    <span class="k">assert</span> <span class="ow">not</span> <span class="n">stream</span><span class="o">.</span><span class="n">admit_result</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">result</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">final</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>    <span class="k">assert</span> <span class="ow">not</span> <span class="n">stream</span><span class="o">.</span><span class="n">admit_result</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;{&quot;policy&quot;:&quot;domestic&quot;,&quot;limit&quot;:true}&#39;</span><span class="p">,</span> <span class="n">final</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>    <span class="k">assert</span> <span class="n">stream</span><span class="o">.</span><span class="n">admit_result</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">final</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>
+</span><span id="__span-3-22"><a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>    <span class="k">for</span> <span class="n">seq</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">20</span><span class="p">):</span>
+</span><span id="__span-3-23"><a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>        <span class="n">ok</span> <span class="o">=</span> <span class="k">await</span> <span class="n">stream</span><span class="o">.</span><span class="n">push</span><span class="p">(</span><span class="n">Chunk</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">seq</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;tok-</span><span class="si">{</span><span class="n">seq</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">))</span>
+</span><span id="__span-3-24"><a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>        <span class="k">assert</span> <span class="n">ok</span>
+</span><span id="__span-3-25"><a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>    <span class="n">blocked_2</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">stream</span><span class="o">.</span><span class="n">push</span><span class="p">(</span><span class="n">Chunk</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="s2">&quot;tok-20&quot;</span><span class="p">)))</span>
+</span><span id="__span-3-26"><a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>    <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</span><span id="__span-3-27"><a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>    <span class="k">assert</span> <span class="n">stream</span><span class="o">.</span><span class="n">paused</span> <span class="ow">and</span> <span class="n">stream</span><span class="o">.</span><span class="n">bp_pauses</span> <span class="o">==</span> <span class="mi">2</span>
+</span><span id="__span-3-28"><a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>    <span class="n">interrupted</span> <span class="o">=</span> <span class="n">stream</span><span class="o">.</span><span class="n">interrupt</span><span class="p">(</span><span class="n">target_gen</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span id="__span-3-29"><a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>    <span class="k">assert</span> <span class="n">interrupted</span>
+</span><span id="__span-3-30"><a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>    <span class="n">accepted</span> <span class="o">=</span> <span class="k">await</span> <span class="n">blocked_2</span>
+</span><span id="__span-3-31"><a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>    <span class="k">assert</span> <span class="ow">not</span> <span class="n">accepted</span>
+</span><span id="__span-3-32"><a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>    <span class="k">assert</span> <span class="n">stream</span><span class="o">.</span><span class="n">active_gen</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">stream</span><span class="o">.</span><span class="n">flushed</span> <span class="o">==</span> <span class="mi">12</span> <span class="ow">and</span> <span class="n">stream</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">empty</span><span class="p">()</span>
+</span><span id="__span-3-33"><a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>    <span class="k">assert</span> <span class="n">stream</span><span class="o">.</span><span class="n">interrupt</span><span class="p">(</span><span class="n">target_gen</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span> <span class="ow">and</span> <span class="n">stream</span><span class="o">.</span><span class="n">active_gen</span> <span class="o">==</span> <span class="mi">2</span>
+</span><span id="__span-3-34"><a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>
+</span><span id="__span-3-35"><a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>    <span class="k">assert</span> <span class="ow">not</span> <span class="n">stream</span><span class="o">.</span><span class="n">accepted_results</span>
+</span><span id="__span-3-36"><a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>    <span class="k">assert</span> <span class="ow">not</span> <span class="n">stream</span><span class="o">.</span><span class="n">admit_result</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">final</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-3-37"><a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>    <span class="k">assert</span> <span class="n">stream</span><span class="o">.</span><span class="n">stale_count</span> <span class="o">==</span> <span class="mi">1</span>
+</span><span id="__span-3-38"><a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a>    <span class="n">current</span> <span class="o">=</span> <span class="s1">&#39;{&quot;policy&quot;:&quot;domestic&quot;,&quot;limit&quot;:600}&#39;</span>
+</span><span id="__span-3-39"><a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>    <span class="k">assert</span> <span class="n">stream</span><span class="o">.</span><span class="n">admit_result</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">current</span><span class="p">,</span> <span class="n">final</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-3-40"><a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a>    <span class="k">assert</span> <span class="n">stream</span><span class="o">.</span><span class="n">accepted_results</span> <span class="o">==</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">current</span><span class="p">)]</span>
+</span><span id="__span-3-41"><a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a>
+</span><span id="__span-3-42"><a id="__codelineno-3-42" name="__codelineno-3-42" href="#__codelineno-3-42"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+</span><span id="__span-3-43"><a id="__codelineno-3-43" name="__codelineno-3-43" href="#__codelineno-3-43"></a>    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">demonstrate</span><span class="p">())</span>
+</span></code></pre></div>
+<p><em>Listing 24.1 Minimal asynchronous implementation of high/low watermark hysteresis backpressure, out-of-band cancellation wakeup, queue flushing, and generation fencing (Python 3.11+ standard library).</em></p>
+<p>At depth 12 the next push pauses. Eight pulls reduce the depth to 4, releasing the pending push and bringing the depth back to 5. At the second high-watermark pause, interruption rejects the pending write and clears 12 chunks and the current query results. A suspended writer may observe both cancellation and permission to resume, so it checks the generation again. The sole producer does not yield between that check and insertion. Multiple producers would need to coordinate capacity reservations.</p>
+<p>Dequeue marks handoff only. A consumer that suspends before rendering must check the generation again at the commit point. A consumer waiting on an empty queue can serve the next generation until the caller cancels it at session shutdown. Only temporary context is cleared. Durable receipts for external writes belong in a separate store. Run the assertions with Python optimization disabled. They establish no timing guarantees for network shutdown or device silence.</p>
+<h3 id="2434-four-frequent-race-conditions-and-irreversible-boundaries">24.3.4 Four frequent race conditions and irreversible boundaries</h3>
+<p>In interactive dialogue streams, user interrupts routinely interleave with natural completion, duplicate triggers, slow tool returns, and new-turn preemptions. Table 24.3 summarizes the timing signatures, failure consequences, and deterministic handling rules for four frequent races.</p>
+<p><a id="tab-24-3"></a></p>
+<p><strong>Table 24.3</strong> Four frequent streaming interrupt races and deterministic handling rules</p>
+<table>
+<thead>
+<tr>
+<th>Race condition</th>
+<th>Timing signature</th>
+<th>Consequence in flawed implementations</th>
+<th>Deterministic handling rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cancel–complete race (<code>cancel_complete_race</code>)</td>
+<td>Upstream producer finishes naturally a few milliseconds before cancellation arrives</td>
+<td>State machine throws an invalid-transition error, or stale output overwrites the new UI</td>
+<td>Authoritative order follows the first persisted server event; if the user already stopped, record useful tail loss transparently without writing back to the new UI</td>
+</tr>
+<tr>
+<td>Duplicate cancel (<code>duplicate_cancel</code>)</td>
+<td>User clicks Stop twice in succession, or voice activity detection and the Stop button fire 12 ms apart</td>
+<td>The second cancel kills the newly started turn or raises duplicate connection-close errors</td>
+<td>Bind cancel commands to target <code>(turn_id, generation_id)</code>; duplicate cancels for obsolete generations return an idempotent no-op</td>
+</tr>
+<tr>
+<td>Late tool callback (<code>late_tool_callback</code>)</td>
+<td>A tool from the prior turn returns a success response 95 to 215 ms after stop</td>
+<td>Stale data enters the active dialogue context and contaminates new-turn reasoning</td>
+<td>Intercept obsolete generations at callback entry via Eq. (24.3); bar injection into active context and write to the audit log only</td>
+</tr>
+<tr>
+<td>Next-turn preemption (<code>next_turn_preempt</code>)</td>
+<td>User submits a new question without clicking Stop first</td>
+<td>Text from two turns interleaves, or two audio streams overlap</td>
+<td>Synthesize an implicit out-of-band interrupt for the prior generation before admitting the new turn; strictly flush the old stream before starting the new one</td>
+</tr>
+</tbody>
+</table>
+<p>An engineering contract must also acknowledge two irreversible boundaries rather than making promises that physics or distributed execution cannot keep. First, chunks already painted to the screen or submitted to sound-card hardware DMA buffers (in the simulation, at most 1 in-flight audio frame) before the stop request arrived are physical history; stream cancellation can only prevent unplayed queued frames from rendering. Second, if a remote ticketing or payment interface committed to its database before cancellation arrived, stream cancellation can only halt further generation, release local connection handles, and keep the response out of the new turn; the system must retain <code>tool_already_committed=true</code>, notify the user explicitly, and proceed through the compensation or manual reconciliation paths in <a href="../../part3/ch12_action_execution/">Chapter 12</a> and <a href="../../part3/ch13_action_traces_recovery/">Chapter 13</a>.</p>
+<h2 id="244-five-timestamp-interrupt-latency-decomposition-and-observability-definitions">24.4 Five-timestamp interrupt latency decomposition and observability definitions</h2>
+<h3 id="2441-five-timestamp-model-from-the-users-physical-trigger">24.4.1 Five-timestamp model from the user's physical trigger</h3>
+<p>The duration of a <code>cancel_token.set()</code> call measures local notification cost. Locating residual output requires separate observations of input detection, control handling, resource release, and presentation. Figure 24.2 shows one possible ordering.</p>
+<ul>
+<li><span class="arithmatex">\(t_0\)</span> marks a button press or the onset of a valid voice interruption. A test that injects a stop event should identify this proxy origin and exclude physical input detection from its claim.</li>
+<li><span class="arithmatex">\(t_1\)</span> marks detection at the ingress.</li>
+<li><span class="arithmatex">\(t_2\)</span> marks receipt by a designated control handler. A UI-only stop records local handling. An upstream component that never receives the signal has no such timestamp. Record flush completion separately at each stage.</li>
+<li><span class="arithmatex">\(t_3\)</span> marks exit of the observed producer. A client reader can exit while remote inference continues.</li>
+<li><span class="arithmatex">\(t_4\)</span> marks the end of the last stale presentation in the observation window. Set <span class="arithmatex">\(t_4=t_0\)</span> if no stale output follows the interrupt. If playback continues through the end of observation, only a lower bound is available.</li>
+</ul>
+<p>The three intervals share an origin within one clock domain. A producer may complete naturally before control arrives. Playback can also stop before the producer exits.</p>
+<div class="arithmatex">\[
+\begin{aligned}
+T_{\mathrm{ctrl}} &amp;= t_2-t_0=(t_1-t_0)+(t_2-t_1), \\
+T_{\mathrm{prod}} &amp;= t_3-t_0, \\
+T_{\mathrm{vis}} &amp;= t_4-t_0.
+\end{aligned}
+\tag{24.4}
+\]</div>
+<p>Equation (24.4) defines the measurements. Predicting residual playback requires a service model. Suppose <span class="arithmatex">\(t_1\)</span> falls on a frame boundary with <span class="arithmatex">\(Q&gt;0\)</span> queued frames, no further arrivals, and uninterrupted playback at a fixed period. Natural draining gives <span class="arithmatex">\(T_{\mathrm{vis}}=(t_1-t_0)+Q\tau_c\)</span>. If flushing and fencing finish at <span class="arithmatex">\(t_f\)</span> with <span class="arithmatex">\(d\)</span> seconds of old audio still playing continuously, then <span class="arithmatex">\(T_{\mathrm{vis}}=(t_f-t_0)+d\)</span>. Substituting <span class="arithmatex">\(t_2\)</span> for <span class="arithmatex">\(t_f\)</span> requires simultaneous control receipt and flush completion. The simulation allows one in-flight frame, so <span class="arithmatex">\(d\leq\tau_c\)</span>. A device may buffer several frames.</p>
+<p>A late callback extends visible latency only if it causes additional presentation. Use the latest presentation end across channels. An incorrect context write still counts as leakage even if never displayed. Report local monotonic intervals separately across hosts. One-way transit estimates require clock calibration and an uncertainty estimate. Summing stage P95 values generally does not yield the end-to-end P95.</p>
+<p><a class="glightbox" href="../../../images/ch24/fig-24-02-interrupt-propagation-timeline-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Two-section interrupt decomposition diagram. The upper flow progresses from t0 User action through t1 Detection to t2 Cancellation, then branches to t3 Producer exit and t4 Visible stop, noting that the two endpoints can occur in either order and that full cancellation stops presentation far sooner than a UI-only stop. The lower section traces a tool callback arriving after t4, where a generation mismatch between the late reply and the current turn routes the callback to audit-only logging without entering active context." src="../../../images/ch24/fig-24-02-interrupt-propagation-timeline-en.svg" /></a></p>
+<p><a id="fig-24-2"></a></p>
+<p><strong>Fig. 24.2</strong> Five-timestamp decomposition of user interrupt propagation and late-result isolation. Starting from the user action at <span class="arithmatex">\(t_0\)</span>, the timeline separates control propagation, producer exit, and visible stop latency; stale tool callbacks arriving after <span class="arithmatex">\(t_4\)</span> are blocked from the next turn's context by the <code>generation_id</code> fence</p>
+<h3 id="2442-worked-example-latency-accounting-under-full-watermark-backpressure-and-late-callbacks">24.4.2 Worked example: latency accounting under full-watermark backpressure and late callbacks</h3>
+<p><strong>Example 24.2. Two stop paths with the same backlog.</strong> Detection occurs 10 ms after interruption, just as the first of 16 queued frames begins playback. Each frame lasts 35 ms and no more arrive. With propagation alone, control arrives 18 ms after detection and the producer exits another 8 ms later. Control latency is 28 ms and producer exit latency is 36 ms, yet playback ends only after <span class="arithmatex">\(10+16\times35=570\)</span> ms.</p>
+<p>Now let out-of-band control arrive 5 ms after detection and immediately flush the 15 waiting frames. The producer exits 4 ms later, giving latencies of 15 and 19 ms respectively. The first frame has played for 5 ms and has 30 ms left. Old audio therefore ends <strong>45 ms</strong> after interruption. A different device or frame phase leaving only 6 ms of residual playback would give <span class="arithmatex">\(15+6=21\)</span> ms. The simulation statistics in Table 24.4 cannot bound latency for every device playing 35 ms frames.</p>
+<p>Suppose the query returns 95 ms after interruption. Writing the result into the new turn without rendering it leaves playback latency unchanged but adds one leak. Rejecting it by generation leaves both measurements unchanged. Visible stopping and context isolation require separate acceptance checks.</p>
+<h2 id="245-three-tier-controlled-experiments-and-evidence-boundaries">24.5 Three-tier controlled experiments and evidence boundaries</h2>
+<h3 id="2451-discrete-event-simulation-design-and-40-deterministic-test-cases">24.5.1 Discrete-event simulation design and 40 deterministic test cases</h3>
+<p>Streaming interrupts involve rare races that random live load tests seldom cover systematically. This section uses a three-tier validation: a deterministic discrete-event simulation first exercises 7 timing scenarios cleanly, after which local loopback HTTP/1.1 SSE and live LLM HTTPS/TLS SSE benchmarks add operating-system wall-clock measurements.</p>
+<p>The first tier constructs 40 deterministic cancellation cases (<code>C24-01</code> through <code>C24-40</code>) spanning seven timing scenarios organized into six groups: 10 normal mid-stream interrupts (<code>C24-01</code> to <code>C24-10</code>, queue depth 2 to 6 frames, consumption period 22 ms); 8 full-queue high-watermark backpressure interrupts (<code>C24-11</code> to <code>C24-18</code>, queue depth 14 to 16 frames, consumption period 35 ms); 7 late tool callbacks (<code>C24-19</code> to <code>C24-25</code>, tool arriving 95 to 215 ms after stop); 5 duplicate cancellations (<code>C24-26</code> to <code>C24-30</code>, second cancel arriving 12 ms after the first); 5 cancel-after-tool-commit cases (<code>C24-31</code> to <code>C24-35</code>, external ticket already committed with callback delayed 65 ms); and 5 cancel–complete race and next-turn preemption cases (<code>C24-36</code> to <code>C24-38</code> where upstream finishes naturally at <span class="arithmatex">\(t_0 + 4\)</span> ms, and <code>C24-39</code> to <code>C24-40</code> testing next-turn preemption accompanied by an 80 ms late callback).</p>
+<p>Three policies run on the exact same 40 timelines, producing 120 per-case logs:</p>
+<ol>
+<li><code>ui_only_stop</code>: flips only local UI stop state without notifying upstream, flushing buffers, or filtering callbacks.</li>
+<li><code>cancel_propagation_only</code>: propagates cancellation to the upstream producer and releases handles, without flushing intermediate buffers or enforcing a generation fence.</li>
+<li><code>cancel_plus_gen_and_flush</code>: enables high-priority out-of-band cancellation propagation, a monotonically increasing generation fence, and immediate flushing across all buffer stages.</li>
+</ol>
+<p>A case passes only when all four acceptance criteria hold simultaneously: zero late-tool callback leakage, 100% upstream producer resource release, end-to-end visible stop latency <span class="arithmatex">\(T_{\mathrm{vis}} \le 60.0\)</span> ms, and idempotent duplicate cancellation.</p>
+<h3 id="2452-discrete-event-simulation-results-and-tail-latency-trade-offs">24.5.2 Discrete-event simulation results and tail-latency trade-offs</h3>
+<p>Table 24.4 summarizes the complete metrics for the three policies across the 40 deterministic cases, and Fig. 24.3 plots the per-case distribution of end-to-end visible stop latency against the 60 ms acceptance threshold.</p>
+<p><a id="tab-24-4"></a></p>
+<p><strong>Table 24.4</strong> Discrete-event simulation comparison across 40 deterministic timing cases</p>
+<table>
+<thead>
+<tr>
+<th>Evaluation metric</th>
+<th style="text-align: right;"><code>ui_only_stop</code> (UI only)</th>
+<th style="text-align: right;"><code>cancel_propagation_only</code> (Cancel only)</th>
+<th style="text-align: right;"><code>cancel_plus_gen_and_flush</code> (Full scheme)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cases passing all acceptance criteria (out of 40)</td>
+<td style="text-align: right;">0 / 40</td>
+<td style="text-align: right;">2 / 40</td>
+<td style="text-align: right;">40 / 40</td>
+</tr>
+<tr>
+<td>Visible stop latency P50 / P95 / Max (<span class="arithmatex">\(t_4 - t_0\)</span>, ms)</td>
+<td style="text-align: right;">376.0 / 850.0 / 850.0</td>
+<td style="text-align: right;">147.5 / 570.0 / 570.0</td>
+<td style="text-align: right;">16.0 / 21.0 / 21.0</td>
+</tr>
+<tr>
+<td>Control propagation latency P50 / P95 (<span class="arithmatex">\(t_2 - t_0\)</span>, ms)</td>
+<td style="text-align: right;">7.0 / 11.0</td>
+<td style="text-align: right;">14.0 / 28.0</td>
+<td style="text-align: right;">10.0 / 15.0</td>
+</tr>
+<tr>
+<td>Upstream production stop latency P50 / P95 (<span class="arithmatex">\(t_3 - t_0\)</span>, ms)</td>
+<td style="text-align: right;">246.0 / 290.0</td>
+<td style="text-align: right;">26.0 / 36.0</td>
+<td style="text-align: right;">15.5 / 19.0</td>
+</tr>
+<tr>
+<td>Total stale chunks still rendered (frames/callbacks)</td>
+<td style="text-align: right;">670</td>
+<td style="text-align: right;">299</td>
+<td style="text-align: right;">37 (at most 1 in-flight DMA frame per case)</td>
+</tr>
+<tr>
+<td>Proactively flushed or fenced items (frames/callbacks)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">262</td>
+</tr>
+<tr>
+<td>Late tool callbacks leaked into next turn</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Upstream producer resource release rate</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">100.0%</td>
+<td style="text-align: right;">100.0%</td>
+</tr>
+<tr>
+<td>External side effects faithfully retained in cancel-after-commit cases</td>
+<td style="text-align: right;">5 / 5</td>
+<td style="text-align: right;">5 / 5</td>
+<td style="text-align: right;">5 / 5</td>
+</tr>
+<tr>
+<td>Cases with useful tail loss under cancel–complete race</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3 (<code>C24-36</code> to <code>C24-38</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><a class="glightbox" href="../../../images/ch24/fig-24-03-interrupt-tail-latency-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Combined latency distribution chart and summary table comparing UI only, Cancel only, and Full policy across 40 simulated interrupt cases per policy. Three stacked dot-and-box plots distinguish regular and backpressure cases against a dashed 60 ms limit, using an expanded horizontal scale for Full policy to show all cases finishing well below the limit while both baselines extend far past it. Below, an Acceptance and stale output table contrasts pass rates, late callback leaks, and rendered versus dropped stale items, with a footer clarifying that late leaks are already included in the stale-item totals." src="../../../images/ch24/fig-24-03-interrupt-tail-latency-en.svg" /></a></p>
+<p><a id="fig-24-3"></a></p>
+<p><strong>Fig. 24.3</strong> Distribution of end-to-end visible interrupt latency across the three policies (generated from the 120 discrete-event simulation logs in Sect. 24.5.1). The dashed line marks the 60 ms interactive acceptance threshold; <code>cancel_propagation_only</code> halts upstream production yet leaves visible stop P95 at 570.0 ms because queues are not flushed and no generation fence is enforced, whereas <code>cancel_plus_gen_and_flush</code> keeps all 40 cases within 21.0 ms with zero leakage</p>
+<p>Table 24.4 illustrates the gap between producer exit and presentation ending. The second policy, <code>cancel_propagation_only</code>, reduces upstream stop P95 from 290.0 ms to 36.0 ms and achieves 100.0% resource release, yet passes only 2 of 40 cases (the two shallowest-queue cases, <code>C24-05</code> at 50.0 ms and <code>C24-10</code> at 52.0 ms). The remaining 38 failures stem from three gaps. First, 285 unflushed queued frames (plus 14 leaked tool callbacks, 299 stale items total) still reach presentation, pushing visible stop P95 to 570.0 ms in full-watermark backpressure cases. Second, omitting a generation fence allows all 14 cases containing late tool returns (7 plain late callbacks, 5 cancel-after-commit cases, and 2 next-turn preemptions) to leak across turn boundaries. Third, in all 5 duplicate-cancellation cases (<code>C24-26</code> to <code>C24-30</code>), the second cancel arriving 12 ms later lacks a target-generation binding and terminates the newly started generation (<code>duplicate_cancel_idempotent = false</code>).</p>
+<p>The full scheme <code>cancel_plus_gen_and_flush</code> proactively flushes or fences 262 stale items, brings visible stop P95 down to 21.0 ms (maximum 21.0 ms), passes 40/40 cases, and eliminates late-callback leakage. Its 37 rendered frames correspond to at most 1 in-flight hardware DMA frame per case across the 37 non-race cases. At the same time, the full scheme makes an explicit engineering trade-off visible: in the 3 cancel–complete race cases (<code>C24-36</code> to <code>C24-38</code>), upstream completed naturally at <span class="arithmatex">\(t_0 + 4.0\)</span> ms, yet the out-of-band flush still discarded 3 unrendered trailing frames per case, producing 3 cases of useful tail loss. For interactive voice and streaming interfaces, prioritizing rapid silence after an explicit user stop and transparently logging tail loss is generally preferable to finishing a stale reply against the user's stated intent. Across all three policies, all 5/5 cancel-after-commit cases retain complete records of committed external side effects without altering historical facts upon stream cancellation.</p>
+<h3 id="2453-real-asynchronous-streaming-wall-clock-measurements-local-loopback-and-live-llm-comparison">24.5.3 Real asynchronous streaming wall-clock measurements: local loopback and live LLM comparison</h3>
+<p>Discrete-event simulation tests complex races without jitter, but it does not exercise real event-loop scheduling, TCP socket aborts, or public-network Transport Layer Security (TLS) streaming. To complement it, this section adds two controlled wall-clock benchmarks recorded with <code>time.perf_counter()</code>, summarized in Table 24.5.</p>
+<p>The first wall-clock tier is a <strong>local loopback HTTP/1.1 SSE benchmark</strong> (<span class="arithmatex">\(n = 12\)</span> per group, 36 runs total). A real asynchronous SSE server on <code>127.0.0.1</code> pushes 32 frames at 5 ms intervals (approximately 200 frames/s) using the DeepSeek multi-channel schema—including 3 <code>reasoning_content</code> frames, body <code>content</code> frames, and 2 <code>tool_calls</code> JSON fragments intentionally missing their closing brace—through a real bounded <code>asyncio.Queue</code> (capacity 16, high watermark 12, low watermark 4) into a slow consumer running at 24 ms/frame (approximately 41.7 frames/s). Each run triggers a mid-stream interrupt at 120 ms and injects a stale-generation asynchronous tool callback 55 ms after stop.</p>
+<p>The second wall-clock tier is a <strong>live model HTTPS/TLS SSE measurement</strong> (<span class="arithmatex">\(n = 5\)</span> per group, 15 public-network calls total). Using environment-configured access to <code>gpt-6.2-astra</code> over an OpenAI-compatible HTTPS/TLS streaming endpoint (capped at 140 output tokens; measured TTFT across the 15 calls had P50 = 2,380.09 ms and P95 = 3,318.49 ms), each run triggers a mid-stream interrupt after receiving 20 real text deltas feeding a 25 ms/chunk consumer and injects a late tool callback 60 ms after stop. Both cancellation-enabled policies invoke socket <code>SHUT_RDWR</code> on the out-of-band path to wake the blocked TLS reader thread immediately. Neither measurement scripts nor saved logs record credentials or private host addresses.</p>
+<p><a id="tab-24-5"></a></p>
+<p><strong>Table 24.5</strong> Wall-clock measurement summary for local loopback HTTP SSE and live <code>gpt-6.2-astra</code> HTTPS SSE</p>
+<table>
+<thead>
+<tr>
+<th>Environment and wall-clock metric</th>
+<th style="text-align: right;"><code>ui_only_stop</code> (UI only)</th>
+<th style="text-align: right;"><code>cancel_propagation_only</code> (Upstream abort only)</th>
+<th style="text-align: right;"><code>cancel_plus_gen_and_flush</code> (Full scheme)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Local loopback HTTP SSE (<span class="arithmatex">\(n = 12\)</span> per group)</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>End-to-end visible stop latency P50 / P95 / Max (ms)</td>
+<td style="text-align: right;">600.18 / 618.69 / 631.03</td>
+<td style="text-align: right;">182.98 / 187.47 / 191.94</td>
+<td style="text-align: right;">0.32 / 8.51 / 8.56</td>
+</tr>
+<tr>
+<td>Control propagation latency P50 / P95 (ms)</td>
+<td style="text-align: right;">0.01 / 0.02</td>
+<td style="text-align: right;">0.01 / 0.01</td>
+<td style="text-align: right;">0.03 / 0.03</td>
+</tr>
+<tr>
+<td>Upstream SSE production stop latency P50 / P95 (ms)</td>
+<td style="text-align: right;">467.25 / 490.68</td>
+<td style="text-align: right;">0.49 / 0.63</td>
+<td style="text-align: right;">0.52 / 0.70</td>
+</tr>
+<tr>
+<td>Stale chunks still rendered / proactively flushed (total frames)</td>
+<td style="text-align: right;">288 / 0</td>
+<td style="text-align: right;">94 / 0</td>
+<td style="text-align: right;">12 / 84</td>
+</tr>
+<tr>
+<td>Cumulative backpressure pause triggers</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Partial tool JSON mis-executions / late callback leaks</td>
+<td style="text-align: right;">0 / 12</td>
+<td style="text-align: right;">0 / 12</td>
+<td style="text-align: right;">0 / 0</td>
+</tr>
+<tr>
+<td>Live <code>gpt-6.2-astra</code> HTTPS SSE (<span class="arithmatex">\(n = 5\)</span> per group)</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>End-to-end visible stop latency P50 / P95 / Max (ms)</td>
+<td style="text-align: right;">2,172.06 / 2,414.25 / 2,426.89</td>
+<td style="text-align: right;">130.92 / 439.00 / 513.66</td>
+<td style="text-align: right;">9.66 / 28.55 / 29.44</td>
+</tr>
+<tr>
+<td>Control propagation latency P50 / P95 (ms)</td>
+<td style="text-align: right;">0.00 / 0.01</td>
+<td style="text-align: right;">0.32 / 0.39</td>
+<td style="text-align: right;">0.38 / 0.41</td>
+</tr>
+<tr>
+<td>Client HTTPS read-stream exit and socket-abort latency P50 / P95 (ms)</td>
+<td style="text-align: right;">1,810.93 / 1,910.62</td>
+<td style="text-align: right;">0.27 / 2.32</td>
+<td style="text-align: right;">0.29 / 1.76</td>
+</tr>
+<tr>
+<td>Unwanted post-stop chunks still received (total chunks)</td>
+<td style="text-align: right;">323</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1 (in-flight during abort race)</td>
+</tr>
+<tr>
+<td>Stale chunks still rendered / proactively flushed (total chunks)</td>
+<td style="text-align: right;">357 / 0</td>
+<td style="text-align: right;">33 / 0</td>
+<td style="text-align: right;">5 / 34</td>
+</tr>
+<tr>
+<td>Late async callback leaks</td>
+<td style="text-align: right;">5 / 5</td>
+<td style="text-align: right;">5 / 5</td>
+<td style="text-align: right;">0 / 5</td>
+</tr>
+</tbody>
+</table>
+<p>Both wall-clock tiers exhibit the same structural ordering observed in the discrete-event simulation while adding concrete asynchronous and network behaviors. In local loopback HTTP SSE, all 36 runs achieved zero mis-executions of unclosed tool JSON fragments through closure validation. Under <code>ui_only_stop</code>, continued upstream pushing triggered 23 high-watermark backpressure pauses and drove visible stop P95 to 618.69 ms. Neither cancellation-enabled policy crossed the high watermark of 12 before the 120 ms interrupt (having skipped reasoning and unclosed tool frames), so neither triggered a backpressure pause. Even so, <code>cancel_propagation_only</code> had a producer exit P95 of 0.63 ms yet still rendered 94 stale frames across runs, holding visible stop P95 at 187.47 ms alongside 12/12 late-callback leaks. The full scheme flushed 84 queued frames immediately, left only one in-flight frame per run (12 total), reduced visible stop P95 to 8.51 ms (maximum 8.56 ms), and eliminated leakage.</p>
+<p>In the live public-network <code>gpt-6.2-astra</code> HTTPS SSE runs, rate mismatch and network bursts widened the gap further. Under <code>ui_only_stop</code>, the client received 323 unwanted chunks after stop and rendered 357 stale chunks, pushing visible stop P95 to 2,414.25 ms (maximum 2,426.89 ms). Under <code>cancel_propagation_only</code>, client-side socket shutdown stopped the local reader thread and reception at P95 = 2.32 ms (0 unwanted post-stop chunks), yet real model bursts left up to 17 residual chunks across the bounded queue and in-flight consumer in a single trial, raising natural-drain visible stop P95 to 439.00 ms (maximum 513.66 ms) with 5/5 late-callback leaks. The full scheme combined local TLS abort, generation advancement, and flushing of 34 queued chunks, bringing visible stop P95 down to 28.55 ms (P50 = 9.66 ms, maximum 29.44 ms) and cutting late-callback leaks to 0/5; a single chunk arrived inside the concurrent socket-abort window and was caught immediately by the generation fence and queue flush. Crucially, the client read-stream exit and socket-abort latency row in Table 24.5 measures local reader-thread exit and client TLS socket-abort latency; it does not by itself establish that the remote inference node or billing system ceased computation in the same millisecond.</p>
+<h3 id="2454-measurement-definitions-reproducibility-and-evidence-boundaries">24.5.4 Measurement definitions, reproducibility, and evidence boundaries</h3>
+<p>Tables 24.4 and 24.5 come from three test environments of different fidelity. Interpreting them requires observing each environment's evidence boundaries and avoiding cross-tier comparisons of raw numbers:</p>
+<ol>
+<li><strong>Perception delay and clock scope.</strong> The discrete-event simulation in Sect. 24.5.1 explicitly includes 4 to 10 ms of ingress detection delay <span class="arithmatex">\(t_1 - t_0\)</span>, giving a full-scheme control propagation P95 of 15.0 ms. Both wall-clock benchmarks in Sect. 24.5.3 trigger <span class="arithmatex">\(t_0\)</span> in-process without microphone capture, VAD, or browser uplink latency, so in-process control propagation is only 0.03 to 0.41 ms. End-to-end voice deployments must add frontend input capture and uplink round-trip time back into the latency budget.</li>
+<li><strong>Local injection and hardware scope.</strong> In the live <code>gpt-6.2-astra</code> runs, upstream streaming generation, TTFT (P50 = 2,380.09 ms, P95 = 3,318.49 ms), TLS socket aborts, and unwanted post-stop chunk counts reflect real public-network execution, whereas the 25 ms consumer cadence and 60 ms late callback are injected by local coroutines to keep comparisons reproducible. Neither wall-clock setup exercises real browser WebAudio scheduling, sound-card driver DMA jitter, or multi-user cluster contention.</li>
+<li><strong>Small-sample and server-billing limits.</strong> The live HTTPS SSE benchmark is a single-host small sample (<span class="arithmatex">\(n = 5\)</span> per group). Table P95 values use the linear interpolation implemented in the harness and cannot estimate a stable population tail quantile. Public-network routing fluctuations and remote inference queueing strongly affect TTFT and burst accumulation on reruns (the TTFT range across the 15 trials exceeded 2 s); these percentiles describe this sample alone and do not constitute production SLA guarantees. Cross-run replication should follow the statistical reporting protocol in <a href="../../part7/ch27_benchmarking_capacity/">Chapter 27</a>. Moreover, aborting a client TLS socket stops local reads immediately and signals disconnect to the peer, whereas when the remote serving stack halts GPU decoding and how generated tokens are billed depend on the provider's disconnect-detection interval and billing terms.</li>
+</ol>
+<h2 id="246-applying-streaming-flow-control-and-interrupts-to-deployed-services">24.6 Applying streaming flow control and interrupts to deployed services</h2>
+<h3 id="2461-selecting-streaming-transport-and-buffering-architectures-by-interaction-pattern">24.6.1 Selecting streaming transport and buffering architectures by interaction pattern</h3>
+<p>In a deployed service, transport protocol and gateway topology directly determine whether backpressure can propagate upstream and whether cancellation signals can bypass queued data. Before choosing a pattern, clarify two constraints: whether the interaction requires a real-time client-to-server preemption channel, and whether reverse proxies or content delivery networks implicitly buffer small chunks. Table 24.6 compares five common streaming architecture patterns and their operational costs.</p>
+<p><a id="tab-24-6"></a></p>
+<p><strong>Table 24.6</strong> Streaming transport and interrupt architecture patterns and their applicability</p>
+<table>
+<thead>
+<tr>
+<th>Architecture pattern</th>
+<th>Suitable interactive workload</th>
+<th>Mechanisms and costs to specify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP SSE downlink + dedicated cancel endpoint</td>
+<td>Text Q&amp;A, code generation, unidirectional progress updates</td>
+<td>Reverse proxies must explicitly disable response buffering; server must maintain an active-stream registry mapping cancel requests to upstream socket closure</td>
+</tr>
+<tr>
+<td>WebSocket full-duplex framed channel</td>
+<td>Mixed text and tool-confirmation dialogues, frequent mid-stream preemption</td>
+<td>Application layer must separate high-priority control frames from ordinary data frames to avoid head-of-line blocking over a single TCP connection</td>
+</tr>
+<tr>
+<td>WebRTC media tracks + control data channel</td>
+<td>Real-time full-duplex voice and audiovisual dialogue, lossy networks</td>
+<td>Supports immediate audio-track muting and packet-loss concealment, at higher operational complexity for signaling, NAT traversal, and edge media nodes</td>
+</tr>
+<tr>
+<td>Cascaded streaming proxy gateway</td>
+<td>Multi-model unification, platforms requiring centralized generation fencing and auditing</td>
+<td>Gateway centrally assigns <code>generation_id</code>, couples downstream and upstream connection aborts, and enforces per-tenant rate limits; adds one proxy hop of latency</td>
+</tr>
+<tr>
+<td>Asynchronous job + status event subscription</td>
+<td>Long-running write tools or batch workflows</td>
+<td>Moves lengthy execution out of the live interaction stream and pushes progress events only; interrupting the UI does not cancel the durable background job</td>
+</tr>
+</tbody>
+</table>
+<p>Three deployment pitfalls occur frequently in practice and should be addressed upfront. First, reverse proxies such as Nginx or cloud gateways enable response buffering by default, holding kilobytes before flushing to the browser and defeating carefully tuned application watermarks and millisecond flushes; streaming endpoints must disable proxy buffering explicitly in both gateway configuration and response headers. Second, when a browser's <code>EventSource</code> reconnects after recording a non-empty last event identifier, it sends <code>Last-Event-ID</code> <a href="#ref-24-6">6</a>; if reconnection happens after an interrupt and the start of a new turn, the server must verify <code>generation_id</code> as well to avoid replaying events from an invalidated generation. Third, under horizontal scaling across multiple instances, a user's HTTP cancellation request may land on a different gateway node from the one holding the active stream connection; session-affinity routing or cross-node control broadcast (such as a lightweight publish–subscribe channel) is required to deliver out-of-band cancellation to the host process owning the upstream socket. Deployment and operational governance are detailed in <a href="../../part7/ch30_production_governance/">Chapter 30</a>.</p>
+<h3 id="2462-deriving-streaming-verification-scenarios-from-service-objectives">24.6.2 Deriving streaming verification scenarios from service objectives</h3>
+<p>Before shipping a streaming pipeline to production, acceptance testing cannot rely on mean TTFT or happy-path demonstrations alone. Reproducible verification inputs should target bounded memory, interrupt tail latency, race isolation, and side-effect honesty separately. Table 24.7 maps service objectives to design mechanisms and verification inputs.</p>
+<p><a id="tab-24-7"></a></p>
+<p><strong>Table 24.7</strong> Streaming service objectives, design mechanisms, and verification inputs</p>
+<table>
+<thead>
+<tr>
+<th>Service objective</th>
+<th>Design mechanism</th>
+<th>Input or fault to apply</th>
+<th>Primary observables</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep memory and backlog bounded under slow consumers</td>
+<td>Bounded queues and high/low watermark hysteresis backpressure</td>
+<td>Push producer-to-consumer rate ratio above 5:1 under sustained output</td>
+<td>Queue-depth trajectory, backpressure pause/resume count, peak memory, absence of high-frequency oscillation</td>
+</tr>
+<tr>
+<td>Stop quickly and silently on user interrupt</td>
+<td>Out-of-band cancel bus, generation increment, and synchronized <code>Q1</code>/<code>Q2</code> flush</td>
+<td>Trigger mid-stream interrupts under both normal flow and high-watermark saturation</td>
+<td>Five-timestamp segment latencies, <span class="arithmatex">\(T_{\mathrm{vis}}\)</span> P95/P99, residual stale frame count</td>
+</tr>
+<tr>
+<td>Prevent unclosed tool arguments and late callbacks from contaminating new turns</td>
+<td>Closure-validation gate and callback-entry generation fence</td>
+<td>Inject interrupts and delayed callbacks halfway through tool JSON output and before/after commit</td>
+<td>Partial-tool mis-executions, late-callback leaks, audit-log completeness</td>
+</tr>
+<tr>
+<td>Preserve state under duplicate cancels and next-turn preemption</td>
+<td>Target-generation idempotent tokens and implicit stop-before-start</td>
+<td>Issue two cancels 10 to 20 ms apart; send a new query directly without clicking Stop</td>
+<td>New-turn survival rate, cross-turn text or audio interleaving count</td>
+</tr>
+<tr>
+<td>Preserve committed external side effects faithfully</td>
+<td>Write commit receipts and immutable event ledger</td>
+<td>Trigger a stream interrupt immediately after a remote ticket commits to storage</td>
+<td><code>tool_already_committed</code> retention rate, UI disclosure, manual reconciliation entry point</td>
+</tr>
+</tbody>
+</table>
+<p>When tuning parameters iteratively, tie each observed metric to its specific control path. If reducing queue capacity lowers interrupt tail latency but causes playback stalls, check whether the low watermark <span class="arithmatex">\(L_{\mathrm{low}}\)</span> falls below the upstream network's jitter-recovery window. Conversely, if enlarging a client-side buffer to absorb weak-network jitter, verify that the client immediately discards its local unplayed buffer upon receiving an out-of-band interrupt frame; otherwise the jitter buffer converts directly into interrupt tail latency.</p>
+<h3 id="2463-locating-streaming-bottlenecks-and-interrupt-anomalies-from-operational-signals">24.6.3 Locating streaming bottlenecks and interrupt anomalies from operational signals</h3>
+<p>Production logs should correlate the five timestamp anchors, instantaneous queue depth, backpressure state-flip counts, flushed frame counts, and generation-fence rejection counts by <code>(session_id, turn_id, generation_id)</code>. Recording only a single end-to-end duration cannot distinguish whether a slow stop came from failed upstream abort, unflushed queues, or reverse-proxy buffering. Table 24.8 summarizes five recurring diagnostic signal patterns and where to investigate.</p>
+<p><a id="tab-24-8"></a></p>
+<p><strong>Table 24.8</strong> Common streaming operational signals and diagnostic paths</p>
+<table>
+<thead>
+<tr>
+<th>Observed metric pattern</th>
+<th>Hypothesis to verify</th>
+<th>Further evidence to collect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both <span class="arithmatex">\(T_{\mathrm{ctrl}}\)</span> and <span class="arithmatex">\(T_{\mathrm{prod}}\)</span> are below 20 ms, yet <span class="arithmatex">\(T_{\mathrm{vis}}\)</span> reaches hundreds of milliseconds</td>
+<td>Upstream halted quickly, but intermediate buffers were not flushed or a secondary queue exists in speech synthesis or the client</td>
+<td>Inspect <code>Q1</code>/<code>Q2</code> flush counts, speech-synthesis cancel logs, and client playback queue length</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(T_{\mathrm{ctrl}}\)</span> grows sharply with traffic load or queue depth</td>
+<td>Cancel signals share a FIFO channel with data frames and suffer head-of-line blocking under backpressure</td>
+<td>Measure control-message queue wait, event-loop stalls, and reverse-proxy buffering settings</td>
+</tr>
+<tr>
+<td>Backpressure pause and resume counts oscillate rapidly per unit time</td>
+<td>Single-threshold backpressure is in use, or hysteresis width <span class="arithmatex">\(L_{\mathrm{high}} - L_{\mathrm{low}}\)</span> is too narrow</td>
+<td>Plot queue depth <span class="arithmatex">\(q(t)\)</span> and compare Eq. (24.2) cooldown window against consumer jitter</td>
+</tr>
+<tr>
+<td>Prior-turn tool data or stale fragments occasionally appear in a new turn's reply</td>
+<td>Callback entry points or the client renderer lack a generation fence, or reconnection replayed obsolete events</td>
+<td>Compare <code>generation_id</code> across enqueue, callback, and render logs against the active generation at each instant</td>
+</tr>
+<tr>
+<td>Client rendering has stopped, yet model token billing and active concurrency keep climbing</td>
+<td>Only the frontend was hidden or the browser closed its socket without the gateway cascading an upstream abort</td>
+<td>Correlate client disconnect timestamps, gateway upstream socket-close timestamps, and provider billing records</td>
+</tr>
+</tbody>
+</table>
+<p>Every entry in Table 24.8 represents a hypothesis to verify rather than a foregone conclusion. Elevated <span class="arithmatex">\(T_{\mathrm{vis}}\)</span>, for example, can stem either from unflushed server queues or from coarse audio-driver buffering on the user's device. Checking hop-by-hop timestamps isolates the layer where backlog actually forms, avoiding blunt timeout reductions or accidental drops of valid output.</p>
+<p>Suppose a receipt for a ticket created during the prior turn arrives after the user interrupts speech playback. The playback queue should drop the stale turn's audio, while the business layer still reconciles the receipt under the original operation identifier. Sharing a single “discard all old messages” rule across both paths keeps stale audio silent at the cost of permanently losing evidence of an already-committed write. <a href="../../appendix_c_schemas/#recovery-identity">Appendix C</a> separates the distinct scopes of output generation, execution authorization, and task revision.</p>
+<p>In the three-buffer example of Sect. 24.1.4, shortening the server queue reduces outstanding work while potentially leaving the device's 40 ms intact. To isolate audible residue, a comparison can hold the server rate fixed, vary the client's flush boundary and device submission granularity separately, and record when the last stale frame actually plays.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>Streaming gains throughput by overlapping stages. First-fragment latency, sustained throughput, and residual playback after interruption depend on different conditions. Watermark backpressure limits the backlog of valid data. Cancellation changes which data remain valid. Commit boundaries determine which effects can still be withdrawn. Device output and external writes require separate measurement and reconciliation.</p>
+<p>Across the scenarios examined in this chapter, the five timestamps exposed the gap between producer exit and the end of stale output. The three validation tiers demonstrate the effect of cancellation propagation, generation checks, and buffer cleanup within their respective scopes: the discrete-event simulation covers prescribed races, the local loopback benchmark exercises real asynchronous streams in that implementation, and the small live sample records client-side behavior against a specific endpoint. These results do not establish identical latency across arbitrary services or devices, nor do they prove that remote inference stops the instant a client aborts its socket. Content already played and remote writes already committed still require separate handling. The next chapter extends these flow-control and interruption mechanisms to multimodal dual-clock synchronization and real-time interaction coordination.</p>
+<h2 id="references">References</h2>
+<p><a id="ref-24-1"></a></p>
+<p>[1] DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948, 22 Jan 2025. <a href="https://arxiv.org/abs/2501.12948">https://arxiv.org/abs/2501.12948</a>. Accessed 27 Nov 2026. Architectural background on staged generation of reasoning chains and final answers.</p>
+<p><a id="ref-24-2"></a></p>
+<p>[2] DeepSeek (n.d.) Chat Completions API (streaming response, <code>choices.delta</code>). <a href="https://api-docs.deepseek.com/api/create-chat-completion/">https://api-docs.deepseek.com/api/create-chat-completion/</a>. Accessed 27 Nov 2026. Serving-interface specification for streaming <code>reasoning_content</code>, <code>content</code>, and <code>tool_calls</code> delta fields.</p>
+<p><a id="ref-24-3"></a></p>
+<p>[3] Pipecat (n.d.) Pipeline &amp; Frame Processing. <a href="https://docs.pipecat.ai/guides/learn/pipeline">https://docs.pipecat.ai/guides/learn/pipeline</a>. Accessed 27 Nov 2026. Engineering reference for staged frame pipelines and high-priority system interruption frames.</p>
+<p><a id="ref-24-4"></a></p>
+<p>[4] LiveKit (n.d.) Turn detection and interruptions. <a href="https://docs.livekit.io/agents/build/turns/">https://docs.livekit.io/agents/build/turns/</a>. Accessed 27 Nov 2026. Engineering reference for cascaded real-time voice pipelines and configurable interruption policies.</p>
+<p><a id="ref-24-5"></a></p>
+<p>[5] Reactive Streams Initiative (n.d.) Reactive Streams Specification for Non-Blocking Backpressure (v1.0.4). <a href="https://www.reactive-streams.org/">https://www.reactive-streams.org/</a>. Accessed 27 Nov 2026. Specification foundation for asynchronous backpressure and explicit demand-driven pulling.</p>
+<p><a id="ref-24-6"></a></p>
+<p>[6] WHATWG (n.d.) HTML Living Standard — Server-Sent Events. <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html">https://html.spec.whatwg.org/multipage/server-sent-events.html</a>. Accessed 27 Nov 2026. Standard for HTTP streaming event framing and reconnection.</p>
+<p><a id="ref-24-7"></a></p>
+<p>[7] Anthropic (2024) Building effective agents. Anthropic Engineering Blog, 19 Dec 2024. <a href="https://www.anthropic.com/research/building-effective-agents">https://www.anthropic.com/research/building-effective-agents</a>. Accessed 27 Nov 2026. Discussion of tool execution boundaries and controlled feedback loops.</p>
+<p><a id="ref-24-8"></a></p>
+<p>[8] Eddy W (Ed.) (2022) Transmission Control Protocol (TCP). IETF RFC 9293, Aug 2022. <a href="https://datatracker.ietf.org/doc/html/rfc9293">https://datatracker.ietf.org/doc/html/rfc9293</a>. Accessed 27 Nov 2026. Classical transport-layer principles for window-based flow control and backpressure stability.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch23_sessions_events_state/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 23: Sessions, Events, and State Machines">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 23: Sessions, Events, and State Machines
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch25_multimodal_realtime/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 25: Multimodal Interaction and Real-Time Coordination">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 25: Multimodal Interaction and Real-Time Coordination
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>
