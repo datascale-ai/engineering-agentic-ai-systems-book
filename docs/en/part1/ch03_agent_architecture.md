@@ -32,7 +32,7 @@ s_t\in I\quad\land\quad(s_t,a_t,o_{t+1},s_{t+1})\in T\quad\Longrightarrow\quad s
 \tag{3.2}
 $$
 
-Consider a requirement that every write be authorized. If state records only current permissions, a later expiry obscures whether an earlier write was authorized. A guard on the dispatch transition can check permission and retain evidence tied to the object, arguments, and time of execution. Once cancellation takes effect the controller can bar new writes. A previously dispatched request may still commit remotely. A blanket prohibition on all subsequent commits would exceed what the local controller can guarantee.
+Consider a requirement that every write be authorized. If state records only current permissions, a later expiry obscures whether an earlier write was authorized. A guard on the dispatch transition can check permission and retain evidence tied to the object, arguments, and time of execution. Once cancellation takes effect, the controller can bar new business writes from being dispatched. A previously dispatched request may still commit remotely. Merging the two events into a blanket prohibition on writes after cancellation would require the local controller to guarantee an outcome it cannot independently control.
 
 Safety rules out forbidden behavior. Even if every step preserves Eq. (3.2), a controller may alternate forever between two legal states. Suppose each nonterminal iteration consumes at least one unit of a finite, nonrenewable integer budget and every step returns or times out in finite time. The initial budget then bounds the number of iterations. If a wait for human input consumes no steps and has no deadline, the argument bounds only active computation. Neither timely completion nor goal attainment follows.
 
@@ -40,7 +40,7 @@ Architectural invariants can be classified by what they protect. Safety invarian
 
 ### 3.1.3 Decision horizon and allocation of control
 
-A reactive policy chooses the next step from current state. A planner represents dependencies and anticipated effects across several steps. A workflow constrains the paths available, while layering assigns decisions to different levels. Two systems can share the same authorization rules yet search for future paths differently. Comparing them requires distinguishing shared constraints from private policy state.
+A reactive policy chooses the next step from current state. A planner represents dependencies and anticipated effects across several steps. A workflow constrains the paths available, while layering assigns decisions to different levels. Two systems can share the same authorized transition relation yet search for future paths very differently. Comparing them requires distinguishing shared constraints from private policy state.
 
 Table 3.1 maps the patterns to variables in the transition model.
 
@@ -57,7 +57,7 @@ Table 3.1 maps the patterns to variables in the transition model.
 
 This representation also explains the costs of architecture choices. Adding more information to state helps replay and global judgment while increasing the burden of versioning, privacy, and consistency. Making transitions more open helps adaptation while expanding the test space and termination risk. Distributing control across layers can isolate responsibility while adding interfaces, latency, and coordination cost. An architecture review should state which capability is enlarged and which new proof burden is introduced.
 
-The value of a shared contract depends on its producers and consumers. Producers provide objects with valid semantics and sources. Consumers verify versions, constraints, and invariants. Contract upgrades must account for old consumers, event replay, and historical data, not only whether the current model request parses. A field can keep its name while changing meaning. Syntax tests may pass even though business behavior has changed. A field registry should therefore record semantics, authoritative writer, privacy level, compatibility rules, and failure consequences.
+The value of a shared contract is established jointly by its producers and consumers. Producers provide objects with valid semantics and sources. Consumers verify versions, constraints, and invariants. Contract upgrades must account for old consumers, event replay, and historical data, not only whether the current model request parses. A field can keep its name while changing meaning. Syntax tests may pass even though business behavior has changed. A field registry should therefore record semantics, authoritative writer, privacy level, compatibility rules, and failure consequences.
 
 ## 3.2 How interface disagreements keep runnable modules from merging
 
@@ -91,7 +91,7 @@ Contracts also provide a test boundary. A team can construct missing fields, ill
 
 Finally, contracts link technical fields to responsibility. Privacy level determines whether logs may store original values, authorization fields determine who may write, and termination records determine who takes over a failed task. An architecture is not a collection of component boxes but an arrangement of how control and evidence flow between components.
 
-Six shared objects separate these responsibilities. Their semantics and writers determine how different control structures can use them on the same task.
+Six shared objects separate these responsibilities. The following sections first establish their semantics and writers, then examine how different control structures can use them on the same task.
 
 ## 3.3 Six shared objects and their field semantics
 
@@ -160,7 +160,7 @@ The model should not set timeouts at will. The tool registry supplies defaults a
 
 ### 3.3.6 ToolResult records environmental facts and retry semantics
 
-`ToolResult` can be produced only by the adapter that executed the tool or by a trusted simulator, and it must reference an existing `call_id`. `outcome` distinguishes success, rejection, temporary failure, permanent failure, timeout, and unknown outcome; `data_ref` points to a normalized result or controlled storage; `error` uses the shared error object; `side_effect` describes whether no side effect occurred, one occurred, one occurred partially, or the state is unknown; and `retry` states whether retry is permitted and under what conditions.
+`ToolResult` can be produced only by the adapter that executed the tool or by a trusted simulator, and it must reference an existing `call_id`. `outcome` distinguishes success, rejection, temporary failure, permanent failure, timeout, and unknown outcome; `data_ref` points to a normalized result or controlled storage; `error` uses the shared error object; `side_effect` describes whether no side effect occurred, a side effect occurred, it occurred only partially, or the state is unknown; and `retry` states whether retry is permitted and under what conditions.
 
 An HTTP 200 or process exit code 0 returned by a tool is only a transport or program signal and cannot be mapped directly to business success. The adapter must check response fields and business status against the tool contract before producing a normalized result. If the interface indicates only that the request was accepted, `outcome` should reflect asynchronous acceptance and must not claim that the task is complete.
 
@@ -316,7 +316,7 @@ The limitation is that situations outside the flow require explicit design. New 
 
 A hierarchical architecture divides the system into levels with different time scales and abstraction levels. The upper level owns goals, strategy, and task decomposition; the middle level coordinates subtasks and resources; the lower level handles concrete tool calls and local feedback. Each level communicates only through explicit interfaces: lower-level execution cannot rewrite upper-level goals, and upper levels should not bypass execution-layer permissions.
 
-In the ticket task, the upper level establishes that the goal is only to generate a draft; the coordination level selects subtasks for policy lookup and field preparation; and the execution level calls concrete tools and normalizes results. Although the verification layer can serve as a cross-cutting component, it cannot initiate tools that the controller has not approved. If the system later expands to multiple specialized agents, the hierarchy can also limit each role's view of tools and state.
+In the ticket task, the upper level establishes that the goal is only to generate a draft; the coordination level selects subtasks for policy lookup and field preparation; and the execution level calls concrete tools and normalizes results. Although the verification layer can serve as a cross-cutting component, it cannot itself initiate tools that the controller has not approved. If the system later expands to multiple specialized agents, the hierarchy can also limit each role's view of tools and state.
 
 Hierarchy suits systems whose goals span multiple subdomains, whose tool count is large, or that need to reuse lower-level capabilities. It isolates policy from infrastructure, so upper-level plans do not depend on a specific API and lower-level adapters do not need to understand every business goal. Ports and adapters architecture likewise emphasizes isolating the application core from external technology [3](#ref-3-3).
 
@@ -575,7 +575,7 @@ The engineering question in this section has two layers: the current repository 
 
 Falsifiable hypothesis H1 is that structured and JSON-serialized representations of input proposals, once parsed, produce the same shared event sequence for the same frozen cases. H2 is that empty returns, invalid fields, budget exhaustion, and verification failures all map to the defined shared error and termination contracts. H3 is that event order in all replays satisfies the trace invariants. If a real-endpoint replacement experiment is added later, it can separately test whether replacing the model adapter requires changes to core state or the controller; that hypothesis is not part of the current experiment.
 
-If a future endpoint replacement experiment had to modify business state fields or controller branches—for example, making the controller read provider-proprietary fields—H1 would be rejected. An endpoint that cannot reliably generate valid proposals reflects that endpoint's capability or format-following performance for the specified task and configuration and must be evaluated separately from contract compatibility. If the adapter maps an empty return to a different shared termination semantic, H2 is rejected. If a tool completion event lacks a corresponding start event, or a terminated run segment still starts a new tool call, H3 is rejected. The current offline replay tests only control invariants under frozen inputs, not hypotheses about real models.
+If a future endpoint replacement experiment had to modify business state fields or controller branches—for example, making the controller read provider-proprietary fields—the separate endpoint-replacement hypothesis would be rejected, even if H1 still held. H1 would fail if parsing the two input representations of the same frozen case yielded different normalized event traces. An endpoint that cannot reliably generate valid proposals reflects that endpoint's capability or format-following performance for the specified task and configuration and must be evaluated separately from contract compatibility. If the adapter maps an empty return to a different shared termination semantic, H2 is rejected. If a tool completion event lacks a corresponding start event, or a terminated run segment still starts a new tool call, H3 is rejected. The current offline replay tests only control invariants under frozen inputs, not hypotheses about real models.
 
 The experiment does not use "similar answers from two models" as its main success criterion. Text similarity cannot prove compatibility of state, permissions, events, and termination semantics. The real objects of acceptance are interfaces, behavioral boundaries, and the scope of replacement impact.
 
@@ -719,7 +719,7 @@ State and event storage also connect through ports, with core operations that in
 
 ### 3.7.3 Six objects in one state transition
 
-For an application, `Goal` requires a submission receipt and `AgentState` records the draft revision and approval scope. The controller projects permitted fields into a `ModelRequest`. The resulting `ToolCall` awaits host authorization. If `ToolResult` reports only a timeout, an `Event` records the attempt and its unresolved outcome. The state moves to reconciliation.
+For a submission request, `Goal` specifies that success requires a submission receipt and `AgentState` records the current draft version and approval scope. The controller projects permitted fields into a `ModelRequest`. The resulting `ToolCall` awaits host authorization. If `ToolResult` reports only a timeout, an `Event` records the attempt and its unresolved outcome. The state moves to reconciliation.
 
 A replacement adapter that interprets timeout as non-submission can trigger a duplicate write. Matching every field in Table 3.12 would still fail to preserve the transition. [Appendix C](../appendix_c_schemas.md) supplies sample interfaces and events. Substitution tests must also check which successor states each result permits.
 
@@ -738,13 +738,13 @@ A replacement adapter that interprets timeout as non-submission can trigger a du
 | Error contract | Source, category, retry, and side effects | Chapters 13, 22, 28 | Domain error subcodes | Unknown errors must not be silently treated as success |
 | Termination contract | Success, failure, approval, pending input, cancellation, budget, verification failure | Chapters 22, 23, 26 | Domain reason codes | Every run must have a single explicit termination |
 
-The objects in Table 3.12 move between components. Compatibility depends on whether downstream components retain enough information to make the same decisions. A submission timeout exposes three dependencies.
+The objects in Table 3.12 move between components. Compatibility depends on whether downstream components can use the information retained upstream to make the same decisions. A submission timeout exposes three dependencies.
 
 **From task state to model input.** The working state in Chapter 14 can retain a draft, an approval and an unresolved operation together. Context assembly in Chapter 6 selects the fields available for the present decision. Compression that drops “sent, awaiting reconciliation” leaves the model with an unfinished draft and an apparent reason to propose submission again. The executor must still check the authoritative record for pending operations. With that safeguard, changing summary length can affect proposal quality without changing write authority.
 
 **From a tool call to a business outcome.** The catalog in Chapter 11 describes the operations a service supports. The executor in Chapter 12 also has to associate multiple transmission attempts with one business intent. If the only lookup key is a server-issued ticket number lost with the acknowledgment, the verifier in Chapter 13 cannot look up the result by that number. An interface can instead support lookup by an operation ID generated by the client before dispatch. Without such a link, automatic recovery has a narrower scope. An unresolved request may need a person with access to business records.
 
-**From events to recovery and evaluation.** A coordination message in Chapter 19 can be redelivered, and the scheduler in Chapter 22 may assign recovery to a different worker. Session reconstruction in Chapter 23 needs the original operation and event order. Completion rates in Chapter 26 require grouping attempts by goal. One task transmitted twice with one confirmed external effect contributes one task, two attempts and one effect to the respective counts. Chapter 28 can test those counts by dropping an acknowledgment. Chapters 29 and 30 also need the records to identify the authorization and release in force at the time.
+**From events to recovery and evaluation.** A coordination message in Chapter 19 can be redelivered, and the scheduler in Chapter 22 may assign recovery to a different worker. Session reconstruction in Chapter 23 needs the original operation and event order. Completion rates in Chapter 26 require grouping attempts by goal. One task transmitted twice with one confirmed external effect contributes one task, two attempts and one effect to the respective counts. Chapter 28 can test those counts by dropping an acknowledgment. Chapters 29 and 30 also need those same records to identify the authorization and release in force at the time.
 
 A discriminating substitution test presents the same timeout twice, once before commit and once after it. Both cases should enter reconciliation. If the authority confirms that the first operation terminated without committing, the controller can reassess eligibility for retry. Confirmation of commitment in the second case calls for reuse of the original result. If the lookup itself is inconclusive, both outcomes remain unresolved. The contrast tests whether two implementations with matching fields preserve the same limits on action.
 
@@ -812,7 +812,7 @@ Contract governance should also prevent documentation and code from drifting apa
 | --- | --- | --- |
 | Problem confirmation | Why existing fields or semantics are insufficient | Failure examples or consumer requirements |
 | Compatibility | How old producers and consumers behave | Compatibility matrix and contract tests |
-| Safety and privacy | Whether permissions or data exposure expand | Threat and field-privacy review |
+| Safety and privacy | Whether the change expands permissions or data exposure | Threat and field-privacy review |
 | Migration | Who upgrades when, and whether a converter is needed | Consumer inventory and migration plan |
 | Rollback | How to recover if the new version fails | Dual-version or configuration rollback drill |
 | Acceptance | Which examples and chapters show the change works | Regression report and review record |

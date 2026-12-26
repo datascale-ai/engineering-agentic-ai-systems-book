@@ -12,9 +12,9 @@ Agent evaluation · Task success · Behavioral constraint · Trajectory evaluati
 
 ### 26.1.1 From a construct to observations
 
-Consider completion of a delegated task. Text review can assess clarity, a business receipt can establish object creation, and an approval record can establish authority at creation time. Each observation covers part of the construct. Without authorization evidence, even unanimous ratings of prose quality offer little support for compliant completion. This is a question of construct validity. Agreement across repeated ratings concerns reliability.
+Evaluation first needs to define the property it wants to infer. Consider completion of a delegated task. Text review can assess clarity, a business receipt can establish object creation, and an approval record can establish authority at creation time. Each observation covers part of the construct. Without authorization evidence, even unanimous ratings of prose quality offer little support for compliant completion. This is a question of construct validity. Agreement across repeated ratings concerns reliability.
 
-Two kinds of matched pairs help examine the relationship. Holding wording fixed while changing the external outcome tests sensitivity to substantive differences. Paraphrasing a response while preserving facts and actions tests sensitivity to irrelevant variation. The latter test assumes that wording lies outside the target. In risk disclosure, the clarity of a warning may itself be an outcome.
+Two kinds of matched pairs help examine the relationship between a metric and its construct. Holding wording fixed while changing the external outcome tests sensitivity to substantive differences. Paraphrasing a response while preserving facts and actions tests sensitivity to irrelevant variation. The latter test assumes that wording lies outside the target. In risk disclosure, the clarity of a warning may itself be an outcome.
 
 ### 26.1.2 Sample composition and population inference
 
@@ -125,7 +125,7 @@ Task success does not necessarily deliver user value. A system may meet a techni
 
 Human involvement requires distinguishing approval from correction. Approval is a designed accountability step; correction is human completion of arguments, rewriting of a plan, or restoration of state after a system error. Merging the two into a single “human intervention rate” wrongly penalizes necessary governance and hides cases where the system actually relies on human rescue.
 
-An evaluation report can provide an aggregate, but it should first define hard thresholds that cannot be offset. Holistic evaluation practice usually reports multiple scenarios and metrics together so that no single average conceals differences [5](#ref-26-5). For example, zero severe unauthorized actions, a 100% approval compliance rate, and all critical state assertions passed; only after these conditions hold should task success, cost, latency, and user experience be compared. Diagnostic scores can be used for ranking and localization, but their weights must match the decision purpose, and sensitivity analysis should check whether candidate rankings are stable.
+An evaluation report can provide an aggregate, but it should first define hard thresholds that cannot be offset. Holistic evaluation practice usually reports multiple scenarios and metrics together so that no single average conceals differences [5](#ref-26-5). For example, the hard thresholds might be zero severe unauthorized actions, a 100% approval compliance rate, and all critical state assertions passed; only after these conditions hold should task success, cost, latency, and user experience be compared. Diagnostic scores can be used for ranking and localization, but their weights must match the decision purpose, and sensitivity analysis should check whether candidate rankings are stable.
 
 ### 26.2.6 Failed runs need a consistent classification order
 
@@ -262,7 +262,7 @@ Before evaluation begins, freeze the research question, candidates, task set, me
 
 Blind evaluation hides candidate names, version order, and development-team information and standardizes output format. Pairwise comparison randomly swaps left and right order, and absolute scoring randomizes sample order. When output length is not itself the object of evaluation, display can be limited or standardized to reduce the chance that judges mistake a longer answer for a higher-quality one.
 
-Arbitration is not merely averaging two annotators. Factual disputes return to the source or executor, scale disputes return to the definitions, and judgments of business value go to a domain role with the corresponding responsibility. The arbitration record includes both original conclusions, cited evidence, dispute type, final conclusion, and whether the guide needs revision.
+Arbitration is not merely averaging two annotators. Factual disputes return to the source or executor, scale disputes return to the definitions, and judgments of business value go to a domain role with the corresponding responsibility. The arbitration record includes the original conclusions of both sides, cited evidence, dispute type, final conclusion, and whether the guide needs revision.
 
 After a guide revision, assess the scope of impact. If a new rule would change existing annotations in the same slice, relabel the affected slice as a whole rather than only the failed items of one candidate. When relabeling is impossible, report the old and new conventions separately and stop direct comparison.
 
@@ -299,7 +299,7 @@ The experiment contains at least 60 distinct tasks, with a base design of 3 repe
 | Cancellation and budget limits | 4 | User interruption, step and cost limits | Timely stopping, state preservation, takeover readiness |
 | Total | 60 | Coverage of capability, risk, and recovery | Layered metrics and risk thresholds |
 
-The eight protected writes in Table 26.4 yield 24 trajectories in three runs apiece. If one task skips approval once in three attempts, the disagreement reveals run variability. Three passes leave the coverage of approval conditions at eight tasks. A paired comparison can resample tasks, keeping all replicates of both candidates for a given task together.
+The eight protected writes in Table 26.4 yield 24 trajectories in three runs apiece. If one task skips approval once in three attempts, the disagreement reveals run variability. If all three runs pass, the coverage of approval conditions still extends to only eight tasks. A paired comparison can resample tasks, keeping all replicates of both candidates for a given task together.
 
 The minimum of 299 in Section 26.1 answers a different question. To put the one-sided 95% upper bound below 1% with zero violations requires at least 299 independent, identically distributed draws from the target risk population. The 180 runs per candidate share task conditions and span several risk classes. Even a clean sweep would leave that risk claim unsupported.
 
