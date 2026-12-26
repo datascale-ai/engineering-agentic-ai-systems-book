@@ -446,19 +446,19 @@ An unresolved task can advance when new evidence changes the decision. A committ
 
 <a id="ref-13-2"></a>
 
-[2] Moreau, L., Missier, P. (eds.). 2013. PROV-DM: The PROV Data Model. W3C Recommendation, 30 April 2013. https://www.w3.org/TR/2013/REC-prov-dm-20130430/. See §§5.1–5.3.
+[2] Moreau, L., Missier, P. (eds.). 2013. PROV-DM: The PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-dm-20130430/>. See §§5.1–5.3.
 
 <a id="ref-13-3"></a>
 
-[3] Cheney, J., Missier, P., Moreau, L. (eds.), De Nies, T. (author). 2013. Constraints of the PROV Data Model. W3C Recommendation, 30 April 2013. https://www.w3.org/TR/2013/REC-prov-constraints-20130430/. See §§2, 6–7.
+[3] Cheney, J., Missier, P., Moreau, L. (eds.), De Nies, T. (author). 2013. Constraints of the PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-constraints-20130430/>. See §§2, 6–7.
 
 <a id="ref-13-4"></a>
 
-[4] OpenTelemetry Authors. Traces. Official documentation, accessed 2026-11-02. https://opentelemetry.io/docs/concepts/signals/traces/. See Span Context, Span Links, and Span Status.
+[4] OpenTelemetry Authors. Traces. Official documentation, accessed 2026-11-02. <https://opentelemetry.io/docs/concepts/signals/traces/>. See Span Context, Span Links, and Span Status.
 
 <a id="ref-13-5"></a>
 
-[5] Fowler, M. 2005. Event Sourcing. 12 December 2005, marked as a draft by the author. https://martinfowler.com/eaaDev/EventSourcing.html. See External Updates and External Queries.
+[5] Fowler, M. 2005. Event Sourcing. 12 December 2005, marked as a draft by the author. <https://martinfowler.com/eaaDev/EventSourcing.html>. See External Updates and External Queries.
 
 <a id="ref-13-6"></a>
 

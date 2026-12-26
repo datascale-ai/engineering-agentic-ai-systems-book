@@ -373,7 +373,7 @@ The example server maps the bound name to a local stable identifier and asks the
 
 Calls of the same shape may receive three different responses. Here, unknown names or invalid arguments yield a JSON-RPC error, execution failures yield a tool result with `isError`, and normal mock execution yields structured data. Consumers should check for protocol errors first, then tool errors, then result structure and business conditions. Checking only `if "result" in reply` misses the second category.
 
-The server produces `structuredContent` as data, independently of constrained generation by a model. When a tool provides `outputSchema`, the server should conform to it and the client should validate the result. The specification also recommends corresponding serialized text for compatibility. On success the in-memory server sends both a structured object and equivalent JSON text so the client need not infer data from “`OK`” ([4](#ref-11-4), Structured Content, Output Schema).
+The server produces `structuredContent` as data, independently of constrained generation by a model. When a tool supplies an `outputSchema`, the server must return structured results that conform to it. The client should validate those results against the schema. The specification also recommends corresponding serialized text for compatibility. On success the in-memory server sends both a structured object and equivalent JSON text so the client need not infer data from “`OK`” ([4](#ref-11-4), Structured Content, Output Schema).
 
 Error results here retain only generic codes. A real adapter may include public remediation guidance while withholding internal stack traces, database statements, and access tokens from the model. Preserve distinctions among transport failures involving connectivity, protocol failures involving messages or methods, and tool failures involving the function invoked. Blaming all three on model selection leads diagnosis astray.
 
@@ -522,36 +522,36 @@ Online documentation was accessed on 2 November 2026. Section and page numbers r
 
 <a id="ref-11-1"></a>
 
-[1] Schick, T., Dwivedi-Yu, J., Dessì, R., et al. (2023) Toolformer: Language models can teach themselves to use tools. arXiv:2302.04761v1. https://doi.org/10.48550/arXiv.2302.04761
+[1] Schick, T., Dwivedi-Yu, J., Dessì, R., et al. (2023) Toolformer: Language models can teach themselves to use tools. arXiv:2302.04761v1. <https://doi.org/10.48550/arXiv.2302.04761>
 
 <a id="ref-11-2"></a>
 
-[2] Yao, S., Zhao, J., Yu, D., et al. (2023) ReAct: Synergizing reasoning and acting in language models. In: *International Conference on Learning Representations (ICLR 2023)* (camera-ready; arXiv:2210.03629v3, first draft 2022). https://doi.org/10.48550/arXiv.2210.03629
+[2] Yao, S., Zhao, J., Yu, D., et al. (2023) ReAct: Synergizing reasoning and acting in language models. In: *International Conference on Learning Representations (ICLR 2023)* (camera-ready; arXiv:2210.03629v3, first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>
 
 <a id="ref-11-3"></a>
 
-[3] Qin, Y., Liang, S., Ye, Y., et al. (2023) ToolLLM: Facilitating large language models to master 16000+ real-world APIs. arXiv:2307.16789v2. https://doi.org/10.48550/arXiv.2307.16789
+[3] Qin, Y., Liang, S., Ye, Y., et al. (2023) ToolLLM: Facilitating large language models to master 16000+ real-world APIs. arXiv:2307.16789v2. <https://doi.org/10.48550/arXiv.2307.16789>
 
 <a id="ref-11-4"></a>
 
-[4] Model Context Protocol contributors (2025) *Tools*, specification 2025-06-18. https://modelcontextprotocol.io/specification/2025-06-18/server/tools (accessed 2 November 2026)
+[4] Model Context Protocol contributors (2025) *Tools*, specification 2025-06-18. <https://modelcontextprotocol.io/specification/2025-06-18/server/tools> (accessed 2 November 2026)
 
 <a id="ref-11-5"></a>
 
-[5] Model Context Protocol contributors (2025) *Lifecycle*, specification 2025-06-18. https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle (accessed 2 November 2026)
+[5] Model Context Protocol contributors (2025) *Lifecycle*, specification 2025-06-18. <https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle> (accessed 2 November 2026)
 
 <a id="ref-11-6"></a>
 
-[6] Model Context Protocol contributors (2025) *Authorization*, specification 2025-06-18. https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization (accessed 2 November 2026)
+[6] Model Context Protocol contributors (2025) *Authorization*, specification 2025-06-18. <https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization> (accessed 2 November 2026)
 
 <a id="ref-11-7"></a>
 
-[7] Microsoft (n.d.) *Structured outputs*. Azure OpenAI documentation, JSON Schema support and limitations. https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/structured-outputs (accessed 2 November 2026)
+[7] Microsoft (n.d.) *Structured outputs*. Azure OpenAI documentation, JSON Schema support and limitations. <https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/structured-outputs> (accessed 2 November 2026)
 
 <a id="ref-11-8"></a>
 
-[8] Wright, A., Andrews, H., Hutton, B. (2022) *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. draft-bhutton-json-schema-validation-01, 16 June 2022 (draft in the 2020-12 family). https://json-schema.org/draft/2020-12/json-schema-validation (accessed 2 November 2026)
+[8] Wright, A., Andrews, H., Hutton, B. (2022) *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. draft-bhutton-json-schema-validation-01, 16 June 2022 (draft in the 2020-12 family). <https://json-schema.org/draft/2020-12/json-schema-validation> (accessed 2 November 2026)
 
 <a id="ref-11-9"></a>
 
-[9] Lodderstedt, T., Bradley, J., Labunets, A., Fett, D. (2025) *Best Current Practice for OAuth 2.0 Security*, RFC 9700 / BCP 240. https://doi.org/10.17487/RFC9700
+[9] Lodderstedt, T., Bradley, J., Labunets, A., Fett, D. (2025) *Best Current Practice for OAuth 2.0 Security*, RFC 9700 / BCP 240. <https://doi.org/10.17487/RFC9700>

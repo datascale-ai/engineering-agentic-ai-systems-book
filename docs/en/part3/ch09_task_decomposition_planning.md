@@ -384,7 +384,7 @@ The deterministic simulation input contains 20 business-goal instances with stab
 
 ### 9.5.2 How the Three Groups Run
 
-The free-text group uses the candidate’s list of tool names. Its adapter accepts only the exact phrase `- 使用 tool。` (Chinese for "use <tool>.", retained to match the accompanying script), constructs a serial chain in list order, and fills in preconditions, postconditions, and resources from the trusted catalog. It is neither a general natural language parser nor a model. The structured group uses the original candidate DAG and scores it offline without gating execution on the static report. The structured group with validation admits only VALID_UNDER_MODEL candidates and additionally runs bounded state-space search to diagnose goal feasibility in the model.
+The free-text group uses the candidate’s list of tool names. Each line must follow the pattern `- 使用 <tool>。` (“use `<tool>`”), where `<tool>` is a registered tool name. The adapter rejects unknown or repeated names, constructs a serial chain in list order, and fills in preconditions, postconditions, and resources from the trusted catalog. It is neither a general natural language parser nor a model. The structured group uses the original candidate DAG and scores it offline without gating execution on the static report. The structured group with validation admits only VALID_UNDER_MODEL candidates and additionally runs bounded state-space search to diagnose goal feasibility in the model.
 
 All three groups retain the same runtime approval, precondition, and budget guards. The experiment keeps write controls active throughout. All groups run offline validation for scoring. Only the third uses it for admission. That group neither repairs rejected candidates nor calls a model or drops failures. Measuring real models would require fixed model versions, prompts, budgets, extractors, and repetition protocols. This run includes no such measurements.
 
@@ -501,11 +501,11 @@ One deterministic simulation covered 20 synthetic instances from a common source
 
 <a id="ref-9-4"></a>
 
-[4] Howey R, Long D, Fox M (2004) VAL: Automatic plan validation, continuous effects and mixed initiative planning using PDDL. In: *Proceedings of ICTAI*, pp 294–301. https://doi.org/10.1109/ICTAI.2004.120
+[4] Howey R, Long D, Fox M (2004) VAL: Automatic plan validation, continuous effects and mixed initiative planning using PDDL. In: *Proceedings of ICTAI*, pp 294–301. <https://doi.org/10.1109/ICTAI.2004.120>
 
 <a id="ref-9-5"></a>
 
-[5] Valmeekam K, Marquez M, Sreedharan S, Kambhampati S (2023) On the planning abilities of large language models: A critical investigation. *Advances in Neural Information Processing Systems (NeurIPS)* 36. https://doi.org/10.52202/075280-3320
+[5] Valmeekam K, Marquez M, Sreedharan S, Kambhampati S (2023) On the planning abilities of large language models: A critical investigation. *Advances in Neural Information Processing Systems (NeurIPS)* 36. <https://doi.org/10.52202/075280-3320>
 
 <a id="ref-9-6"></a>
 

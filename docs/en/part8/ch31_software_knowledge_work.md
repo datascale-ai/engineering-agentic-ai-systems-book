@@ -390,19 +390,19 @@ The following entries identify original papers or official documentation. Online
 
 <a id="ref-31-2"></a>
 
-[2] Yang J, Jimenez CE, Wettig A, Lieret K, Yao S, Narasimhan K, Press O (2024) SWE-agent: Agent-computer interfaces enable automated software engineering. *Advances in Neural Information Processing Systems (NeurIPS)* 37. https://doi.org/10.52202/079017-1601; arXiv:2405.15793. Methods in §2–3.
+[2] Yang J, Jimenez CE, Wettig A, Lieret K, Yao S, Narasimhan K, Press O (2024) SWE-agent: Agent-computer interfaces enable automated software engineering. *Advances in Neural Information Processing Systems (NeurIPS)* 37. <https://doi.org/10.52202/079017-1601>; arXiv:2405.15793. Methods in §2–3.
 
 <a id="ref-31-3"></a>
 
-[3] Gao T, Yen H, Yu J, Chen D (2023) Enabling large language models to generate text with citations. In: *Proceedings of EMNLP*, pp 6465–6488. https://doi.org/10.18653/v1/2023.emnlp-main.398. Citation metrics in §3.3 and Limitations.
+[3] Gao T, Yen H, Yu J, Chen D (2023) Enabling large language models to generate text with citations. In: *Proceedings of EMNLP*, pp 6465–6488. <https://doi.org/10.18653/v1/2023.emnlp-main.398>. Citation metrics in §3.3 and Limitations.
 
 <a id="ref-31-4"></a>
 
-[4] Min S, Krishna K, Lyu X, Lewis M, Yih W, Koh PW, Iyyer M, Zettlemoyer L, Hajishirzi H (2023) FActScore: Fine-grained atomic evaluation of factual precision in long form text generation. In: *Proceedings of EMNLP*, pp 12076–12100. https://doi.org/10.18653/v1/2023.emnlp-main.741. Definition in §3.1; Limitations spans PDF pp. 9–10.
+[4] Min S, Krishna K, Lyu X, Lewis M, Yih W, Koh PW, Iyyer M, Zettlemoyer L, Hajishirzi H (2023) FActScore: Fine-grained atomic evaluation of factual precision in long form text generation. In: *Proceedings of EMNLP*, pp 12076–12100. <https://doi.org/10.18653/v1/2023.emnlp-main.741>. Definition in §3.1; Limitations spans PDF pp. 9–10.
 
 <a id="ref-31-5"></a>
 
-[5] Shao Y, Jiang Y, Kanell TA, Xu P, Khattab O, Lam MS (2024) Assisting in writing Wikipedia-like articles from scratch with large language models. In: *Proceedings of NAACL-HLT*, pp 6252–6278. https://doi.org/10.18653/v1/2024.naacl-long.347. Methods in §3; human evaluation and failure analysis in §5–6.
+[5] Shao Y, Jiang Y, Kanell TA, Xu P, Khattab O, Lam MS (2024) Assisting in writing Wikipedia-like articles from scratch with large language models. In: *Proceedings of NAACL-HLT*, pp 6252–6278. <https://doi.org/10.18653/v1/2024.naacl-long.347>. Methods in §3; human evaluation and failure analysis in §5–6.
 
 <a id="ref-31-6"></a>
 
@@ -410,12 +410,12 @@ The following entries identify original papers or official documentation. Online
 
 <a id="ref-31-7"></a>
 
-[7] Noy S, Zhang W (2023) Experimental evidence on the productivity effects of generative artificial intelligence. *Science* 381(6654):187–192. https://doi.org/10.1126/science.adh2586
+[7] Noy S, Zhang W (2023) Experimental evidence on the productivity effects of generative artificial intelligence. *Science* 381(6654):187–192. <https://doi.org/10.1126/science.adh2586>
 
 <a id="ref-31-8"></a>
 
-[8] Dell’Acqua F, McFowland E III, Mollick E, Lifshitz H, Kellogg KC, Rajendran S, Krayer L, Candelon F, Lakhani KR (2026) Navigating the jagged technological frontier: Field experimental evidence of the effects of artificial intelligence on knowledge worker productivity and quality. *Organization Science* 37(2):403–423. https://doi.org/10.1287/orsc.2025.21838. Official open-access version, §3–4 and discussion, distinct from the 2023 working paper.
+[8] Dell’Acqua F, McFowland E III, Mollick E, Lifshitz H, Kellogg KC, Rajendran S, Krayer L, Candelon F, Lakhani KR (2026) Navigating the jagged technological frontier: Field experimental evidence of the effects of artificial intelligence on knowledge worker productivity and quality. *Organization Science* 37(2):403–423. <https://doi.org/10.1287/orsc.2025.21838>. Official open-access version, §3–4 and discussion, distinct from the 2023 working paper.
 
 <a id="ref-31-9"></a>
 
-[9] GitHub (2026) About protected branches. https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches. Accessed 2 November 2026. See Require pull request reviews, Require status checks, and the sections on bypass restrictions.
+[9] GitHub (2026) About protected branches. <https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches>. Accessed 2 November 2026. See Require pull request reviews, Require status checks, and the sections on bypass restrictions.

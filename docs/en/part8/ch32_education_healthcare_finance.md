@@ -436,32 +436,32 @@ Preserve the scope of external studies as well. Educational research in a partic
 
 <a id="ref-32-1"></a>
 
-[1] Wang RE, Ribeiro AT, Robinson CD, Loeb S, Demszky D (2026) Tutor CoPilot: A human-AI approach for scaling real-time expertise. arXiv preprint arXiv:2410.03017v3 (first version 2024). https://doi.org/10.48550/arXiv.2410.03017
+[1] Wang RE, Ribeiro AT, Robinson CD, Loeb S, Demszky D (2026) Tutor CoPilot: A human-AI approach for scaling real-time expertise. arXiv preprint arXiv:2410.03017v3 (first version 2024). <https://doi.org/10.48550/arXiv.2410.03017>
 
 <a id="ref-32-2"></a>
 
-[2] Kestin G, Miller K, Klales A, Milbourne T, Ponti G (2025) AI tutoring outperforms in-class active learning: an RCT introducing a novel research-based design in an authentic educational setting. Scientific Reports 15:17458. https://doi.org/10.1038/s41598-025-97652-6
+[2] Kestin G, Miller K, Klales A, Milbourne T, Ponti G (2025) AI tutoring outperforms in-class active learning: an RCT introducing a novel research-based design in an authentic educational setting. Scientific Reports 15:17458. <https://doi.org/10.1038/s41598-025-97652-6>
 
 <a id="ref-32-3"></a>
 
-[3] National Institute of Standards and Technology (2023) Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1. https://doi.org/10.6028/NIST.AI.100-1
+[3] National Institute of Standards and Technology (2023) Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1. <https://doi.org/10.6028/NIST.AI.100-1>
 
 <a id="ref-32-4"></a>
 
-[4] National Library of Medicine (n.d.) Evaluating health information. MedlinePlus. https://medlineplus.gov/evaluatinghealthinformation.html. Accessed 2 Nov 2026
+[4] National Library of Medicine (n.d.) Evaluating health information. MedlinePlus. <https://medlineplus.gov/evaluatinghealthinformation.html>. Accessed 2 Nov 2026
 
 <a id="ref-32-5"></a>
 
-[5] World Health Organization (2024) WHO releases AI ethics and governance guidance for large multi-modal models. 18 Jan 2024. https://www.who.int/news/item/18-01-2024-who-releases-ai-ethics-and-governance-guidance-for-large-multi-modal-models. Accessed 2 Nov 2026
+[5] World Health Organization (2024) WHO releases AI ethics and governance guidance for large multi-modal models. 18 Jan 2024. <https://www.who.int/news/item/18-01-2024-who-releases-ai-ethics-and-governance-guidance-for-large-multi-modal-models>. Accessed 2 Nov 2026
 
 <a id="ref-32-6"></a>
 
-[6] Board of Governors of the Federal Reserve System, Federal Deposit Insurance Corporation, Office of the Comptroller of the Currency (2026) SR 26-2: Revised guidance on model risk management (with attachment: Supervisory guidance on model risk management). 17 Apr 2026. https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm; attachment: https://www.federalreserve.gov/supervisionreg/srletters/SR2602a1.pdf. Accessed 2 Nov 2026
+[6] Board of Governors of the Federal Reserve System, Federal Deposit Insurance Corporation, Office of the Comptroller of the Currency (2026) SR 26-2: Revised guidance on model risk management (with attachment: Supervisory guidance on model risk management). 17 Apr 2026. <https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm>; attachment: <https://www.federalreserve.gov/supervisionreg/srletters/SR2602a1.pdf>. Accessed 2 Nov 2026
 
 <a id="ref-32-7"></a>
 
-[7] U.S. Securities and Exchange Commission (2021) Investment adviser marketing. Final rule, Release No. IA-5653, 86 FR 13024–13147 (5 Mar 2021; effective 4 May 2021). https://www.govinfo.gov/content/pkg/FR-2021-03-05/pdf/2020-28868.pdf. Accessed 2 Nov 2026
+[7] U.S. Securities and Exchange Commission (2021) Investment adviser marketing. Final rule, Release No. IA-5653, 86 FR 13024–13147 (5 Mar 2021; effective 4 May 2021). <https://www.govinfo.gov/content/pkg/FR-2021-03-05/pdf/2020-28868.pdf>. Accessed 2 Nov 2026
 
 <a id="ref-32-8"></a>
 
-[8] UNESCO (2023) Guidance for generative AI in education and research (published 7 Sep 2023; updated 16 Jan 2026). https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research. Accessed 2 Nov 2026
+[8] UNESCO (2023) Guidance for generative AI in education and research (published 7 Sep 2023; updated 16 Jan 2026). <https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research>. Accessed 2 Nov 2026

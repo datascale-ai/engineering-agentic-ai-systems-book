@@ -4,8 +4,7 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 
 | Entry | Locations |
 | --- | --- |
-| Ahn M | [10.6](part3/ch10_iterative_reasoning_revision.md#ref-10-6), [21.7](part5/ch21_perception_environment.md#ref-21-7) |
-| Ahn M et al | [9.7](part3/ch09_task_decomposition_planning.md#ref-9-7) |
+| Ahn M | [9.7](part3/ch09_task_decomposition_planning.md#ref-9-7), [10.6](part3/ch10_iterative_reasoning_revision.md#ref-10-6), [21.7](part5/ch21_perception_environment.md#ref-21-7) |
 | Alvaro P | [28.10](part7/ch28_reliability_failure.md#ref-28-10) |
 | Amershi S | [1.1](part1/ch01_agentic_ai_overview.md#ref-1-1), [4.1](part1/ch04_system_lifecycle_design.md#ref-4-1) |
 | Amodei D | [21.6](part5/ch21_perception_environment.md#ref-21-6) |
@@ -51,7 +50,7 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 | Featonby M | [12.2](part3/ch12_action_execution.md#ref-12-2), [28.4](part7/ch28_reliability_failure.md#ref-28-4), [37.1](part9/ch37_agent_testing.md#ref-37-1) |
 | Fielding R | [14.5](part4/ch14_state_working_memory_context.md#ref-14-5), [21.5](part5/ch21_perception_environment.md#ref-21-5) |
 | Fielding R T | [12.1](part3/ch12_action_execution.md#ref-12-1), [13.1](part3/ch13_action_traces_recovery.md#ref-13-1), [28.8](part7/ch28_reliability_failure.md#ref-28-8) |
-| Fikes RE | [9.1](part3/ch09_task_decomposition_planning.md#ref-9-1) |
+| Fikes R E | [9.1](part3/ch09_task_decomposition_planning.md#ref-9-1) |
 | Fischer M J | [19.10](part5/ch19_multi_agent_communication.md#ref-19-10) |
 | Forero Cuervo A | [28.9](part7/ch28_reliability_failure.md#ref-28-9) |
 | Fowler M | [3.4](part1/ch03_agent_architecture.md#ref-3-4), [13.5](part3/ch13_action_traces_recovery.md#ref-13-5), [23.1](part6/ch23_sessions_events_state.md#ref-23-1), [38.7](part9/ch38_regression_fault_injection.md#ref-38-7) |
@@ -81,13 +80,12 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 | Ji Z | [2.3](part1/ch02_from_llms_to_agents.md#ref-2-3) |
 | Jiang H | [6.10](part2/ch06_context_structured_outputs.md#ref-6-10) |
 | Jiang Z | [8.5](part2/ch08_foundation_model_reasoning.md#ref-8-5) |
-| Jimenez C E | [26.3](part7/ch26_evaluation_methods.md#ref-26-3), [35.2](part8/ch35_open_problems.md#ref-35-2) |
-| Jimenez CE | [31.1](part8/ch31_software_knowledge_work.md#ref-31-1) |
+| Jimenez C E | [26.3](part7/ch26_evaluation_methods.md#ref-26-3), [31.1](part8/ch31_software_knowledge_work.md#ref-31-1), [35.2](part8/ch35_open_problems.md#ref-35-2) |
 | Jones C | [30.1](part7/ch30_production_governance.md#ref-30-1) |
 | JSON Schema | [3.6](part1/ch03_agent_architecture.md#ref-3-6), [14.8](part4/ch14_state_working_memory_context.md#ref-14-8), [23.7](part6/ch23_sessions_events_state.md#ref-23-7), [25.8](part6/ch25_multimodal_realtime.md#ref-25-8) |
 | Kadavath S | [8.1](part2/ch08_foundation_model_reasoning.md#ref-8-1) |
 | Kaelbling L P | [21.1](part5/ch21_perception_environment.md#ref-21-1) |
-| Kambhampati S et al | [9.6](part3/ch09_task_decomposition_planning.md#ref-9-6) |
+| Kambhampati S | [9.6](part3/ch09_task_decomposition_planning.md#ref-9-6) |
 | Karpukhin V | [16.5](part4/ch16_retrieval_knowledge_agents.md#ref-16-5) |
 | Kestin G | [32.2](part8/ch32_education_healthcare_finance.md#ref-32-2) |
 | Khattab O | [16.6](part4/ch16_retrieval_knowledge_agents.md#ref-16-6) |
@@ -138,7 +136,7 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 | Packer C | [14.3](part4/ch14_state_working_memory_context.md#ref-14-3), [15.2](part4/ch15_long_term_memory.md#ref-15-2) |
 | Parasuraman R | [1.4](part1/ch01_agentic_ai_overview.md#ref-1-4) |
 | Park J S | [14.10](part4/ch14_state_working_memory_context.md#ref-14-10), [15.1](part4/ch15_long_term_memory.md#ref-15-1) |
-| Penberthy JS | [9.2](part3/ch09_task_decomposition_planning.md#ref-9-2) |
+| Penberthy J S | [9.2](part3/ch09_task_decomposition_planning.md#ref-9-2) |
 | Pipecat | [24.3](part6/ch24_streaming_interrupts.md#ref-24-3), [25.3](part6/ch25_multimodal_realtime.md#ref-25-3) |
 | PostgreSQL Global Development Group | [12.7](part3/ch12_action_execution.md#ref-12-7), [14.6](part4/ch14_state_working_memory_context.md#ref-14-6), [14.7](part4/ch14_state_working_memory_context.md#ref-14-7) |
 | Preston-Werner T | [36.8](part9/ch36_reference_implementation.md#ref-36-8) |
@@ -180,7 +178,7 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 | Temporal Technologies | [23.2](part6/ch23_sessions_events_state.md#ref-23-2) |
 | Tobin J | [21.9](part5/ch21_perception_environment.md#ref-21-9) |
 | Turpin M | [8.9](part2/ch08_foundation_model_reasoning.md#ref-8-9) |
-| U.S | [32.7](part8/ch32_education_healthcare_finance.md#ref-32-7) |
+| U.S. Securities and Exchange Commission | [32.7](part8/ch32_education_healthcare_finance.md#ref-32-7) |
 | Ulrich M | [7.3](part2/ch07_model_routing_contracts.md#ref-7-3), [28.2](part7/ch28_reliability_failure.md#ref-28-2) |
 | UNESCO | [32.8](part8/ch32_education_healthcare_finance.md#ref-32-8) |
 | Valmeekam K | [9.5](part3/ch09_task_decomposition_planning.md#ref-9-5) |
@@ -189,7 +187,7 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 | Wallace E | [5.6](part2/ch05_prompt_instruction_hierarchies.md#ref-5-6), [29.8](part7/ch29_security_safety_alignment.md#ref-29-8) |
 | Wang G | [35.4](part8/ch35_open_problems.md#ref-35-4) |
 | Wang L | [10.9](part3/ch10_iterative_reasoning_revision.md#ref-10-9) |
-| Wang RE | [32.1](part8/ch32_education_healthcare_finance.md#ref-32-1) |
+| Wang R E | [32.1](part8/ch32_education_healthcare_finance.md#ref-32-1) |
 | Wang X | [8.2](part2/ch08_foundation_model_reasoning.md#ref-8-2), [20.3](part5/ch20_collective_reasoning.md#ref-20-3) |
 | Wei J | [2.6](part1/ch02_from_llms_to_agents.md#ref-2-6), [8.7](part2/ch08_foundation_model_reasoning.md#ref-8-7) |
 | WHATWG | [24.6](part6/ch24_streaming_interrupts.md#ref-24-6) |
@@ -201,8 +199,7 @@ Each entry identifies the first author or issuing body. Location 12.3 denotes Ch
 | Xie T | [21.4](part5/ch21_perception_environment.md#ref-21-4), [35.3](part8/ch35_open_problems.md#ref-35-3) |
 | Yan S-Q | [16.10](part4/ch16_retrieval_knowledge_agents.md#ref-16-10) |
 | Yang J | [31.2](part8/ch31_software_knowledge_work.md#ref-31-2) |
-| Yao S | [1.7](part1/ch01_agentic_ai_overview.md#ref-1-7), [2.7](part1/ch02_from_llms_to_agents.md#ref-2-7), [3.11](part1/ch03_agent_architecture.md#ref-3-11), [8.3](part2/ch08_foundation_model_reasoning.md#ref-8-3), [8.4](part2/ch08_foundation_model_reasoning.md#ref-8-4), [10.3](part3/ch10_iterative_reasoning_revision.md#ref-10-3), [11.2](part3/ch11_tool_discovery_calling.md#ref-11-2), [13.7](part3/ch13_action_traces_recovery.md#ref-13-7) |
-| Yao S et al | [9.8](part3/ch09_task_decomposition_planning.md#ref-9-8) |
+| Yao S | [1.7](part1/ch01_agentic_ai_overview.md#ref-1-7), [2.7](part1/ch02_from_llms_to_agents.md#ref-2-7), [3.11](part1/ch03_agent_architecture.md#ref-3-11), [8.3](part2/ch08_foundation_model_reasoning.md#ref-8-3), [8.4](part2/ch08_foundation_model_reasoning.md#ref-8-4), [9.8](part3/ch09_task_decomposition_planning.md#ref-9-8), [10.3](part3/ch10_iterative_reasoning_revision.md#ref-10-3), [11.2](part3/ch11_tool_discovery_calling.md#ref-11-2), [13.7](part3/ch13_action_traces_recovery.md#ref-13-7) |
 | Yao Y | [2.8](part1/ch02_from_llms_to_agents.md#ref-2-8) |
 | Zheng L | [20.7](part5/ch20_collective_reasoning.md#ref-20-7), [26.10](part7/ch26_evaluation_methods.md#ref-26-10) |
 | Zhong W | [15.3](part4/ch15_long_term_memory.md#ref-15-3) |
