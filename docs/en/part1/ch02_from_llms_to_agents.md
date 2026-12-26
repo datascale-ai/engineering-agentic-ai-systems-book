@@ -514,9 +514,9 @@ When a call fails to parse, the system may ask the model to repair the format wi
 
 ### 2.5.5 Insufficient calibration and selective execution
 
-Some tasks allow the system to refuse to answer or request review when evidence is insufficient; this is called selective prediction or selective execution. Teams can analyze the trade-off between coverage and error rate on a holdout set: a stricter threshold may reduce the proportion of cases handled automatically, but the error risk of the remaining automatic results may also change. The exact relationship must be measured per task slice and cannot be inferred directly from a general benchmark.
+Some tasks allow the system to abstain or request review when evidence is insufficient; this is called selective prediction or selective execution. Teams can analyze the trade-off between coverage and error rate on a holdout set: a stricter threshold may reduce the proportion of cases handled automatically, but the error risk of the remaining automatic results may also change. The exact relationship must be measured per task slice and cannot be inferred directly from a general benchmark.
 
-Self-reported confidence may be treated as a feature to be evaluated, but it cannot be treated as a probability without validation. Useful metrics include the gap between bucketed confidence and empirical accuracy, and coverage and error rate at different answer-refusal thresholds. For rare but high-impact errors, overall averages alone conceal risk; high-risk slices, confidence intervals, or raw counts should be reported separately, and a business owner should set the acceptable threshold. Chapter 26 will standardize denominators, slices, and evaluation protocols.
+Self-reported confidence may be treated as a feature to be evaluated, but it cannot be treated as a probability without validation. Useful metrics include the gap between bucketed confidence and empirical accuracy, and coverage and error rate at different abstention thresholds. For rare but high-impact errors, overall averages alone conceal risk; high-risk slices, confidence intervals, or raw counts should be reported separately, and a business owner should set the acceptable threshold. Chapter 26 will standardize denominators, slices, and evaluation protocols.
 
 ### 2.5.6 Long-horizon drift, cumulative errors, and stopping policies
 

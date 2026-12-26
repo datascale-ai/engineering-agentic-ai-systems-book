@@ -138,9 +138,9 @@ A load model describes arrival pattern, concurrency, task types, duration, user 
 
 Production logs can supply arrival rates and task proportions, but accident retries, bots, and anomalous traffic must be removed. When a new system lacks logs, business events can be used for estimates, with the assumptions written into the capacity model. The load model is then refined with pilot data.
 
-### 27.3.2 At least seven load levels locate the performance knee
+### 27.3.2 Locating the performance knee with seven load levels
 
-Experiments set at least seven levels: an idle baseline and six ratio levels relative to the expected peak R (0.1R, 0.3R, 0.6R, 1.0R, 1.3R, and 1.6R), corresponding to low load, normal load, elevated load, expected peak, over-peak load, and limit load. Specific ratios are adjusted to system cost and risk.
+The staircase experiment in this chapter uses seven load levels: an idle baseline and six ratio levels relative to the expected peak R (0.1R, 0.3R, 0.6R, 1.0R, 1.3R, and 1.6R), corresponding to low load, normal load, elevated load, expected peak, over-peak load, and limit load. Specific ratios are adjusted to system cost and risk.
 
 Each level warms up first, then holds a fixed measurement window, and ends with cool-down or reset. A window that is too short is dominated by caches, connection establishment, and random fluctuation; a window that is too long raises cost and increases environment drift. The protocol records the duration, concurrency limit, arrival rate, and sample count for each level.
 
@@ -425,7 +425,7 @@ Replaying peak traffic with its original interarrival intervals and comparing it
 
 ## Chapter summary
 
-Agent performance is determined jointly by models, retrieval, tools, scheduling, transport, rendering, and queueing. Average latency is insufficient to describe the tail; reports need time to first meaningful response, end-to-end task latency, P50, P95, P99, timeouts, and task slices. Decomposing service time and waiting time locates the critical path, while concurrency, throughput, and arrival rate describe different aspects of system behavior under load. Reproducible experiments include at least seven load levels, short, medium, and long tasks, and step, burst, mixed, and cold-start tests, with quality checked continuously under fixed configuration and windows. Bottlenecks may lie in models, tools, queues, connection pools, external quotas, or the load generator, and only joint curves and verification experiments can confirm them. Cost per successful task brings failures and retries into economic evaluation, and the capacity model connects business load, performance budgets, external constraints, and resource options. Together, the load profile, capacity model, and profiling report form the performance evidence that carries experiments into production governance.
+Agent performance is determined jointly by models, retrieval, tools, scheduling, transport, rendering, and queueing. Average latency is insufficient to describe the tail; reports need time to first meaningful response, end-to-end task latency, P50, P95, P99, timeouts, and task slices. Decomposing service time and waiting time locates the critical path, while concurrency, throughput, and arrival rate describe different aspects of system behavior under load. The reproducible experiment design in this chapter uses seven load levels, short, medium, and long tasks, and step, burst, mixed, and cold-start tests, with quality checked continuously under fixed configuration and windows. Bottlenecks may lie in models, tools, queues, connection pools, external quotas, or the load generator, and only joint curves and verification experiments can confirm them. Cost per successful task brings failures and retries into economic evaluation, and the capacity model connects business load, performance budgets, external constraints, and resource options. Together, the load profile, capacity model, and profiling report form the performance evidence that carries experiments into production governance.
 
 ## References
 

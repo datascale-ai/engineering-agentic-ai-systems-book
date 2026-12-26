@@ -218,7 +218,7 @@ Table 1.5 compares three implementations for the refund case.
 
 | Approach | Suitable problem | What can remain deterministic | Main added costs | Outcomes to compare |
 | --- | --- | --- | --- | --- |
-| Question-answering assistant | The rules are hard to understand and users need guidance | Policy version and scope of accessible data | Retrieval and answer verification | Correct explanations, appropriate refusal, and whether users can find the application |
+| Question-answering assistant | The rules are hard to understand and users need guidance | Policy version and scope of accessible data | Retrieval and answer verification | Correct explanations, appropriate abstention, and whether users can find the application |
 | Fixed workflow | Conditions are clear and the sequence is stable | State transitions for identity, eligibility, confirmation, and submission | Maintaining branches and integrating interfaces | Completion rate, erroneous submissions, duplicates, and processing time |
 | Agent under explicit controls with a workflow | Sources are incomplete and clarification and lookup must respond to new information | Authorization, amounts, writes, and termination boundaries | Inference, trace evaluation, budgeting, and exception handling | Manual steps saved and risks introduced relative to the fixed baseline |
 
@@ -396,7 +396,7 @@ Figure 1.3 shows how these parts depend on one another. Results from engineering
 
 **Fig. 1.3** Relationship among the nine parts. Tests and observations from engineering practice inform architectural choices
 
-Suppose a refund assistant queries the order after a timeout, discovers a posted refund and stops retrying. Feedback has changed its next decision. If the assistant can only pass the finding to a human approver, the feedback loop remains while delegated authority narrows. Table 1.10 places the feedback-driven change under observation and recovery, and the narrowed authority under authorization and responsibility.
+Suppose a refund assistant queries the order after a timeout, discovers a posted refund and stops retrying. If the assistant can only pass the finding to a human approver, the feedback loop remains while delegated authority narrows. Feedback guides the next decision. Delegated authority determines who may act on it.
 
 The dependencies run both ways. Task contracts constrain models, tools, and state. Runtime capacity and recovery in turn limit what behavior the system can promise. Evaluation and governance establish whether the evidence supports these promises. The nine parts therefore form different levels of analysis of the same system, not a ladder of capabilities to be added one level at a time. Architectural choices need to account for functional benefits, resource costs, and added risks together.
 
