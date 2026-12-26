@@ -38,7 +38,7 @@ B's employees cannot see A's exception attachments, and B assigns approval to a 
 
 This constructed case looks like a model misunderstanding one department. Its causes are data domains, approval chains, and hidden labor. Prompts and interfaces are easy to copy. The conditions under which they work, and the responsibilities they rely on, have to be modeled again.
 
-![A shared service desk connects two departments whose records remain separate. The assistant prepares the request and the responsible person signs off on it.](../../images/ch33/fig-33-01-enterprise-office-scene-en.svg)
+![Departments A and B keep separate files around a shared service desk. The assistant prepares the request, and a person approves it and owns the decision.](../../images/ch33/fig-33-01-enterprise-office-scene-en.svg)
 
 <a id="fig-33-1"></a>
 
@@ -122,7 +122,7 @@ Data passes through retrieval, reranking, model inference, logs, and caches. Eac
 
 For every flow, record the source domain, purpose, recipients, and retention. Apply both pre-retrieval filters and checks before returning results, and bind cached entries to the authorization version. Debug logs should usually retain passage IDs and decision outcomes. Retrieve full text through the access process when troubleshooting requires it.
 
-![Identity context governs access to knowledge and business tools. An independent role approves actions, and audit records connect the systems.](../../images/ch33/fig-33-02-enterprise-integration-en.svg)
+![An employee's identity and permissions constrain the controller's knowledge access. A separate approval workflow gates business submission, and audit records link the principal to the outcome.](../../images/ch33/fig-33-02-enterprise-integration-en.svg)
 
 <a id="fig-33-2"></a>
 
@@ -275,7 +275,7 @@ The 60th advisory request arrives at minute 295 and is prepared at minute 299. R
 
 Discovery defines the problem, data ownership, and baseline. Offline validation checks evidence and access. Shadow operation produces results without taking business actions. A controlled pilot acts only on specified and approved requests. Expansion gradually adds users, departments, and task types.
 
-![Discovery, offline validation, shadow operation, controlled pilot, and expansion each have criteria for proceeding or exiting.](../../images/ch33/fig-33-03-adoption-stages-en.svg)
+![Discovery, offline validation, shadow operation, and a controlled pilot precede expansion. Quality and total cost determine whether to expand, pause for repair and revalidation, or exit.](../../images/ch33/fig-33-03-adoption-stages-en.svg)
 
 <a id="fig-33-3"></a>
 

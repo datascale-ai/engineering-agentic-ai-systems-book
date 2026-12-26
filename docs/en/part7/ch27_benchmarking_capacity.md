@@ -311,7 +311,7 @@ Suppose an idle slot completes one task per second. Five tasks arriving two seco
 
 Within a queue boundary, the net queue change equals actual enqueues minus departures. Departures include tasks that obtain a resource and start processing, as well as tasks canceled or expired while waiting. Before the queue limit is reached, sustained net inflow grows the backlog. Once the queue is stable, successful throughput, timeouts, and quality thresholds should still be checked separately.
 
-The allowed waiting time and the stable departure rate of the same queue can estimate average queue size, and the queue limit is then set from deadlines, scheduling, and burst experiments. Tasks should carry a deadline when entering the queue; a task whose predicted start time is already later than its deadline can be rejected or degraded early, avoiding timeouts after resources have been consumed.
+For a stable queue, multiply the long-run departure rate by the mean time spent waiting in that queue to estimate its mean size. Count canceled and expired entries in both quantities when they are part of the queue population. Set a queue limit using the waiting deadline, scheduling policy, and measured behavior under bursts. Tasks should carry a deadline on entry so that tasks predicted to start too late can be rejected or degraded early.
 
 Priorities are useful for distinguishing interactive tasks, background tasks, and high-impact recovery tasks, but they must prevent long-term starvation of low-priority work. Scheduling metrics should report waiting and completion by priority rather than only in aggregate.
 

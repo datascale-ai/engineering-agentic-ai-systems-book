@@ -44,7 +44,7 @@ The user sees a stubborn recommendation. The data reveals a scope and ownership 
 
 Figure 15.1 shows two departure records, one for a single trip and one for the standing default.
 
-![A wall calendar shows a midday train for this trip. A filing cabinet contains the traveler's standing default. Both records can be valid within their own scopes.](../../images/ch15/fig-15-01-memory-library-scene-en.svg)
+![A calendar marks noon for this trip only. The personal memory cabinet lists morning as the standing departure preference.](../../images/ch15/fig-15-01-memory-library-scene-en.svg)
 
 <a id="fig-15-1"></a>
 
@@ -120,7 +120,7 @@ A service account must specify on whose behalf it reads. The retrieval service c
 
 Figure 15.2 shows how correction and revocation change future recall.
 
-![Candidates are checked for provenance and scope before entering the primary store. Recall filters before ranking, and corrections and deletions invalidate derived layers.](../../images/ch15/fig-15-02-memory-lifecycle-en.svg)
+![A candidate becomes an active record after owner, scope, and use checks. Recall filters before ranking and returns provenance. Correction or deletion invalidates derived copies. A restore filters out revoked records.](../../images/ch15/fig-15-02-memory-lifecycle-en.svg)
 
 <a id="fig-15-2"></a>
 
@@ -269,7 +269,7 @@ Table 15.3 shows what the deletion exercise observes at each layer.
 
 Figure 15.3 distinguishes organization, user, and session visibility.
 
-![Organizational, user, and session memory have separate scopes. Only a view filtered by trusted identity reaches the model.](../../images/ch15/fig-15-03-scope-boundaries-en.svg)
+![Within one tenant, user u1's noon override applies in session s3 and expires before s4, which uses the morning default. User u2's own session s3 uses the afternoon default.](../../images/ch15/fig-15-03-scope-boundaries-en.svg)
 
 <a id="fig-15-3"></a>
 

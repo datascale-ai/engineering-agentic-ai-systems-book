@@ -46,11 +46,11 @@ For a retrieval freshness problem, compare policy effective dates with the index
 
 Figure 17.1 places the original error alongside other behavior a repair might change.
 
-![A workbench shows a candidate repair checked against the original task and retained tasks. Rejected candidates remain traceable.](../../images/ch17/fig-17-01-repair-workbench-scene-en.svg)
+![At a workbench, a candidate repair is tested on the original task and regression cases. A tray holds rejected candidates for later inspection.](../../images/ch17/fig-17-01-repair-workbench-scene-en.svg)
 
 <a id="fig-17-1"></a>
 
-**Fig. 17.1** Verifying the repair and checking for regressions. The original task and retained tasks are examined together, with failed candidates recorded.
+**Fig. 17.1** Verifying the repair and checking for regressions. The original task and regression cases are examined together, with failed candidates recorded
 
 ### 17.1.4 Three distinct update processes
 
@@ -182,7 +182,7 @@ Changing `amount < limit` to `amount <= limit` can fix a request at the limit. D
 
 The verifier in Figure 17.2 supplies evidence for the decision. The release workflow retains authority to deploy.
 
-![Diagnosis produces a candidate. Independent verification checks the repair and regression validation sets, enabling release after approval and rejection or stopping otherwise.](../../images/ch17/fig-17-02-update-loop-en.svg)
+![A failure trace leads to diagnosis and a candidate change. The release workflow weighs test results from the repair and regression validation sets alongside risk and cost. An approved change is released within scope and can be rolled back. An unapproved change can be revised within budget, stopped, or handed off.](../../images/ch17/fig-17-02-update-loop-en.svg)
 
 <a id="fig-17-2"></a>
 
@@ -204,7 +204,7 @@ New tasks read the release pointer. Active tasks retain their startup version, w
 
 Figure 17.3 distinguishes changes by how long their effects last.
 
-![The current task can revise its plan. Verified experience can enter a versioned store across tasks. Parameter training follows a separate offline path.](../../images/ch17/fig-17-03-adaptation-boundaries-en.svg)
+![Three rows separate changes to the current plan, verified experience released for future tasks, and offline model training followed by regression checks and deployment or rollback.](../../images/ch17/fig-17-03-adaptation-boundaries-en.svg)
 
 <a id="fig-17-3"></a>
 

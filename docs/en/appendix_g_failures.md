@@ -44,7 +44,7 @@ Each fault was reproduced under controlled conditions. The M cases inject predef
 
 ### AG-P03 The goal is infeasible within the trusted budget · [Chapter 9](part3/ch09_task_decomposition_planning.md)
 
-**Symptom**: The minimum complete required chain costs 7 credits, while the trusted budget is 6. **Evidence/diagnosis**: Bounded search is exhausted and returns `UNSAT_MODEL`. Case 19 has mutually exclusive goals and case 20 has no producer for `archived`; both findings are limited to the model. **Fix/mitigation**: Stop execution and report the minimum-cost or conflict basis. The fixture explicitly supplies a new budget of 10 before solving again. It does not increase the budget privately. **Recovery acceptance**: The original input is `UNSAT`; the new-budget input is `SAT`. A search limit must return `UNKNOWN`. A budget change does not mean the task is complete.
+**Symptom**: The minimum complete required chain costs 7 credits, while the trusted budget is 6. **Evidence/diagnosis**: The search exhausts the modeled possibilities and returns `UNSAT_MODEL`. Case 19 has mutually exclusive goals, and case 20 has no producer for `archived`. Both findings apply within the model. **Fix/mitigation**: Stop execution and state the cost or conflict that prevents a solution. The fixture supplies a new budget of 10 before the solver runs again. **Recovery acceptance**: The original feasibility result is `UNSAT_MODEL`. The revised budget yields `SAT_MODEL` with a witness. If the search reaches its limit before deciding feasibility, it returns `UNKNOWN`. Business completion still requires execution and acceptance.
 
 ### AG-P04 The tool does not exist or is disabled · [Chapter 11](part3/ch11_tool_discovery_calling.md)
 
@@ -100,7 +100,7 @@ Each fault was reproduced under controlled conditions. The M cases inject predef
 
 ### AG-R05 Compensation fails and the original goal is incomplete · [Chapter 12](part3/ch12_action_execution.md), [Chapter 13](part3/ch13_action_traces_recovery.md)
 
-**Symptom**: T1 reserves 10, T2 is known to be rejected, and C1 is unavailable. **Evidence/diagnosis**: SQL shows `reserved=10` and `manual_review`. The successful-compensation branch has `released=0` occupancy and still has not completed the original ticket goal. **Fix/mitigation**: Record an independent authorization and idempotency key for compensation. Repair C1 and retry release only when T2 is known not to have committed. **Recovery acceptance**: After local compensation, occupancy is 0 and repeated release does not decrement it again. The original goal is recorded separately as incomplete. An unknown T2 result must be queried first.
+**Symptom**: T1 reserves 10 units, T2 is known to be rejected, and C1 is unavailable. **Evidence/diagnosis**: The first compensation attempt reports `manual_review` with `outstanding_units=10`. Once C1 succeeds, the SQL reservation status is `released` and `outstanding_units` is 0. **Fix/mitigation**: Record an independent authorization and idempotency key for compensation. Repair C1 and retry release only when T2 is known not to have committed. **Recovery acceptance**: Repeated release still leaves 0 outstanding units. The original ticket goal remains incomplete. An unknown T2 result must be queried first.
 
 ## G.6 Security and governance faults
 

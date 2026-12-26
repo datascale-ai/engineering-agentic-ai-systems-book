@@ -44,7 +44,7 @@ The common dataset covers 20 expense topics with three variants each. These are 
 
 The `topic` field represents the business category selected by the user and narrows retrieval. The original archived run passed the entire task record, and the retriever selected policies by category and query. The revised entry point passes the business fields alone, excluding `document_id` and both evaluation labels, `expected_action` and `expected_evidence`. This structured input differs from the free-form retrieval questions in Chapter 16, so the two accuracy measures have different denominators and meanings.
 
-![The three projects appear as an individual workbench, a shared team table, and a runtime rack, illustrating the changes in working arrangement and scale.](../../images/ch34/fig-34-01-project-workshop-scene-en.svg)
+![Three scenes show PRJ-1 at a single workbench, PRJ-2 at a shared table for role handoffs and checks, and PRJ-3 beside a server rack for durable execution and control.](../../images/ch34/fig-34-01-project-workshop-scene-en.svg)
 
 <a id="fig-34-1"></a>
 
@@ -67,7 +67,7 @@ The `topic` field represents the business category selected by the user and narr
 
 The original policy dataset is `original-policies-0.1`, with a reference date of 9 November 2026. SQLite acts as the local business endpoint. The example uses no live enterprise, email, payment, or identity service. A language model can later replace the deterministic proposer while leaving the acceptance and submission interfaces in place.
 
-![Three projects share a common task core. The second adds role handoffs. The third adds durable execution and a control plane.](../../images/ch34/fig-34-02-project-progression-en.svg)
+![PRJ-1 pairs shared evidence and tools with one controller. PRJ-2 adds handoffs among research, verification, and execution. PRJ-3 adds checkpoints, event streaming, cancellation, and release controls.](../../images/ch34/fig-34-02-project-progression-en.svg)
 
 <a id="fig-34-2"></a>
 
@@ -101,7 +101,7 @@ The reference plan has four conditional steps. Retrieve the applicable policy, v
 
 The business tools are `query_ticket(task_id)` and the submission path for `create_ticket`. The first looks up a prior result. The second checks cancellation and version inside a transaction and uses a unique task key to write the ticket. Retrieval is a separate, read-only evidence interface.
 
-![The request passes through evidence retrieval, independent acceptance, and idempotent submission. A ticket query confirms the postcondition.](../../images/ch34/fig-34-03-single-agent-chain-en.svg)
+![The agent reads the current policy and verifies the request. Missing conditions lead to a hold. An eligible request triggers a ticket lookup and, if no ticket exists, creation with a check at commit.](../../images/ch34/fig-34-03-single-agent-chain-en.svg)
 
 <a id="fig-34-3"></a>
 
@@ -163,7 +163,7 @@ The researcher cites the current accessible policy and has no approval or creati
 
 The reference path allows at most three candidate steps in a fixed topology and does not delegate recursively. A broader implementation decrements a shared budget at each handoff and uses the acknowledgement, lease, and reassignment protocol in Chapter 19.
 
-![The researcher sends evidence to the verifier. Approved candidates pass to the executor, and the result returns to the controller.](../../images/ch34/fig-34-04-role-handoff-en.svg)
+![The controller assigns a task with a generation and budget. The researcher sends the verifier an evidence card and message envelope. The verifier sends its decision and release conditions to the executor. The executor rejects stale work before submission and returns the committed result and acceptance event to the controller.](../../images/ch34/fig-34-04-role-handoff-en.svg)
 
 <a id="fig-34-4"></a>
 
@@ -241,7 +241,7 @@ The local example uses a fixed department B context and current-policy filtering
 
 On the ordinary path, compare each of the 60 decisions with the expected action and count tickets. The runtime verifies evidence, while the reported count of correct decisions only compares the action. Fault tests address cancellation, recovery, and duplicates. Observability connects each task with its stages, event sequence, and rejection reasons. A finished model response alone says little about business completion.
 
-![The control plane owns configuration, permissions, evaluation, and rollback. The execution plane uses durable state and events to drive tools.](../../images/ch34/fig-34-05-platform-control-en.svg)
+![The control plane governs configuration, identity and access, and release checks. The execution plane saves checkpoints and events for recovery, preserves cancellation across restarts, and rechecks authority at commit. It records the result and reconciles pending work.](../../images/ch34/fig-34-05-platform-control-en.svg)
 
 <a id="fig-34-5"></a>
 

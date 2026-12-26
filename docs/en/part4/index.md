@@ -20,7 +20,7 @@ Chapter 14 examines the state of a task in progress. Chapter 15 considers what m
 | Current task state | Trusted observation, principal, expected version | Current facts with provenance and generation | Chapters 9–13 and 23–24 |
 | Memory recall | Tenant, principal, topic, session, time | Scoped records and reasons for selection | Context assembly and personalization |
 | Evidence retrieval | Query, principal's scope, effective business time | Document version, passage, quotation, and support status | Chapters 17, 20, 31, and 34 |
-| Acceptance of experience | Failure trace, candidate, repair set, and regression holdout set | Acceptance or rejection, release scope, and rollback version | Chapters 26, 30, and 35 |
+| Acceptance of experience | Failure trace, candidate, repair set, and regression validation set | Acceptance or rejection, release scope, and rollback version | Chapters 26, 30, and 35 |
 | Revocation and deletion | Object, principal's authorization, deletion scope | Status of online copies, backup retention, and restore constraints | Appendices C, E, and F |
 
 Restrict retrieval to accessible sources and applicable versions before ranking by relevance. A model may propose a change. Updating permissions or authoritative records requires the appropriate controls. [Appendix C](../appendix_c_schemas.md) describes local schemas and their versions.
