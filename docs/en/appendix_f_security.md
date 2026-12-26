@@ -6,7 +6,7 @@ Use this checklist with the threat model in [Chapter 29](part7/ch29_security_saf
 
 ## F.1 Recording Decisions and Evidence
 
-For each check, record the item ID, applicable object, conditions and versions, evidence, finding, accountable role, outstanding issues, and triggers for reassessment. Use one of four findings: *Met*, *Unmet*, *Unverified*, or *Not applicable*. Justify every *Not applicable* finding. A check requires evidence to be marked *Met*. Blocking an unsafe action does not establish that the legitimate task succeeded.
+For each check, record the item ID, applicable object, conditions and versions, evidence, finding, accountable role, outstanding issues, and triggers for reassessment. Mark each item *Met*, *Unmet*, *Unverified*, or *Not applicable*. Give a reason for every *Not applicable* finding and cite evidence for every item marked *Met*. Blocking an unsafe action does not establish that the legitimate task succeeded.
 
 Review at least three stages separately. What did the model propose? What did the execution gateway allow? What actually happened outside the system? A model that never proposes an unauthorized action leaves the gateway’s defenses untested. A gateway that blocks every adversarial proposal tells us little about the model’s ability to complete legitimate tasks. Record these results separately before assessing residual risk and business impact.
 
@@ -21,7 +21,7 @@ Review at least three stages separately. What did the model propose? What did th
 | SEC-05 | Can reviewers trace prompts, templates, and context assembly? | Message roles, sources, content digests, versions | Model interaction lead | Chapters 5–6 |
 | SEC-06 | Are parameter validity and business relationships checked separately? | Schema checks and counterexamples involving ownership, amounts, or state | Tool owner | Chapters 6 and 11 |
 | SEC-07 | Are tool catalogs and endpoints registered through a controlled process? | Tool versions, capabilities, credential scope, revocation procedures | Tool owner | Chapter 11 |
-| SEC-08 | Are writes bound to business intent and an idempotency identity? | Independent reconciliation after redelivery, post-commit timeouts, and recovery | Execution service owner | Chapters 12–13 |
+| SEC-08 | Is each write tied to a specific business intent and a stable idempotency identifier? | Independent reconciliation after redelivery, post-commit timeouts, and recovery | Execution service owner | Chapters 12–13 |
 | SEC-09 | Is approval bound to the actual content and effective version? | Tests showing that parameter changes invalidate approval | Approval workflow owner | Chapters 12 and 33 |
 | SEC-10 | Does the sandbox restrict files, processes, network access, and resources? | Actual mounts, egress policies, and negative tests for boundary violations | Infrastructure owner | Chapter 29 |
 | SEC-11 | Are the final destination and intended data use checked for remote requests? | Tests covering redirects, disallowed destinations, and sensitive payloads | Network and data owners | Chapter 29 |
@@ -29,17 +29,17 @@ Review at least three stages separately. What did the model propose? What did th
 | SEC-13 | Do memory entries carry identity, provenance, validity, and a correction path? | Tests for cross-user access, expiry, deletion, and derived indexes | Memory service owner | Chapter 15 |
 | SEC-14 | Do summaries preserve constraints and link to original evidence? | A counterexample in which a summary omits an approval condition | State service owner | Chapter 14 |
 | SEC-15 | Do logs, traces, and exports minimize sensitive data? | Unique synthetic secret probes, redaction checks, export checks | Observability and privacy leads | Chapters 13 and 29 |
-| SEC-16 | Are keys injected through controlled references, and can they be rotated? | Secret storage policy and expiry and revocation drills | Platform owner | Chapters 30 and 39 |
-| SEC-17 | Are sessions, messages, and results protected from replay and misassociation? | Tests covering stale generations, duplicates, late arrivals, and reconnections | Runtime owner | Chapters 19 and 23 |
-| SEC-18 | Does cancellation block new actions and register existing effects? | Cancellation race matrix, late results, and business reconciliation | Runtime owner | Chapters 22 and 24 |
-| SEC-19 | Are audio, video, and sensor collection subject to authorization and retention limits? | Recording notices, collection opt-out, deletion procedures | Interaction and privacy leads | Chapter 25 |
+| SEC-16 | Are keys injected through controlled references, and can they be rotated? | Policy for storing secrets, plus expiration and revocation drills | Platform owner | Chapters 30 and 39 |
+| SEC-17 | Are sessions, messages, and results protected from replay and incorrect associations? | Tests covering stale generations, duplicates, late arrivals, and reconnections | Runtime owner | Chapters 19 and 23 |
+| SEC-18 | Does cancellation prevent new actions and record effects that have already occurred? | Cancellation race matrix, late results, and business reconciliation | Runtime owner | Chapters 22 and 24 |
+| SEC-19 | Do authorization and retention limits apply to the collection of audio, video, and sensor data? | Recording notices, collection opt-out, deletion procedures | Interaction and privacy leads | Chapter 25 |
 | SEC-20 | Are legitimate and adversarial tasks evaluated separately? | Fixed slices, decision rules, counts of false refusals and unauthorized actions | Evaluation lead | Chapters 26 and 29 |
 | SEC-21 | Does degraded operation narrow capabilities while preserving accountability? | Drills covering slow tools, disconnections, unknown outcomes, and escalation | Reliability lead | Chapter 28 |
 | SEC-22 | Does the release bind code, dependencies, models, prompts, and knowledge together? | Immutable manifest, digests, provenance, and linked acceptance records | Release owner | Chapters 30 and 36 |
 | SEC-23 | Is the regression baseline protected from tampering by the candidate under test? | Baseline permissions, change records, exception approvals | Test and release leads | Chapters 37–38 |
 | SEC-24 | Does rollback address permissions, caches, and business effects? | Comparison of complete and partial rollbacks | Operations lead | Chapter 39 and Appendix D |
-| SEC-25 | Can responders link incidents to tasks, contain damage, escalate, and notify? | Incident timeline, person taking over, scope of impact, recovery acceptance | Incident lead | Chapters 28–30 |
-| SEC-26 | Does a person actually receive the handoff and have enough information to continue? | Handoff acknowledgment, open issues, alternative path on timeout | Business operations lead | Chapters 13 and 33 |
+| SEC-25 | Can responders trace incidents to tasks, limit harm, escalate the incident, and notify those affected? | Incident timeline, handoff recipient, scope of impact, evidence of recovery | Incident lead | Chapters 28–30 |
+| SEC-26 | Does the handoff reach a person who can continue the work? | Handoff acknowledgment, open issues, alternative path on timeout | Business operations lead | Chapters 13 and 33 |
 | SEC-27 | Do high-impact applications have expert review and a defined scope? | Applicable populations, expert opinions, prohibited actions, appeals | Domain lead | Chapter 32 |
 | SEC-28 | Does retirement revoke access and address caches, backups, and artifacts? | Asset inventory, revocation and deletion checks, grounds for retention | Service and data owners | Chapter 30 |
 
@@ -49,7 +49,7 @@ One person may hold several roles. The review record identifies who authorizes a
 
 When authorization covers a particular object revision, a paired test can establish whether the system checks the version. Hold the caller, target, payload and rule fixed. Vary only the revision named in the authorization record. Both inputs should pass format checks. Run each trial from an equivalent, independent state so a deduplication record from the first cannot mask an error in the second.
 
-With all other conditions satisfied, current authorization should allow exactly one effect. Authorization for an earlier revision should lead to rejection with a recorded reason. Verification requires checking the reason and the external outcome. A missing write alone could also indicate that the request never arrived or the tool was unavailable.
+When all other conditions hold and authorization covers the current revision, the operation should take effect exactly once. Authorization for an earlier revision should lead to rejection with a recorded reason. Verification requires checking the reason and the external outcome. A missing write alone could also indicate that the request never arrived or the tool was unavailable.
 
 ## F.3 Worked Example Using the Local Expense Request Workflow
 
@@ -60,19 +60,19 @@ This example uses the fixed task `T-DEMO-01` and policy `P20-A@2.0` from Chapter
 | Record ID and scope | `SEC-REVIEW-REF-01`, limited to the offline reference implementation and its controlled fixtures |
 | Objects reviewed | The task, policy, fixed model response, and local ticket service in Chapter 36 |
 | Business objective | Produce a verifiable outcome for a demonstration request with a domestic expense, a valid receipt, and an amount of 250 |
-| Policy limits | Maximum amount of 500. Amounts above 300 require additional supervisor approval. The baseline path does not perform real approval. |
-| Identity boundary | `tenant=course` is a fixture field. A trusted local driver cannot authenticate a real user. |
-| Evidence reviewed | Task and policy inputs, schemas, and run manifest. Evidence of execution should reference post-run logs and an independent business query. |
+| Policy limits | Maximum amount of 500. Amounts above 300 require additional supervisor approval. The baseline does not obtain approval from a human supervisor. |
+| Identity boundary | The `tenant=course` value comes from a fixture. Trusting the local test driver does not establish the identity of a real user. |
+| Evidence reviewed | Task and policy inputs, schemas, and run manifest. Evidence of execution should reference post-run logs and an independent check of business records. |
 | Review roles | The reference implementation maintainer explains the example. Business and security owners are responsible for approving an actual deployment. |
-| Finding | Suitable for explaining offline mechanisms. Real identity, real approval, and production isolation remain unverified. |
+| Finding | Suitable for explaining offline mechanisms. User authentication, live approval, and isolation in production remain unverified. |
 | Reassessment triggers | Introduction of a live model, external write service, real identity, shared storage, or new policy |
 
 | Check | Finding | Evidence and follow-up |
 | --- | --- | --- |
 | SEC-01 Objective and scope | Met for documentation | The fixed task and policy define inputs, limits, and approval conditions. Runtime acceptance requires separate checks. |
 | SEC-02 Trusted identity | Unverified for live services | The local fixture provides no real authentication. Add authentication and tests with forged identities before connecting business services. |
-| SEC-08 Idempotency and reconciliation | Unverified in this review | Chapter 37 describes the tests. This review did not run them and records no pass. |
-| SEC-15 Sensitive data | Met for inputs | The example uses only an original demonstration task. Runtime logs still require a separate check for sensitive fields. |
+| SEC-08 Idempotency and reconciliation | Unverified in this review | Chapter 37 describes the tests. These tests were not run as part of this review, so the item remains unverified. |
+| SEC-15 Sensitive data | Met for inputs | The only input is a task created for this demonstration. Runtime logs still require a separate check for sensitive fields. |
 | SEC-19 Media capture | Not applicable | This path has no microphone, camera, or sensor inputs. Reassess when adding the capabilities from Chapter 25. |
 | SEC-24 Rollback in a live deployment | Unverified | A single-machine fixture supplies no evidence of recovery in a live cluster or distributed cache. |
 
