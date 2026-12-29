@@ -271,7 +271,7 @@ Visual target resolution first filters frames sharing the speech turn, enforces 
 
 First, cross-turn fallback: Eq. (25.3) enforces same-turn binding by default, whereas the snippet falls back to all stored visual frames within tolerance when no same-turn frame exists. That fallback is an explicit read-only policy and must not authorize an external write without reconfirming current object identity and permissions.
 
-Second, visual revision pruning and near-ties: the snippet appends every admitted visual frame without pruning superseded revisions of the same logical visual slot, whereas production replaces by logical slot or filters superseded revisions before `min()`. Moreover, if two valid same-turn visual frames fall inside the calibration uncertainty overlap band from Sect. 25.1.2, `min()` still picks whichever nominal timestamp difference is smaller (breaking only exact ties by list order) and cannot flag measurement ambiguity; write-capable workflows should detect near-ties and request explicit clarification.
+Second, visual revision pruning and near-ties: the snippet appends every admitted visual frame without pruning superseded revisions of the same logical visual slot, whereas production replaces by logical slot or filters superseded revisions before `min()`. If two valid same-turn visual frames fall inside the calibration uncertainty overlap band from Sect. 25.1.2, `min()` still picks whichever nominal timestamp difference is smaller (breaking only exact ties by list order) and cannot flag measurement ambiguity; write-capable workflows should detect near-ties and request explicit clarification.
 
 ```python
 def demonstrate() -> None:
@@ -339,7 +339,7 @@ Under either topology, the shared state version, tool permission guards, and the
 
 In full-duplex interaction, the system must decide when the user has finished speaking (end of turn, EOT) and whether a sound during playback signals a request to take the floor. Voice activity detection (VAD) can identify a pause. Its duration alone cannot establish whether the speaker is about to add a qualification or a correction. The **semantic turn detector** in LiveKit Agents can use conversational context to estimate whether a turn has ended [2](#ref-25-2). Endpoint detection informs when to respond. Transcript finality determines which revision the coordinator can use.
 
-In `MM25-09`, the user asks about domestic travel, pauses for 450 ms, and corrects the request to overseas travel. That pause falls short of a 500 ms continuous-silence threshold. The coordinator receives the draft at 9,080 ms and the final transcript at 9,580 ms. The 500 ms gap between arrivals tells us nothing about the length of the spoken pause on its own. Acting on the draft selects the domestic rules. Waiting for `is_final=true` allows the coordinator to use the correction. This case supplies transcript events directly and tests revision selection. It runs neither an acoustic nor a semantic endpoint detector.
+In `MM25-09`, the user asks about domestic travel, pauses for 450 ms, and corrects the request to overseas travel. That pause falls short of a 500 ms continuous-silence threshold. The coordinator receives the draft at 9,080 ms and the final transcript at 9,580 ms. The 500 ms gap between arrivals cannot establish the length of the spoken pause on its own. Acting on the draft selects the domestic rules. Waiting for `is_final=true` allows the coordinator to use the correction. This case supplies transcript events directly and tests revision selection. It runs neither an acoustic nor a semantic endpoint detector.
 
 A second frequent failure arises during overlapping speech while the agent is speaking. Skantze's review examines how lexical content, prosody, and gaze serve as turn-taking cues and how systems handle user interruptions [7](#ref-25-7). A short “uh-huh” may be a backchannel encouraging the speaker to continue, or it may precede a takeover of the floor; surface words or a brief energy burst alone cannot justify flushing playback. Following LiveKit's adaptive interruption handling [2](#ref-25-2), the coordinator should not destroy the active output generation immediately upon detecting external input during playback; instead, it transitions into an `overlapping` observation state and routes the signal according to Table 25.2.
 
@@ -361,11 +361,11 @@ In practice, coordinators gently duck outbound volume upon entering `overlapping
 
 Combining semantic endpoint detection, overlap classification, and the degradation transitions of Sect. 25.4 produces the six-state multimodal turn state machine in Fig. 25.2: `idle`, `listening`, `thinking/acting`, `speaking`, `overlapping`, and `degraded`. In implementation, `degraded` tracks the underlying turn phase via a substate or orthogonal flag so the session can continue handling text turns during degradation and return to the right phase upon recovery.
 
-The diagram separates two core loops during playback: backchannel cues and transient noise follow the dashed path back to `speaking` without disturbing the active generation, whereas confirmed barge-in or explicit text preemption invokes the Chapter 24 out-of-band cancellation bus to flush pending buffers, increment `generation_id`, and enter a new `listening` turn. If an external write tool has already committed before the interruption arrives, the state machine observes the irreversibility boundary of Chapter 24: it stops further playback and preserves the committed audit record rather than rewriting a persisted side effect as unexecuted.
+The diagram separates two core loops during playback: backchannel cues and transient noise follow the green return path back to `speaking` without disturbing the active generation, whereas confirmed barge-in or explicit text preemption invokes the Chapter 24 out-of-band cancellation bus to flush pending buffers, increment `generation_id`, and enter a new `listening` turn. If an external write tool has already committed before the interruption arrives, the state machine observes the irreversibility boundary of Chapter 24: it stops further playback and preserves the committed audit record rather than rewriting a persisted side effect as unexecuted.
 
 Recovery obligations differ substantially depending on whether barge-in arrives during `speaking` or during `thinking/acting`. Interrupting playback flushes outbound audio and caption buffers and advances `generation_id` without touching external business state. When barge-in arrives while an external write tool is in flight without confirmation, the coordinator must follow the write semantics of Chapters 22 and 24: mark the operation outcome-unknown, pause dependent steps, and reconcile actual business state by action-level idempotency key before acting on the user's new turn.
 
-![Multimodal turn state machine above a four-row degraded-fallback table. In the upper graph, sessions progress from idle through listening and thinking/acting to speaking, while concurrent input enters overlapping to separate backchannel or noise (resuming speaking) from genuine barge-in (cancelling and returning to listening). An arrow from active states points to the degraded table below, which maps audio loss, video loss, audiovisual drift, and stale sensor input to explicit fallback modes and requires recovery conditions before restoring a modality.](../../images/ch25/fig-25-02-multimodal-turn-fsm-en.svg)
+![Multimodal turn state machine above a four-row degraded-fallback table. In the upper graph, sessions progress from idle through listening and thinking/acting to speaking, while concurrent input enters overlapping to separate backchannel or noise (resuming speaking) from genuine barge-in (canceling and returning to listening). An arrow from active states points to the degraded table below, which maps audio loss, video loss, audiovisual drift, and stale sensor input to explicit fallback modes and requires recovery conditions before restoring a modality.](../../images/ch25/fig-25-02-multimodal-turn-fsm-en.svg)
 
 <a id="fig-25-2"></a>
 
@@ -594,32 +594,32 @@ This chapter completes Part VI's four-layer runtime infrastructure: asynchronous
 
 <a id="ref-25-2"></a>
 
-[2] LiveKit (n.d.) Turn Detection and Adaptive Interruption Handling (`TurnHandlingOptions`). [https://docs.livekit.io/agents/build/turns/](https://docs.livekit.io/agents/build/turns/). Accessed 27 Nov 2026. Engineering basis for semantic endpoint detection, backchannel filtering, and false-interruption recovery.
+[2] LiveKit (n.d.) Turn detection and interruptions (`TurnHandlingOptions`). [https://docs.livekit.io/agents/logic/turns/](https://docs.livekit.io/agents/logic/turns/). Accessed 29 Dec 2026. Engineering basis for semantic endpoint detection, backchannel filtering, and false-interruption recovery.
 
 <a id="ref-25-3"></a>
 
-[3] Pipecat (n.d.) Pipeline & Frame Processing. [https://docs.pipecat.ai/guides/learn/pipeline](https://docs.pipecat.ai/guides/learn/pipeline). Accessed 27 Nov 2026. Engineering reference for frame-processing real-time multimodal pipelines and transport orchestration.
+[3] Pipecat (n.d.) Pipeline & Frame Processing. [https://docs.pipecat.ai/pipecat/learn/pipeline](https://docs.pipecat.ai/pipecat/learn/pipeline). Accessed 29 Dec 2026. Engineering reference for frame-processing real-time multimodal pipelines and transport orchestration.
 
 <a id="ref-25-4"></a>
 
-[4] Schulzrinne H, Casner S, Frederick R, Jacobson V (2003) RTP: A Transport Protocol for Real-Time Applications. IETF RFC 3550, July 2003. [https://datatracker.ietf.org/doc/html/rfc3550](https://datatracker.ietf.org/doc/html/rfc3550). Accessed 27 Nov 2026. Standard specification for media capture timestamps, synchronization sources, and jitter-buffer estimation.
+[4] Schulzrinne H, Casner S, Frederick R, Jacobson V (2003) RTP: A Transport Protocol for Real-Time Applications. IETF RFC 3550, July 2003. [https://datatracker.ietf.org/doc/html/rfc3550](https://datatracker.ietf.org/doc/html/rfc3550). Accessed 29 Dec 2026. Standard specification for media capture timestamps, synchronization sources, and jitter-buffer estimation.
 
 <a id="ref-25-5"></a>
 
-[5] W3C (n.d.) Media Capture and Streams (`MediaStreamTrack`, Media Flow and Life-cycle). [https://www.w3.org/TR/mediacapture-streams/](https://www.w3.org/TR/mediacapture-streams/). Accessed 27 Nov 2026. Browser specification distinguishing track `muted`, `enabled`, and `readyState` lifecycle transitions.
+[5] W3C (n.d.) Media Capture and Streams (`MediaStreamTrack`, Media Flow and Life-cycle). [https://www.w3.org/TR/mediacapture-streams/](https://www.w3.org/TR/mediacapture-streams/). Accessed 29 Dec 2026. Browser specification distinguishing track `muted`, `enabled`, and `readyState` lifecycle transitions.
 
 <a id="ref-25-6"></a>
 
-[6] Oviatt S (1999) Ten Myths of Multimodal Interaction. Communications of the ACM 42(11):74–81. [https://doi.org/10.1145/319382.319398](https://doi.org/10.1145/319382.319398). Accessed 27 Nov 2026. Foundational empirical evidence on cross-modal temporal interdependence and parallel input interpretation.
+[6] Oviatt S (1999) Ten Myths of Multimodal Interaction. Communications of the ACM 42(11):74–81. <https://doi.org/10.1145/319382.319398>. Foundational empirical evidence on cross-modal temporal interdependence and parallel input interpretation.
 
 <a id="ref-25-7"></a>
 
-[7] Skantze G (2021) Turn-taking in Conversational Systems and Human-Robot Interaction: A Review. Computer Speech & Language 67:101178. [https://doi.org/10.1016/j.csl.2020.101178](https://doi.org/10.1016/j.csl.2020.101178). Accessed 27 Nov 2026. Comprehensive review of lexical, prosodic, and visual turn-taking cues, backchannels, and user interruptions.
+[7] Skantze G (2021) Turn-taking in Conversational Systems and Human-Robot Interaction: A Review. Computer Speech & Language 67:101178. <https://doi.org/10.1016/j.csl.2020.101178>. Comprehensive review of lexical, prosodic, and visual turn-taking cues, backchannels, and user interruptions.
 
 <a id="ref-25-8"></a>
 
-[8] JSON Schema (2022) JSON Schema Validation: A Vocabulary for Structural Validation of JSON (Draft 2020-12, §6). [https://json-schema.org/draft/2020-12/json-schema-validation](https://json-schema.org/draft/2020-12/json-schema-validation). Accessed 27 Nov 2026. Structural validation standard underlying the `mm-event-v1` shared multimodal event contract.
+[8] JSON Schema (2022) JSON Schema Validation: A Vocabulary for Structural Validation of JSON (Draft 2020-12, §6). [https://json-schema.org/draft/2020-12/json-schema-validation](https://json-schema.org/draft/2020-12/json-schema-validation). Accessed 29 Dec 2026. Structural validation standard underlying the `mm-event-v1` shared multimodal event contract.
 
 <a id="ref-25-9"></a>
 
-[9] Mills D, Martin J (ed), Burbank J, Kasch W (2010) Network Time Protocol Version 4: Protocol and Algorithms Specification. RFC 5905, Sect. 8. <https://www.rfc-editor.org/rfc/rfc5905#section-8>.
+[9] Mills D, Martin J (Ed.), Burbank J, Kasch W (2010) Network Time Protocol Version 4: Protocol and Algorithms Specification. IETF RFC 5905, Sect. 8. [https://www.rfc-editor.org/rfc/rfc5905.html#section-8](https://www.rfc-editor.org/rfc/rfc5905.html#section-8). Accessed 29 Dec 2026. Standard method for estimating clock offset and propagation-asymmetry bounds from round-trip timestamps.

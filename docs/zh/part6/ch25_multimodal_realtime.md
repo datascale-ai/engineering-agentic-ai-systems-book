@@ -353,11 +353,11 @@ if __name__ == "__main__":
 
 | 重叠输入类别 | 典型信号特征 | 状态机动作 | 与第24章取消总线的联动 |
 | --- | --- | --- | --- |
-| 附和反馈 backchannel | 短词如“嗯嗯”“明白”、低语义抢占意图、持续时间短 | 在 `overlapping` 短暂观察后恢复 `speaking` | 不递增 `generation_id`，保留待播缓冲与在途工具 |
-| 瞬时环境噪声 noise burst | 咳嗽、键盘或碰撞脉冲，无有效语音转写 | 过滤并恢复 `speaking`，必要时短暂衰减播报音量 | 不触发取消；仅记录噪声事件用于声学阈值调优 |
-| 真实语音插话 true barge-in | 明确控制词如“停一下”、完整新意图或持续有效语音超过判定窗 | 立即离开 `speaking`，转入新轮次 `listening` | 沿带外总线广播取消帧，递增 `generation_id` 并清空待播队列 |
+| 附和反馈（backchannel） | 短词如“嗯嗯”“明白”、低语义抢占意图、持续时间短 | 在 `overlapping` 短暂观察后恢复 `speaking` | 不递增 `generation_id`，保留待播缓冲与在途工具 |
+| 瞬时环境噪声（noise burst） | 咳嗽、键盘或碰撞脉冲，无有效语音转写 | 过滤并恢复 `speaking`，必要时短暂衰减播报音量 | 不触发取消；仅记录噪声事件用于声学阈值调优 |
+| 真实语音插话（true barge-in） | 明确控制词如“停一下”、完整新意图或持续有效语音超过判定窗 | 立即离开 `speaking`，转入新轮次 `listening` | 沿带外总线广播取消帧，递增 `generation_id` 并清空待播队列 |
 | 显式文本/界面指令抢占 | 用户在语音播报途中点击停止或发送新文本消息 | 最高优先级抢占，立即终止当前播报并受理新指令 | 同步合成带外打断信号，先清旧代次输出再启动新轮次 |
-| 扬声器回声泄漏 AEC 残余 | 与当前下发播报音频高度相关的残余声学信号 | 经回声参考比对抑制，禁止触发自打断 | 严禁触发取消；持续高残余时上报音频前端告警 |
+| 扬声器回声泄漏（AEC 残余） | 与当前下发播报音频高度相关的残余声学信号 | 经回声参考比对抑制，禁止触发自打断 | 严禁触发取消；持续高残余时上报音频前端告警 |
 
 将语义端点检测、重叠分流与第25.4节的异常降级组合在一起，得到图25.2所示的六态多模态轮次状态机，包括待机态 `idle`、聆听态 `listening`、融合与工具执行态 `thinking/acting`、流式播报态 `speaking`、重叠判定态 `overlapping` 与受控降级态 `degraded`。在工程实现中，`degraded` 需以子状态或正交标志保留故障发生时会话所处的底层轮次阶段，使系统在降级期间仍能按文本模式推进问答并在恢复时回到正确轮次状态。
 
@@ -594,36 +594,36 @@ $$
 
 <a id="ref-25-1"></a>
 
-[1] LiveKit. *LiveKit Agents Architecture: Multimodal Pipelines and Real-Time Transport*. Documentation: [https://docs.livekit.io/agents/](https://docs.livekit.io/agents/)（核验：2026-11-27）。级联语音链与全双工模型架构取舍的开源工程参考。
+[1] LiveKit (n.d.) LiveKit Agents Architecture: Multimodal Pipelines and Real-Time Transport. [https://docs.livekit.io/agents/](https://docs.livekit.io/agents/)（核验：2026-12-29）。级联语音链与全双工模型架构取舍的开源工程参考。
 
 <a id="ref-25-2"></a>
 
-[2] LiveKit. *Turn Detection and Adaptive Interruption Handling (`TurnHandlingOptions`)*. LiveKit Blog & Docs: [https://docs.livekit.io/agents/build/turns/](https://docs.livekit.io/agents/build/turns/)（核验：2026-11-27）。语义端点检测、附和词过滤与误打断恢复的实践依据。
+[2] LiveKit (n.d.) Turn detection and interruptions (`TurnHandlingOptions`). [https://docs.livekit.io/agents/logic/turns/](https://docs.livekit.io/agents/logic/turns/)（核验：2026-12-29）。语义端点检测、附和词过滤与误打断恢复的实践依据。
 
 <a id="ref-25-3"></a>
 
-[3] Pipecat (n.d.) [Pipeline & Frame Processing](https://docs.pipecat.ai/guides/learn/pipeline).
+[3] Pipecat (n.d.) Pipeline & Frame Processing. [https://docs.pipecat.ai/pipecat/learn/pipeline](https://docs.pipecat.ai/pipecat/learn/pipeline)（核验：2026-12-29）。实时多模态帧处理流水线与传输编排的工程参考。
 
 <a id="ref-25-4"></a>
 
-[4] Schulzrinne H, Casner S, Frederick R, Jacobson V. *RTP: A Transport Protocol for Real-Time Applications*, IETF RFC 3550, Jul 2003: [https://datatracker.ietf.org/doc/html/rfc3550](https://datatracker.ietf.org/doc/html/rfc3550)（核验：2026-11-27）。媒体采集时间戳、同步源与抖动缓冲估算的标准规范。
+[4] Schulzrinne H, Casner S, Frederick R, Jacobson V (2003) RTP: A Transport Protocol for Real-Time Applications. IETF RFC 3550, July 2003. [https://datatracker.ietf.org/doc/html/rfc3550](https://datatracker.ietf.org/doc/html/rfc3550)（核验：2026-12-29）。媒体采集时间戳、同步源与抖动缓冲估算的标准规范。
 
 <a id="ref-25-5"></a>
 
-[5] W3C (n.d.) [Media Capture and Streams](https://www.w3.org/TR/mediacapture-streams/). MediaStreamTrack, Media Flow and Life-cycle.
+[5] W3C (n.d.) Media Capture and Streams (`MediaStreamTrack`, Media Flow and Life-cycle). [https://www.w3.org/TR/mediacapture-streams/](https://www.w3.org/TR/mediacapture-streams/)（核验：2026-12-29）。区分轨道 `muted`、`enabled` 与 `readyState` 生命周期状态的浏览器规范。
 
 <a id="ref-25-6"></a>
 
-[6] Oviatt S (1999) Ten Myths of Multimodal Interaction. Communications of the ACM 42(11):74–81. <https://doi.org/10.1145/319382.319398>.
+[6] Oviatt S (1999) Ten Myths of Multimodal Interaction. Communications of the ACM 42(11):74–81. <https://doi.org/10.1145/319382.319398>。跨模态时间互依与并行输入解释的基础实证研究。
 
 <a id="ref-25-7"></a>
 
-[7] Skantze G (2021) Turn-taking in Conversational Systems and Human-Robot Interaction: A Review. Computer Speech & Language 67:101178. <https://doi.org/10.1016/j.csl.2020.101178>.
+[7] Skantze G (2021) Turn-taking in Conversational Systems and Human-Robot Interaction: A Review. Computer Speech & Language 67:101178. <https://doi.org/10.1016/j.csl.2020.101178>。词法、韵律与视觉轮次信号、附和词及用户打断综述。
 
 <a id="ref-25-8"></a>
 
-[8] JSON Schema (2022) [JSON Schema Validation: A Vocabulary for Structural Validation of JSON](https://json-schema.org/draft/2020-12/json-schema-validation). Draft 2020-12, §6.
+[8] JSON Schema (2022) JSON Schema Validation: A Vocabulary for Structural Validation of JSON (Draft 2020-12, §6). [https://json-schema.org/draft/2020-12/json-schema-validation](https://json-schema.org/draft/2020-12/json-schema-validation)（核验：2026-12-29）。共享多模态事件契约 `mm-event-v1` 的结构校验标准。
 
 <a id="ref-25-9"></a>
 
-[9] Mills D, Martin J (ed), Burbank J, Kasch W (2010) Network Time Protocol Version 4: Protocol and Algorithms Specification. RFC 5905, Sect. 8. <https://www.rfc-editor.org/rfc/rfc5905#section-8>.
+[9] Mills D, Martin J (Ed.), Burbank J, Kasch W (2010) Network Time Protocol Version 4: Protocol and Algorithms Specification. IETF RFC 5905, Sect. 8. [https://www.rfc-editor.org/rfc/rfc5905.html#section-8](https://www.rfc-editor.org/rfc/rfc5905.html#section-8)（核验：2026-12-29）。基于往返时间戳估计时钟偏移与传播不对称误差的标准方法。

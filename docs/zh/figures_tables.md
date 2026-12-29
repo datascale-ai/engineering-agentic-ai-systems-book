@@ -296,7 +296,7 @@
 | 编号 | 图题或表题 |
 | --- | --- |
 | [图22.1](part6/ch22_orchestration_runtime.md#fig-22-1) | 运行时的组件与控制路径。编排器维护依赖，调度器分配资源，执行域管理调用，控制面传递取消与管理事件。持久化与跨工作者接管属于进一步的恢复设计 |
-| [图22.2](part6/ch22_orchestration_runtime.md#fig-22-2) | DAG 调度、接管与取消的设计时序。图示表达目标机制，不是实验事件截图；跨工作者接管还需权威租约、资源端防旧写与结果核对。当前模拟没有实现跨主机心跳和 fencing |
+| [图22.2](part6/ch22_orchestration_runtime.md#fig-22-2) | DAG 调度、接管与取消的设计时序。图示表达目标机制，不是实验事件截图；跨工作者接管还需权威租约、资源端防旧写与结果核对。当前模拟没有实现跨主机心跳和防旧代次 |
 | [表22.1](part6/ch22_orchestration_runtime.md#tab-22-1) | 从业务请求到实际执行的不同对象 |
 | [表22.2](part6/ch22_orchestration_runtime.md#tab-22-2) | 队列过载时的不同处置策略 |
 | [表22.3](part6/ch22_orchestration_runtime.md#tab-22-3) | 取消时刻与业务效果的关系 |

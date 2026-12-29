@@ -24,7 +24,7 @@
 | 接口契约 | 提供章 → 消费章 | 最小必填语义与关键不变量 | 正文入口 |
 | --- | --- | --- | --- |
 | 运行时配置与所有权边界 | 第22章 → 第27、30、36章 | 全局与租户活跃上限、排队上限、租约代次、控制面通道；资源归属与清理可核查 | [第22章](ch22_orchestration_runtime.md) |
-| 会话状态机与事件模式 | 第23章 → 第19、22、24、36章、附录C | `session_id`、`turn_id`、`event_id`、`sequence`、`schema_version`、`command_id`；单会话序号严格递增，归约重放不执行外部写入；外部写操作另行按稳定标识核对 | [第23章](ch23_sessions_events_state.md) |
+| 会话状态机与事件模式 | 第23章 → 第22、24、34、36、38章、附录C | `session_id`、`turn_id`、`event_id`、`sequence`、`schema_version`、`command_id`；单会话序号严格递增，归约重放不执行外部写入；外部写操作另行按稳定标识核对 | [第23章](ch23_sessions_events_state.md) |
 | 流式分片与打断围栏 | 第24章 → 第25、27、34章 | `turn_id`、`generation_id`、`channel`、五时间点 $t_0\text{—}t_4$；旧代次不得混入新轮次，取消不宣称撤回已提交副作用 | [第24章](ch24_streaming_interrupts.md) |
 | 多模态事件与降级契约 | 第25章 → 第27、29、35章、附录C | `modality`、`event_time_ms`、`receive_time_ms`、`revision`、`ref_target_id`、`state_version`；高版本覆盖低版本，陈旧传感器阻断自动写入 | [第25章](ch25_multimodal_realtime.md) |
 

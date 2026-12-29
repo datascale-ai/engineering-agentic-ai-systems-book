@@ -486,13 +486,13 @@
 
 **[1](part6/ch22_orchestration_runtime.md#ref-22-1)** Jain R, Chiu D-M, Hawe W R (1984) A Quantitative Measure of Fairness and Discrimination for Resource Allocation in Shared Computer Systems. DEC Research Report TR-301. Digital Equipment Corporation. [公开版本](https://arxiv.org/abs/cs/9809099)。
 
-**[2](part6/ch22_orchestration_runtime.md#ref-22-2)** Kleppmann M (2017) Designing Data-Intensive Applications. O’Reilly Media, Sebastopol. ISBN 9781449373320. 另见作者对锁与隔离令牌的[专题讨论](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)。
+**[2](part6/ch22_orchestration_runtime.md#ref-22-2)** Kleppmann M (2017) Designing Data-Intensive Applications. O'Reilly Media, Sebastopol. ISBN 9781449373320. 另见作者对锁与隔离令牌的[专题讨论](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)（核验：2026-12-29）。
 
 **[3](part6/ch22_orchestration_runtime.md#ref-22-3)** Little J D C (1961) A Proof for the Queuing Formula: L = λW. Operations Research 9(3):383–387. <https://doi.org/10.1287/opre.9.3.383>.
 
-**[4](part6/ch22_orchestration_runtime.md#ref-22-4)** Python Software Foundation (n.d.) Coroutines and Tasks. Python 3.11.18 documentation. [官方文档](https://docs.python.org/3.11/library/asyncio-task.html). Accessed 13 Dec 2026
+**[4](part6/ch22_orchestration_runtime.md#ref-22-4)** Python Software Foundation (n.d.) Coroutines and Tasks. Python 3.11.18 documentation. [官方文档](https://docs.python.org/3.11/library/asyncio-task.html)（核验：2026-12-29）。
 
-**[5](part6/ch22_orchestration_runtime.md#ref-22-5)** Smith N J (2018) Notes on Structured Concurrency, or: Go Statement Considered Harmful. [作者技术文章](https://vorpus.org/blog/notes-on-structured-concurrency-or-go-statement-considered-harmful/). Accessed 13 Dec 2026
+**[5](part6/ch22_orchestration_runtime.md#ref-22-5)** Smith N J (2018) Notes on Structured Concurrency, or: Go Statement Considered Harmful. [作者技术文章](https://vorpus.org/blog/notes-on-structured-concurrency-or-go-statement-considered-harmful/)（核验：2026-12-29）。
 
 ## 第23章 会话、事件与状态机
 
@@ -502,59 +502,59 @@
 
 **[2](part6/ch23_sessions_events_state.md#ref-23-2)** Temporal Technologies (n.d.) Deterministic Constraints and Event History Replay. Temporal Documentation. [官方文档](https://docs.temporal.io/workflow-definition)（核验：2026-11-27）。确定性重放约束与将非确定性副作用隔离在 Activity 中的工业实践。
 
-**[3](part6/ch23_sessions_events_state.md#ref-23-3)** LangChain (n.d.) Persistence. LangGraph documentation. [官方文档](https://docs.langchain.com/oss/python/langgraph/persistence)。
+**[3](part6/ch23_sessions_events_state.md#ref-23-3)** LangChain (n.d.) Persistence. LangGraph documentation. [官方文档](https://docs.langchain.com/oss/python/langgraph/persistence)（核验：2026-12-29）。
 
-**[4](part6/ch23_sessions_events_state.md#ref-23-4)** Anthropic (2025) Effective Harnesses for Long-Running Agents. Anthropic Engineering Blog, Nov 2025. [技术文章](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)（核验：2026-11-27）。介绍跨会话进度记录和功能清单。
+**[4](part6/ch23_sessions_events_state.md#ref-23-4)** Anthropic (2025) Effective Harnesses for Long-Running Agents. Anthropic Engineering Blog, Nov 2025. [技术文章](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)（核验：2026-12-29）。介绍跨会话进度记录和功能清单。
 
-**[5](part6/ch23_sessions_events_state.md#ref-23-5)** DeepSeek-AI (2026) DeepSeek Harness: Everything is a Plugin. GitHub. [项目仓库](https://github.com/deepseek-ai/deepseek-harness)。
+**[5](part6/ch23_sessions_events_state.md#ref-23-5)** DeepSeek-AI (2026) DeepSeek Harness: Everything is a Plugin. GitHub. [项目仓库](https://github.com/deepseek-ai/deepseek-harness)（核验：2026-12-29）。
 
-**[6](part6/ch23_sessions_events_state.md#ref-23-6)** Cloud Native Computing Foundation (2022) CloudEvents Specification v1.0.2, Required Attributes (id and source). [规范文档](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md)。
+**[6](part6/ch23_sessions_events_state.md#ref-23-6)** Cloud Native Computing Foundation (2022) CloudEvents Specification v1.0.2, Required Attributes (id and source). [规范文档](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md)（核验：2026-12-29）。
 
-**[7](part6/ch23_sessions_events_state.md#ref-23-7)** JSON Schema (2022) JSON Schema Validation: A Vocabulary for Structural Validation of JSON, Draft 2020-12, §6. [规范文档](https://json-schema.org/draft/2020-12/json-schema-validation)。
+**[7](part6/ch23_sessions_events_state.md#ref-23-7)** JSON Schema (2022) JSON Schema Validation: A Vocabulary for Structural Validation of JSON, Draft 2020-12, §6. [规范文档](https://json-schema.org/draft/2020-12/json-schema-validation)（核验：2026-12-29）。
 
-**[8](part6/ch23_sessions_events_state.md#ref-23-8)** Microsoft (n.d.) Event Sourcing Pattern. Azure Architecture Center, Issues and considerations. [官方文档](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing)。
+**[8](part6/ch23_sessions_events_state.md#ref-23-8)** Microsoft (n.d.) Event Sourcing Pattern. Azure Architecture Center, Issues and considerations. [官方文档](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing)（核验：2026-12-29）。
 
 ## 第24章 流式流水线、流量控制与用户打断
 
 [返回本章](part6/ch24_streaming_interrupts.md)。
 
-**[1](part6/ch24_streaming_interrupts.md#ref-24-1)** DeepSeek-AI. *DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning*. arXiv:2501.12948, Jan 22, 2025: [https://arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948)（核验：2026-11-27）。推理链与最终答案分阶段生成的架构背景。
+**[1](part6/ch24_streaming_interrupts.md#ref-24-1)** DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948, 22 Jan 2025 (正式发表于 Nature 645(8081):633–638, <https://doi.org/10.1038/s41586-025-09422-z>). [https://arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948)（核验：2026-12-29）。推理链与最终答案分阶段生成的架构背景。
 
-**[2](part6/ch24_streaming_interrupts.md#ref-24-2)** DeepSeek (n.d.) [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). Streaming response, choices.delta.
+**[2](part6/ch24_streaming_interrupts.md#ref-24-2)** DeepSeek (n.d.) Chat Completions API (streaming response, `choices.delta`). [https://api-docs.deepseek.com/api/create-chat-completion/](https://api-docs.deepseek.com/api/create-chat-completion/)（核验：2026-12-29）。流式 `reasoning_content`、`content` 与 `tool_calls` 增量字段的服务接口规范。
 
-**[3](part6/ch24_streaming_interrupts.md#ref-24-3)** Pipecat (n.d.) [Pipeline & Frame Processing](https://docs.pipecat.ai/guides/learn/pipeline).
+**[3](part6/ch24_streaming_interrupts.md#ref-24-3)** Pipecat (n.d.) Pipeline & Frame Processing. [https://docs.pipecat.ai/pipecat/learn/pipeline](https://docs.pipecat.ai/pipecat/learn/pipeline)（核验：2026-12-29）。分阶段帧流水线与高优先级系统打断帧的工程参考。
 
-**[4](part6/ch24_streaming_interrupts.md#ref-24-4)** LiveKit (n.d.) [Turn detection and interruptions](https://docs.livekit.io/agents/build/turns/).
+**[4](part6/ch24_streaming_interrupts.md#ref-24-4)** LiveKit (n.d.) Turn detection and interruptions. [https://docs.livekit.io/agents/logic/turns/](https://docs.livekit.io/agents/logic/turns/)（核验：2026-12-29）。级联实时语音流水线与可配置打断策略的工程参考。
 
-**[5](part6/ch24_streaming_interrupts.md#ref-24-5)** Reactive Streams Initiative. *Reactive Streams Specification for Non-Blocking Backpressure* (v1.0.4): [https://www.reactive-streams.org/](https://www.reactive-streams.org/)（核验：2026-11-27）。异步背压与显式需求拉取的规范基础。
+**[5](part6/ch24_streaming_interrupts.md#ref-24-5)** Reactive Streams Initiative (n.d.) Reactive Streams Specification for Non-Blocking Backpressure (v1.0.4). [https://www.reactive-streams.org/](https://www.reactive-streams.org/)（核验：2026-12-29）。异步背压与显式需求拉取的规范基础。
 
-**[6](part6/ch24_streaming_interrupts.md#ref-24-6)** WHATWG. *HTML Living Standard — Server-Sent Events*. [https://html.spec.whatwg.org/multipage/server-sent-events.html](https://html.spec.whatwg.org/multipage/server-sent-events.html)（核验：2026-11-27）。HTTP 流式事件分帧与重连协议标准。
+**[6](part6/ch24_streaming_interrupts.md#ref-24-6)** WHATWG (n.d.) HTML Living Standard — Server-Sent Events. [https://html.spec.whatwg.org/multipage/server-sent-events.html](https://html.spec.whatwg.org/multipage/server-sent-events.html)（核验：2026-12-29）。HTTP 流式事件分帧与重连协议标准。
 
-**[7](part6/ch24_streaming_interrupts.md#ref-24-7)** Anthropic. *Building effective agents*. Anthropic Engineering Blog, Dec 19, 2024: [https://www.anthropic.com/research/building-effective-agents](https://www.anthropic.com/research/building-effective-agents)（核验：2026-11-27）。关于工具执行边界与受控反馈循环的论述。
+**[7](part6/ch24_streaming_interrupts.md#ref-24-7)** Anthropic (2024) Building effective agents. Anthropic Engineering Blog, 19 Dec 2024. [https://www.anthropic.com/research/building-effective-agents](https://www.anthropic.com/research/building-effective-agents)（核验：2026-12-29）。关于工具执行边界与受控反馈循环的论述。
 
-**[8](part6/ch24_streaming_interrupts.md#ref-24-8)** Eddy W (Ed.). *Transmission Control Protocol (TCP)*, IETF RFC 9293, Aug 2022: [https://datatracker.ietf.org/doc/html/rfc9293](https://datatracker.ietf.org/doc/html/rfc9293)（核验：2026-11-27）。窗口流量控制与背压稳定性的经典传输层原理。
+**[8](part6/ch24_streaming_interrupts.md#ref-24-8)** Eddy W (Ed.) (2022) Transmission Control Protocol (TCP). IETF RFC 9293, Aug 2022. [https://datatracker.ietf.org/doc/html/rfc9293](https://datatracker.ietf.org/doc/html/rfc9293)（核验：2026-12-29）。窗口流量控制与背压稳定性的经典传输层原理。
 
 ## 第25章 多模态交互与实时协调
 
 [返回本章](part6/ch25_multimodal_realtime.md)。
 
-**[1](part6/ch25_multimodal_realtime.md#ref-25-1)** LiveKit. *LiveKit Agents Architecture: Multimodal Pipelines and Real-Time Transport*. Documentation: [https://docs.livekit.io/agents/](https://docs.livekit.io/agents/)（核验：2026-11-27）。级联语音链与全双工模型架构取舍的开源工程参考。
+**[1](part6/ch25_multimodal_realtime.md#ref-25-1)** LiveKit (n.d.) LiveKit Agents Architecture: Multimodal Pipelines and Real-Time Transport. [https://docs.livekit.io/agents/](https://docs.livekit.io/agents/)（核验：2026-12-29）。级联语音链与全双工模型架构取舍的开源工程参考。
 
-**[2](part6/ch25_multimodal_realtime.md#ref-25-2)** LiveKit. *Turn Detection and Adaptive Interruption Handling (`TurnHandlingOptions`)*. LiveKit Blog & Docs: [https://docs.livekit.io/agents/build/turns/](https://docs.livekit.io/agents/build/turns/)（核验：2026-11-27）。语义端点检测、附和词过滤与误打断恢复的实践依据。
+**[2](part6/ch25_multimodal_realtime.md#ref-25-2)** LiveKit (n.d.) Turn detection and interruptions (`TurnHandlingOptions`). [https://docs.livekit.io/agents/logic/turns/](https://docs.livekit.io/agents/logic/turns/)（核验：2026-12-29）。语义端点检测、附和词过滤与误打断恢复的实践依据。
 
-**[3](part6/ch25_multimodal_realtime.md#ref-25-3)** Pipecat (n.d.) [Pipeline & Frame Processing](https://docs.pipecat.ai/guides/learn/pipeline).
+**[3](part6/ch25_multimodal_realtime.md#ref-25-3)** Pipecat (n.d.) Pipeline & Frame Processing. [https://docs.pipecat.ai/pipecat/learn/pipeline](https://docs.pipecat.ai/pipecat/learn/pipeline)（核验：2026-12-29）。实时多模态帧处理流水线与传输编排的工程参考。
 
-**[4](part6/ch25_multimodal_realtime.md#ref-25-4)** Schulzrinne H, Casner S, Frederick R, Jacobson V. *RTP: A Transport Protocol for Real-Time Applications*, IETF RFC 3550, Jul 2003: [https://datatracker.ietf.org/doc/html/rfc3550](https://datatracker.ietf.org/doc/html/rfc3550)（核验：2026-11-27）。媒体采集时间戳、同步源与抖动缓冲估算的标准规范。
+**[4](part6/ch25_multimodal_realtime.md#ref-25-4)** Schulzrinne H, Casner S, Frederick R, Jacobson V (2003) RTP: A Transport Protocol for Real-Time Applications. IETF RFC 3550, July 2003. [https://datatracker.ietf.org/doc/html/rfc3550](https://datatracker.ietf.org/doc/html/rfc3550)（核验：2026-12-29）。媒体采集时间戳、同步源与抖动缓冲估算的标准规范。
 
-**[5](part6/ch25_multimodal_realtime.md#ref-25-5)** W3C (n.d.) [Media Capture and Streams](https://www.w3.org/TR/mediacapture-streams/). MediaStreamTrack, Media Flow and Life-cycle.
+**[5](part6/ch25_multimodal_realtime.md#ref-25-5)** W3C (n.d.) Media Capture and Streams (`MediaStreamTrack`, Media Flow and Life-cycle). [https://www.w3.org/TR/mediacapture-streams/](https://www.w3.org/TR/mediacapture-streams/)（核验：2026-12-29）。区分轨道 `muted`、`enabled` 与 `readyState` 生命周期状态的浏览器规范。
 
-**[6](part6/ch25_multimodal_realtime.md#ref-25-6)** Oviatt S (1999) Ten Myths of Multimodal Interaction. Communications of the ACM 42(11):74–81. <https://doi.org/10.1145/319382.319398>.
+**[6](part6/ch25_multimodal_realtime.md#ref-25-6)** Oviatt S (1999) Ten Myths of Multimodal Interaction. Communications of the ACM 42(11):74–81. <https://doi.org/10.1145/319382.319398>。跨模态时间互依与并行输入解释的基础实证研究。
 
-**[7](part6/ch25_multimodal_realtime.md#ref-25-7)** Skantze G (2021) Turn-taking in Conversational Systems and Human-Robot Interaction: A Review. Computer Speech & Language 67:101178. <https://doi.org/10.1016/j.csl.2020.101178>.
+**[7](part6/ch25_multimodal_realtime.md#ref-25-7)** Skantze G (2021) Turn-taking in Conversational Systems and Human-Robot Interaction: A Review. Computer Speech & Language 67:101178. <https://doi.org/10.1016/j.csl.2020.101178>。词法、韵律与视觉轮次信号、附和词及用户打断综述。
 
-**[8](part6/ch25_multimodal_realtime.md#ref-25-8)** JSON Schema (2022) [JSON Schema Validation: A Vocabulary for Structural Validation of JSON](https://json-schema.org/draft/2020-12/json-schema-validation). Draft 2020-12, §6.
+**[8](part6/ch25_multimodal_realtime.md#ref-25-8)** JSON Schema (2022) JSON Schema Validation: A Vocabulary for Structural Validation of JSON (Draft 2020-12, §6). [https://json-schema.org/draft/2020-12/json-schema-validation](https://json-schema.org/draft/2020-12/json-schema-validation)（核验：2026-12-29）。共享多模态事件契约 `mm-event-v1` 的结构校验标准。
 
-**[9](part6/ch25_multimodal_realtime.md#ref-25-9)** Mills D, Martin J (ed), Burbank J, Kasch W (2010) Network Time Protocol Version 4: Protocol and Algorithms Specification. RFC 5905, Sect. 8. <https://www.rfc-editor.org/rfc/rfc5905#section-8>.
+**[9](part6/ch25_multimodal_realtime.md#ref-25-9)** Mills D, Martin J (Ed.), Burbank J, Kasch W (2010) Network Time Protocol Version 4: Protocol and Algorithms Specification. IETF RFC 5905, Sect. 8. [https://www.rfc-editor.org/rfc/rfc5905.html#section-8](https://www.rfc-editor.org/rfc/rfc5905.html#section-8)（核验：2026-12-29）。基于往返时间戳估计时钟偏移与传播不对称误差的标准方法。
 
 ## 第26章 智能体评估方法
 
@@ -834,38 +834,38 @@
 
 [返回本章](part9/ch38_regression_fault_injection.md)。
 
-**[1](part9/ch38_regression_fault_injection.md#ref-38-1)** Anthropic. *Demystifying evals for AI agents*. Anthropic Engineering Blog, Jan 9, 2026: [https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)（核验：2026-11-27）。关于代码/状态验证器、轨迹评估与生产回归集沉淀的工程方法。
+**[1](part9/ch38_regression_fault_injection.md#ref-38-1)** Anthropic (2026) Demystifying evals for AI agents. Anthropic Engineering Blog, 9 Jan 2026. [https://www.anthropic.com/research/demystifying-evals-for-ai-agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)（核验：2026-12-29）。关于代码/状态验证器、轨迹评估与生产回归集沉淀的工程方法。
 
-**[2](part9/ch38_regression_fault_injection.md#ref-38-2)** OpenAI. *Harness engineering: Leveraging Codex in an agent-first world*. OpenAI Engineering Blog, Feb 2026: [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-11-27）。将架构不变量与验收规则编码进持续自动化反馈环的实践。
+**[2](part9/ch38_regression_fault_injection.md#ref-38-2)** OpenAI (2026) Harness engineering: Leveraging Codex in an agent-first world. OpenAI Engineering Blog, Feb 2026. [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-12-29）。将架构不变量与验收规则编码进持续自动化反馈环的实践。
 
-**[3](part9/ch38_regression_fault_injection.md#ref-38-3)** DeepSeek-AI. *DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning*. arXiv:2501.12948, Jan 22, 2025: [https://arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948)（核验：2026-11-27）。参考规则可验证奖励与程序化判定的确定性思想。
+**[3](part9/ch38_regression_fault_injection.md#ref-38-3)** DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948, 22 Jan 2025 (正式发表于 Nature 645(8081):633–638, <https://doi.org/10.1038/s41586-025-09422-z>). [https://arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948)（核验：2026-12-29）。参考规则可验证奖励与程序化判定的确定性思想。
 
-**[4](part9/ch38_regression_fault_injection.md#ref-38-4)** OpenTelemetry (n.d.) [Semantic Conventions for Generative AI Systems](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai).
+**[4](part9/ch38_regression_fault_injection.md#ref-38-4)** OpenTelemetry (n.d.) Semantic Conventions for Generative AI Systems. [https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai)（核验：2026-12-29）。面向生成式 AI 智能体与工具调用的厂商中立跨度与属性语义规范。
 
-**[5](part9/ch38_regression_fault_injection.md#ref-38-5)** Rosenthal C, Jones N, et al. *Principles of Chaos Engineering*. [https://principlesofchaos.org/](https://principlesofchaos.org/)（核验：2026-11-27）。稳态假设、受控实验与最小化爆炸半径原则。
+**[5](part9/ch38_regression_fault_injection.md#ref-38-5)** Rosenthal C, Jones N, et al. (n.d.) Principles of Chaos Engineering. [https://principlesofchaos.org/](https://principlesofchaos.org/)（核验：2026-12-29）。稳态假设、受控实验与最小化爆炸半径原则。
 
-**[6](part9/ch38_regression_fault_injection.md#ref-38-6)** Beyer B, Jones C, Petoff J, Murphy N R. *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media, 2016: [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-11-27）。发布门禁、SLO 告警与故障演练原则。
+**[6](part9/ch38_regression_fault_injection.md#ref-38-6)** Beyer B, Jones C, Petoff J, Murphy N R (2016) Site Reliability Engineering: How Google Runs Production Systems. O'Reilly Media. [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-12-29）。发布门禁、SLO 告警与故障演练原则。
 
-**[7](part9/ch38_regression_fault_injection.md#ref-38-7)** Fowler M. *Continuous Integration*. martinfowler.com: [https://martinfowler.com/articles/continuousIntegration.html](https://martinfowler.com/articles/continuousIntegration.html)（核验：2026-11-27）。
+**[7](part9/ch38_regression_fault_injection.md#ref-38-7)** Fowler M (2006) Continuous Integration. martinfowler.com. [https://martinfowler.com/articles/continuousIntegration.html](https://martinfowler.com/articles/continuousIntegration.html)（核验：2026-12-29）。持续集成与自动化构建验证的工程实践参考。
 
-**[8](part9/ch38_regression_fault_injection.md#ref-38-8)** W3C. *Trace Context Recommendation*: [https://www.w3.org/TR/trace-context/](https://www.w3.org/TR/trace-context/)（核验：2026-11-27）。跨组件分布式追踪上下文传播标准。
+**[8](part9/ch38_regression_fault_injection.md#ref-38-8)** W3C (2021) Trace Context Recommendation. [https://www.w3.org/TR/trace-context/](https://www.w3.org/TR/trace-context/)（核验：2026-12-29）。跨组件分布式追踪上下文传播标准。
 
 ## 第39章 部署演练、持续交付与工程综合实践
 
 [返回本章](part9/ch39_deployment_continuous_delivery.md)。
 
-**[1](part9/ch39_deployment_continuous_delivery.md#ref-39-1)** OpenAI. *Harness engineering: Leveraging Codex in an agent-first world*. OpenAI Engineering Blog, Feb 2026: [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-11-27）。持续反馈闭环与仓库约束治理的工程参考。
+**[1](part9/ch39_deployment_continuous_delivery.md#ref-39-1)** OpenAI (2026) Harness engineering: Leveraging Codex in an agent-first world. OpenAI Engineering Blog, Feb 2026. [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-12-29）。持续反馈闭环与仓库约束治理的工程参考。
 
-**[2](part9/ch39_deployment_continuous_delivery.md#ref-39-2)** DeepSeek-AI (2026) [DeepSeek Harness: Everything is a Plugin](https://github.com/deepseek-ai/deepseek-harness). GitHub.
+**[2](part9/ch39_deployment_continuous_delivery.md#ref-39-2)** DeepSeek-AI (2026) DeepSeek Harness: Everything is a Plugin. GitHub. [https://github.com/deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)（核验：2026-12-29）。插件化框架架构示例，说明运行时工具注册与回滚撤销要求。
 
-**[3](part9/ch39_deployment_continuous_delivery.md#ref-39-3)** Anthropic. *Effective harnesses for long-running agents*. Anthropic Engineering Blog, Nov 2025: [https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)（核验：2026-11-27）。长程智能体端到端独立验收与状态工件移交原则。
+**[3](part9/ch39_deployment_continuous_delivery.md#ref-39-3)** Anthropic (2025) Effective harnesses for long-running agents. Anthropic Engineering Blog, Nov 2025. [https://www.anthropic.com/research/effective-harnesses-for-long-running-agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)（核验：2026-12-29）。长程智能体端到端独立验收与状态工件移交原则。
 
-**[4](part9/ch39_deployment_continuous_delivery.md#ref-39-4)** Humble J (n.d.) [What is Continuous Delivery?](https://continuousdelivery.com/).
+**[4](part9/ch39_deployment_continuous_delivery.md#ref-39-4)** Humble J (n.d.) What is Continuous Delivery? [https://continuousdelivery.com/](https://continuousdelivery.com/)（核验：2026-12-29）。持续交付核心原则与分阶段部署流水线验证。
 
-**[5](part9/ch39_deployment_continuous_delivery.md#ref-39-5)** Beyer B, Jones C, Petoff J, Murphy N R. *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media, 2016: [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-11-27）。发布就绪评审、事故响应运行手册与回滚恢复验证原则。
+**[5](part9/ch39_deployment_continuous_delivery.md#ref-39-5)** Beyer B, Jones C, Petoff J, Murphy N R (2016) Site Reliability Engineering: How Google Runs Production Systems. O'Reilly Media. [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-12-29）。发布就绪评审、事故响应运行手册与回滚恢复验证原则。
 
-**[6](part9/ch39_deployment_continuous_delivery.md#ref-39-6)** SLSA. *Supply-chain Levels for Software Artifacts (SLSA) Specification v1.2 — Provenance*: [https://slsa.dev/spec/v1.2/provenance](https://slsa.dev/spec/v1.2/provenance)（核验：2026-11-27）。用于参考不可变制品来源与摘要绑定概念（不宣称本示例已获 SLSA 认证等级）。
+**[6](part9/ch39_deployment_continuous_delivery.md#ref-39-6)** SLSA (n.d.) Supply-chain Levels for Software Artifacts (SLSA) Specification v1.2 — Provenance. [https://slsa.dev/spec/v1.2/provenance](https://slsa.dev/spec/v1.2/provenance)（核验：2026-12-29）。用于参考不可变制品来源与摘要绑定概念（不宣称本示例已获 SLSA 认证等级）。
 
-**[7](part9/ch39_deployment_continuous_delivery.md#ref-39-7)** OWASP. *Secrets Management Cheat Sheet*: [https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)（核验：2026-11-27）。凭证管理、最小暴露与日志防泄准则。
+**[7](part9/ch39_deployment_continuous_delivery.md#ref-39-7)** OWASP (n.d.) Secrets Management Cheat Sheet. [https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)（核验：2026-12-29）。凭证管理、最小暴露与日志防泄准则。
 
-**[8](part9/ch39_deployment_continuous_delivery.md#ref-39-8)** OpenTelemetry (n.d.) [Semantic Conventions for Generative AI Systems](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai).
+**[8](part9/ch39_deployment_continuous_delivery.md#ref-39-8)** OpenTelemetry (n.d.) Semantic Conventions for Generative AI Systems. [https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai)（核验：2026-12-29）。用于参考厂商中立的 GenAI 跨度与操作命名规范。

@@ -179,8 +179,6 @@ When a non-critical slice requires a temporary exception for a legitimate busine
 
 ### 39.4.1 Permission cache epoch fencing and bidirectional recovery criteria
 
-Eliminating the incomplete-rollback failure mode of Sect. 39.1 requires verifiable invariants for both the dynamic permission cache and recovery acceptance. Let each record in the permission cache store a four-tuple $(k, v, r, e)$, where $k$ is a tenant-scoped cache key, $v$ is the cached authorization decision, $r$ is the release identifier that wrote the entry, and $e \in \mathbb{Z}^+$ is the cache epoch at write time.
-
 Consider an entry $(k,v,r,e)$ with tenant-scoped key $k$, decision $v$, release identifier $r$, and epoch $e$. In a versioned cache design, the active release $r_{\mathrm{active}}$ can revert to an earlier identifier. The active epoch $e_{\mathrm{active}}$ must advance on each switch, including rollback. The read predicate in Eq. (39.2) checks whether a cached decision belongs to the current release and epoch. A matching entry still requires checks on scope and expiry.
 
 $$
@@ -587,15 +585,15 @@ Blocking the 420-unit probe confirms that the boundary for new requests has reco
 
 <a id="ref-39-3"></a>
 
-[3] Anthropic (2025) Effective harnesses for long-running agents. Anthropic Engineering Blog, Nov 2025. <https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents>. Verified 27 Nov 2026. Principles for independent end-to-end acceptance and state-artifact handoff in long-running agents.
+[3] Anthropic (2025) Effective harnesses for long-running agents. Anthropic Engineering Blog, Nov 2025. <https://www.anthropic.com/research/effective-harnesses-for-long-running-agents>. Verified 29 Dec 2026. Principles for independent end-to-end acceptance and state-artifact handoff in long-running agents.
 
 <a id="ref-39-4"></a>
 
-[4] Humble J (n.d.) What is Continuous Delivery? <https://continuousdelivery.com/>. Verified 27 Nov 2026. Core continuous delivery principles and staged deployment pipeline validation.
+[4] Humble J (n.d.) What is Continuous Delivery? <https://continuousdelivery.com/>. Verified 29 Dec 2026. Core continuous delivery principles and staged deployment pipeline validation.
 
 <a id="ref-39-5"></a>
 
-[5] Beyer B, Jones C, Petoff J, Murphy N R (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media. <https://sre.google/sre-book/table-of-contents/>. Verified 27 Nov 2026. Principles for release readiness reviews, incident-response runbooks, and rollback recovery verification.
+[5] Beyer B, Jones C, Petoff J, Murphy N R (2016) Site Reliability Engineering: How Google Runs Production Systems. O'Reilly Media. <https://sre.google/sre-book/table-of-contents/>. Verified 29 Dec 2026. Principles for release readiness reviews, incident-response runbooks, and rollback recovery verification.
 
 <a id="ref-39-6"></a>
 

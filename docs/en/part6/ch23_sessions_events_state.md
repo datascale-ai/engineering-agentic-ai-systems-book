@@ -18,9 +18,9 @@ Session state compresses interaction history. Consider two histories mapped to t
 
 Two applications may both display “approved” even though the payee on one changed after approval. Approval status alone cannot determine whether payment may proceed. Binding approval to the application revision and comparing it with the current revision at execution restores that distinction. Explaining who made the change and why still requires a change record.
 
-In long-running agent sessions, this equivalence-class partition determines which distinctions the persistent state must preserve. For a single travel reimbursement, the user interface only needs to display current progress such as pending approval, ticket created, or cancelled. Upon receiving a retried write command, the execution layer must distinguish among three histories: the command has not run, intent was persisted while the remote outcome remains unknown, or the ticket was confirmed as committed. The audit layer further needs to trace who approved submission, at what time, and under which policy version.
+In long-running agent sessions, this equivalence-class partition determines which distinctions the persistent state must preserve. For a single travel reimbursement, the user interface only needs to display current progress such as pending approval, ticket created, or canceled. Upon receiving a retried write command, the execution layer must distinguish among three histories: the command has not run, intent was persisted while the remote outcome remains unknown, or the ticket was confirmed as committed. The audit layer further needs to trace who approved submission, at what time, and under which policy version.
 
-If a system collapses two histories, one cancelled after ticket commitment and one cancelled before any external write, into the same `cancelled` status label while discarding committed records, the interface may look identical while financial reconciliation and refund compensation fail. Similarly, retaining only the latest ticket number while dropping processed command identifiers produces correct results for ordinary reads, yet triggers duplicate ticket creation when the network resends the same submission command. Defining session-state fields should start from all legal subsequent commands and audit queries, working backward to identify which historical differences change their outputs.
+If a system collapses two histories, one canceled after ticket commitment and one canceled before any external write, into the same `cancelled` status label while discarding committed records, the interface may look identical while financial reconciliation and refund compensation fail. Similarly, retaining only the latest ticket number while dropping processed command identifiers produces correct results for ordinary reads, yet triggers duplicate ticket creation when the network resends the same submission command. Defining session-state fields should start from all legal subsequent commands and audit queries, working backward to identify which historical differences change their outputs.
 
 ### 23.1.2 Current values, event sourcing, and snapshots
 
@@ -355,7 +355,7 @@ Tracing what breaks when any guard is omitted clarifies the design conditions in
 
 Listing 23.1 assumes that the event envelopes have already been validated. Its `apply_event` and `check_command` functions run in one process without a durable transactional log, concurrent write locks or cross-process leases. A crash after a remote ticket is created but before the local commit event is saved lies outside the example.
 
-A production reducer first checks that `session_created` has sequence 1 and that `session_id` matches the target session. Resume and completion require the appropriate approval and acceptance conditions. A `tool_effect_committed` event must match an open entry in `pending_intents`, with no conflicting `operation_id`. A repeated `(producer, event_id)` at a different sequence, or a different event at the same sequence, signals an integrity error. Snapshot loading also requires validation of fields and key structure. Production services must also commit command receipts and events in one database transaction and query external services by `operation_id` when leftover `pending_intents` appear.
+A production reducer first checks that `session_created` has sequence 1 and that `session_id` matches the target session. Resume and completion require the appropriate approval and acceptance conditions. A `tool_effect_committed` event must match an open entry in `pending_intents`, with no conflicting `operation_id`. Before entering the deduplication branch of Eq. (23.3), a repeated `(producer, event_id)` at a different sequence, or a different event at the same sequence, signals an integrity error. Snapshot loading also requires validation of fields and key structure. Production services must also commit command receipts and events in one database transaction and query external services by `operation_id` when leftover `pending_intents` appear.
 
 ## 23.4 Client reconnection reconciliation and snapshot-interval trade-offs
 
@@ -537,11 +537,11 @@ Adopting this protocol in a deployed service does not require deploying the heav
 
 A relational append-only event table with periodic snapshots is a useful starting point when one authority can serialize writes for each session. A unique constraint on `(session_id, sequence)` rejects competing appends at that authority. Independent writable replicas cannot enforce this constraint across a partition without coordination. The execution generations in [Chapter 22](ch22_orchestration_runtime.md) fence out stale workers. Committing the event and its `(session_id, command_id, payload_digest, receipt)` record in the same local transaction prevents a durable event from losing its receipt.
 
-When privacy regulations require deleting a specific user's data, immutable event logs can pair with **crypto-shredding**: encrypting payload fields containing personal sensitive data before appending events and destroying the corresponding encryption key upon a deletion request so the protected plaintext becomes unrecoverable without breaking sequence continuity or structural audit chains.
-
 When throughput scales to the fifth pattern in Table 23.6, partitioned log streams with independent materialized projections, the eventual-consistency read lag from read-write separation requires an explicit protocol contract. After the write path commits sequence $k$ to the authoritative log, an asynchronous projection consumer may still sit at $k - \Delta$. Returning authoritative sequence $k$ on write receipts and the processed watermark on projection reads lets clients or gateways requiring read-your-writes consistency wait briefly until the projection reaches $k$, or fall back to reading the primary log directly without routing all query traffic to the write store.
 
-Consistent with key-granularity boundaries in [Chapter 15](../part4/ch15_long_term_memory.md), destroying a per-subject key renders all encrypted sensitive fields of that subject unrecoverable and suits account offboarding, whereas single-session or single-record erasure requires finer-grained keys; moreover, crypto-shredding is distinct from physical destruction of backup media (see [Chapter 15](../part4/ch15_long_term_memory.md) and [Chapter 29](../part7/ch29_security_safety_alignment.md) for security and deletion-propagation boundaries).
+When privacy regulations require deleting a specific user's data, immutable event logs can pair with **crypto-shredding**: encrypting payload fields containing personal sensitive data before appending events and destroying the corresponding encryption key upon a deletion request so the protected plaintext becomes unrecoverable without breaking sequence continuity or structural audit chains.
+
+Consistent with key-granularity boundaries in [Chapter 15](../part4/ch15_long_term_memory.md), destroying a per-subject key renders all encrypted sensitive fields of that subject unrecoverable and suits account offboarding, whereas single-session or single-record erasure requires finer-grained keys. Crypto-shredding is also distinct from physical destruction of backup media (see [Chapter 15](../part4/ch15_long_term_memory.md) and [Chapter 29](../part7/ch29_security_safety_alignment.md) for security and deletion-propagation boundaries).
 
 From a book-wide integration perspective, this chapter's event and state-machine protocol forms a central handoff in [Appendix C](../appendix_c_schemas.md): upstream, it inherits `Event` semantics from [Chapter 3](../part1/ch03_agent_architecture.md), business state fields from [Chapter 14](../part4/ch14_state_working_memory_context.md), and multi-agent message correlation from [Chapter 19](../part5/ch19_multi_agent_communication.md); downstream, it supplies the durable state contract for [Chapter 22](ch22_orchestration_runtime.md), defines `session_id` and `turn_id` scopes for [Chapter 24](ch24_streaming_interrupts.md), and is validated in the cross-process reference implementation of [Chapter 36](../part9/ch36_reference_implementation.md) and trajectory-replay regression tests of [Chapter 38](../part9/ch38_regression_fault_injection.md).
 
@@ -615,24 +615,24 @@ Recovery must preserve confirmed events, yet presentation may have to discard la
 
 <a id="ref-23-3"></a>
 
-[3] LangChain (n.d.) Persistence. LangGraph documentation. [Official documentation](https://docs.langchain.com/oss/python/langgraph/persistence).
+[3] LangChain (n.d.) Persistence. LangGraph documentation. [Official documentation](https://docs.langchain.com/oss/python/langgraph/persistence). Accessed 29 Dec 2026.
 
 <a id="ref-23-4"></a>
 
-[4] Anthropic (2025) Effective Harnesses for Long-Running Agents. Anthropic Engineering Blog, Nov 2025. [Technical article](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents). Accessed 27 Nov 2026. Discusses cross-session progress records and feature checklists.
+[4] Anthropic (2025) Effective Harnesses for Long-Running Agents. Anthropic Engineering Blog, Nov 2025. [Technical article](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents). Accessed 29 Dec 2026. Discusses cross-session progress records and feature checklists.
 
 <a id="ref-23-5"></a>
 
-[5] DeepSeek-AI (2026) DeepSeek Harness: Everything is a Plugin. GitHub. [Project repository](https://github.com/deepseek-ai/deepseek-harness).
+[5] DeepSeek-AI (2026) DeepSeek Harness: Everything is a Plugin. GitHub. [Project repository](https://github.com/deepseek-ai/deepseek-harness). Accessed 29 Dec 2026.
 
 <a id="ref-23-6"></a>
 
-[6] Cloud Native Computing Foundation (2022) CloudEvents Specification v1.0.2, Required Attributes (id and source). [Specification](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md).
+[6] Cloud Native Computing Foundation (2022) CloudEvents Specification v1.0.2, Required Attributes (id and source). [Specification](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md). Accessed 29 Dec 2026.
 
 <a id="ref-23-7"></a>
 
-[7] JSON Schema (2022) JSON Schema Validation: A Vocabulary for Structural Validation of JSON, Draft 2020-12, §6. [Specification](https://json-schema.org/draft/2020-12/json-schema-validation).
+[7] JSON Schema (2022) JSON Schema Validation: A Vocabulary for Structural Validation of JSON, Draft 2020-12, §6. [Specification](https://json-schema.org/draft/2020-12/json-schema-validation). Accessed 29 Dec 2026.
 
 <a id="ref-23-8"></a>
 
-[8] Microsoft (n.d.) Event Sourcing Pattern. Azure Architecture Center, Issues and considerations. [Official documentation](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing).
+[8] Microsoft (n.d.) Event Sourcing Pattern. Azure Architecture Center, Issues and considerations. [Official documentation](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing). Accessed 29 Dec 2026.

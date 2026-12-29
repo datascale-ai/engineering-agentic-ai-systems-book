@@ -470,7 +470,7 @@ Consider the resource savings alongside all task outcomes. Serial and unbounded 
 
 The archived field `tenant_jain_fairness` is 0.9836 for the bounded policy. The script substitutes $1000/258.13$ and $1000/334.72$ into Eq. (22.4), using the reciprocal P95 latencies in seconds for completed tasks. These are latency scores, not measured throughput. If the question concerns completed work, Alpha finished 21 tasks and Beta 16. Using those counts instead gives $37^2/[2(21^2+16^2)]=1369/1394\approx0.9821$. The similar numerical values result from two different measurements.
 
-A third comparison asks how much uncancelled demand each tenant received. Alpha completed all 21 remaining tasks after four cancellations. Beta completed 16 of 25, with nine rejected for overload. The fulfillment fractions 1.00 and 0.64 give $J\approx0.9540$. Reporting the rejection rates alongside that index reveals where the loss occurred. Alpha had 0/25 rejected and Beta had 9/25 (36%).
+A third comparison asks how much uncanceled demand each tenant received. Alpha completed all 21 remaining tasks after four cancellations. Beta completed 16 of 25, with nine rejected for overload. The fulfillment fractions 1.00 and 0.64 give $J\approx0.9540$. Reporting the rejection rates alongside that index reveals where the loss occurred. Alpha had 0/25 rejected and Beta had 9/25 (36%).
 
 Beta's fan-out increased step-level queue pressure and it incurred more rejections. Even similar tail latencies for completed tasks would leave a large difference in service received. To test isolation, hold Alpha's task distribution and arrival rate fixed, then increase Beta's load and measure whether Alpha still meets completion and tail latency targets.
 

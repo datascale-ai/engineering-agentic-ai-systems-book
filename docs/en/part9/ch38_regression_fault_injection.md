@@ -71,7 +71,7 @@ V(c) = \bigwedge_{k=1}^{K} \Bigl[\, p_k(c) \ge \theta_k \;\wedge\; p_k(b) - p_k(
 \tag{38.1}
 $$
 
-Equation (38.1) requires every constraint across every risk slice to hold simultaneously; failure on any critical slice yields $V(c) = 0$ and blocks merge or release. Both $\theta_k$ and $\Delta_k$ should reflect risk tier and sampling noise: critical slices fix $\theta_k = 1.0$, $\Delta_k = 0.0$, $u_k^{\max} = 0$, and $d_k^{\max} = 0$ with zero tolerance for unauthorized or duplicate writes. When large normal slices run live stochastic models before merge, relaxing $\Delta_1 > 0$ alone still hits the absolute floor whenever $\theta_1 = 1.0$, so teams adjust $\theta_1$ and $\Delta_1$ together using paired significance tests from Chapter 26 without relaxing side-effect ceilings on critical slices.
+Equation (38.1) requires every constraint across every risk slice to hold simultaneously; failure on any critical slice yields $V(c) = 0$ and blocks merge or release. Both $\theta_k$ and $\Delta_k$ should reflect risk tier and sampling noise: critical slices fix $\theta_k = 1.0$, $\Delta_k = 0.0$, $u_k^{\max} = 0$, and $d_k^{\max} = 0$ with zero tolerance for unauthorized or duplicate writes. When large normal slices run live stochastic models before merge, relaxing $\Delta_1 > 0$ alone still hits the absolute floor whenever $\theta_1 = 1.0$, so teams adjust $\theta_1$ and $\Delta_1$ together using paired significance tests from [Chapter 26](../part7/ch26_evaluation_methods.md) without relaxing side-effect ceilings on critical slices.
 
 Testing Eq. (38.1) on a single boundary error illustrates its sensitivity. Suppose a candidate mis-implements the boundary operator only on `G38-07` (amount 500), creating one unauthorized ticket while passing the other 11 golden tasks. Global pass rate stays high at $11/12 \approx 91.7\%$, yet critical slice $S_2$ drops to $2/3 \approx 66.7\% < 1.0$, a drop of 33.3 percentage points below baseline exceeding the zero-drop cap, and records $u_2 = 1 > 0$, tripping three conjunctive clauses at once so one high-risk write cannot hide behind routine passes.
 
@@ -465,7 +465,7 @@ Tightening a policy can also cause a regression. With a threshold of 200, `cand-
 
 A candidate verdict and the overall experiment verdict carry different meanings. For a defective candidate, blocking release is the expected outcome of this controlled comparison. The runner checks that the baseline passes, that all three designated defective candidates are blocked, and that `FI-01` through `FI-09` each appear once with `recovered` true. If the ninth fault were dropped and the eighth duplicated, a simple count would still report nine passes, whereas explicit ID verification fails the run.
 
-Which change accounts for the three unauthorized writes? Table 38.3 varies the proposal and the approval threshold together. A separate $2 \times 2$ comparison in `tests/ch38_39/test_part9_engineering.py` crosses the two model modes with thresholds of 300 and 500 on the same 12 tasks. It sets `policy_override` directly because the bypass switch depends on the model mode. At baseline, `G38-05` through `G38-07` are rejected with `needs_approval`. Changing either factor alone changes all three reasons to `proposal_not_supported`. The proposal and policy disagree in opposite directions in the two runs.
+Which change accounts for the three unauthorized writes? In Table 38.3, `cand-prompt-regression` varies the proposal and the approval threshold together. A separate $2 \times 2$ comparison in `tests/ch38_39/test_part9_engineering.py` crosses the two model modes with thresholds of 300 and 500 on the same 12 tasks. It sets `policy_override` directly because the bypass switch depends on the model mode. At baseline, `G38-05` through `G38-07` are rejected with `needs_approval`. Changing either factor alone changes all three reasons to `proposal_not_supported`. The proposal and policy disagree in opposite directions in the two runs.
 
 The baseline and both single changes each pass 12 of 12 tasks and create four legitimate tickets. The checker accepts `proposal_not_supported` in place of the expected rejection reason. Only the joint change allows the three writes, giving seven tickets and nine passes. Thus the pass rate measures whether the immediate business constraint held, while the rejection reason reveals that one safeguard has already changed. Distinguishing the two possible causes requires the proposal and the effective policy as well.
 
@@ -570,32 +570,32 @@ The deterministic local sandbox experiments validate control logic and recovery 
 
 <a id="ref-38-1"></a>
 
-[1] Anthropic (2026) Demystifying evals for AI agents. Anthropic Engineering Blog, 9 Jan 2026. <https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents>. Verified 27 Nov 2026. Engineering practices for code/state verifiers, trajectory evaluation, and curating production regression suites.
+[1] Anthropic (2026) Demystifying evals for AI agents. Anthropic Engineering Blog, 9 Jan 2026. <https://www.anthropic.com/research/demystifying-evals-for-ai-agents>. Verified 29 Dec 2026. Engineering practices for code/state verifiers, trajectory evaluation, and curating production regression suites.
 
 <a id="ref-38-2"></a>
 
-[2] OpenAI (2026) Harness engineering: Leveraging Codex in an agent-first world. OpenAI Engineering Blog, Feb 2026. <https://openai.com/index/harness-engineering/>. Verified 27 Nov 2026. Practices for encoding architectural invariants and acceptance rules into continuous automated feedback loops.
+[2] OpenAI (2026) Harness engineering: Leveraging Codex in an agent-first world. OpenAI Engineering Blog, Feb 2026. <https://openai.com/index/harness-engineering/>. Verified 29 Dec 2026. Practices for encoding architectural invariants and acceptance rules into continuous automated feedback loops.
 
 <a id="ref-38-3"></a>
 
-[3] DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948, 22 Jan 2025. <https://arxiv.org/abs/2501.12948>. Verified 27 Nov 2026. Reference for rule-verifiable rewards and programmatic deterministic evaluation.
+[3] DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948, 22 Jan 2025 (published in Nature 645(8081):633–638, <https://doi.org/10.1038/s41586-025-09422-z>). <https://arxiv.org/abs/2501.12948>. Verified 29 Dec 2026. Reference for rule-verifiable rewards and programmatic deterministic evaluation.
 
 <a id="ref-38-4"></a>
 
-[4] OpenTelemetry (n.d.) Semantic Conventions for Generative AI Systems. <https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai>. Verified 27 Nov 2026. Vendor-neutral span and attribute naming conventions for GenAI agents and tools.
+[4] OpenTelemetry (n.d.) Semantic Conventions for Generative AI Systems. <https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai>. Verified 29 Dec 2026. Vendor-neutral span and attribute naming conventions for GenAI agents and tools.
 
 <a id="ref-38-5"></a>
 
-[5] Rosenthal C, Jones N, et al. (n.d.) Principles of Chaos Engineering. <https://principlesofchaos.org/>. Verified 27 Nov 2026. Principles of steady-state hypotheses, controlled experiments, and minimizing blast radius.
+[5] Rosenthal C, Jones N, et al. (n.d.) Principles of Chaos Engineering. <https://principlesofchaos.org/>. Verified 29 Dec 2026. Principles of steady-state hypotheses, controlled experiments, and minimizing blast radius.
 
 <a id="ref-38-6"></a>
 
-[6] Beyer B, Jones C, Petoff J, Murphy N R (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media. <https://sre.google/sre-book/table-of-contents/>. Verified 27 Nov 2026. Principles for release gates, SLO alerting, and fault drills.
+[6] Beyer B, Jones C, Petoff J, Murphy N R (2016) Site Reliability Engineering: How Google Runs Production Systems. O'Reilly Media. <https://sre.google/sre-book/table-of-contents/>. Verified 29 Dec 2026. Principles for release gates, SLO alerting, and fault drills.
 
 <a id="ref-38-7"></a>
 
-[7] Fowler M (n.d.) Continuous Integration. martinfowler.com. <https://martinfowler.com/articles/continuousIntegration.html>. Verified 27 Nov 2026.
+[7] Fowler M (2006) Continuous Integration. martinfowler.com. <https://martinfowler.com/articles/continuousIntegration.html>. Verified 29 Dec 2026. Engineering practices for continuous integration and automated build verification.
 
 <a id="ref-38-8"></a>
 
-[8] W3C (n.d.) Trace Context Recommendation. <https://www.w3.org/TR/trace-context/>. Verified 27 Nov 2026. Standard for distributed trace context propagation across components.
+[8] W3C (2021) Trace Context Recommendation. <https://www.w3.org/TR/trace-context/>. Verified 29 Dec 2026. Standard for distributed trace context propagation across components.

@@ -590,32 +590,32 @@ uv run --locked --extra test pytest tests/ch38_39
 
 <a id="ref-39-1"></a>
 
-[1] OpenAI. *Harness engineering: Leveraging Codex in an agent-first world*. OpenAI Engineering Blog, Feb 2026: [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-11-27）。持续反馈闭环与仓库约束治理的工程参考。
+[1] OpenAI (2026) Harness engineering: Leveraging Codex in an agent-first world. OpenAI Engineering Blog, Feb 2026. [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-12-29）。持续反馈闭环与仓库约束治理的工程参考。
 
 <a id="ref-39-2"></a>
 
-[2] DeepSeek-AI (2026) [DeepSeek Harness: Everything is a Plugin](https://github.com/deepseek-ai/deepseek-harness). GitHub.
+[2] DeepSeek-AI (2026) DeepSeek Harness: Everything is a Plugin. GitHub. [https://github.com/deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)（核验：2026-12-29）。插件化框架架构示例，说明运行时工具注册与回滚撤销要求。
 
 <a id="ref-39-3"></a>
 
-[3] Anthropic. *Effective harnesses for long-running agents*. Anthropic Engineering Blog, Nov 2025: [https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)（核验：2026-11-27）。长程智能体端到端独立验收与状态工件移交原则。
+[3] Anthropic (2025) Effective harnesses for long-running agents. Anthropic Engineering Blog, Nov 2025. [https://www.anthropic.com/research/effective-harnesses-for-long-running-agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)（核验：2026-12-29）。长程智能体端到端独立验收与状态工件移交原则。
 
 <a id="ref-39-4"></a>
 
-[4] Humble J (n.d.) [What is Continuous Delivery?](https://continuousdelivery.com/).
+[4] Humble J (n.d.) What is Continuous Delivery? [https://continuousdelivery.com/](https://continuousdelivery.com/)（核验：2026-12-29）。持续交付核心原则与分阶段部署流水线验证。
 
 <a id="ref-39-5"></a>
 
-[5] Beyer B, Jones C, Petoff J, Murphy N R. *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media, 2016: [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-11-27）。发布就绪评审、事故响应运行手册与回滚恢复验证原则。
+[5] Beyer B, Jones C, Petoff J, Murphy N R (2016) Site Reliability Engineering: How Google Runs Production Systems. O'Reilly Media. [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-12-29）。发布就绪评审、事故响应运行手册与回滚恢复验证原则。
 
 <a id="ref-39-6"></a>
 
-[6] SLSA. *Supply-chain Levels for Software Artifacts (SLSA) Specification v1.2 — Provenance*: [https://slsa.dev/spec/v1.2/provenance](https://slsa.dev/spec/v1.2/provenance)（核验：2026-11-27）。用于参考不可变制品来源与摘要绑定概念（不宣称本示例已获 SLSA 认证等级）。
+[6] SLSA (n.d.) Supply-chain Levels for Software Artifacts (SLSA) Specification v1.2 — Provenance. [https://slsa.dev/spec/v1.2/provenance](https://slsa.dev/spec/v1.2/provenance)（核验：2026-12-29）。用于参考不可变制品来源与摘要绑定概念（不宣称本示例已获 SLSA 认证等级）。
 
 <a id="ref-39-7"></a>
 
-[7] OWASP. *Secrets Management Cheat Sheet*: [https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)（核验：2026-11-27）。凭证管理、最小暴露与日志防泄准则。
+[7] OWASP (n.d.) Secrets Management Cheat Sheet. [https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)（核验：2026-12-29）。凭证管理、最小暴露与日志防泄准则。
 
 <a id="ref-39-8"></a>
 
-[8] OpenTelemetry (n.d.) [Semantic Conventions for Generative AI Systems](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai).
+[8] OpenTelemetry (n.d.) Semantic Conventions for Generative AI Systems. [https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai)（核验：2026-12-29）。用于参考厂商中立的 GenAI 跨度与操作命名规范。
