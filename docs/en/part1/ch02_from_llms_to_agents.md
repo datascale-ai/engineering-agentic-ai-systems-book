@@ -690,7 +690,9 @@ The recommended run order is as follows:
 6. Compute metrics and uncertainty ranges, and publish task-level raw results, incomplete runs, and environmental limitations.
 7. Replay in a fresh environment using the recorded commands, and check tool versions, task checksums, and expected outputs.
 
-Machine-readable records can be saved as a JSON Lines file (for example, `llm_loop_comparison.jsonl`). In the current companion replay, each line is one record for a task and variant, with `case_id`, `arm`, and a nested `events` list produced by the script from prewritten candidates and local policy decisions; the resulting 60 records capture fixed candidate traces and local control behavior, not measured latency, cost, or independent acceptance. For formal experiments, the script should also write versioned event records covering model candidates, policy decisions, tool returns, state changes, and termination reasons, and the aggregation program should compute task success rates, invalid call counts, latency distributions, and cost from the raw events. Saving the raw traces, the summary report, and the reproduction commands together lets a reviewer trace any metric back to the specific task and run conditions.
+Machine-readable records can be saved as a JSON Lines file (for example, `llm_loop_comparison.jsonl`). In the current companion replay, each task has one record for each `arm` (`single`, `fixed`, `bounded`), so 20 tasks produce 60 records; each line contains `case_id`, `arm`, and a nested `events` list produced by the script from prewritten candidates and local policy decisions. The current records capture fixed candidate traces and local control behavior; they do not contain measured success rates, latency, costs, or independent acceptance results.
+
+For formal experiments, the script should write versioned event records covering model candidates, policy decisions, tool returns, state changes, and termination reasons, and the aggregation program should compute task success rates, invalid call counts, latency distributions, and cost from the raw events. Table 2.13 lists the task-level fields to populate from those measurements; its dashes are unfilled template cells, not measured results. Saving the raw traces, the summary report, and the reproduction commands together lets a reviewer trace any metric back to the specific task and run conditions.
 
 ### 2.6.6 How to interpret results, and when a loop is not worthwhile
 
@@ -708,7 +710,7 @@ Small slices should not report percentages alone. Two approval tasks that both s
 
 The task set is designed with an elevated proportion of stale-tool and missing-parameter samples so that the behavior of the control logic under these faults can be observed adequately. When estimating overall online performance, results must be re-aggregated using actual or reasonably estimated business weights, and the fault-injection distribution, evaluation distribution, and natural business distribution should be labeled separately.
 
-Table 2.13 gives the task-level result record template; when aggregating, the raw counts, failure reasons, and terminal states of each row should be retained, not only aggregate metrics.
+Table 2.13 gives the task-level result record template; its `task_id` uses the same identifiers as the fixture `case_id`, so `C02-10` denotes the same task in the table and in the replay file. A, B, and C are selectable values for the Variant column—one per row—and correspond to the replay `arm` values `single`, `fixed`, and `bounded`, respectively. Each task is recorded once per variant, giving one record per task and arm in the companion replay; when aggregating, the raw counts, failure reasons, and terminal states of each row should be retained, not only aggregate metrics.
 
 <a id="tab-2-13"></a>
 
