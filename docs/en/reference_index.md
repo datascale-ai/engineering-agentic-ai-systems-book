@@ -468,7 +468,7 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 
 ## [Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts](part6/ch24_streaming_interrupts.md)
 
-[[1](part6/ch24_streaming_interrupts.md#ref-24-1)] DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948, 22 Jan 2025 (published in Nature 645(8081):633–638, <https://doi.org/10.1038/s41586-025-09422-z>). [https://arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948). Accessed 29 Dec 2026. Architectural background on staged generation of reasoning chains and final answers.
+[[1](part6/ch24_streaming_interrupts.md#ref-24-1)] Guo D, Yang D, Zhang H, et al. (2025) DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning. Nature 645:633–638. [https://doi.org/10.1038/s41586-025-09422-z](https://doi.org/10.1038/s41586-025-09422-z). Earlier preprint: DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948v1, 22 Jan 2025, [https://arxiv.org/abs/2501.12948v1](https://arxiv.org/abs/2501.12948v1). Accessed 30 Dec 2026. Architectural background on staged generation of reasoning chains and final answers.
 
 [[2](part6/ch24_streaming_interrupts.md#ref-24-2)] DeepSeek (n.d.) Chat Completions API (streaming response, `choices.delta`). [https://api-docs.deepseek.com/api/create-chat-completion/](https://api-docs.deepseek.com/api/create-chat-completion/). Accessed 29 Dec 2026. Serving-interface specification for streaming `reasoning_content`, `content`, and `tool_calls` delta fields.
 
@@ -760,7 +760,7 @@ The following entries identify original papers or official documentation. Online
 
 [[2](part9/ch38_regression_fault_injection.md#ref-38-2)] OpenAI (2026) Harness engineering: Leveraging Codex in an agent-first world. OpenAI Engineering Blog, Feb 2026. <https://openai.com/index/harness-engineering/>. Verified 29 Dec 2026. Practices for encoding architectural invariants and acceptance rules into continuous automated feedback loops.
 
-[[3](part9/ch38_regression_fault_injection.md#ref-38-3)] DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948, 22 Jan 2025 (published in Nature 645(8081):633–638, <https://doi.org/10.1038/s41586-025-09422-z>). <https://arxiv.org/abs/2501.12948>. Verified 29 Dec 2026. Reference for rule-verifiable rewards and programmatic deterministic evaluation.
+[[3](part9/ch38_regression_fault_injection.md#ref-38-3)] Guo D, Yang D, Zhang H, et al. (2025) DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning. Nature 645:633–638. <https://doi.org/10.1038/s41586-025-09422-z>. Earlier preprint: DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948v1, 22 Jan 2025, <https://arxiv.org/abs/2501.12948v1>. Verified 30 Dec 2026. Reference for rule-verifiable rewards and programmatic deterministic evaluation.
 
 [[4](part9/ch38_regression_fault_injection.md#ref-38-4)] OpenTelemetry (n.d.) Semantic Conventions for Generative AI Systems. <https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai>. Verified 29 Dec 2026. Vendor-neutral span and attribute naming conventions for GenAI agents and tools.
 
@@ -768,7 +768,7 @@ The following entries identify original papers or official documentation. Online
 
 [[6](part9/ch38_regression_fault_injection.md#ref-38-6)] Beyer B, Jones C, Petoff J, Murphy N R (2016) Site Reliability Engineering: How Google Runs Production Systems. O'Reilly Media. <https://sre.google/sre-book/table-of-contents/>. Verified 29 Dec 2026. Principles for release gates, SLO alerting, and fault drills.
 
-[[7](part9/ch38_regression_fault_injection.md#ref-38-7)] Fowler M (2006) Continuous Integration. martinfowler.com. <https://martinfowler.com/articles/continuousIntegration.html>. Verified 29 Dec 2026. Engineering practices for continuous integration and automated build verification.
+[[7](part9/ch38_regression_fault_injection.md#ref-38-7)] Fowler M (2024) Continuous Integration. martinfowler.com, 18 Jan 2024. <https://martinfowler.com/articles/continuousIntegration.html>. Verified 30 Dec 2026. Engineering practices for continuous integration and automated build verification.
 
 [[8](part9/ch38_regression_fault_injection.md#ref-38-8)] W3C (2021) Trace Context Recommendation. <https://www.w3.org/TR/trace-context/>. Verified 29 Dec 2026. Standard for distributed trace context propagation across components.
 

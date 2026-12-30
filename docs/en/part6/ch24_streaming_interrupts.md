@@ -617,7 +617,7 @@ These results do not establish identical latency across arbitrary services or de
 
 <a id="ref-24-1"></a>
 
-[1] DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948, 22 Jan 2025 (published in Nature 645(8081):633–638, <https://doi.org/10.1038/s41586-025-09422-z>). [https://arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948). Accessed 29 Dec 2026. Architectural background on staged generation of reasoning chains and final answers.
+[1] Guo D, Yang D, Zhang H, et al. (2025) DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning. Nature 645:633–638. [https://doi.org/10.1038/s41586-025-09422-z](https://doi.org/10.1038/s41586-025-09422-z). Earlier preprint: DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948v1, 22 Jan 2025, [https://arxiv.org/abs/2501.12948v1](https://arxiv.org/abs/2501.12948v1). Accessed 30 Dec 2026. Architectural background on staged generation of reasoning chains and final answers.
 
 <a id="ref-24-2"></a>
 

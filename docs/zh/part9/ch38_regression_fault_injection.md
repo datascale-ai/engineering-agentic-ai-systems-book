@@ -578,7 +578,7 @@ $$
 
 <a id="ref-38-3"></a>
 
-[3] DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948, 22 Jan 2025 (正式发表于 Nature 645(8081):633–638, <https://doi.org/10.1038/s41586-025-09422-z>). [https://arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948)（核验：2026-12-29）。参考规则可验证奖励与程序化判定的确定性思想。
+[3] Guo D, Yang D, Zhang H, et al. (2025) DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning. Nature 645:633–638. [https://doi.org/10.1038/s41586-025-09422-z](https://doi.org/10.1038/s41586-025-09422-z)（预印本：DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948v1, 22 Jan 2025, [https://arxiv.org/abs/2501.12948v1](https://arxiv.org/abs/2501.12948v1)）（核验：2026-12-30）。参考规则可验证奖励与程序化判定的确定性思想。
 
 <a id="ref-38-4"></a>
 
@@ -594,7 +594,7 @@ $$
 
 <a id="ref-38-7"></a>
 
-[7] Fowler M (2006) Continuous Integration. martinfowler.com. [https://martinfowler.com/articles/continuousIntegration.html](https://martinfowler.com/articles/continuousIntegration.html)（核验：2026-12-29）。持续集成与自动化构建验证的工程实践参考。
+[7] Fowler M (2024) Continuous Integration. martinfowler.com, 18 Jan 2024. [https://martinfowler.com/articles/continuousIntegration.html](https://martinfowler.com/articles/continuousIntegration.html)（核验：2026-12-30）。持续集成与自动化构建验证的工程实践参考。
 
 <a id="ref-38-8"></a>
 

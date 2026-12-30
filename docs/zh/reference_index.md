@@ -518,7 +518,7 @@
 
 [返回本章](part6/ch24_streaming_interrupts.md)。
 
-**[1](part6/ch24_streaming_interrupts.md#ref-24-1)** DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948, 22 Jan 2025 (正式发表于 Nature 645(8081):633–638, <https://doi.org/10.1038/s41586-025-09422-z>). [https://arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948)（核验：2026-12-29）。推理链与最终答案分阶段生成的架构背景。
+**[1](part6/ch24_streaming_interrupts.md#ref-24-1)** Guo D, Yang D, Zhang H, et al. (2025) DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning. Nature 645:633–638. [https://doi.org/10.1038/s41586-025-09422-z](https://doi.org/10.1038/s41586-025-09422-z)（预印本：DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948v1, 22 Jan 2025, [https://arxiv.org/abs/2501.12948v1](https://arxiv.org/abs/2501.12948v1)）（核验：2026-12-30）。推理链与最终答案分阶段生成的架构背景。
 
 **[2](part6/ch24_streaming_interrupts.md#ref-24-2)** DeepSeek (n.d.) Chat Completions API (streaming response, `choices.delta`). [https://api-docs.deepseek.com/api/create-chat-completion/](https://api-docs.deepseek.com/api/create-chat-completion/)（核验：2026-12-29）。流式 `reasoning_content`、`content` 与 `tool_calls` 增量字段的服务接口规范。
 
@@ -838,7 +838,7 @@
 
 **[2](part9/ch38_regression_fault_injection.md#ref-38-2)** OpenAI (2026) Harness engineering: Leveraging Codex in an agent-first world. OpenAI Engineering Blog, Feb 2026. [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-12-29）。将架构不变量与验收规则编码进持续自动化反馈环的实践。
 
-**[3](part9/ch38_regression_fault_injection.md#ref-38-3)** DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948, 22 Jan 2025 (正式发表于 Nature 645(8081):633–638, <https://doi.org/10.1038/s41586-025-09422-z>). [https://arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948)（核验：2026-12-29）。参考规则可验证奖励与程序化判定的确定性思想。
+**[3](part9/ch38_regression_fault_injection.md#ref-38-3)** Guo D, Yang D, Zhang H, et al. (2025) DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning. Nature 645:633–638. [https://doi.org/10.1038/s41586-025-09422-z](https://doi.org/10.1038/s41586-025-09422-z)（预印本：DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948v1, 22 Jan 2025, [https://arxiv.org/abs/2501.12948v1](https://arxiv.org/abs/2501.12948v1)）（核验：2026-12-30）。参考规则可验证奖励与程序化判定的确定性思想。
 
 **[4](part9/ch38_regression_fault_injection.md#ref-38-4)** OpenTelemetry (n.d.) Semantic Conventions for Generative AI Systems. [https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai)（核验：2026-12-29）。面向生成式 AI 智能体与工具调用的厂商中立跨度与属性语义规范。
 
@@ -846,7 +846,7 @@
 
 **[6](part9/ch38_regression_fault_injection.md#ref-38-6)** Beyer B, Jones C, Petoff J, Murphy N R (2016) Site Reliability Engineering: How Google Runs Production Systems. O'Reilly Media. [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-12-29）。发布门禁、SLO 告警与故障演练原则。
 
-**[7](part9/ch38_regression_fault_injection.md#ref-38-7)** Fowler M (2006) Continuous Integration. martinfowler.com. [https://martinfowler.com/articles/continuousIntegration.html](https://martinfowler.com/articles/continuousIntegration.html)（核验：2026-12-29）。持续集成与自动化构建验证的工程实践参考。
+**[7](part9/ch38_regression_fault_injection.md#ref-38-7)** Fowler M (2024) Continuous Integration. martinfowler.com, 18 Jan 2024. [https://martinfowler.com/articles/continuousIntegration.html](https://martinfowler.com/articles/continuousIntegration.html)（核验：2026-12-30）。持续集成与自动化构建验证的工程实践参考。
 
 **[8](part9/ch38_regression_fault_injection.md#ref-38-8)** W3C (2021) Trace Context Recommendation. [https://www.w3.org/TR/trace-context/](https://www.w3.org/TR/trace-context/)（核验：2026-12-29）。跨组件分布式追踪上下文传播标准。
 

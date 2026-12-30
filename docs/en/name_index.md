@@ -37,7 +37,7 @@ Entries identify the first author or issuing body across the 39 chapter bibliogr
 | coverage.py | [37.10](part9/ch37_agent_testing.md#ref-37-10) |
 | Dean J | [7.9](part2/ch07_model_routing_contracts.md#ref-7-9), [27.2](part7/ch27_benchmarking_capacity.md#ref-27-2) |
 | DeepSeek | [5.8](part2/ch05_prompt_instruction_hierarchies.md#ref-5-8), [6.8](part2/ch06_context_structured_outputs.md#ref-6-8), [8.6](part2/ch08_foundation_model_reasoning.md#ref-8-6), [24.2](part6/ch24_streaming_interrupts.md#ref-24-2) |
-| DeepSeek-AI | [23.5](part6/ch23_sessions_events_state.md#ref-23-5), [24.1](part6/ch24_streaming_interrupts.md#ref-24-1), [38.3](part9/ch38_regression_fault_injection.md#ref-38-3), [39.2](part9/ch39_deployment_continuous_delivery.md#ref-39-2) |
+| DeepSeek-AI | [23.5](part6/ch23_sessions_events_state.md#ref-23-5), [39.2](part9/ch39_deployment_continuous_delivery.md#ref-39-2) |
 | Dell’Acqua F | [31.8](part8/ch31_software_knowledge_work.md#ref-31-8) |
 | Dietterich T G | [20.4](part5/ch20_collective_reasoning.md#ref-20-4) |
 | Ding D | [7.5](part2/ch07_model_routing_contracts.md#ref-7-5) |
@@ -67,6 +67,7 @@ Entries identify the first author or issuing body across the 39 chapter bibliogr
 | Greshake K | [5.3](part2/ch05_prompt_instruction_hierarchies.md#ref-5-3), [29.1](part7/ch29_security_safety_alignment.md#ref-29-1) |
 | Gunther N J | [27.4](part7/ch27_benchmarking_capacity.md#ref-27-4) |
 | Guo C | [2.2](part1/ch02_from_llms_to_agents.md#ref-2-2), [8.10](part2/ch08_foundation_model_reasoning.md#ref-8-10) |
+| Guo D | [24.1](part6/ch24_streaming_interrupts.md#ref-24-1), [38.3](part9/ch38_regression_fault_injection.md#ref-38-3) |
 | Hohpe G | [3.5](part1/ch03_agent_architecture.md#ref-3-5) |
 | Hong S | [18.6](part5/ch18_multi_agent_roles.md#ref-18-6) |
 | Horling B | [18.2](part5/ch18_multi_agent_roles.md#ref-18-2) |

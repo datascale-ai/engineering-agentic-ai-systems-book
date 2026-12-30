@@ -578,7 +578,7 @@ The deterministic local sandbox experiments validate control logic and recovery 
 
 <a id="ref-38-3"></a>
 
-[3] DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948, 22 Jan 2025 (published in Nature 645(8081):633–638, <https://doi.org/10.1038/s41586-025-09422-z>). <https://arxiv.org/abs/2501.12948>. Verified 29 Dec 2026. Reference for rule-verifiable rewards and programmatic deterministic evaluation.
+[3] Guo D, Yang D, Zhang H, et al. (2025) DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning. Nature 645:633–638. <https://doi.org/10.1038/s41586-025-09422-z>. Earlier preprint: DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948v1, 22 Jan 2025, <https://arxiv.org/abs/2501.12948v1>. Verified 30 Dec 2026. Reference for rule-verifiable rewards and programmatic deterministic evaluation.
 
 <a id="ref-38-4"></a>
 
@@ -594,7 +594,7 @@ The deterministic local sandbox experiments validate control logic and recovery 
 
 <a id="ref-38-7"></a>
 
-[7] Fowler M (2006) Continuous Integration. martinfowler.com. <https://martinfowler.com/articles/continuousIntegration.html>. Verified 29 Dec 2026. Engineering practices for continuous integration and automated build verification.
+[7] Fowler M (2024) Continuous Integration. martinfowler.com, 18 Jan 2024. <https://martinfowler.com/articles/continuousIntegration.html>. Verified 30 Dec 2026. Engineering practices for continuous integration and automated build verification.
 
 <a id="ref-38-8"></a>
 
