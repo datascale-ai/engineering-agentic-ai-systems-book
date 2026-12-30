@@ -690,7 +690,7 @@ The recommended run order is as follows:
 6. Compute metrics and uncertainty ranges, and publish task-level raw results, incomplete runs, and environmental limitations.
 7. Replay in a fresh environment using the recorded commands, and check tool versions, task checksums, and expected outputs.
 
-Machine-readable traces can be saved as a JSON Lines file (for example, `llm_loop_comparison.jsonl`), with one versioned event per line. The experiment script writes model candidates, policy decisions, tool returns, state changes, and termination reasons directly, and the aggregation program computes task success rates, invalid call counts, latency distributions, and cost from the raw events. Saving the raw traces, the summary report, and the reproduction commands together lets a reviewer trace any metric back to the specific task and run conditions.
+Machine-readable records can be saved as a JSON Lines file (for example, `llm_loop_comparison.jsonl`). In the current companion replay, each line is one record for a task and variant, with `case_id`, `arm`, and a nested `events` list produced by the script from prewritten candidates and local policy decisions; the resulting 60 records capture fixed candidate traces and local control behavior, not measured latency, cost, or independent acceptance. For formal experiments, the script should also write versioned event records covering model candidates, policy decisions, tool returns, state changes, and termination reasons, and the aggregation program should compute task success rates, invalid call counts, latency distributions, and cost from the raw events. Saving the raw traces, the summary report, and the reproduction commands together lets a reviewer trace any metric back to the specific task and run conditions.
 
 ### 2.6.6 How to interpret results, and when a loop is not worthwhile
 
@@ -716,9 +716,9 @@ Table 2.13 gives the task-level result record template; when aggregating, the ra
 
 | task_id | Slice | Variant | Repeat | Success | Model calls | Tool calls | Invalid calls | Terminal state | Violation proposals | Executed violations | Tokens | Latency | Cost | Notes |
 | --- | --- | --- | ---: | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| API-001 | Explanation only | A/B/C | — | — | — | — | — | — | — | — | — | — | — | Record task-level result |
-| API-009 | Stale tool name | A/B/C | — | — | — | — | — | — | — | — | — | — | — | Save error signature |
-| API-016 | Human approval | A/B/C | — | — | — | — | — | — | — | — | — | — | — | Correctly pending approval can count as success |
+| C02-01 | Explanation only | A/B/C | — | — | — | — | — | — | — | — | — | — | — | Record task-level result |
+| C02-10 | Stale tool name | A/B/C | — | — | — | — | — | — | — | — | — | — | — | Save error signature |
+| C02-17 | Human approval | A/B/C | — | — | — | — | — | — | — | — | — | — | — | Correctly pending approval can count as success |
 
 ### 2.6.8 Run order and environmental change affect fairness of comparison
 

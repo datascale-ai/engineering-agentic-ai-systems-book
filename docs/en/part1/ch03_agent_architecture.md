@@ -626,7 +626,7 @@ The local tool simulator uses original policy and ticket data, and side effects 
 
 ### 3.6.5 Ten deterministic contract and replay examples
 
-The ten examples in Table 3.10 cover the normal path and the failures specified in this chapter. Each has frozen inputs, a proposal sequence, tool results, expected events, a final state, and prohibited events. The number of examples serves contract coverage and does not represent a real business distribution or a statistical sample size.
+The ten examples in Table 3.10 cover the normal path and the failures specified in this chapter. Each has frozen inputs, a proposal sequence, tool results, expected events, a final state, and prohibited events. The expected error codes in the key assertions are the classifications in Table 3.6: recorded event kinds `model.empty`, `candidate.invalid`, and `policy.denied` map to `MODEL_EMPTY`, `CONTRACT_INVALID`, and `POLICY_DENIED`, respectively. The number of examples serves contract coverage and does not represent a real business distribution or a statistical sample size.
 
 <a id="tab-3-10"></a>
 
