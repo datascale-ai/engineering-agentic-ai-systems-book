@@ -1,6 +1,6 @@
 # Ch02 三路对照的合成输入与本地回放
 
-`fixtures.jsonl` 给出 20 项原始教学输入，按[表 2-10](../../docs/zh/part1/ch02_from_llms_to_agents.md#tab-2-10) 分为 4、5、4、3、2、2 项。每项带三路预写候选及结果信号。脚本只在本地推进事件、记录无效请求、应用调用上限及结果未知规则。
+`fixtures.jsonl` 给出 20 项原始教学输入，按[表 2.11](../../docs/zh/part1/ch02_from_llms_to_agents.md#tab-2-11) 分为 4、5、4、3、2、2 项。每项带三路预写候选及结果信号。脚本只在本地推进事件、记录无效请求、应用调用上限及结果未知规则。
 
 ```sh
 uv run --python 3.12 --frozen python examples/ch02/replay.py --output output/ch02/llm_loop_comparison.jsonl

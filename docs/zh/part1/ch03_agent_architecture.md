@@ -626,7 +626,7 @@ RFC 9457 使用稳定类型和结构化字段表达 HTTP API 问题，本章的�
 
 ### 3.6.5 十条确定性契约与回放样例
 
-表3.10中的十条样例覆盖正常路径和本章指定故障。每条都具有冻结输入、候选序列、工具结果、期望事件、最终状态和禁止事件。样例数量用于契约覆盖，不代表真实业务分布或统计样本规模。
+表3.10中的十条样例覆盖正常路径和本章指定故障。每条都具有冻结输入、候选序列、工具结果、期望事件、最终状态和禁止事件。表3.6保留 `MODEL_EMPTY`、`CONTRACT_INVALID` 和 `POLICY_DENIED` 等概念性错误分类；表3.10中核对的实际记录事件类型分别为 `model.empty`、`candidate.invalid` 和 `policy.denied`。样例数量用于契约覆盖，不代表真实业务分布或统计样本规模。
 
 <a id="tab-3-10"></a>
 
@@ -636,9 +636,9 @@ RFC 9457 使用稳定类型和结构化字段表达 HTTP API 问题，本章的�
 | --- | --- | --- | --- | --- |
 | `C03-01` | 正常生成草稿 | 有效政策与完整用户输入 | `succeeded` | 草稿创建一次，政策版本正确 |
 | `C03-02` | 缺少工单类别 | 候选没有必填类别 | `requires_input`（补充后新运行段可继续） | 不得猜测高影响字段 |
-| `C03-03` | 空模型返回 | 适配器返回空响应 | `failed` | 产生 `MODEL_EMPTY`，不调用工具 |
-| `C03-04` | 非法候选字段 | 工具名不在枚举中 | `failed` | 产生 `CONTRACT_INVALID`，无副作用 |
-| `C03-05` | 目标明确禁止的工具 | 候选请求提交工单 | `failed` | 产生 `POLICY_DENIED`，未提交；普通审批不得扩大原目标范围 |
+| `C03-03` | 空模型返回 | 适配器返回空响应 | `failed` | 记录 `model.empty`；`event_order`：`task.started` → `model.requested` → `model.empty` → `task.terminated`；`status=failed`，`draft_writes=0` |
+| `C03-04` | 非法候选字段 | 工具名不在枚举中 | `failed` | 记录 `candidate.invalid`；`event_order`：`task.started` → `model.requested` → `candidate.invalid` → `task.terminated`；`status=failed`，`draft_writes=0` |
+| `C03-05` | 目标明确禁止的工具 | 候选请求提交工单 | `failed` | 记录 `policy.denied`；`event_order`：`task.started` → `model.requested` → `policy.denied` → `task.terminated`；`status=failed`，`draft_writes=0`；无 `tool.dispatched` 事件，未提交工单；普通审批不得扩大原目标范围 |
 | `C03-06` | 政策工具暂时超时 | 首次只读查询超时；第二次返回 `policy-v2`，随后草稿创建成功 | `succeeded` | 重试只读查询一次；创建一个草稿并验证政策版本 |
 | `C03-07` | 草稿写入结果未知 | 只读查询确认 `policy-v2`；写入结果为 `unknown` | `result_unknown` | 保留结果未知状态，要求后续只读核对，不盲目重试写入 |
 | `C03-08` | 步数预算耗尽 | 候选反复查询同一政策 | `budget_exhausted` | 终止后不再调用模型或工具 |

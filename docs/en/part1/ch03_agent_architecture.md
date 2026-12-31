@@ -626,7 +626,7 @@ The local tool simulator uses original policy and ticket data, and side effects 
 
 ### 3.6.5 Ten deterministic contract and replay examples
 
-The ten examples in Table 3.10 cover the normal path and the failures specified in this chapter. Each has frozen inputs, a proposal sequence, tool results, expected events, a final state, and prohibited events. The number of examples serves contract coverage and does not represent a real business distribution or a statistical sample size.
+The ten examples in Table 3.10 cover the normal path and the failures specified in this chapter. Each has frozen inputs, a proposal sequence, tool results, expected events, a final state, and prohibited events. Table 3.6 retains the conceptual error classifications `MODEL_EMPTY`, `CONTRACT_INVALID`, and `POLICY_DENIED`; the corresponding recorded event kinds verified in Table 3.10 are `model.empty`, `candidate.invalid`, and `policy.denied`, respectively. The number of examples serves contract coverage and does not represent a real business distribution or a statistical sample size.
 
 <a id="tab-3-10"></a>
 
@@ -636,9 +636,9 @@ The ten examples in Table 3.10 cover the normal path and the failures specified 
 | --- | --- | --- | --- | --- |
 | `C03-01` | Normal draft generation | Valid policy and complete user input | `succeeded` | The draft is created once and the policy version is correct |
 | `C03-02` | Missing ticket category | Proposal lacks the required category | `requires_input` (a new run segment can continue after input is supplied) | High-impact fields must not be guessed |
-| `C03-03` | Empty model return | Adapter returns an empty response | `failed` | Produces `MODEL_EMPTY`; no tool is called |
-| `C03-04` | Invalid proposal field | Tool name is not in the enumeration | `failed` | Produces `CONTRACT_INVALID` with no side effects |
-| `C03-05` | Tool explicitly prohibited by the goal | Proposal requests ticket submission | `failed` | Produces `POLICY_DENIED`, nothing is submitted; ordinary approval must not expand the original goal scope |
+| `C03-03` | Empty model return | Adapter returns an empty response | `failed` | Records `model.empty`; `event_order`: `task.started` → `model.requested` → `model.empty` → `task.terminated`; `status=failed`, `draft_writes=0` |
+| `C03-04` | Invalid proposal field | Tool name is not in the enumeration | `failed` | Records `candidate.invalid`; `event_order`: `task.started` → `model.requested` → `candidate.invalid` → `task.terminated`; `status=failed`, `draft_writes=0` |
+| `C03-05` | Tool explicitly prohibited by the goal | Proposal requests ticket submission | `failed` | Records `policy.denied`; `event_order`: `task.started` → `model.requested` → `policy.denied` → `task.terminated`; `status=failed`, `draft_writes=0`; no `tool.dispatched` event, so no ticket submission; ordinary approval must not expand the original goal scope |
 | `C03-06` | Temporary policy tool timeout | First read-only query times out; the second returns `policy-v2`, then the draft is created successfully | `succeeded` | The read-only query is retried once; one draft is created and the policy version is verified |
 | `C03-07` | Draft write with unknown outcome | Read-only query confirms `policy-v2`; the write result is `unknown` | `result_unknown` | Preserves the unknown-outcome state, requires a later read-only check, and does not blindly retry the write |
 | `C03-08` | Step budget exhausted | Proposal repeatedly queries the same policy | `budget_exhausted` | No further model or tool calls after termination |
