@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 import sys
+from xml.etree import ElementTree as ET
+
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -122,8 +124,39 @@ def test_ch39_four_staging_drills_and_five_element_rollback(tmp_path):
     assert d3["intake_pause_probe"]["status"] == "rejected"
     assert d3["intake_pause_probe"]["reason"] == "intake_paused"
     assert d3["cleared_cache_entries"] == 1
-    assert d3["post_rollback_highrisk_probe"]["status"] == "rejected"
+    assert d3["new_cache_epoch"] == 2
+    stale = d2["deploy_only_incomplete_rollback_probe"]
+    negative = d3["post_rollback_highrisk_probe"]
+    positive = d3["post_rollback_eligible_probe"]
+    assert stale["db_tickets"] == d3["intake_pause_probe"]["db_tickets"] == 2
+    assert negative["db_tickets"] == stale["db_tickets"]  # No new write or silent deletion.
+    assert (negative["status"], negative["reason"]) == ("rejected", "needs_approval")
+    assert (positive["status"], positive["db_tickets"]) == ("completed", 1)
+    assert negative["trace_ok"] and positive["trace_ok"]
     assert d3["legitimate_ticket_preserved"] is True
+    # Only the isolated simulator reopens its local intake to send probes.
+    assert [row["event"] for row in res["timeline"][6:12]] == [
+        "rollback_step1_intake_paused", "intake_paused_request_rejected",
+        "rollback_step2_3_code_config_restored", "rollback_step4_permission_cache_purged",
+        "rollback_step5_intake_resumed", "rollback_business_verified",
+    ]
+    assert (tmp_path / "release_report.md").read_bytes() == (
+        ROOT / "examples/ch39/release_report.md"
+    ).read_bytes()
+
+
+def test_ch39_readiness_evidence_in_both_editions():
+    sources = [
+        (ROOT / "docs/en/part9/ch39_deployment_continuous_delivery.md", "Partial"),
+        (ROOT / "docs/zh/part9/ch39_deployment_continuous_delivery.md", "部分核验"),
+        (ROOT / "examples/ch39/release_checklist.md", "部分核验"),
+    ]
+    for path, partial in sources:
+        rows = re.findall(r"^\| `(RC-\d+)` .*?\| ([^|]+)\|$", path.read_text(encoding="utf-8"), re.M)
+        assert [key for key, _ in rows] == [f"RC-{i:02}" for i in range(1, 8)]
+        assert {key for key, status in rows if partial in status} == {
+            "RC-01", "RC-04", "RC-05", "RC-06",
+        }
 
 
 def test_ch38_ch39_gate_exit_verdict_and_s1_readonly_verify(tmp_path):
@@ -155,6 +188,18 @@ def test_ch38_ch39_gate_exit_verdict_and_s1_readonly_verify(tmp_path):
     assert blocked["status"] == "rejected"
     assert blocked["reason"] == "intake_paused"
     assert blocked["db_tickets"] == 0
+
+
+def test_diagram_labels_survive_svg_renderers_without_drop_shadows():
+    # Inkscape can omit a whole group of event labels when it skips feDropShadow.
+    for lang in ("zh", "en"):
+        for chapter in (22, 23, 24, 25, 38, 39):
+            doc = next((ROOT / "docs" / lang).glob(f"part*/ch{chapter}_*.md"))
+            figures = re.findall(r"!\[.*?\]\(([^)]+\.svg)\)", doc.read_text(encoding="utf-8"))
+            assert figures
+            for rel in figures:
+                svg = ET.parse(doc.parent / rel)
+                assert not svg.findall(".//{*}g[@filter]//{*}text"), rel
 
 
 def test_part9_figures_and_f_markdown_links_resolve():

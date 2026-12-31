@@ -127,7 +127,7 @@ The second failure mode is throttling through stale shared-queue occupancy. If d
 
 In a cascaded `Q1`-to-`Q2` pipeline, backpressure propagates upstream across stages. When `Q2` hits its high watermark and pauses synthesis ingestion, `Q1` keeps admitting tokens from `Q0` until `Q1` also reaches its high watermark and stalls upstream pulls. On interrupt, flushing `Q2` alone without first fencing the obsolete generation, flushing both `Q1` and `Q2` in coordinated order, and resetting both pause flags lets residual stale text in `Q1` refill `Q2` right after the flush, exposing the new generation to both mixed output and lingering backpressure.
 
-![Streaming pipeline and out-of-band cancellation diagram. The upper Data flow and backpressure track links Producer, bounded buffer Q1 (with watermark feedback to pause and resume the producer), TTS and Q2, and Presentation. Below, a horizontal Interrupt bus carrying CancelToken bypasses both FIFO queues to signal all four stages and drive three coordinated actions—fencing old output by advancing generation, stopping the producer to free resources, and flushing both queues—above a note that already-played audio cannot be recalled and committed remote writes still need review.](../../images/ch24/fig-24-01-streaming-pipeline-buffers-en.svg)
+![Text passes through Q1 to speech synthesis. Q2 holds audio for playback. Q1 pauses the producer at 12 frames and resumes it at 4. An interrupt bypasses both queues, blocks stale output, stops production and discards queued text and unplayed audio. Committed writes still require reconciliation.](../../images/ch24/fig-24-01-streaming-pipeline-buffers-en.svg)
 
 <a id="fig-24-1"></a>
 
@@ -399,7 +399,7 @@ A late callback extends visible latency only if it causes additional presentatio
 
 Clock-domain separation is critical across a browser, gateway, and inference host: $t_0$ and $t_4$ live on the client's monotonic clock, whereas $t_2$ and $t_3$ live on the server's monotonic clock. Subtracting raw wall-clock timestamps across hosts produces negative or distorted durations whenever clock skew reaches a few milliseconds. Production telemetry should compute $t_4 - t_0$ on the client, compute $t_3 - t_2$ on the server, and estimate control transit via correlated round-trip probes, noting that halving round-trip time estimates one-way propagation only under approximate path symmetry.
 
-![Two-section interrupt decomposition diagram. The upper flow progresses from t0 User action through t1 Detection to t2 Cancellation, then branches to t3 Producer exit and t4 Visible stop, noting that the two endpoints can occur in either order and that full cancellation stops presentation far sooner than a UI-only stop. The lower section traces a tool callback arriving after t4, where a generation mismatch between the late reply and the current turn routes the callback to audit-only logging without entering active context.](../../images/ch24/fig-24-02-interrupt-propagation-timeline-en.svg)
+![From the stop request, P95 delays are 15 ms for cancellation, 19 ms for producer exit and 21 ms for visible stop. The last two can occur in either order. With a UI-only stop, visible delay reaches 850 ms at P95. Late replies stay out of the new turn. Committed writes require reconciliation.](../../images/ch24/fig-24-02-interrupt-propagation-timeline-en.svg)
 
 <a id="fig-24-2"></a>
 

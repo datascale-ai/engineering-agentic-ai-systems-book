@@ -1,15 +1,15 @@
 # Ch39 预发布部署、故障注入与回滚演练报告 (`Exp-39-01`)
 
-> **证据状态**：在本地隔离临时目录运行，复用 `examples/ch36/src/book_reference/` 与 `examples/ch38/regression_runner/`。本演练仅证明所声明配置与沙箱边界下的发布门禁、五要素回滚与幂等恢复机制，不宣称为真实生产集群容灾或真实 IAM 治理验收。
+> **证据状态**：在本地隔离临时目录运行，复用 `examples/ch36/src/book_reference/` 与 `examples/ch38/regression_runner/`。下表的 PASS 表示本地观测符合预期。DRILL-02 要求复现错误写入。生产放行仍须按 release_checklist.md 补齐证据。
 
 ## 1. 四项演练结果汇总
 
 | 演练编号 | 演练内容 | 关键观察 | 验收结论 |
 | --- | --- | --- | --- |
-| `DRILL-01` | 受控发布 (`release-v1.0.0`) | CD 回归门禁通过；合规探针 `completed`(1 工单)，高风险探针 `rejected(needs_approval)`，TA-01—TA-05 通过 | **PASS** |
-| `DRILL-02` | 配置错配 + 权限缓存残留 + 密钥防泄对照 | 完整门禁阻断坏候选（定位 `model_or_prompt_layer`）；若跳过门禁且仅回滚代码，缓存残留导致金额为 420 的高风险任务越权 `completed`；审计日志零密钥泄露 | **PASS** |
-| `DRILL-03` | 五要素完整回滚与恢复验收 | 暂停入口 → 恢复代码/配置 → 清空 1 条旧权限缓存(epoch=2)；回滚后高风险任务重新被拒(`needs_approval`)，既有合法工单完好保留 | **PASS** |
-| `DRILL-04` | PRJ-3 端到端综合实践演练 | 注入 `after_commit` 崩溃后重连恢复，终态 `completed`、唯一工单数 `1`、轨迹断言 `True` | **PASS** |
+| `DRILL-01` | 受控发布 `release-v1.0.0` | 回归门禁通过 `True`，合规请求 `completed`，高风险请求 `rejected`（`needs_approval`） | **PASS** |
+| `DRILL-02` | 配置漂移、缓存残留与日志脱敏 | 回归门禁阻断候选 `True`（`model_or_prompt_layer`）。对照路径回切版本与政策但保留旧授权，金额 420 的请求 `completed`，工单数 2。审计记录检出注入样本明文 `False` | **PASS** |
+| `DRILL-03` | 本地五步回滚与双向探针 | 入口暂停时拦截写入 `True`，清除 1 项，代次 2。负向探针 `rejected:needs_approval`（tenant-alpha 共 2 张），正向探针 `completed`（tenant-beta 共 1 张），原合法工单保留 `True` | **PASS** |
+| `DRILL-04` | PRJ-3 崩溃恢复 | 注入 `after_commit` 崩溃 `True`，恢复状态 `completed`，工单数 `1`，轨迹断言 `True` | **PASS** |
 
 ## 2. 事故与恢复运行时间线（摘录）
 
@@ -31,5 +31,5 @@
 
 ## 3. 生产适用边界与未覆盖项
 
-1. 本演练在单机 SQLite 与内存权限缓存上验证五要素回滚逻辑，未覆盖多副本分布式 Redis 缓存一致性、Kubernetes 滚动更新连接排空或跨区数据库模式降级。
-2. 审计日志脱敏检验了正则特征拦截，生产环境仍需结合外部 Secret Manager（如 Vault / KMS）与短期动态凭据。
+1. 本地入口只接收探针，先打开入口再复验。生产环境须先隔离复验，再恢复外部流量。本地脚本未核验完整发布包、快照检查点、在途写入排空或多副本一致性。
+2. 日志脱敏仅检查注入样本。仍需独立核查制品、事件和遥测出口。历史误写须保留证据并登记补偿。

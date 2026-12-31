@@ -93,7 +93,7 @@ An explicit state machine both documents nominal workflows and enforces hard gua
 
 Third, flipping `cancelled` into `completed` upon receiving a late tool-success report is forbidden; late facts belong only on an independent audit or compensation trail. Fourth, overwriting `failed` with `completed` without raising an error is forbidden.
 
-![Two-section session state diagram separating Accepted events above from Rejected transitions below. In the upper section, solid transitions move a session from created to running, cycle between running and paused on approval or pause events, reach completed from running, or enter cancelled or failed from any nonterminal state. The lower section lists four forbidden dashed transitions—skipping directly from created to completed, reopening any terminal state to running, or overwriting cancelled or failed with completed.](../../images/ch23/fig-23-01-session-fsm-en.svg)
+![A session moves from created to running and can pause and resume. Only running can lead to completed. Any nonterminal state can end in cancellation or failure. Terminal states cannot reopen, and late success cannot overwrite cancelled or failed.](../../images/ch23/fig-23-01-session-fsm-en.svg)
 
 <a id="fig-23-1"></a>
 

@@ -93,7 +93,7 @@
 
 第三，禁止在 `cancelled` 之后被迟到的工具成功回报翻转为 `completed`，迟到事实只能记录到独立审计或补偿轨迹中。第四，禁止在未报错的情况下将 `failed` 覆盖为 `completed`。
 
-![显式会话状态机与禁止转换规则](../../images/ch23/fig-23-01-session-fsm.svg)
+![会话从 created 进入 running，执行中可暂停和恢复。只有 running 能进入 completed。任何非终态均可取消或失败。终态不能重新进入 running，迟到的成功回执也不能把 cancelled 或 failed 改为 completed。](../../images/ch23/fig-23-01-session-fsm.svg)
 
 <a id="fig-23-1"></a>
 
