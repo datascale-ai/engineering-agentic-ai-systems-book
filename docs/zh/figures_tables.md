@@ -219,7 +219,7 @@
 | [图16.1](part4/ch16_retrieval_knowledge_agents.md#fig-16-1) | 住宿查询中的不同政策材料。旧版、现行条款与受限附件需要分别定位，找到相关文字后还要核验适用条件。构造场景示意 |
 | [图16.2](part4/ch16_retrieval_knowledge_agents.md#fig-16-2) | 权限感知检索与证据验证流水线。缓存命中也必须通过当前授权检查；业务历史时间与访问权限时间分别处理。机制示意 |
 | [图16.3](part4/ch16_retrieval_knowledge_agents.md#fig-16-3) | 固定检索与按需检索的控制差异。控制器根据证据缺口选择补检；缺口需要用户或业务服务提供时，转入相应交互 |
-| [图16.4](part4/ch16_retrieval_knowledge_agents.md#fig-16-4) | 知识发布、在线检索与生效时间和发布时间之间的空窗 |
+| [图16.4](part4/ch16_retrieval_knowledge_agents.md#fig-16-4) | 政策生效与检索快照发布之间的空窗期 |
 | [表16.1](part4/ch16_retrieval_knowledge_agents.md#tab-16-1) | 文档卡与证据卡的最小字段 |
 | [表16.2](part4/ch16_retrieval_knowledge_agents.md#tab-16-2) | 同一住宿规则的三种切分方案（构造案例） |
 | [表16.3](part4/ch16_retrieval_knowledge_agents.md#tab-16-3) | 检索方案的收益、成本与失效边界 |

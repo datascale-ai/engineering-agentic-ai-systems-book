@@ -430,7 +430,7 @@ In Fig. 16.4 the publication pointer determines which passages the index can ret
 
 <a id="fig-16-4"></a>
 
-**Fig. 16.4** Knowledge publication, retrieval and the gap between effective and publication dates
+**Fig. 16.4** The gap between a policy taking effect and publication of the retrieval snapshot
 
 ### 16.4.3 Handling missing, conflicting, and untrusted evidence
 

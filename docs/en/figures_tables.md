@@ -224,7 +224,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Table 16.4](part4/ch16_retrieval_knowledge_agents.md#tab-16-4) | Four hypothetical passages for the lodging query |
 | [Table 16.5](part4/ch16_retrieval_knowledge_agents.md#tab-16-5) | Evidence state and next actions for the lodging request |
 | [Fig. 16.3](part4/ch16_retrieval_knowledge_agents.md#fig-16-3) | Fixed and on-demand retrieval. The controller checks the evidence gap before deciding whether to search again or obtain facts from the user or a business service |
-| [Fig. 16.4](part4/ch16_retrieval_knowledge_agents.md#fig-16-4) | Knowledge publication, retrieval and the gap between effective and publication dates |
+| [Fig. 16.4](part4/ch16_retrieval_knowledge_agents.md#fig-16-4) | The gap between a policy taking effect and publication of the retrieval snapshot |
 | [Table 16.6](part4/ch16_retrieval_knowledge_agents.md#tab-16-6) | Locating an error from its symptoms |
 | [Table 16.7](part4/ch16_retrieval_knowledge_agents.md#tab-16-7) | Retrieval and rule-based answer rendering on the fixed synthetic corpus |
 | [Table 16.8](part4/ch16_retrieval_knowledge_agents.md#tab-16-8) | Knowledge access options by task |
