@@ -424,6 +424,14 @@ A cache depends on the knowledge snapshot. The same query text can yield differe
 
 If the primary store has a new version while retrieval still returns the old one, inspect the publication pointer, index coverage, and dependent caches in that order. Keep old versions for historical tasks where appropriate and withdraw them from current use. Record model configuration independently of the knowledge snapshot to distinguish configuration changes from knowledge updates.
 
+In Fig. 16.4 the publication pointer determines which passages the index can return. The business date determines which of those passages apply. A correct implementation can therefore return no applicable passage during the interval between the two cutovers. Returning an expired passage from the cache would hide the publication delay and give a wrong answer.
+
+![Policy v2 takes effect on 1 October, but snapshot S2 is published at 09:00 on 2 October. Until then, a current query has no eligible version. Cache hits require fresh access and validity checks.](../../images/ch16/fig-16-04-snapshot-cutover-en.svg)
+
+<a id="fig-16-4"></a>
+
+**Fig. 16.4** Knowledge publication, retrieval and the gap between effective and publication dates
+
 ### 16.4.3 Handling missing, conflicting, and untrusted evidence
 
 Failure to find evidence may reflect incomplete knowledge, insufficient permissions, missing conditions, or a retrieval miss. An external response can say that the available material does not support an answer, while internal records distinguish the cause so the team can supplement, clarify, or address access. Even mentioning a confidential addendum in another department can disclose protected information without revealing its contents.

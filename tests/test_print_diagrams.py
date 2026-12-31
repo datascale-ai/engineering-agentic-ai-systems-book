@@ -143,3 +143,24 @@ def test_recovery_figures_match_chapter_results():
         hits, total = cells(30, name)[3].split("/")
         start = labels.index(heading)
         assert f"{hits} of {total} queries recovered." in labels[start + 1:start + 4]
+
+
+@pytest.mark.parametrize("language", ["en", "zh"])
+def test_runtime_outcomes_and_peak_steps_match_archive(language):
+    data = json.loads((ROOT / "examples/ch22/results/runtime_metrics.json").read_text())
+    svg = figure(22, 3, language)
+    bars = [r for r in svg.findall(".//{*}rect") if r.get("height") in {"42", "30"}]
+    labels = [t.text for t in svg.findall(".//{*}text")]
+    completions, peaks = [], []
+    for policy in ("serial", "unbounded_concurrency", "bounded_concurrency"):
+        row = data[policy]
+        segments = [row[k] for k in ("completed", "cancelled", "rejected_overload")]
+        assert sum(segments) == row["total_tasks"] == 50
+        completions.extend(n for n in segments if n)
+        peaks.append(row["peak_in_flight"])
+    assert [float(r.get("width")) for r in bars] == (
+        [11.5 * n for n in completions] + [19 * n for n in peaks]
+    )
+    assert [int(t) for t in labels if t.isdigit()] == (
+        completions + list(range(0, 51, 10)) + list(range(0, 31, 10)) + peaks
+    )
