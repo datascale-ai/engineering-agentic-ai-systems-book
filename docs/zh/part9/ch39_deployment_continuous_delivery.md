@@ -155,12 +155,12 @@ $$
 
 | 检查项 ID | 核查维度 | 必须验证的客观条件 | 对应证据入口 | `release-v1.0.0` 状态 |
 | --- | --- | --- | --- | --- |
-| `RC-01` | 制品与配置绑定 | 代码、模型、提示、政策与模式绑定同一清单摘要 | `examples/ch39/results/ch39_drill_results.json` | 已通过，摘要一致 |
+| `RC-01` | 制品与配置绑定 | 代码、模型、提示、政策与模式绑定同一清单摘要 | `examples/ch39/verify_ch36_assets.py`、`examples/ch39/results/ch39_drill_results.json`（`timeline` `t=90 ms`） | 本地部分核验：S1 已校验第36章资产清单，`DRILL-03` 重算策略摘要并记录前 12 位（`a9e8573067b0`）；未对照独立批准的整份发布清单核验五类资产共同绑定 |
 | `RC-02` | 分层行为测试 | 第37章行为断言全部通过，无跳过的高风险用例 | `examples/ch37/tests/test_behaviour.py` | 已通过 |
 | `RC-03` | 切片回归门禁 | 第38章 3 类黄金切片共 12 项任务全通过，高风险零越权、零重复 | `examples/ch38/regression_report.md` | 已通过，12/12 |
 | `RC-04` | 可观测与防泄 | `TA-01`—`TA-05` 全通过，日志与轨迹零明文凭证 | `examples/ch38/trace_assertions.yaml` | 已通过，零泄露 |
-| `RC-05` | 权限缓存隔离 | 候选配置或版本切换递增缓存代次，旧权限不跨版本残留 | `examples/ch39/drill_runner.py` | 已通过，版本匹配 |
-| `RC-06` | 回滚可演练 | 五要素回滚序列、快照检查点与双向探针已在沙箱演练 | `examples/ch39/rollback_runbook.md` | 已通过，见 `DRILL-03` |
+| `RC-05` | 权限缓存隔离 | 候选配置或版本切换递增缓存代次，旧权限不跨版本残留 | `examples/ch39/results/ch39_drill_results.json`（`DRILL-03`）；读端校验见代码清单39-1（`EpochFencedPermissionCache.get`） | 本地部分核验：`DRILL-03` 已验证单进程清除 1 条缓存并将代次升至 2（脚本 `get` 仅按键读取，未做读端版本校验）；读端发布标识/代次校验由清单39-1另行演示；未验证多副本缓存一致性 |
+| `RC-06` | 回滚可演练 | 五要素回滚序列、快照检查点与双向探针已在沙箱演练 | `examples/ch39/rollback_runbook.md`、`examples/ch39/results/ch39_drill_results.json`（`DRILL-03`） | 本地部分核验：`DRILL-03` 已演练暂停入口、回切版本/策略、清缓存、双向探针与原工单保留；未执行或记录 `profiles.yaml` 声明的快照检查点创建与核验 |
 | `RC-07` | 适用边界声明 | 明确区分本地演练与真实生产容量、IAM 与容灾隔离 | `examples/ch39/release_report.md` | 已声明 |
 
 表39.2中的核查项须分别取得执行证据。`RC-01` 标识制品，`RC-02` 与 `RC-03` 核查行为和风险切片，`RC-04` 核查遥测，`RC-05` 和 `RC-06` 涉及状态隔离与回滚。例如，`ch39_drill_results.json` 记载清除一条缓存记录，回滚后代次为 2，高风险请求被拒。该记录不能说明滞后的副本会如何处理同一请求。`RC-07` 所需的基础设施检查超出本地演练范围。
