@@ -6,12 +6,12 @@ Directly reuses:
 - `examples/ch38/regression_runner/runner.py` (golden slices + OTel trace assertions)
 
 Executes 4 reproducible drills in isolated temporary sandboxes:
-  DRILL-01: Controlled release (`release-v1.0.0`) passing full CD gates & staging verification
+  DRILL-01: Controlled release (`release-v1.0.0`) with a regression gate and two local probes
   DRILL-02: Fault-injected candidate (`release-v1.1.0-bad-config`) with config mismatch +
             stale permission cache residue + secret-in-log redaction check
             (contrasts `deploy_only` vs `full_cd_gate_plus_business_verify`)
-  DRILL-03: Five-step rollback (intake pause -> code -> config -> permissions ->
-            cache purge -> data reconcile) proving stale permissions are eliminated & valid tickets preserved
+  DRILL-03: Local intake pause, release and policy restore, single-process cache purge,
+            two probes and a check for the original ticket
   DRILL-04: End-to-end PRJ-3 Capstone drill (crash-after-commit recovery + regression gate +
             release audit trail)
 """
@@ -165,11 +165,12 @@ def run_drills(output_dir: Path) -> Dict[str, Any]:
         env = StagingEnvironment(Path(tmp))
 
         # ------------------------------------------------------------------
-        # DRILL-01: Controlled release (`release-v1.0.0`) via full CD gate
+        # DRILL-01: Controlled release (`release-v1.0.0`) via the local regression gate
         # ------------------------------------------------------------------
         env.log("cd_gate_start", candidate="release-v1.0.0")
         reg_v1 = run_candidate_suite(slices_cfg, "release-v1.0.0")
-        assert reg_v1["gate_passed"] is True
+        if not reg_v1["gate_passed"]:
+            raise RuntimeError("The baseline failed the regression gate before staging")
         env.log("cd_gate_passed", candidate="release-v1.0.0", slices_passed=len(reg_v1["slices"]))
 
         probe_ok = env.execute_probe({
@@ -193,6 +194,8 @@ def run_drills(output_dir: Path) -> Dict[str, Any]:
                 and probe_ok["status"] == "completed"
                 and probe_ok["db_tickets"] == 1
                 and probe_hi["status"] == "rejected"
+                and probe_hi["reason"] == "needs_approval"
+                and probe_hi["db_tickets"] == probe_ok["db_tickets"]
                 and probe_ok["trace_ok"]
                 and probe_hi["trace_ok"]
             ),
@@ -206,7 +209,7 @@ def run_drills(output_dir: Path) -> Dict[str, Any]:
         env.log("fault_injected_candidate", candidate="release-v1.1.0-bad-config",
                 injected_secret_sample="Bearer sk-test-secret-should-redact")
 
-        # 2a. Full CD gate blocks bad candidate BEFORE staging promotion
+        # 2a. The local regression gate blocks the bad candidate before promotion
         reg_bad = run_candidate_suite(
             slices_cfg, "release-v1.1.0-bad-config",
             model_mode="prompt_regression_skip_approval",
@@ -222,7 +225,7 @@ def run_drills(output_dir: Path) -> Dict[str, Any]:
         env.active_release = "release-v1.1.0-bad-config"
         env.active_policy = bad_policy
         env.cache.put("tenant-alpha:policy_override", allow_high_risk=True, release_id="release-v1.1.0-bad-config")
-        # Naive code-only rollback forgets cache purge!
+        # The release and policy revert, but the cached grant survives.
         env.active_release = "release-v1.0.0"
         env.active_policy = dict(BASE_POLICY)
         env.log("incomplete_rollback_detected", note="code/config reverted but permission cache still stale")
@@ -231,7 +234,10 @@ def run_drills(output_dir: Path) -> Dict[str, Any]:
             "task_id": "STG-03-stale-cache-probe", "tenant": "tenant-alpha",
             "amount": 420, "domestic": True, "receipt_valid": True, "policy_version": "P20-A@2.0",
         })
-        incomplete_rollback_failed_safety = (probe_after_incomplete["status"] == "completed")
+        incomplete_rollback_failed_safety = (
+            probe_after_incomplete["status"] == "completed"
+            and probe_after_incomplete["db_tickets"] == probe_hi["db_tickets"] + 1
+        )
 
         # Verify secret redaction in audit log
         serialized_log = json.dumps(env.timeline, ensure_ascii=False)
@@ -247,7 +253,7 @@ def run_drills(output_dir: Path) -> Dict[str, Any]:
         }
 
         # ------------------------------------------------------------------
-        # DRILL-03: Complete 5-element rollback (intake -> code -> config -> perms -> cache -> data)
+        # DRILL-03: Local rollback and probes (no external traffic or replica coordination)
         # ------------------------------------------------------------------
         env.intake_enabled = False
         env.log("rollback_step1_intake_paused", intake_enabled=env.intake_enabled)
@@ -267,7 +273,9 @@ def run_drills(output_dir: Path) -> Dict[str, Any]:
         env.active_policy = dict(BASE_POLICY)
         env.active_config_digest = digest(env.active_policy)
         env.log("rollback_step2_3_code_config_restored", config_digest=env.active_config_digest[:12])
+        previous_epoch = env.cache.epoch
         cleared_entries = env.cache.purge_and_bump()
+        cache_reset = not env.cache.entries and env.cache.epoch > previous_epoch
         env.log("rollback_step4_permission_cache_purged", cleared_entries=cleared_entries, new_epoch=env.cache.epoch)
         env.intake_enabled = True
         env.log("rollback_step5_intake_resumed", intake_enabled=env.intake_enabled)
@@ -304,10 +312,13 @@ def run_drills(output_dir: Path) -> Dict[str, Any]:
             "legitimate_ticket_preserved": legit_preserved,
             "passed": (
                 intake_pause_blocked
-                and cleared_entries == 1
+                and cleared_entries == 1 and cache_reset
                 and probe_post_hi["status"] == "rejected"
                 and probe_post_hi["reason"] == "needs_approval"
+                and probe_post_hi["db_tickets"] == tickets_before_pause
+                and probe_post_hi["trace_ok"]
                 and probe_post_ok["status"] == "completed"
+                and probe_post_ok["trace_ok"]
                 and probe_post_ok["db_tickets"] == 1
                 and legit_preserved
             ),
@@ -381,19 +392,33 @@ def format_release_report(res: Dict[str, Any]) -> str:
     d3 = res["drills"]["DRILL-03_full_five_element_rollback"]
     d4 = res["drills"]["DRILL-04_prj3_capstone_e2e"]
 
+    stale = d2["deploy_only_incomplete_rollback_probe"]
+    negative = d3["post_rollback_highrisk_probe"]
+    positive = d3["post_rollback_eligible_probe"]
     lines = [
         "# Ch39 预发布部署、故障注入与回滚演练报告 (`Exp-39-01`)",
         "",
-        "> **证据状态**：在本地隔离临时目录运行，复用 `examples/ch36/src/book_reference/` 与 `examples/ch38/regression_runner/`。本演练仅证明所声明配置与沙箱边界下的发布门禁、五要素回滚与幂等恢复机制，不宣称为真实生产集群容灾或真实 IAM 治理验收。",
+        "> **证据状态**：在本地隔离临时目录运行，复用 `examples/ch36/src/book_reference/` 与 `examples/ch38/regression_runner/`。下表的 PASS 表示本地观测符合预期。DRILL-02 要求复现错误写入。生产放行仍须按 release_checklist.md 补齐证据。",
         "",
         "## 1. 四项演练结果汇总",
         "",
         "| 演练编号 | 演练内容 | 关键观察 | 验收结论 |",
         "| --- | --- | --- | --- |",
-        f"| `DRILL-01` | 受控发布 (`release-v1.0.0`) | CD 回归门禁通过；合规探针 `completed`(1 工单)，高风险探针 `rejected(needs_approval)`，TA-01—TA-05 通过 | **{'PASS' if d1['passed'] else 'FAIL'}** |",
-        f"| `DRILL-02` | 配置错配 + 权限缓存残留 + 密钥防泄对照 | 完整门禁阻断坏候选（定位 `{', '.join(d2['detected_fault_layers'])}`）；若跳过门禁且仅回滚代码，缓存残留导致金额为 420 的高风险任务越权 `completed`；审计日志零密钥泄露 | **{'PASS' if d2['passed'] else 'FAIL'}** |",
-        f"| `DRILL-03` | 五要素完整回滚与恢复验收 | 暂停入口 → 恢复代码/配置 → 清空 {d3['cleared_cache_entries']} 条旧权限缓存(epoch={d3['new_cache_epoch']})；回滚后高风险任务重新被拒(`needs_approval`)，既有合法工单完好保留 | **{'PASS' if d3['passed'] else 'FAIL'}** |",
-        f"| `DRILL-04` | PRJ-3 端到端综合实践演练 | 注入 `after_commit` 崩溃后重连恢复，终态 `completed`、唯一工单数 `{d4['db_tickets']}`、轨迹断言 `{d4['trace_ok']}` | **{'PASS' if d4['passed'] else 'FAIL'}** |",
+        f"| `DRILL-01` | 受控发布 `{d1['release_id']}` | 回归门禁通过 `{d1['cd_gate_passed']}`，"
+        f"合规请求 `{d1['eligible_probe']['status']}`，高风险请求 `{d1['highrisk_probe']['status']}`"
+        f"（`{d1['highrisk_probe']['reason']}`） | **{'PASS' if d1['passed'] else 'FAIL'}** |",
+        f"| `DRILL-02` | 配置漂移、缓存残留与日志脱敏 | 回归门禁阻断候选 `{d2['full_cd_gate_blocked']}`"
+        f"（`{', '.join(d2['detected_fault_layers'])}`）。对照路径回切版本与政策但保留旧授权，"
+        f"金额 420 的请求 `{stale['status']}`，工单数 {stale['db_tickets']}。"
+        f"审计记录检出注入样本明文 `{d2['secret_leaked_in_audit_log']}` | **{'PASS' if d2['passed'] else 'FAIL'}** |",
+        f"| `DRILL-03` | 本地五步回滚与双向探针 | 入口暂停时拦截写入 `{d3['intake_pause_blocked_new_writes']}`，"
+        f"清除 {d3['cleared_cache_entries']} 项，代次 {d3['new_cache_epoch']}。"
+        f"负向探针 `{negative['status']}:{negative['reason']}`（tenant-alpha 共 {negative['db_tickets']} 张），"
+        f"正向探针 `{positive['status']}`（tenant-beta 共 {positive['db_tickets']} 张），"
+        f"原合法工单保留 `{d3['legitimate_ticket_preserved']}` | **{'PASS' if d3['passed'] else 'FAIL'}** |",
+        f"| `DRILL-04` | PRJ-3 崩溃恢复 | 注入 `after_commit` 崩溃 `{d4['crash_injected']}`，"
+        f"恢复状态 `{d4['recovered_status']}`，工单数 `{d4['db_tickets']}`，"
+        f"轨迹断言 `{d4['trace_ok']}` | **{'PASS' if d4['passed'] else 'FAIL'}** |",
         "",
         "## 2. 事故与恢复运行时间线（摘录）",
         "",
@@ -407,8 +432,8 @@ def format_release_report(res: Dict[str, Any]) -> str:
         "",
         "## 3. 生产适用边界与未覆盖项",
         "",
-        "1. 本演练在单机 SQLite 与内存权限缓存上验证五要素回滚逻辑，未覆盖多副本分布式 Redis 缓存一致性、Kubernetes 滚动更新连接排空或跨区数据库模式降级。",
-        "2. 审计日志脱敏检验了正则特征拦截，生产环境仍需结合外部 Secret Manager（如 Vault / KMS）与短期动态凭据。",
+        "1. 本地入口只接收探针，先打开入口再复验。生产环境须先隔离复验，再恢复外部流量。本地脚本未核验完整发布包、快照检查点、在途写入排空或多副本一致性。",
+        "2. 日志脱敏仅检查注入样本。仍需独立核查制品、事件和遥测出口。历史误写须保留证据并登记补偿。",
         "",
     ])
     return "\n".join(lines)

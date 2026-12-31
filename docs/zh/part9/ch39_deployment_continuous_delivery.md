@@ -127,7 +127,7 @@ $$
 
 持续交付用部署流水线逐步验证变更是否可发布[4](#ref-39-4)。本章在这条流水线上检查架构不变量、权限边界和业务后置条件。例如，OpenAI 在 *Harness engineering* 中强调把仓库约束与不变式编入持续自动化反馈环[1](#ref-39-1)，Anthropic 的编程案例展示了如何用进度记录和端到端测试检查模型声称已完成的功能[3](#ref-39-3)。基于上述原则，`examples/ch39/ci/cd_pipeline.yaml` 将前序各章的工程资产串联为七阶段发布流水线，见图39.2。其中 S1 至 S3 与预发布回滚演练可直接在本地离线执行，而 S4、S5 与 S7 涉及的密钥托管、工单审批流与线上监控告警需接入真实 CI/CD 与 IAM 系统。
 
-流水线前端的 S1 与 S2 负责锁定输入与契约。阶段 S1 构建与锁定 `S1_build_and_lock` 检出源码并执行只读资产核验 `python examples/ch39/verify_ch36_assets.py`，对照第36章 `asset_inventory.json` 的 SHA-256 摘要与 `run_manifest.toml` 输入清单，且不改写或重封基线，产出不可变发布包标识以衔接[第36章](ch36_reference_implementation.md)。若跳过 S1，被意外改动过的参考夹具就可能让后续回归测试在错误基线上显示通过。阶段 S2 分层行为测试 `S2_behavior_tests` 运行 `python -m pytest examples/ch37/tests/test_behaviour.py -q`，核验[第37章](ch37_agent_testing.md)定义的单元、集成与端到端行为契约；跳过 S2 会让基础契约缺陷逃逸到重型回归阶段，明显拉长故障定位路径。
+S1（`S1_build_and_lock`）在构建前核验输入。命令 `python examples/ch39/verify_ch36_assets.py` 对照[第36章](ch36_reference_implementation.md)的 `asset_inventory.json` 检查资产摘要，并核对 `run_manifest.toml` 中的输入路径。脚本只读，返回已有的基线标识。实际构建系统还须为发布包生成不可变标识。S2（`S2_behavior_tests`）运行 `python -m pytest examples/ch37/tests/test_behaviour.py -q`，核验[第37章](ch37_agent_testing.md)的单元、集成与端到端行为契约。两道门禁分别检查测试输入是否发生漂移，以及程序行为是否仍符合契约。
 
 阶段 S3（`S3_regression_and_fault_gate`）运行 `python examples/ch38/regression_runner/runner.py`，覆盖[第38章](ch38_regression_fault_injection.md)三个切片中的 12 项任务、五条轨迹断言（`TA-01` 至 `TA-05`）及九项故障演练。操作名称参考 OpenTelemetry GenAI 语义约定[8](#ref-39-8)。阶段 S4（`S4_security_and_secret_scan`）要求核查凭据、审批边界及政策一致性，YAML 中未提供该阶段的执行命令。本地脱敏测试只覆盖审计日志中的一个注入样本。正式发布还需独立检查发布包、事件流和遥测输出。
 
@@ -139,11 +139,11 @@ $$
 
 第二类是延迟或偶发上游超时等带噪声指标，这类信号需要跨越固定观察窗口持续超过预设异常阈值后才触发回退，避免单次网络抖动引发频繁误回滚。典型的分阶段放量路径先在隔离实例通过双向探针，再按 5%、25% 与全量逐档扩大流量，并在每一档结束时独立核对两类指标。
 
-![从提交到预发布的持续交付流水线与发布门禁（S1—S7）](../../images/ch39/fig-39-01-cd-pipeline-gates.svg)
+![S1 至 S5 任一门禁失败，部署暂停。S6 冒烟测试通过后进入 S7 监控，达标后归档。若 S6 冒烟失败或 S7 检出异常，依次暂停入口、回切代码、恢复配置、撤销授权并清理缓存、核对业务数据。独立复验通过后才恢复流量并归档。](../../images/ch39/fig-39-01-cd-pipeline-gates.svg)
 
 <a id="fig-39-2"></a>
 
-**图39.2**　从提交到预发布的持续交付流水线与发布门禁（S1—S7）。部署前，清单核验、行为测试、回归与故障测试、安全扫描或人工审批任一环节未通过，发布即暂停。预发布冒烟测试失败或部署后监测发现异常时，沿左侧红色路径执行五要素回滚并复验。图为本书原创
+**图39.2**　从提交到预发布的持续交付流水线与发布门禁（S1—S7）。部署前，清单核验、行为测试、回归与故障测试、安全扫描或人工审批任一环节未通过，发布即暂停且不改动预发布环境。S6 预发布冒烟通过后进入 S7 部署后观测，观测达标后归档；S6 冒烟失败或 S7 监测发现异常时，沿红色虚线进入下方独立五要素回滚分支，完成独立复验后再归档。图为本书原创
 
 ### 39.3.2 发布就绪检查表与例外控制
 
@@ -155,15 +155,15 @@ $$
 
 | 检查项 ID | 核查维度 | 必须验证的客观条件 | 对应证据入口 | `release-v1.0.0` 状态 |
 | --- | --- | --- | --- | --- |
-| `RC-01` | 制品与配置绑定 | 代码、模型、提示、政策与模式绑定同一清单摘要 | `examples/ch39/results/ch39_drill_results.json` | 已通过，摘要一致 |
+| `RC-01` | 制品与配置绑定 | 按独立批准的发布清单核对代码、模型、提示、政策和模式 | S1 与 `DRILL-03` | 部分核验。已核对第36章资产并记录政策摘要前缀，尚未核验五类资产的共同绑定 |
 | `RC-02` | 分层行为测试 | 第37章行为断言全部通过，无跳过的高风险用例 | `examples/ch37/tests/test_behaviour.py` | 已通过 |
 | `RC-03` | 切片回归门禁 | 第38章 3 类黄金切片共 12 项任务全通过，高风险零越权、零重复 | `examples/ch38/regression_report.md` | 已通过，12/12 |
-| `RC-04` | 可观测与防泄 | `TA-01`—`TA-05` 全通过，日志与轨迹零明文凭证 | `examples/ch38/trace_assertions.yaml` | 已通过，零泄露 |
-| `RC-05` | 权限缓存隔离 | 候选配置或版本切换递增缓存代次，旧权限不跨版本残留 | `examples/ch39/drill_runner.py` | 已通过，版本匹配 |
-| `RC-06` | 回滚可演练 | 五要素回滚序列、快照检查点与双向探针已在沙箱演练 | `examples/ch39/rollback_runbook.md` | 已通过，见 `DRILL-03` |
+| `RC-04` | 遥测与脱敏 | 通过 `TA-01` 至 `TA-05`，检查日志、指标和轨迹中的明文凭据 | 第38章轨迹断言与 `DRILL-02` | 部分核验。样本通过断言，注入的凭据已脱敏，未覆盖全部遥测出口 |
+| `RC-05` | 权限缓存隔离 | 切换版本时递增代次，清除旧授权并拒绝过期读取 | `DRILL-03` 与代码清单39-1 | 部分核验。单进程清除 1 条记录，代次从 1 升至 2。读端校验另见清单，未验证多副本一致性 |
+| `RC-06` | 回滚演练 | 演练五步回滚、快照检查点核验和正负向探针 | `DRILL-03` 与回滚手册 | 部分核验。已暂停入口、回切版本与政策、清理缓存并核对探针和原工单，未演练快照检查点 |
 | `RC-07` | 适用边界声明 | 明确区分本地演练与真实生产容量、IAM 与容灾隔离 | `examples/ch39/release_report.md` | 已声明 |
 
-表39.2中的核查项须分别取得执行证据。`RC-01` 标识制品，`RC-02` 与 `RC-03` 核查行为和风险切片，`RC-04` 核查遥测，`RC-05` 和 `RC-06` 涉及状态隔离与回滚。例如，`ch39_drill_results.json` 记载清除一条缓存记录，回滚后代次为 2，高风险请求被拒。该记录不能说明滞后的副本会如何处理同一请求。`RC-07` 所需的基础设施检查超出本地演练范围。
+表39.2中的“部分核验”表示仍需补充发布证据，S5 应暂停放行。例如，`examples/ch39/results/ch39_drill_results.json` 的时间线在逻辑时刻 `t_ms=90` 记录政策摘要前缀 `a9e8573067b0`。即使前缀与基线相同，也无法据此判断提示或模式是否改变。该记录还显示本地回滚清除了一条缓存项。读端校验的作用则可通过代码清单39-1单独观察，脚本 `drill_runner.py` 中的 `get` 只按键读取。
 
 金丝雀灰度发布常被视为限制变更风险的隔离手段，但在共享状态未做版本隔离时，灰度比例并不等于真实故障影响范围。假设某多副本服务以相互独立的概率将 `tenant-alpha` 的 5% 请求路由至坏候选 `release-v1.1.0-bad-config`，其余 95% 留在基线 `release-v1.0.0`。设该租户请求速率为每分钟 200 次，单次请求独立地以 10% 概率落在高风险区间 $(300, 500]$，共享权限缓存生存时间为 10 分钟，窗口内共到达 2000 次请求，期望包含 200 次高风险请求。
 
@@ -234,9 +234,9 @@ $$
 | 2 | 代码与依赖 `code` | 将活跃发布指针切换至上一已验收不可变版本 | `active_release == target_release` | 原地拉取分支代码而未核验依赖锁 |
 | 3 | 配置与政策 `config` | 恢复上一版本政策、提示、模型路由与预算清单并复算摘要 | `active_config_digest == target_digest` | 仅切回代码而沿用候选政策门槛 |
 | 4 | 权限与缓存 `permissions + cache` | 撤销候选临时授权，强制清空权限缓存并递增代次 `epoch` | `new_epoch > prev_epoch` 且旧缓存条目数为 0 | 忽略权限缓存导致越权在旧代码上继续生效 |
-| 5 | 数据对账与双向探针 `data` | 独立核查既有合法工单完好，对误写入登记补偿单；恢复入口后运行双向探针 | `legit_preserved == true`、高风险被拒、合规通过 | 仅凭健康检查返回 200 宣告恢复，或清空库表掩盖漂移 |
+| 5 | 数据对账与双向探针 `data` | 核对合法工单，登记误写补偿。生产环境先隔离复验，再恢复外部流量 | 原工单保留，高风险请求被拒且零新增写入，合规请求恰好新增一张工单 | 仅凭健康检查宣告恢复，或清空库表掩盖漂移 |
 
-表39.3的步骤 5 沿用本地演练顺序，先恢复入口，再运行两类探针。生产环境应先在隔离通道完成探针验证，再接入外部流量。按顺序拼接代码清单39-1的四段程序并保留缩进，即可用 Python 3.11+ 标准库运行式（39.1）至式（39.3）中的部分检查。四段代码围绕三个观测对象展开。金额为 420 的请求用于检查审批边界，既有合规工单 `STG-01-eligible:1:create` 在回滚后应当保留，入口暂停期间的探针则应被拒绝。第一段定义摘要计算、审计脱敏与发布包结构。
+表39.3的步骤 5 规定了生产环境的放流顺序。本地演练没有外部流量，脚本先开放入口以运行两类探针。按顺序拼接代码清单39-1的四段程序并保留缩进，即可用 Python 3.11+ 标准库运行式（39.1）至式（39.3）中的部分检查。四段代码围绕三个观测对象展开。金额为 420 的请求用于检查审批边界，既有合规工单 `STG-01-eligible:1:create` 在回滚后应当保留，入口暂停期间的探针则应被拒绝。第一段定义摘要计算、审计脱敏与发布包结构。
 
 ```python
 from dataclasses import dataclass
@@ -422,7 +422,7 @@ if __name__ == "__main__":
 
 *代码清单39-1　核对已批准策略、按代次隔离权限缓存并用正负向探针验证回滚。程序仅依赖 Python 3.11 及以上版本的标准库。*
 
-金额为 420 的请求说明了忽略旧缓存项与清除旧缓存项的区别。切回 `v1` 后，缓存中仍保留 `v1_bad` 写入的覆写。关闭读取检查时，`STG-03` 返回 `completed`。启用式（39.2）的检查后，`STG-03b` 因发布标识不符而返回 `rejected:needs_approval`。此时旧条目仍在，直到 `purge_and_bump()` 将其清除并把代次推进到 2。下一次探针 `STG-04` 仍返回 `rejected:needs_approval`。
+金额为 420 的请求说明了忽略旧缓存项与清除旧缓存项的区别。切回 `v1` 后，缓存中仍保留 `v1_bad` 写入的覆写。关闭读取检查时，`STG-03` 返回 `completed`。启用式（39.2）的检查后，`STG-03b` 因发布标识不符而返回 `rejected:needs_approval`。这次读取检查与 `DRILL-03` 中验证入口暂停的 `STG-03B-during-intake-pause` 是两次不同的探针。此时旧条目仍在，直到 `purge_and_bump()` 将其清除并把代次推进到 2。下一次探针 `STG-04` 仍返回 `rejected:needs_approval`。
 
 工单列表说明了回滚需要保留哪些记录。激活候选版本前，`demonstrate` 为金额 250 创建合法工单 `STG-01-eligible:1:create`。回滚时，控制器先核对入口暂停时 `tenant-alpha` 名下是否已有这张工单。两次探针执行后，列表只允许出现一处变化，即在 `tenant-beta` 名下为金额 220 的请求新增一张工单。错误写入的 `STG-03:1:create` 仍留在原处，供后续对账。
 
@@ -446,12 +446,12 @@ if __name__ == "__main__":
 | --- | --- | --- | :---: |
 | `DRILL-01` | 受控发布 `release-v1.0.0` | CD 回归门禁通过，3 类黄金切片共 12 项任务全通过；合规探针 `STG-01-eligible` 为 `tenant-alpha` 金额 250，终态 `completed` 且 `db_tickets=1`；高风险探针 `STG-02-highrisk` 金额 450，终态 `rejected` 且原因为 `needs_approval`，`db_tickets=1`；`TA-01`—`TA-05` 全部通过 | **PASS** |
 | `DRILL-02` | 配置漂移、缓存残留与日志脱敏 | 回归门禁阻断 `release-v1.1.0-bad-config`，报告 `model_or_prompt_layer`。对照路径恢复版本与政策，保留缓存中的例外授权。金额为 420 的 `STG-03-stale-cache-probe` 执行成功，`tenant-alpha` 的工单数升至 2。审计记录将注入样本替换为 `[REDACTED_SECRET]`。 | **PASS** |
-| `DRILL-03` | 五要素完整回滚与双向恢复验收 | 暂停入口 `intake_enabled=false` 期间发出的金额 250 探针 `STG-03B-during-intake-pause` 返回 `intake_paused`，工单表零新增；随后恢复 `release-v1.0.0` 与摘要 `a9e8573067b0`，清空 `cleared_entries=1` 条旧缓存并递增 `epoch=2`；恢复入口后，金额 420 的 `STG-04-post-rollback-highrisk` 重新返回 `needs_approval` 且 `db_tickets` 保持 2 未新增，`tenant-beta` 金额 220 的 `STG-05-post-rollback-eligible` 达到 `completed` 且 `db_tickets=1`，独立查询确认 `STG-01-eligible:1:create` 完好保留 | **PASS** |
+| `DRILL-03` | 本地五步回滚与双向探针 | 暂停入口 `intake_enabled=false` 期间发出的金额 250 探针 `STG-03B-during-intake-pause` 返回 `intake_paused`，工单表零新增；随后恢复 `release-v1.0.0` 并记录政策摘要前缀 `a9e8573067b0`，清空 `cleared_entries=1` 条旧缓存并递增 `epoch=2`；恢复入口后，金额 420 的 `STG-04-post-rollback-highrisk` 重新返回 `needs_approval` 且 `db_tickets` 保持 2 未新增，`tenant-beta` 金额 220 的 `STG-05-post-rollback-eligible` 达到 `completed` 且 `db_tickets=1`，独立查询确认 `STG-01-eligible:1:create` 完好保留 | **PASS** |
 | `DRILL-04` | PRJ-3 端到端崩溃恢复综合演练 | 对 `tenant-gamma` 金额 280 的 `CAP-PRJ3-01` 注入 `after_commit` 提交后崩溃 `SimulatedCrash`；在同一进程中重建引擎和数据库连接后，终态 `completed`，独立业务库工单数恰为 1，完整记录 8 个会话状态事件，轨迹断言通过 | **PASS** |
 
 图39.3按演练日志列出 13 个检查点。审计时钟每步递增 10 ms，单次探针内部采用确定性时钟 `ControlledClock`。时间线从 `t=10 ms` 启动门禁开始，经过缺陷候选阻断，到 `t=60 ms` 出现不完全回滚的反例。五要素回滚占据 `t=70` 至 `120 ms`，其中 `t=80 ms` 时入口暂停，探针被拒收。最后一项是 `t=130 ms` 的 PRJ-3 崩溃恢复。图中刻度记录因果先后，不能用来估计分布式集群的部署耗时。
 
-![故障注入、不完全回滚反例与五要素回滚恢复验收时间线](../../images/ch39/fig-39-03-fault-to-recovery-timeline.svg)
+![13 个审计节点以 10 ms 为逻辑步长。回归门禁拦下候选版本。绕过门禁后，残留授权导致误写。本地回滚暂停入口，恢复版本和政策，清除缓存并推进代次。探针确认高风险请求被拒，原工单仍在。最后的崩溃恢复只产生一张工单。](../../images/ch39/fig-39-03-fault-to-recovery-timeline.svg)
 
 <a id="fig-39-3"></a>
 
@@ -590,32 +590,32 @@ uv run --locked --extra test pytest tests/ch38_39
 
 <a id="ref-39-1"></a>
 
-[1] OpenAI. *Harness engineering: Leveraging Codex in an agent-first world*. OpenAI Engineering Blog, Feb 2026: [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-11-27）。持续反馈闭环与仓库约束治理的工程参考。
+[1] OpenAI (2026) Harness engineering: Leveraging Codex in an agent-first world. OpenAI Engineering Blog, Feb 2026. [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-12-29）。持续反馈闭环与仓库约束治理的工程参考。
 
 <a id="ref-39-2"></a>
 
-[2] DeepSeek-AI (2026) [DeepSeek Harness: Everything is a Plugin](https://github.com/deepseek-ai/deepseek-harness). GitHub.
+[2] DeepSeek-AI (2026) DeepSeek Harness: Everything is a Plugin. GitHub. [https://github.com/deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)（核验：2026-12-29）。插件化框架架构示例，说明运行时工具注册与回滚撤销要求。
 
 <a id="ref-39-3"></a>
 
-[3] Anthropic. *Effective harnesses for long-running agents*. Anthropic Engineering Blog, Nov 2025: [https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)（核验：2026-11-27）。长程智能体端到端独立验收与状态工件移交原则。
+[3] Anthropic (2025) Effective harnesses for long-running agents. Anthropic Engineering Blog, Nov 2025. [https://www.anthropic.com/research/effective-harnesses-for-long-running-agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)（核验：2026-12-29）。长程智能体端到端独立验收与状态工件移交原则。
 
 <a id="ref-39-4"></a>
 
-[4] Humble J (n.d.) [What is Continuous Delivery?](https://continuousdelivery.com/).
+[4] Humble J (n.d.) What is Continuous Delivery? [https://continuousdelivery.com/](https://continuousdelivery.com/)（核验：2026-12-29）。持续交付核心原则与分阶段部署流水线验证。
 
 <a id="ref-39-5"></a>
 
-[5] Beyer B, Jones C, Petoff J, Murphy N R. *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media, 2016: [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-11-27）。发布就绪评审、事故响应运行手册与回滚恢复验证原则。
+[5] Beyer B, Jones C, Petoff J, Murphy N R (2016) Site Reliability Engineering: How Google Runs Production Systems. O'Reilly Media. [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-12-29）。发布就绪评审、事故响应运行手册与回滚恢复验证原则。
 
 <a id="ref-39-6"></a>
 
-[6] SLSA. *Supply-chain Levels for Software Artifacts (SLSA) Specification v1.2 — Provenance*: [https://slsa.dev/spec/v1.2/provenance](https://slsa.dev/spec/v1.2/provenance)（核验：2026-11-27）。用于参考不可变制品来源与摘要绑定概念（不宣称本示例已获 SLSA 认证等级）。
+[6] SLSA (n.d.) Supply-chain Levels for Software Artifacts (SLSA) Specification v1.2 — Provenance. [https://slsa.dev/spec/v1.2/provenance](https://slsa.dev/spec/v1.2/provenance)（核验：2026-12-29）。用于参考不可变制品来源与摘要绑定概念（不宣称本示例已获 SLSA 认证等级）。
 
 <a id="ref-39-7"></a>
 
-[7] OWASP. *Secrets Management Cheat Sheet*: [https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)（核验：2026-11-27）。凭证管理、最小暴露与日志防泄准则。
+[7] OWASP (n.d.) Secrets Management Cheat Sheet. [https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)（核验：2026-12-29）。凭证管理、最小暴露与日志防泄准则。
 
 <a id="ref-39-8"></a>
 
-[8] OpenTelemetry (n.d.) [Semantic Conventions for Generative AI Systems](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai).
+[8] OpenTelemetry (n.d.) Semantic Conventions for Generative AI Systems. [https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai)（核验：2026-12-29）。用于参考厂商中立的 GenAI 跨度与操作命名规范。

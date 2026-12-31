@@ -127,7 +127,7 @@ The second failure mode is throttling through stale shared-queue occupancy. If d
 
 In a cascaded `Q1`-to-`Q2` pipeline, backpressure propagates upstream across stages. When `Q2` hits its high watermark and pauses synthesis ingestion, `Q1` keeps admitting tokens from `Q0` until `Q1` also reaches its high watermark and stalls upstream pulls. On interrupt, flushing `Q2` alone without first fencing the obsolete generation, flushing both `Q1` and `Q2` in coordinated order, and resetting both pause flags lets residual stale text in `Q1` refill `Q2` right after the flush, exposing the new generation to both mixed output and lingering backpressure.
 
-![Streaming pipeline and out-of-band cancellation diagram. The upper Data flow and backpressure track links Producer, bounded buffer Q1 (with watermark feedback to pause and resume the producer), TTS and Q2, and Presentation. Below, a horizontal Interrupt bus carrying CancelToken bypasses both FIFO queues to signal all four stages and drive three coordinated actions—fencing old output by advancing generation, stopping the producer to free resources, and flushing both queues—above a note that already-played audio cannot be recalled and committed remote writes still need review.](../../images/ch24/fig-24-01-streaming-pipeline-buffers-en.svg)
+![Text passes through Q1 to speech synthesis. Q2 holds audio for playback. Q1 pauses the producer at 12 frames and resumes it at 4. An interrupt bypasses both queues, blocks stale output, stops production and discards queued text and unplayed audio. Committed writes still require reconciliation.](../../images/ch24/fig-24-01-streaming-pipeline-buffers-en.svg)
 
 <a id="fig-24-1"></a>
 
@@ -399,7 +399,7 @@ A late callback extends visible latency only if it causes additional presentatio
 
 Clock-domain separation is critical across a browser, gateway, and inference host: $t_0$ and $t_4$ live on the client's monotonic clock, whereas $t_2$ and $t_3$ live on the server's monotonic clock. Subtracting raw wall-clock timestamps across hosts produces negative or distorted durations whenever clock skew reaches a few milliseconds. Production telemetry should compute $t_4 - t_0$ on the client, compute $t_3 - t_2$ on the server, and estimate control transit via correlated round-trip probes, noting that halving round-trip time estimates one-way propagation only under approximate path symmetry.
 
-![Two-section interrupt decomposition diagram. The upper flow progresses from t0 User action through t1 Detection to t2 Cancellation, then branches to t3 Producer exit and t4 Visible stop, noting that the two endpoints can occur in either order and that full cancellation stops presentation far sooner than a UI-only stop. The lower section traces a tool callback arriving after t4, where a generation mismatch between the late reply and the current turn routes the callback to audit-only logging without entering active context.](../../images/ch24/fig-24-02-interrupt-propagation-timeline-en.svg)
+![From the stop request, P95 delays are 15 ms for cancellation, 19 ms for producer exit and 21 ms for visible stop. The last two can occur in either order. With a UI-only stop, visible delay reaches 850 ms at P95. Late replies stay out of the new turn. Committed writes require reconciliation.](../../images/ch24/fig-24-02-interrupt-propagation-timeline-en.svg)
 
 <a id="fig-24-2"></a>
 
@@ -525,11 +525,11 @@ The first boundary concerns perception delay and clock scope. The discrete-event
 
 The second boundary concerns local injection and hardware scope. In the live `gpt-6.2-astra` runs, upstream streaming generation, TTFT, TLS socket aborts, and unwanted post-stop chunk counts reflect real public-network execution, whereas the 25 ms consumer cadence and 60 ms late callback are injected by local coroutines to keep comparisons reproducible. Neither wall-clock setup exercises real browser WebAudio scheduling, sound-card driver DMA jitter, or multi-user cluster contention.
 
-The third boundary concerns small-sample variance and server-side billing. The live HTTPS SSE benchmark is a single-host small sample ($n = 5$ per group), and Table P95 values use the linear interpolation implemented in the harness rather than estimating a stable population tail quantile. With five sorted ascending observations, linear interpolation places the 95th percentile between the fourth and fifth values via $P_{95} = 0.2\,x_{(4)} + 0.8\,x_{(5)}$, making it sensitive to the single slowest run; in Table 24.5, a single burst leaving 17 residual chunks under upstream-abort only pushed the maximum to 513.66 ms and pulled P95 up to 439.00 ms.
+The third boundary concerns small-sample variance and server-side billing. The live HTTPS SSE benchmark is a single-host small sample ($n = 5$ per group), and the P95 values in Table 24.5 use the linear interpolation implemented in the harness rather than estimating a stable population tail quantile. With five sorted ascending observations, linear interpolation places the 95th percentile between the fourth and fifth values via $P_{95} = 0.2\,x_{(4)} + 0.8\,x_{(5)}$, making it sensitive to the single slowest run; in Table 24.5, a single burst leaving 17 residual chunks under upstream-abort only pushed the maximum to 513.66 ms and pulled P95 up to 439.00 ms.
 
 Public-network routing fluctuations and remote inference queueing strongly affect TTFT and burst accumulation on reruns (the TTFT range across the 15 trials exceeded 2 s); these percentiles describe this sample alone and do not constitute production SLA guarantees, and cross-run replication should follow the statistical reporting protocol in [Chapter 27](../part7/ch27_benchmarking_capacity.md).
 
-Moreover, aborting a client TLS socket prevents subsequent reads beyond any chunk already buffered in flight and signals disconnect to the peer, whereas when the remote serving stack halts GPU decoding and how generated tokens are billed depend on the provider's disconnect-detection interval and billing terms. Extending these three tiers into a production voice SLA requires end-to-end acoustic loopback measurements, multi-tenant gateway concurrency tests, and provider-side abort telemetry.
+Aborting a client TLS socket prevents subsequent reads beyond any chunk already buffered in flight and signals disconnect to the peer, whereas when the remote serving stack halts GPU decoding and how generated tokens are billed depend on the provider's disconnect-detection interval and billing terms. Extending these three tiers into a production voice SLA requires end-to-end acoustic loopback measurements, multi-tenant gateway concurrency tests, and provider-side abort telemetry.
 
 ## 24.6 Applying streaming flow control and interrupts to deployed services
 
@@ -617,19 +617,19 @@ These results do not establish identical latency across arbitrary services or de
 
 <a id="ref-24-1"></a>
 
-[1] DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948, 22 Jan 2025. [https://arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948). Accessed 27 Nov 2026. Architectural background on staged generation of reasoning chains and final answers.
+[1] Guo D, Yang D, Zhang H, et al. (2025) DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning. Nature 645:633–638. [https://doi.org/10.1038/s41586-025-09422-z](https://doi.org/10.1038/s41586-025-09422-z). Earlier preprint: DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948v1, 22 Jan 2025, [https://arxiv.org/abs/2501.12948v1](https://arxiv.org/abs/2501.12948v1). Accessed 30 Dec 2026. Architectural background on staged generation of reasoning chains and final answers.
 
 <a id="ref-24-2"></a>
 
-[2] DeepSeek (n.d.) Chat Completions API (streaming response, `choices.delta`). [https://api-docs.deepseek.com/api/create-chat-completion/](https://api-docs.deepseek.com/api/create-chat-completion/). Accessed 27 Nov 2026. Serving-interface specification for streaming `reasoning_content`, `content`, and `tool_calls` delta fields.
+[2] DeepSeek (n.d.) Chat Completions API (streaming response, `choices.delta`). [https://api-docs.deepseek.com/api/create-chat-completion/](https://api-docs.deepseek.com/api/create-chat-completion/). Accessed 29 Dec 2026. Serving-interface specification for streaming `reasoning_content`, `content`, and `tool_calls` delta fields.
 
 <a id="ref-24-3"></a>
 
-[3] Pipecat (n.d.) Pipeline & Frame Processing. [https://docs.pipecat.ai/guides/learn/pipeline](https://docs.pipecat.ai/guides/learn/pipeline). Accessed 27 Nov 2026. Engineering reference for staged frame pipelines and high-priority system interruption frames.
+[3] Pipecat (n.d.) Pipeline & Frame Processing. [https://docs.pipecat.ai/pipecat/learn/pipeline](https://docs.pipecat.ai/pipecat/learn/pipeline). Accessed 29 Dec 2026. Engineering reference for staged frame pipelines and high-priority system interruption frames.
 
 <a id="ref-24-4"></a>
 
-[4] LiveKit (n.d.) Turn detection and interruptions. [https://docs.livekit.io/agents/build/turns/](https://docs.livekit.io/agents/build/turns/). Accessed 27 Nov 2026. Engineering reference for cascaded real-time voice pipelines and configurable interruption policies.
+[4] LiveKit (n.d.) Turn detection and interruptions. [https://docs.livekit.io/agents/logic/turns/](https://docs.livekit.io/agents/logic/turns/). Accessed 29 Dec 2026. Engineering reference for cascaded real-time voice pipelines and configurable interruption policies.
 
 <a id="ref-24-5"></a>
 

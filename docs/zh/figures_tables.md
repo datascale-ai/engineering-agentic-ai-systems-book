@@ -296,7 +296,7 @@
 | 编号 | 图题或表题 |
 | --- | --- |
 | [图22.1](part6/ch22_orchestration_runtime.md#fig-22-1) | 运行时的组件与控制路径。编排器维护依赖，调度器分配资源，执行域管理调用，控制面传递取消与管理事件。持久化与跨工作者接管属于进一步的恢复设计 |
-| [图22.2](part6/ch22_orchestration_runtime.md#fig-22-2) | DAG 调度、接管与取消的设计时序。图示表达目标机制，不是实验事件截图；跨工作者接管还需权威租约、资源端防旧写与结果核对。当前模拟没有实现跨主机心跳和 fencing |
+| [图22.2](part6/ch22_orchestration_runtime.md#fig-22-2) | DAG 调度、接管与取消的设计时序。图示表达目标机制，不是实验事件截图；跨工作者接管还需权威租约、资源端防旧写与结果核对。当前模拟没有实现跨主机心跳和防旧代次 |
 | [表22.1](part6/ch22_orchestration_runtime.md#tab-22-1) | 从业务请求到实际执行的不同对象 |
 | [表22.2](part6/ch22_orchestration_runtime.md#tab-22-2) | 队列过载时的不同处置策略 |
 | [表22.3](part6/ch22_orchestration_runtime.md#tab-22-3) | 取消时刻与业务效果的关系 |
@@ -507,7 +507,7 @@
 | 编号 | 图题或表题 |
 | --- | --- |
 | [图39.1](part9/ch39_deployment_continuous_delivery.md#fig-39-1) | `local`、`test` 与 `staging` 三种环境阶段拓扑及身份、数据与网络边界。沿阶段晋升逐级收紧制品不可变性、身份认证边界、秘密管理方式、数据隔离策略、网络出站白名单与可观测深度；本地与预发布模拟演练不等同于生产多活集群。图为本书原创 |
-| [图39.2](part9/ch39_deployment_continuous_delivery.md#fig-39-2) | 从提交到预发布的持续交付流水线与发布门禁（S1—S7）。部署前，清单核验、行为测试、回归与故障测试、安全扫描或人工审批任一环节未通过，发布即暂停。预发布冒烟测试失败或部署后监测发现异常时，沿左侧红色路径执行五要素回滚并复验。图为本书原创 |
+| [图39.2](part9/ch39_deployment_continuous_delivery.md#fig-39-2) | 从提交到预发布的持续交付流水线与发布门禁（S1—S7）。部署前，清单核验、行为测试、回归与故障测试、安全扫描或人工审批任一环节未通过，发布即暂停且不改动预发布环境。S6 预发布冒烟通过后进入 S7 部署后观测，观测达标后归档；S6 冒烟失败或 S7 监测发现异常时，沿红色虚线进入下方独立五要素回滚分支，完成独立复验后再归档。图为本书原创 |
 | [图39.3](part9/ch39_deployment_continuous_delivery.md#fig-39-3) | 故障注入、不完全回滚反例与五要素回滚恢复验收时间线（数据源：`examples/ch39/results/ch39_drill_results.json`）。图中 `t=10 ms` 至 `t=130 ms` 为每步递增 10 ms 的受控逻辑审计刻度（配合探针内 `ControlledClock` 使用），用于记录 13 个审计节点的确定性因果顺序，不表示真实生产集群部署耗时。本书依据审计日志绘制 |
 | [表39.1](part9/ch39_deployment_continuous_delivery.md#tab-39-1) | 三种环境阶段的边界契约与回滚范围（对齐 `examples/ch39/deploy/profiles.yaml`） |
 | [表39.2](part9/ch39_deployment_continuous_delivery.md#tab-39-2) | 发布就绪检查表与 `release-v1.0.0` 基线状态（同步自 `examples/ch39/release_checklist.md`） |

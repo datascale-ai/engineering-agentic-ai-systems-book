@@ -93,7 +93,7 @@
 
 第三，禁止在 `cancelled` 之后被迟到的工具成功回报翻转为 `completed`，迟到事实只能记录到独立审计或补偿轨迹中。第四，禁止在未报错的情况下将 `failed` 覆盖为 `completed`。
 
-![显式会话状态机与禁止转换规则](../../images/ch23/fig-23-01-session-fsm.svg)
+![会话从 created 进入 running，执行中可暂停和恢复。只有 running 能进入 completed。任何非终态均可取消或失败。终态不能重新进入 running，迟到的成功回执也不能把 cancelled 或 failed 改为 completed。](../../images/ch23/fig-23-01-session-fsm.svg)
 
 <a id="fig-23-1"></a>
 
@@ -537,9 +537,9 @@ $$
 
 当同一会话的写入能由一个权威存储串行裁决时，可以用关系型追加事件表配合周期快照。`(session_id, sequence)` 唯一约束会在该存储上拒绝竞争同一序号的追加请求。如果网络分区两侧的副本可以独立写入，单靠各自的唯一约束就无法防止历史分叉。系统还需结合[第22章](ch22_orchestration_runtime.md)的执行代次拒绝旧工作者的写入。事件与 `(session_id, command_id, payload_digest, receipt)` 回执记录应在同一个本地事务中提交，避免事件已经持久化却丢失回执。
 
-当隐私法规要求删除特定用户数据时，不可变事件日志可以配合**加密粉碎**策略落地：将含个人敏感信息的载荷字段用加密密钥保护后再写入事件，删除请求到来时销毁对应密钥，在不破坏事件序号连续性与结构审计链的前提下使受保护的敏感明文不可恢复。
-
 当业务吞吐扩大并演进到表23.6第五类“分区日志流加独立物化投影”模式时，读写解耦引入的最终一致读延迟需要显式协议约束。写路径向权威日志提交序号 $k$ 后，异步投影消费者的水位可能仍停留在 $k - \Delta$；只要写回执返回权威序号 $k$、读投影接口同步返回其已处理水位，客户端或网关就能在需要写后读一致性时按水位比较决定短暂等待投影追至 $k$，或直接回退读取主日志，而不必把全部查询流量都压到主写入库上。
+
+当隐私法规要求删除特定用户数据时，不可变事件日志可以配合**加密粉碎**策略落地：将含个人敏感信息的载荷字段用加密密钥保护后再写入事件，删除请求到来时销毁对应密钥，在不破坏事件序号连续性与结构审计链的前提下使受保护的敏感明文不可恢复。
 
 与[第15章](../part4/ch15_long_term_memory.md)的密钥粒度边界一致，主体级密钥销毁会使该主体的全部已加密敏感字段一并不可恢复，适合账号注销，而单会话或单记录撤销则需要更细粒度的密钥；同时，加密粉碎并不等同于备份介质的物理销毁，安全与删除传播边界见[第15章](../part4/ch15_long_term_memory.md)与[第29章](../part7/ch29_security_safety_alignment.md)。
 
@@ -615,24 +615,24 @@ $$
 
 <a id="ref-23-3"></a>
 
-[3] LangChain (n.d.) Persistence. LangGraph documentation. [官方文档](https://docs.langchain.com/oss/python/langgraph/persistence)。
+[3] LangChain (n.d.) Persistence. LangGraph documentation. [官方文档](https://docs.langchain.com/oss/python/langgraph/persistence)（核验：2026-12-29）。
 
 <a id="ref-23-4"></a>
 
-[4] Anthropic (2025) Effective Harnesses for Long-Running Agents. Anthropic Engineering Blog, Nov 2025. [技术文章](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)（核验：2026-11-27）。介绍跨会话进度记录和功能清单。
+[4] Anthropic (2025) Effective Harnesses for Long-Running Agents. Anthropic Engineering Blog, Nov 2025. [技术文章](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)（核验：2026-12-29）。介绍跨会话进度记录和功能清单。
 
 <a id="ref-23-5"></a>
 
-[5] DeepSeek-AI (2026) DeepSeek Harness: Everything is a Plugin. GitHub. [项目仓库](https://github.com/deepseek-ai/deepseek-harness)。
+[5] DeepSeek-AI (2026) DeepSeek Harness: Everything is a Plugin. GitHub. [项目仓库](https://github.com/deepseek-ai/deepseek-harness)（核验：2026-12-29）。
 
 <a id="ref-23-6"></a>
 
-[6] Cloud Native Computing Foundation (2022) CloudEvents Specification v1.0.2, Required Attributes (id and source). [规范文档](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md)。
+[6] Cloud Native Computing Foundation (2022) CloudEvents Specification v1.0.2, Required Attributes (id and source). [规范文档](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md)（核验：2026-12-29）。
 
 <a id="ref-23-7"></a>
 
-[7] JSON Schema (2022) JSON Schema Validation: A Vocabulary for Structural Validation of JSON, Draft 2020-12, §6. [规范文档](https://json-schema.org/draft/2020-12/json-schema-validation)。
+[7] JSON Schema (2022) JSON Schema Validation: A Vocabulary for Structural Validation of JSON, Draft 2020-12, §6. [规范文档](https://json-schema.org/draft/2020-12/json-schema-validation)（核验：2026-12-29）。
 
 <a id="ref-23-8"></a>
 
-[8] Microsoft (n.d.) Event Sourcing Pattern. Azure Architecture Center, Issues and considerations. [官方文档](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing)。
+[8] Microsoft (n.d.) Event Sourcing Pattern. Azure Architecture Center, Issues and considerations. [官方文档](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing)（核验：2026-12-29）。

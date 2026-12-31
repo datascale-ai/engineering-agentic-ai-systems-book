@@ -37,7 +37,7 @@
 | coverage.py | [第37章，10](part9/ch37_agent_testing.md#ref-37-10) |
 | Dean J | [第7章，9](part2/ch07_model_routing_contracts.md#ref-7-9)、[第27章，2](part7/ch27_benchmarking_capacity.md#ref-27-2) |
 | DeepSeek | [第5章，8](part2/ch05_prompt_instruction_hierarchies.md#ref-5-8)、[第6章，8](part2/ch06_context_structured_outputs.md#ref-6-8)、[第8章，6](part2/ch08_foundation_model_reasoning.md#ref-8-6)、[第24章，2](part6/ch24_streaming_interrupts.md#ref-24-2) |
-| DeepSeek-AI | [第23章，5](part6/ch23_sessions_events_state.md#ref-23-5)、[第24章，1](part6/ch24_streaming_interrupts.md#ref-24-1)、[第38章，3](part9/ch38_regression_fault_injection.md#ref-38-3)、[第39章，2](part9/ch39_deployment_continuous_delivery.md#ref-39-2) |
+| DeepSeek-AI | [第23章，5](part6/ch23_sessions_events_state.md#ref-23-5)、[第39章，2](part9/ch39_deployment_continuous_delivery.md#ref-39-2) |
 | Dell’Acqua F | [第31章，8](part8/ch31_software_knowledge_work.md#ref-31-8) |
 | Dietterich T G | [第20章，4](part5/ch20_collective_reasoning.md#ref-20-4) |
 | Ding D | [第7章，5](part2/ch07_model_routing_contracts.md#ref-7-5) |
@@ -67,6 +67,7 @@
 | Greshake K | [第5章，3](part2/ch05_prompt_instruction_hierarchies.md#ref-5-3)、[第29章，1](part7/ch29_security_safety_alignment.md#ref-29-1) |
 | Gunther N J | [第27章，4](part7/ch27_benchmarking_capacity.md#ref-27-4) |
 | Guo C | [第2章，2](part1/ch02_from_llms_to_agents.md#ref-2-2)、[第8章，10](part2/ch08_foundation_model_reasoning.md#ref-8-10) |
+| Guo D | [第24章，1](part6/ch24_streaming_interrupts.md#ref-24-1)、[第38章，3](part9/ch38_regression_fault_injection.md#ref-38-3) |
 | Hohpe G | [第3章，5](part1/ch03_agent_architecture.md#ref-3-5) |
 | Hong S | [第18章，6](part5/ch18_multi_agent_roles.md#ref-18-6) |
 | Horling B | [第18章，2](part5/ch18_multi_agent_roles.md#ref-18-2) |

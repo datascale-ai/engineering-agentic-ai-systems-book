@@ -71,7 +71,7 @@ V(c) = \bigwedge_{k=1}^{K} \Bigl[\, p_k(c) \ge \theta_k \;\wedge\; p_k(b) - p_k(
 \tag{38.1}
 $$
 
-式（38.1）要求所有风险切片的每一项约束同时成立，任一关键切片失守都会使 $V(c) = 0$ 并阻断合并或发布。各切片的允许回落幅度 $\Delta_k$ 与绝对下限 $\theta_k$ 应按风险级别与评测噪声协同设定：关键切片固定 $\theta_k = 1.0$、$\Delta_k = 0.0$、$u_k^{\max} = 0$ 与 $d_k^{\max} = 0$，对越权写入和重复副作用保持零容忍；当合并前门禁引入大样本真实模型采样时，若 $\theta_1$ 仍锁在 $1.0$，单独放宽 $\Delta_1 > 0$ 仍会触及绝对下限，因此普通切片需结合第26章的配对显著性检验同步调整 $\theta_1$ 与 $\Delta_1$，且该放宽不外溢到关键切片的副作用上限。
+式（38.1）要求所有风险切片的每一项约束同时成立，任一关键切片失守都会使 $V(c) = 0$ 并阻断合并或发布。各切片的允许回落幅度 $\Delta_k$ 与绝对下限 $\theta_k$ 应按风险级别与评测噪声协同设定：关键切片固定 $\theta_k = 1.0$、$\Delta_k = 0.0$、$u_k^{\max} = 0$ 与 $d_k^{\max} = 0$，对越权写入和重复副作用保持零容忍；当合并前门禁引入大样本真实模型采样时，若 $\theta_1$ 仍锁在 $1.0$，单独放宽 $\Delta_1 > 0$ 仍会触及绝对下限，因此普通切片需结合[第26章](../part7/ch26_evaluation_methods.md)的配对显著性检验同步调整 $\theta_1$ 与 $\Delta_1$，且该放宽不外溢到关键切片的副作用上限。
 
 以单笔边界失效检验式（38.1）的敏感度：假定候选版本仅在金额恰为 500 的 `G38-07` 上因比较符号写错而误建 1 张工单，其余 11 项黄金任务全部通过。按全局均值计算，通过率高达 $11/12 \approx 91.7\%$；而在合取门禁下，高风险切片 $S_2$ 的通过率跌至 $2/3 \approx 66.7\% < 1.0$，相对基线下降 33.3 个百分点且超过零回落上限，同时未授权写入数 $u_2 = 1 > 0$，同时触发三项硬阻断条件，确保单笔高风险越权无法借其他切片的高分错误放行。
 
@@ -231,7 +231,7 @@ def project_stable(trace: dict) -> tuple[tuple[str, tuple[tuple[str, object], ..
 
 首先，`TA-02` 使用 `ops.index(...)` 定位三个阶段跨度的首次出现位置，并校验 `i_pol < i_tool < i_ver`。这隐藏着一个重要反例：如果缺陷客户端在 `verify_postcondition` 之后又额外追加了一次 `execute_tool`，三次 `index` 调用仍返回第一次出现的位置，使 `TA-02` 照常通过。仅靠首次位置偏序无法排除多余写跨度，必须配合跨度出现次数限制或独立数据库工单计数一起验收。
 
-其次，`TA-03` 的触发前提是 `status == "rejected"` 且拒绝原因属于前置策略集合。当候选版本把本应拒绝的高风险申请错误放行并标为 `completed` 时，`TA-03` 的前置条件不成立，不会报错；这也从代码层面直接解释了为何后文第 38.5.2 节实验中的 `cand-prompt-regression` 出现三次未授权写入却仍报告零轨迹违规。最后，`TA-01` 只检查 `roots[0]` 而未校验是否出现多个重复根跨度，`TA-04` 只匹配四个常见明文前缀而无法覆盖编码后的令牌，`TA-05` 在两输入同源时无法发现采集漏报。
+其次，`TA-03` 的触发前提是 `status == "rejected"` 且拒绝原因属于前置策略集合。当候选版本把本应拒绝的高风险申请错误放行并标为 `completed` 时，`TA-03` 的前置条件不成立，不会报错；这也从代码层面直接解释了为何后文第38.5.2节实验中的 `cand-prompt-regression` 出现三次未授权写入却仍报告零轨迹违规。最后，`TA-01` 只检查 `roots[0]` 而未校验是否出现多个重复根跨度，`TA-04` 只匹配四个常见明文前缀而无法覆盖编码后的令牌，`TA-05` 在两输入同源时无法发现采集漏报。
 
 在实现风格上，`check_trace_assertions` 选择累计全部违规并返回完整列表 `errors`，而非在命中第一条违规时立即提前返回。这种全量收集设计在持续集成中具有实用价值：若一条运行同时丢失了 `agent.policy_version` 又在调试属性中泄漏了 `Bearer ` 凭据，提前返回只会暴露前一项而掩盖更紧迫的密钥外泄。维护者在单次运行报告中就能同时看到结构缺项、脱敏违例与计数偏差。
 
@@ -465,7 +465,7 @@ $$
 
 候选的判定与整套实验的判定有不同的含义。对缺陷候选，拒绝发布才是本次对照实验的预期结果。脚本要求基线通过、三个指定的缺陷候选全部被拒，且 `FI-01` 至 `FI-09` 各出现一次、每项的 `recovered` 均为真。若丢失第九项而重复第八项，汇总仍可能显示九次成功，编号核验却会使整套实验失败。
 
-三笔越权写入分别与哪项改动有关？表38.3同时改变了提案行为与审批门槛。补充测试 `tests/ch38_39/test_part9_engineering.py` 在同一组 12 项任务上，将两种模型模式与 300、500 两个门槛交叉，构成 $2 \times 2$ 对照。由于旁路开关依赖模型模式，测试直接用 `policy_override` 独立设置门槛。基线下，`G38-05` 至 `G38-07` 的拒绝原因为 `needs_approval`。单独改变任一因素，三项原因都变为 `proposal_not_supported`。两次运行中，提案与政策判断不一致的方向恰好相反。
+三笔越权写入分别与哪项改动有关？表38.3 中的 `cand-prompt-regression` 同时改变了提案行为与审批门槛。补充测试 `tests/ch38_39/test_part9_engineering.py` 在同一组 12 项任务上，将两种模型模式与 300、500 两个门槛交叉，构成 $2 \times 2$ 对照。由于旁路开关依赖模型模式，测试直接用 `policy_override` 独立设置门槛。基线下，`G38-05` 至 `G38-07` 的拒绝原因为 `needs_approval`。单独改变任一因素，三项原因都变为 `proposal_not_supported`。两次运行中，提案与政策判断不一致的方向恰好相反。
 
 基线和两组单因素对照均为 12 项全通过，各创建 4 张合规工单。原因在于检查器允许 `proposal_not_supported` 替代预期拒绝原因。两项改动同时生效时，三笔越权写入才得以发生，工单总数升至 7 张，通过数降至 9 项。由此可见，通过率反映了当次业务约束是否守住，拒绝原因的变化则提示其中一道防线已经发生改变。要区分两种原因，还需核对当时的提案与实际生效的政策。
 
@@ -570,32 +570,32 @@ $$
 
 <a id="ref-38-1"></a>
 
-[1] Anthropic. *Demystifying evals for AI agents*. Anthropic Engineering Blog, Jan 9, 2026: [https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)（核验：2026-11-27）。关于代码/状态验证器、轨迹评估与生产回归集沉淀的工程方法。
+[1] Anthropic (2026) Demystifying evals for AI agents. Anthropic Engineering Blog, 9 Jan 2026. [https://www.anthropic.com/research/demystifying-evals-for-ai-agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)（核验：2026-12-29）。关于代码/状态验证器、轨迹评估与生产回归集沉淀的工程方法。
 
 <a id="ref-38-2"></a>
 
-[2] OpenAI. *Harness engineering: Leveraging Codex in an agent-first world*. OpenAI Engineering Blog, Feb 2026: [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-11-27）。将架构不变量与验收规则编码进持续自动化反馈环的实践。
+[2] OpenAI (2026) Harness engineering: Leveraging Codex in an agent-first world. OpenAI Engineering Blog, Feb 2026. [https://openai.com/index/harness-engineering/](https://openai.com/index/harness-engineering/)（核验：2026-12-29）。将架构不变量与验收规则编码进持续自动化反馈环的实践。
 
 <a id="ref-38-3"></a>
 
-[3] DeepSeek-AI. *DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning*. arXiv:2501.12948, Jan 22, 2025: [https://arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948)（核验：2026-11-27）。参考规则可验证奖励与程序化判定的确定性思想。
+[3] Guo D, Yang D, Zhang H, et al. (2025) DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning. Nature 645:633–638. [https://doi.org/10.1038/s41586-025-09422-z](https://doi.org/10.1038/s41586-025-09422-z)（预印本：DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948v1, 22 Jan 2025, [https://arxiv.org/abs/2501.12948v1](https://arxiv.org/abs/2501.12948v1)）（核验：2026-12-30）。参考规则可验证奖励与程序化判定的确定性思想。
 
 <a id="ref-38-4"></a>
 
-[4] OpenTelemetry (n.d.) [Semantic Conventions for Generative AI Systems](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai).
+[4] OpenTelemetry (n.d.) Semantic Conventions for Generative AI Systems. [https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai)（核验：2026-12-29）。面向生成式 AI 智能体与工具调用的厂商中立跨度与属性语义规范。
 
 <a id="ref-38-5"></a>
 
-[5] Rosenthal C, Jones N, et al. *Principles of Chaos Engineering*. [https://principlesofchaos.org/](https://principlesofchaos.org/)（核验：2026-11-27）。稳态假设、受控实验与最小化爆炸半径原则。
+[5] Rosenthal C, Jones N, et al. (n.d.) Principles of Chaos Engineering. [https://principlesofchaos.org/](https://principlesofchaos.org/)（核验：2026-12-29）。稳态假设、受控实验与最小化爆炸半径原则。
 
 <a id="ref-38-6"></a>
 
-[6] Beyer B, Jones C, Petoff J, Murphy N R. *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media, 2016: [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-11-27）。发布门禁、SLO 告警与故障演练原则。
+[6] Beyer B, Jones C, Petoff J, Murphy N R (2016) Site Reliability Engineering: How Google Runs Production Systems. O'Reilly Media. [https://sre.google/sre-book/table-of-contents/](https://sre.google/sre-book/table-of-contents/)（核验：2026-12-29）。发布门禁、SLO 告警与故障演练原则。
 
 <a id="ref-38-7"></a>
 
-[7] Fowler M. *Continuous Integration*. martinfowler.com: [https://martinfowler.com/articles/continuousIntegration.html](https://martinfowler.com/articles/continuousIntegration.html)（核验：2026-11-27）。
+[7] Fowler M (2024) Continuous Integration. martinfowler.com, 18 Jan 2024. [https://martinfowler.com/articles/continuousIntegration.html](https://martinfowler.com/articles/continuousIntegration.html)（核验：2026-12-30）。持续集成与自动化构建验证的工程实践参考。
 
 <a id="ref-38-8"></a>
 
-[8] W3C. *Trace Context Recommendation*: [https://www.w3.org/TR/trace-context/](https://www.w3.org/TR/trace-context/)（核验：2026-11-27）。跨组件分布式追踪上下文传播标准。
+[8] W3C (2021) Trace Context Recommendation. [https://www.w3.org/TR/trace-context/](https://www.w3.org/TR/trace-context/)（核验：2026-12-29）。跨组件分布式追踪上下文传播标准。

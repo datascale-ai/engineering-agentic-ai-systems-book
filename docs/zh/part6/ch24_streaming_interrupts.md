@@ -127,7 +127,7 @@ $$
 
 在 `Q1` 与 `Q2` 级联的多级流水线中，背压还会逐级传导。当 `Q2` 触及高水位暂停接收新短句时，`Q1` 仍会继续接纳来自 `Q0` 的词元直至自身也达到高水位并向上游施压。打断发生时若只清空 `Q2` 而不按顺序先冻结旧代次、再协同清空 `Q1` 与 `Q2` 并复位两级暂停标志，`Q1` 中残留的旧文本片段就可能在清理瞬间重新写入刚刚清空的 `Q2`，使新代次在启动之初即遭遇旧片段混排与残留背压。
 
-![模型到界面/播放端的流式流水线、水位线缓冲与带外打断总线](../../images/ch24/fig-24-01-streaming-pipeline-buffers.svg)
+![文本经 Q1 送入语音合成，音频在 Q2 排队。Q1 积压至 12 帧时暂停上游，降至 4 帧时恢复。打断信号绕过两条队列，隔离旧代次、停止生产并丢弃积压文本和未播音频。已播放的声音无法撤回，已提交的远端写入仍须核对。](../../images/ch24/fig-24-01-streaming-pipeline-buffers.svg)
 
 <a id="fig-24-1"></a>
 
@@ -366,7 +366,7 @@ if __name__ == "__main__":
 
 同时，工程契约必须如实承认两类不可撤回边界，不向用户作出物理上无法兑现的承诺。第一，在用户发出停止之前已经绘制到界面或送入声卡硬件 DMA 缓冲的片段属于已经发生的物理历史，本章模拟设定至多 1 帧在途音频，流取消只能阻止尚未播放的队列残余。
 
-第二，如果取消信号抵达前，远端工单或支付接口已经完成数据库提交，流取消只能切断后续生成、释放本地连接句柄并阻止结果混入新轮次。对于已派发外部写操作的迟到回调，入口按代次禁止其进入当前对话上下文，但不能仅记一条普通日志就丢弃，而必须保留 `tool_already_committed=true` 的事实记录并按原操作标识转入对账、补偿或人工核对流程，具体语义见[第12章](../part3/ch12_action_execution.md)与[第13章](../part3/ch13_action_traces_recovery.md)。
+第二，如果取消信号抵达前，远端工单或支付接口已经完成数据库提交，流取消只能切断后续生成、释放本地连接句柄并阻止结果混入新轮次。对于已派发外部写操作的迟到回调，入口按代次禁止其进入当前对话上下文，但不能仅记一条普通日志就丢弃，而必须保留 `tool_already_committed=true` 的事实记录、明确告知用户并按原操作标识转入对账、补偿或人工核对流程，具体语义见[第12章](../part3/ch12_action_execution.md)与[第13章](../part3/ch13_action_traces_recovery.md)。
 
 把传输层流取消与业务层补偿混为一谈，要么在丢弃回执后留下无人知晓的孤立工单，要么在审计账本中抹去已发生的外部变更。
 
@@ -382,7 +382,7 @@ if __name__ == "__main__":
 
 $t_3$ 为所观察的生产任务退出的时刻；客户端读流退出只能证明本地读取循环结束，不能单独证明服务端推理节点在同一时刻停止计算。$t_4$ 为观测窗口内旧输出最后一次呈现结束的时刻；若确认打断后没有旧输出，取 $t_4=t_0$；若观测窗口结束时旧内容仍在播放，则只能报告该延迟的下界。
 
-在同一时钟域内，三个延迟区间共享起点 $t_0$。需要注意的是，这五个锚点并不要求严格按编号单调排列：生产任务可能在控制信号到达之前就自然结束，出现 $t_3 < t_2$ 的取消—完成竞态；本地带外清空也可能在慢速远端连接关闭之前就让播放器静默，出现 $t_4 < t_3$ 的先后关系。
+在同一时钟域内，三个延迟区间共享起点 $t_0$。这五个锚点并不要求严格按编号单调排列：生产任务可能在控制信号到达之前就自然结束，出现 $t_3 < t_2$ 的取消—完成竞态；本地带外清空也可能在慢速远端连接关闭之前就让播放器静默，出现 $t_4 < t_3$ 的先后关系。
 
 $$
 \begin{aligned}
@@ -399,7 +399,7 @@ $$
 
 在浏览器、流式网关与推理服务跨越不同主机的拓扑中，时钟域切分直接决定延迟统计的可靠性：$t_0$ 与 $t_4$ 落在客户端单调时钟上，$t_2$ 与 $t_3$ 落在服务端单调时钟上。直接相减跨主机挂钟，只要存在数毫秒漂移就会算出负延迟或虚高控制耗时。工程上应在客户端计算 $t_4 - t_0$，在服务端计算 $t_3 - t_2$，再通过带关联标识的往返探针估计控制传播时延，并明确半往返近似单向传播仅在上下行对称时成立。
 
-![用户打断传播五时间点分解与迟到结果隔离](../../images/ch24/fig-24-02-interrupt-propagation-timeline.svg)
+![从停止请求开始，控制传播、生产者退出和可见停止的 P95 延迟分别为 15、19 和 21 ms。后两者先后不定。仅停止界面显示时，可见停止的 P95 为 850 ms。旧回调不能进入新一轮对话，已提交的写入仍须核对。](../../images/ch24/fig-24-02-interrupt-propagation-timeline.svg)
 
 <a id="fig-24-2"></a>
 
@@ -617,32 +617,32 @@ $$
 
 <a id="ref-24-1"></a>
 
-[1] DeepSeek-AI. *DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning*. arXiv:2501.12948, Jan 22, 2025: [https://arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948)（核验：2026-11-27）。推理链与最终答案分阶段生成的架构背景。
+[1] Guo D, Yang D, Zhang H, et al. (2025) DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning. Nature 645:633–638. [https://doi.org/10.1038/s41586-025-09422-z](https://doi.org/10.1038/s41586-025-09422-z)（预印本：DeepSeek-AI (2025) DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948v1, 22 Jan 2025, [https://arxiv.org/abs/2501.12948v1](https://arxiv.org/abs/2501.12948v1)）（核验：2026-12-30）。推理链与最终答案分阶段生成的架构背景。
 
 <a id="ref-24-2"></a>
 
-[2] DeepSeek (n.d.) [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). Streaming response, choices.delta.
+[2] DeepSeek (n.d.) Chat Completions API (streaming response, `choices.delta`). [https://api-docs.deepseek.com/api/create-chat-completion/](https://api-docs.deepseek.com/api/create-chat-completion/)（核验：2026-12-29）。流式 `reasoning_content`、`content` 与 `tool_calls` 增量字段的服务接口规范。
 
 <a id="ref-24-3"></a>
 
-[3] Pipecat (n.d.) [Pipeline & Frame Processing](https://docs.pipecat.ai/guides/learn/pipeline).
+[3] Pipecat (n.d.) Pipeline & Frame Processing. [https://docs.pipecat.ai/pipecat/learn/pipeline](https://docs.pipecat.ai/pipecat/learn/pipeline)（核验：2026-12-29）。分阶段帧流水线与高优先级系统打断帧的工程参考。
 
 <a id="ref-24-4"></a>
 
-[4] LiveKit (n.d.) [Turn detection and interruptions](https://docs.livekit.io/agents/build/turns/).
+[4] LiveKit (n.d.) Turn detection and interruptions. [https://docs.livekit.io/agents/logic/turns/](https://docs.livekit.io/agents/logic/turns/)（核验：2026-12-29）。级联实时语音流水线与可配置打断策略的工程参考。
 
 <a id="ref-24-5"></a>
 
-[5] Reactive Streams Initiative. *Reactive Streams Specification for Non-Blocking Backpressure* (v1.0.4): [https://www.reactive-streams.org/](https://www.reactive-streams.org/)（核验：2026-11-27）。异步背压与显式需求拉取的规范基础。
+[5] Reactive Streams Initiative (n.d.) Reactive Streams Specification for Non-Blocking Backpressure (v1.0.4). [https://www.reactive-streams.org/](https://www.reactive-streams.org/)（核验：2026-12-29）。异步背压与显式需求拉取的规范基础。
 
 <a id="ref-24-6"></a>
 
-[6] WHATWG. *HTML Living Standard — Server-Sent Events*. [https://html.spec.whatwg.org/multipage/server-sent-events.html](https://html.spec.whatwg.org/multipage/server-sent-events.html)（核验：2026-11-27）。HTTP 流式事件分帧与重连协议标准。
+[6] WHATWG (n.d.) HTML Living Standard — Server-Sent Events. [https://html.spec.whatwg.org/multipage/server-sent-events.html](https://html.spec.whatwg.org/multipage/server-sent-events.html)（核验：2026-12-29）。HTTP 流式事件分帧与重连协议标准。
 
 <a id="ref-24-7"></a>
 
-[7] Anthropic. *Building effective agents*. Anthropic Engineering Blog, Dec 19, 2024: [https://www.anthropic.com/research/building-effective-agents](https://www.anthropic.com/research/building-effective-agents)（核验：2026-11-27）。关于工具执行边界与受控反馈循环的论述。
+[7] Anthropic (2024) Building effective agents. Anthropic Engineering Blog, 19 Dec 2024. [https://www.anthropic.com/research/building-effective-agents](https://www.anthropic.com/research/building-effective-agents)（核验：2026-12-29）。关于工具执行边界与受控反馈循环的论述。
 
 <a id="ref-24-8"></a>
 
-[8] Eddy W (Ed.). *Transmission Control Protocol (TCP)*, IETF RFC 9293, Aug 2022: [https://datatracker.ietf.org/doc/html/rfc9293](https://datatracker.ietf.org/doc/html/rfc9293)（核验：2026-11-27）。窗口流量控制与背压稳定性的经典传输层原理。
+[8] Eddy W (Ed.) (2022) Transmission Control Protocol (TCP). IETF RFC 9293, Aug 2022. [https://datatracker.ietf.org/doc/html/rfc9293](https://datatracker.ietf.org/doc/html/rfc9293)（核验：2026-12-29）。窗口流量控制与背压稳定性的经典传输层原理。

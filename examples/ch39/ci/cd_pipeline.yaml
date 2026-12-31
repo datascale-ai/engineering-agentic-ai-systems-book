@@ -4,7 +4,7 @@ pipeline_name: "agentic-reference-release-cd"
 
 stages:
   - stage_id: "S1_build_and_lock"
-    description: "检出源码、验证依赖锁与资产清单 SHA-256 摘要，生成不可变发布包标识。"
+    description: "本地命令只读核验第 36 章资产摘要与输入路径，返回已有基线标识。发布构建还须核验依赖锁并生成不可变发布包标识。"
     gate_required: true
     entry_command: "python examples/ch39/verify_ch36_assets.py"
     failure_action: "block_pipeline"
@@ -33,11 +33,11 @@ stages:
     failure_action: "hold_for_manual_review"
 
   - stage_id: "S6_staging_deploy_and_smoke"
-    description: "将不可变发布包部署至预发布档位，并执行健康检查、业务验收与缓存一致性验证。"
+    description: "在预发布阶段将不可变制品部署到预发布环境，并执行健康检查、业务验收与缓存一致性验证。"
     gate_required: true
     failure_action: "trigger_automated_rollback"
 
   - stage_id: "S7_post_deploy_observability_or_rollback"
-    description: "监测 SLO、轨迹断言与权限缓存；若任一异常，按 rollback_runbook.md 执行全五项原子回滚并复验业务状态。"
+    description: "部署后持续监测 SLO、轨迹断言与权限缓存；若任一异常，按 rollback_runbook.md 按序执行五要素回滚，经独立复验通过后再恢复流量（rollback_order 中 permission_grants 撤销授权与 permission_cache_purge 清缓存共同对应第 4 项）。"
     gate_required: true
     rollback_order: ["intake_pause", "code_ref", "config_digest", "permission_grants", "permission_cache_purge", "data_reconcile_verify"]
