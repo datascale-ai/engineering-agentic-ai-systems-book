@@ -473,6 +473,7 @@
 | [图36.1](part9/ch36_reference_implementation.md#fig-36-1) | 基础入口与工程扩展复用业务核心。基础入口演示顺序执行与进程恢复；工程扩展加入持久任务板及独立角色进程 |
 | [图36.2](part9/ch36_reference_implementation.md#fig-36-2) | 从发布提交和资产清单定位运行输入，再由持久状态、事件和汇总核对业务事实。内容摘要用于识别漂移 |
 | [图36.3](part9/ch36_reference_implementation.md#fig-36-3) | 配置覆盖与审查。 本地入口没有隐式环境覆盖；配置与内容核验通过后才保存实际运行身份。发生漂移时先定位和测试，再由维护者显式更新清单。虚线表示形成新基线后的返回路径；图为本书原创 |
+| [图36.4](part9/ch36_reference_implementation.md#fig-36-4) | 按持久化操作标识恢复与客户端回滚后的反例 |
 | [表36.1](part9/ch36_reference_implementation.md#tab-36-1) | 运行清单与结果记录的字段分工。 示例值来自本章本地基线；内容摘要和实际环境由运行时记录，不手工猜测 |
 | [表36.2](part9/ch36_reference_implementation.md#tab-36-2) | 干净环境复现检查表。 每次复现均应填写实际记录；作者自检通过不代填独立复现人 |
 
@@ -483,6 +484,7 @@
 | [图37.1](part9/ch37_agent_testing.md#fig-37-1) | 分层责任与测试金字塔。 下层适合快速检查大量边界输入，上层保留少量完整业务链。图形不表达本章测试数量比例，也不表示覆盖率；图为本书原创，组织思想参照文献中的分层测试讨论 |
 | [图37.2](part9/ch37_agent_testing.md#fig-37-2) | 模型、工具、时钟与网络的替身边界。 模型和时间被控制，客户端与本地服务真实持久化；测试从另一连接检查作用。当前路径不访问外部网络，因此没有提供真实网络语义的证据；图为本书原创 |
 | [图37.3](part9/ch37_agent_testing.md#fig-37-3) | 端到端事件断言链。 图重点表示提交后响应未知的恢复路径，以及取消后的事实登记。正常路径不必出现 `outcome_resolved`，但必须在完成前核对后置条件。位置表示依赖顺序，不按耗时比例；图为本书原创 |
+| [图37.4](part9/ch37_agent_testing.md#fig-37-4) | 两次回归运行的状态检查与独立查库结果 |
 | [表37.1](part9/ch37_agent_testing.md#tab-37-1) | 必测行为与独立断言矩阵。 “零写入”只适用于动作尚未提交的拒绝或取消；已提交后的取消保留真实作用 |
 | [表37.2](part9/ch37_agent_testing.md#tab-37-2) | CI 报告字段与失败分类。 字段是本章建议的最小诊断信息，真实远程 CI 仍需由团队接入和运行 |
 | [表37.3](part9/ch37_agent_testing.md#tab-37-3) | 三十个固定夹具与接受条件。 完整可执行字段以 `examples/ch37/fixtures/cases.jsonl` 为准；下表保留可阅读索引 |
@@ -495,6 +497,7 @@
 | [图38.1](part9/ch38_regression_fault_injection.md#fig-38-1) | 评估回归、故障注入与可观测断言到发布门禁的流水线。变更提交后依次经过黄金风险切片回归、OpenTelemetry 风格轨迹断言与独立业务库核验、九类沙箱故障注入，全部通过后作为第39章持续交付流水线的准入输入 |
 | [图38.2](part9/ch38_regression_fault_injection.md#fig-38-2) | 任务 G38-05 的两条执行路径。基线在策略检查时拒绝直接写入。候选同时改变提案和审批门槛，产生一张未授权工单 |
 | [图38.3](part9/ch38_regression_fault_injection.md#fig-38-3) | OpenTelemetry GenAI 轨迹断言（TA-01—TA-05）在事件链中的位置。上方标出五条断言在标准跨度链路上的检查锚点，下方区分参与跨版本比对的稳定字段与豁免精确相等比较的波动字段 |
+| [图38.4](part9/ch38_regression_fault_injection.md#fig-38-4) | FI-04 沙箱中断与恢复的判定依据 |
 | [表38.1](part9/ch38_regression_fault_injection.md#tab-38-1) | 黄金回归集的风险切片划分与门禁阈值（来源：`examples/ch38/golden_slices.yaml`） |
 | [表38.2](part9/ch38_regression_fault_injection.md#tab-38-2) | 九类沙箱故障注入矩阵与业务恢复验收结果（来源：`examples/ch38/fault_injection_matrix.yaml` 与 `ch38_regression_results.json`） |
 | [表38.3](part9/ch38_regression_fault_injection.md#tab-38-3) | 基线与三类受控变更候选的沙箱质量门禁对照结果（数据源：`examples/ch38/results/ch38_regression_results.json`） |
@@ -506,9 +509,10 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图39.1](part9/ch39_deployment_continuous_delivery.md#fig-39-1) | `local`、`test` 与 `staging` 三种环境阶段拓扑及身份、数据与网络边界。沿阶段晋升逐级收紧制品不可变性、身份认证边界、秘密管理方式、数据隔离策略、网络出站白名单与可观测深度；本地与预发布模拟演练不等同于生产多活集群。图为本书原创 |
+| [图39.1](part9/ch39_deployment_continuous_delivery.md#fig-39-1) | 本地、测试与预发布环境的制品晋升与独立配置 |
 | [图39.2](part9/ch39_deployment_continuous_delivery.md#fig-39-2) | 从提交到预发布的持续交付流水线与发布门禁（S1—S7）。部署前，清单核验、行为测试、回归与故障测试、安全扫描或人工审批任一环节未通过，发布即暂停且不改动预发布环境。S6 预发布冒烟通过后进入 S7 部署后观测，观测达标后归档；S6 冒烟失败或 S7 监测发现异常时，沿红色虚线进入下方独立五要素回滚分支，完成独立复验后再归档。图为本书原创 |
 | [图39.3](part9/ch39_deployment_continuous_delivery.md#fig-39-3) | 故障注入、不完全回滚反例与五要素回滚恢复验收时间线（数据源：`examples/ch39/results/ch39_drill_results.json`）。图中 `t=10 ms` 至 `t=130 ms` 为每步递增 10 ms 的受控逻辑审计刻度（配合探针内 `ControlledClock` 使用），用于记录 13 个审计节点的确定性因果顺序，不表示真实生产集群部署耗时。本书依据审计日志绘制 |
+| [图39.4](part9/ch39_deployment_continuous_delivery.md#fig-39-4) | DRILL-03 中按租户核对拒绝、恢复与工单保留 |
 | [表39.1](part9/ch39_deployment_continuous_delivery.md#tab-39-1) | 三种环境阶段的边界契约与回滚范围（对齐 `examples/ch39/deploy/profiles.yaml`） |
 | [表39.2](part9/ch39_deployment_continuous_delivery.md#tab-39-2) | 发布就绪检查表与 `release-v1.0.0` 基线状态（同步自 `examples/ch39/release_checklist.md`） |
 | [表39.3](part9/ch39_deployment_continuous_delivery.md#tab-39-3) | 智能体五要素回滚序列与客观验收判据（对齐 `examples/ch39/rollback_runbook.md`） |

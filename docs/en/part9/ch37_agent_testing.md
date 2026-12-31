@@ -451,6 +451,14 @@ The automation must check the expected codes 1 and 0 alongside the structured ou
 
 Running `--client buggy` alongside `--client fixed` acts as a controlled mutation check on the assertions themselves. A test suite earns diagnostic credibility only when a known defect fails the target assertion reliably and the repaired implementation passes it; if a deliberate key-rotation bug cannot fail the suite, subsequent green builds provide little assurance.
 
+The two status checks in Fig. 37.4 produce the same verdict. The difference appears when a separate database connection counts creation events and reads the tickets. The faulty client used two keys, so the service honored both requests. Comparing the saved payload and approval digest also prevents a single ticket for the wrong request from passing the check.
+
+![Both clients report completion. Independent reads find two tickets and two creation events for the faulty client, but one of each for the reference engine. The probe exits with codes 1 and 0, respectively.](../../images/ch37/fig-37-04-regression-probe-en.svg)
+
+<a id="fig-37-4"></a>
+
+**Fig. 37.4** A status check and an independent database check on the same two runs
+
 ### 37.5.2 Checking bounded state sequences
 
 Fixed cases demonstrate particular inputs. Property checks verify constraints over sequences. Enumerate three-step combinations of `run`, `recover`, and `cancel`, yielding $3^3 = 27$ sequences. At each step, check at most one ticket, fields and approval match, and canceled state cannot become completed. Isolate each sequence in its own directory.

@@ -496,6 +496,14 @@ This example stores local outputs for examination. Remove a disposable output on
 
 The same recovery run can support both persistence and avoiding a repeated write. Cite it as one shared trace when using it for both claims.
 
+Figure 36.4 freezes the two stores just after the interruption. The service has already recorded the creation under K, while the session still awaits a receipt. The upper recovery path uses K to find and verify that ticket. The lower path illustrates the hypothetical version mismatch. A uniqueness constraint can admit both K and K′ even when the two requests express the same intent.
+
+![The session retains K without a receipt. The service already has ticket T under K. Looking up K recovers T. A hypothetical old client constructs K′, misses T and creates a second ticket.](../../images/ch36/fig-36-04-saved-operation-id-en.svg)
+
+<a id="fig-36-4"></a>
+
+**Fig. 36.4** Recovery using a saved operation ID and a counterexample after a client rollback
+
 ### 36.5.5 Providing checkable materials for handoff
 
 Environment maintainers can provide locks and manifest specifications, tool maintainers action and acceptance contracts, and runtime maintainers events, time, and recovery rules. The chapter must confirm the supplied components at their actual integration points. Check both producers and consumers against the same semantics.
