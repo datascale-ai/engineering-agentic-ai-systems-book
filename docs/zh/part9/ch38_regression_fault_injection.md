@@ -191,7 +191,7 @@ $$
 
 第三次运行模拟两个隐蔽缺陷。其一，工具适配器在调试属性中带入了 `Authorization: Bearer sk-demo`，`TA-04` 扫描序列化载荷后立即检出 `Bearer ` 与 `sk-` 违规。其二，客户端在重复重试后仍向根跨度自报 `agent.ticket_count = 1`，而独立连接对 `service.sqlite` 执行计数查询返回 `2`，`TA-05` 据此立即捕获 `trace_vs_db_mismatch`，阻断仅凭自报状态放行的路径。
 
-代码清单38-1使用 Python 3.11+ 标准库实现了上述稳定投影算子、五条可观测断言以及式（38.1）的分切片合取门禁检查器。阅读以下四段代码时，可以按三个职责边界拆解其设计条件：第一段 `project_stable` 负责白名单投影与规范排序，第二段 `check_trace_assertions` 负责单条轨迹的结构、脱敏与计数核对，第三段 `evaluate_slice_gate` 负责跨切片合取裁决，第四段 `demonstrate` 用构造轨迹隔离检验各断言分支。
+代码清单38-1用 Python 3.11 及以上版本的标准库实现稳定投影、五条轨迹断言（`TA-01` 至 `TA-05`）和式（38.1）的分切片门禁。`project_stable` 按指定字段投影并排序。`check_trace_assertions` 逐条检查轨迹的结构、脱敏和计数。`evaluate_slice_gate` 只在所有切片都满足约束时放行。`demonstrate` 用构造的轨迹分别检验各个分支。
 
 ```python
 from dataclasses import dataclass
@@ -233,7 +233,7 @@ def project_stable(trace: dict) -> tuple[tuple[str, tuple[tuple[str, object], ..
 
 其次，`TA-03` 的触发前提是 `status == "rejected"` 且拒绝原因属于前置策略集合。当候选版本把本应拒绝的高风险申请错误放行并标为 `completed` 时，`TA-03` 的前置条件不成立，不会报错；这也从代码层面直接解释了为何后文第38.5.2节实验中的 `cand-prompt-regression` 出现三次未授权写入却仍报告零轨迹违规。最后，`TA-01` 只检查 `roots[0]` 而未校验是否出现多个重复根跨度，`TA-04` 只匹配四个常见明文前缀而无法覆盖编码后的令牌，`TA-05` 在两输入同源时无法发现采集漏报。
 
-在实现风格上，`check_trace_assertions` 选择累计全部违规并返回完整列表 `errors`，而非在命中第一条违规时立即提前返回。这种全量收集设计在持续集成中具有实用价值：若一条运行同时丢失了 `agent.policy_version` 又在调试属性中泄漏了 `Bearer ` 凭据，提前返回只会暴露前一项而掩盖更紧迫的密钥外泄。维护者在单次运行报告中就能同时看到结构缺项、脱敏违例与计数偏差。
+同一条轨迹可能同时违反多项约束。例如，根跨度缺少 `agent.policy_version`，调试属性中又保留了明文凭据。若在 `TA-01` 首次报错时返回，检查器便会漏掉 `TA-04` 应当报告的凭据泄露。`check_trace_assertions` 将各项违规汇总到 `errors` 中，维护者可从同一份运行报告中核对结构缺项、脱敏遗漏和计数偏差。
 
 ```python
 def check_trace_assertions(

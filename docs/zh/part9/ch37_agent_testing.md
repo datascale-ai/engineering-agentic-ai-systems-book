@@ -38,7 +38,7 @@
 
 政策助手收到申请，检查通过后调用工单服务。服务已经写入一份工单，但返回响应在到达客户端前丢失。客户端没有看到成功，于是重试，并为第二次尝试生成一个新的操作标识。服务把它当作新的请求，再创建一份内容相同的工单。最终助手回复“已完成”，测试只检查这几个字，结果为绿；业务库里却有两份记录。
 
-故障不在“重试”这个动作本身，而在于把同一个业务意图的不同尝试误表示为两个新操作。服务无法仅凭金额、说明等字段判断重复，因为用户也可能确实需要创建两份相同内容的工单。调用者应提供稳定请求标识，并明确同标识、同载荷与同标识、异载荷分别如何处理。AWS Builders’ Library 的幂等 API 讨论也区分了请求意图、重复识别和参数不匹配。[1](#ref-37-1)
+仅凭金额和说明，服务端无法区分一次请求的重试和两次独立的建单请求。Featonby 讨论了如何用调用者提供的请求标识表达意图，以及同一标识下参数发生变化时如何处理冲突[1](#ref-37-1)。在本章的工单服务中，标识的作用域是租户。对同一租户和同一操作标识，测试要覆盖两种情况。载荷相同时，服务应返回原工单号。载荷改变时，服务应报告 `idempotency_conflict`。两种情况下都不应新增工单。
 
 本章提供可运行的受控缺陷对照，不把它描述为历史生产事故。缺陷客户端每次更换标识，产生两条工单；修复路径保存稳定标识，提交后中断再恢复，只有一条工单。二者都能自报 `completed`，独立业务验收则分别失败和通过。这个差异使“测试是否能够发现缺陷”成为可检查的事实。
 
@@ -546,7 +546,7 @@ pytest 可以用 `--junit-xml` 生成 CI 可读取的报告，默认总耗时还
 <a id="fn:r37-idempotency"></a>
 <a id="ref-37-1"></a>
 
-[1] Featonby M. [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). AWS Builders’ Library。参见调用者请求标识、作用与标识的原子记录、同标识异意图；访问并核对：2026-11-11。
+[1] Featonby M (2021) [Making retries safe with idempotent APIs](https://builder.aws.com/content/3Ev0BENTyBr0XxzRk5FDZzgNYos/making-retries-safe-with-idempotent-apis). AWS Builder Center. [2026-12-31].
 
 <a id="fn:r37-pyramid"></a>
 <a id="ref-37-2"></a>
