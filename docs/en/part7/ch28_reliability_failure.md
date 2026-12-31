@@ -557,7 +557,7 @@ Validation and ongoing reliability combine deterministic fault injection with st
 
 <a id="ref-28-4"></a>
 
-[4] Featonby M (n.d.) [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). Amazon Builders’ Library. Accessed 7 December 2026.
+[4] Featonby M (2021) [Making retries safe with idempotent APIs](https://builder.aws.com/content/3Ev0BENTyBr0XxzRk5FDZzgNYos/making-retries-safe-with-idempotent-apis). AWS Builder Center. Accessed 30 December 2026.
 
 <a id="ref-28-5"></a>
 

@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 from xml.etree import ElementTree as ET
 
+import pytest
 import yaml
 
 
@@ -32,22 +33,28 @@ def test_book_map_matches_part_titles():
         assert part in labels and name in labels
 
 
-def test_routing_plot_matches_table_7_4():
-    source = chapter_path(7).read_text(encoding="utf-8")
-    section = source.split("**Table 7.4**", 1)[1]
-    table = section.strip().split("\n\n", 2)[1]
-    points = figure(7, 2)
+@pytest.mark.parametrize("language", ["en", "zh"])
+def test_routing_plot_matches_table_7_4(language):
+    path = ROOT / "docs" / language / chapter_path(7).relative_to(ROOT / "docs/en")
+    source = path.read_text(encoding="utf-8")
+    table = source.split('id="tab-7-4"', 1)[1].split("\n\n", 3)[2]
+    points = figure(7, 2, language)
     labels = [" ".join(node.text.split()) for node in points.findall(".//{*}text")]
     markers = {g.attrib["data-policy"]: g[0] for g in points.findall(".//{*}g[@data-policy]")}
     assert len(markers) == 3
     for row in table.splitlines()[2:]:
         policy, checks, eligible, _, total, displayed_cost, _ = map(str.strip, row.strip("|").split("|"))
-        expected = "40 explicit checks" if policy == "Escalation after verification" else "Endpoint verdict"
+        escalation = policy in ("Escalation after verification", "验证后升级")
+        if language == "en":
+            expected = "40 explicit checks" if escalation else "Endpoint verdict"
+        else:
+            expected = "显式验证 40 次" if escalation else "端点判定"
         assert checks == expected
         successes, tasks = map(int, eligible.split("/"))
         cost = int(total) / successes
         assert displayed_cost == f"{cost:.2f}"
-        assert policy in labels and f"{eligible} · Cost {displayed_cost}" in labels
+        cost_label = "Cost " if language == "en" else "成本 "
+        assert policy in labels and f"{eligible} · {cost_label}{displayed_cost}" in labels
         marker = markers.pop(policy)
         if marker.tag.endswith("circle"):
             x, y = float(marker.get("cx")), float(marker.get("cy"))
@@ -61,6 +68,16 @@ def test_routing_plot_matches_table_7_4():
         assert math.isclose(x, 98 + 300 * (cost - 4), abs_tol=0.001)
         assert math.isclose(y, 390 - 780 * (successes / tasks - 0.6), abs_tol=0.001)
     assert not markers
+
+
+def test_context_budget_uses_the_same_totals_in_both_figures():
+    for language in ("en", "zh"):
+        svg = figure(6, 1, language)
+        labels = " ".join(node.text for node in svg.findall(".//{*}text"))
+        for evidence in (2500, 1800):
+            total = 2900 + evidence + 600 + 180
+            assert f"2,900 + {evidence:,} + 600 + 180 = {total:,}" in labels
+        assert "520" in labels
 
 
 def test_latency_points_match_simulation():

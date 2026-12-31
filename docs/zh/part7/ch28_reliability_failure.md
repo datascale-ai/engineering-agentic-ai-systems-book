@@ -557,7 +557,7 @@ Sagas将长事务组织为可交错执行的子事务，在部分执行失败时
 
 <a id="ref-28-4"></a>
 
-[4] Featonby M（无日期）. [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). Amazon Builders’ Library. [2026-12-07].
+[4] Featonby M（2021）. [Making retries safe with idempotent APIs](https://builder.aws.com/content/3Ev0BENTyBr0XxzRk5FDZzgNYos/making-retries-safe-with-idempotent-apis). AWS Builder Center. [2026-12-30].
 
 <a id="ref-28-5"></a>
 

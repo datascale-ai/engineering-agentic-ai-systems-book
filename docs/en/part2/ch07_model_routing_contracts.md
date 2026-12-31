@@ -387,21 +387,23 @@ Static routing cost the least but failed on 10 difficult text tasks. Escalation 
 
 Relative to static routing, escalation spends 75 additional units for ten more successes, or 7.5 units per additional success. This differs from the average cost per success in the table. If every difficult request must succeed, static routing drops out of the comparison. Escalation then saves 17 units relative to fixed L, while simulated P95 latency rises from 440 to 460 ms.
 
-Applying Eq. (7.1) to Table 7.4 with a requirement to complete all 30 eligible tasks eliminates static routing. A simulated P95 ceiling of 450 ms leaves fixed L as the only feasible policy. Relaxing the ceiling to 470 ms makes escalation after verification the less expensive qualifying option. Both ceilings are illustrative. Simulated times cannot establish a latency commitment for a live service. Fig. 7.2 plots success against cost. The latency constraint must be checked separately.
+Suppose all 30 eligible tasks must succeed and simulated P95 latency cannot exceed 450 ms. Applying Eq. (7.1) to Table 7.4 leaves only fixed L. Raising the ceiling to 470 ms also admits escalation after verification, which costs less overall. Both ceilings are illustrative. Simulated times cannot establish a latency commitment for a live service.
 
-![Simulated cost per successful business task on the horizontal axis and success rate on 30 eligible tasks on the vertical axis, comparing fixed L, static contract routing, and escalation after verification.](../../images/part2/fig_07_02_quality_cost_frontier-EN.svg)
+The horizontal axis in Fig. 7.2 shows the average cost per successful task. Divide each strategy’s total simulated cost in Table 7.4, including charges for failed calls, by its number of successes. Static contract routing costs $83/20 = 4.15$ units per success, escalation after verification costs $158/30 \approx 5.27$, and fixed L costs $175/30 \approx 5.83$. The vertical axis shows the success count divided by 30. P95 latency in Table 7.4 also covers all 30 eligible tasks, including failures.
+
+![Of 30 eligible tasks, static contract routing completes 20 at a cost of 4.15 per success. Escalation after verification and fixed L both complete all 30, at 5.27 and 5.83 per success, respectively.](../../images/part2/fig_07_02_quality_cost_frontier-EN.svg)
 
 <a id="fig-7-2"></a>
 
 **Fig. 7.2** Quality and cost in the CPU simulation. Costs are in simulated units. Success rates cover only the 30 eligible tasks
 
-Figure 7.2 plots the same results. Use individual call events to account separately for retries, verification, escalation, and failure costs. Follow this section’s counting rules to reproduce the totals. For live models, replace simulated values with observed task pass rates, billable usage, and measured latency.
+Use individual call events to account separately for retries, verification, escalation, and failure costs. For live models, replace simulated values with observed task pass rates, billable usage, and measured latency.
 
 Reconstruct the CPU experiment’s costs from event counts. Fixed L made 35 model attempts: 30 normal responses and 5 rate-limited attempts. At 5 units per attempt, total cost was 175. Static contract routing made 23 attempts on S and 12 on L, for 23 × 1 + 12 × 5 = 83. It completed 20 tasks; the other 10 difficult text tasks failed after S returned a response.
 
 Escalation after verification recorded 23 attempts on S, 23 on L, and 40 verification calls. Model charges were 23 + 115 = 138; verification cost 40 × 0.5 = 20, for a total of 158. The 40 checks comprise an initial check for each of 30 eligible tasks and a second check for 10 escalated tasks. The 30 ineligible tasks stopped at contract screening before any model call and incurred no model cost.
 
-Compared with fixed L, escalation saved 37 units in model calls and added 20 units in verification, for a net saving of 17. Static routing cost 83 but completed 10 fewer tasks. If every eligible task must succeed, only fixed L and escalation qualify for cost comparison. Apply the quality threshold before comparing the cost and latency points in Figure 7.2.
+Compared with fixed L, escalation saved 37 units in model calls and added 20 units in verification, for a net saving of 17.
 
 The 175 units for fixed L in Table 7.4 exclude separate verification. Reusing the ledger and adding one explicit check to each of the 30 successful returns, with verdicts unchanged, gives $175+30\times0.5=190$ units for direct L. Each eligible task gains 20 virtual ms, shifting P95 from 440 to 460 ms. Under matched verification charges, escalation saves 32 units at the same P95. This calculation reuses recorded calls and does not represent a fourth simulation run.
 

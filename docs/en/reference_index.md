@@ -576,7 +576,7 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 
 [[3](part7/ch28_reliability_failure.md#ref-28-3)] Brooker M (2019) [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/). Accessed 2 December 2026.
 
-[[4](part7/ch28_reliability_failure.md#ref-28-4)] Featonby M (n.d.) [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). Amazon Builders’ Library. Accessed 7 December 2026.
+[[4](part7/ch28_reliability_failure.md#ref-28-4)] Featonby M (2021) [Making retries safe with idempotent APIs](https://builder.aws.com/content/3Ev0BENTyBr0XxzRk5FDZzgNYos/making-retries-safe-with-idempotent-apis). AWS Builder Center. Accessed 30 December 2026.
 
 [[5](part7/ch28_reliability_failure.md#ref-28-5)] Garcia-Molina H, Salem K (1987) [Sagas](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf). Proceedings of ACM SIGMOD 1987, 249–259. DOI:10.1145/38713.38742.
 

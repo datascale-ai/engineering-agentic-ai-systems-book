@@ -632,7 +632,7 @@
 
 **[3](part7/ch28_reliability_failure.md#ref-28-3)** Brooker M（2019）. [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/). [2026-12-02].
 
-**[4](part7/ch28_reliability_failure.md#ref-28-4)** Featonby M（无日期）. [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). Amazon Builders’ Library. [2026-12-07].
+**[4](part7/ch28_reliability_failure.md#ref-28-4)** Featonby M（2021）. [Making retries safe with idempotent APIs](https://builder.aws.com/content/3Ev0BENTyBr0XxzRk5FDZzgNYos/making-retries-safe-with-idempotent-apis). AWS Builder Center. [2026-12-30].
 
 **[5](part7/ch28_reliability_failure.md#ref-28-5)** Garcia-Molina H, Salem K（1987）. [Sagas](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf). Proceedings of ACM SIGMOD 1987, 249–259. DOI:10.1145/38713.38742.
 
