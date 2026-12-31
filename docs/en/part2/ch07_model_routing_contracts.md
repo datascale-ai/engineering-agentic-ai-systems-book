@@ -473,6 +473,14 @@ Roll out routing rules in reversible increments. Apply a new threshold first to 
 
 Canary traffic splitting must also preserve contract consistency across a task's full lifecycle. Deterministic hashing of `tenant_id` and `task_id` assigns the initial cohort, and persisting the bound release manifest on first dispatch ensures that retries and escalations stay pinned to that registry and routing-rule revision even if canary weights shift mid-flight. Pair every rollout with automated rollback triggers on schema-rejection rate, escalation-rate drift, and task-level P95 latency so anomalous traffic reverts before wider expansion.
 
+Figure 7.3 traces two possible call sequences for a single task. If the first endpoint responds but its result fails verification, the router can record a quality escalation from A to B. An unavailable endpoint gives a different history, A to C. Preserving the parent call and the resolved version makes those histories distinguishable after a registry change.
+
+![A tested registry supplies a versioned manifest. After call A, the router may escalate for quality or fail over for availability. Each call has a distinct ID under the same task.](../../images/part2/fig-07-03-registry-ledger-en.svg)
+
+<a id="fig-7-3"></a>
+
+**Fig. 7.3** Version binding and call accounting in a model router
+
 ## 7.7 Comparing Research Methods and Assessing Their Use in Practice
 
 Routing methods differ in their signals and decision timing. Hybrid LLM routes between smaller and larger models based on predicted query difficulty and a configurable quality target [5](#ref-7-5). This pre-call choice uses different information from a generate-then-verify strategy that decides whether to escalate after seeing a result. Evaluate them separately.

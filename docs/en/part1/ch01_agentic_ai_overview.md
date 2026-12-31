@@ -106,13 +106,13 @@ After querying orders and observing two candidates, the controlled agent selects
 
 Two counterexamples show why surface labels mislead. First, a scheduled nightly reconciliation script runs unattended across thousands of ledger entries and sends discrepancy alerts: it achieves high automation yet follows fixed logic, with neither an open planning loop nor broad write discretion. Second, a read-only literature search and synthesis agent holds zero external write authority yet rewrites queries and reorders reading across rounds in response to evidence gaps, exhibiting an unmistakable agentic feedback loop. The ability to write to a business database matters for risk assessment, but it is neither necessary nor sufficient to identify an agent.
 
-Figure 1.2 shows how these dimensions can coexist in one system.
+The learner in Fig. 1.2 can stop after reading the preview. The assistant may have queried two orders and fetched the addendum by then, yet neither order has changed. Discretion over the next lookup belongs to the controller. The learner chooses the order and confirms the effect. A fixed workflow can then automate submission and verification.
 
-![A refund assistant combines human interaction, a workflow, automated execution, feedback control, and different degrees of discretion over actions.](../../images/part1/fig-01-sample-concept-dimensions-en.svg)
+![The assistant can inspect both orders and the addendum. Submission follows a fixed path only after the learner selects an order and confirms the effect. The service records the status.](../../images/part1/fig-01-sample-concept-dimensions-en.svg)
 
 <a id="fig-1-2"></a>
 
-**Fig. 1.2** Five dimensions of a single system. Human interaction, process structure, automation, feedback control, and discretion over actions can coexist
+**Fig. 1.2** Discretion and confirmation in a course refund system
 
 ### 1.1.4 Model capability, control structure, and autonomy
 
