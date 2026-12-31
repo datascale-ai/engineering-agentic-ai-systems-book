@@ -361,9 +361,9 @@ In Fig. 12.2, T1 has already committed. If the outcome of T2 is unknown, the cli
 
 <a id="fig-12-2"></a>
 
-![T1 holds 10 units. Query an uncertain T2 by its original key. Only confirmed noncreation permits an authorized release. A failed release leaves 10 units reserved.](../../images/ch12/figures/Fig-12-02-EN.svg)
+![T1 reserves 10 units. If the outcome of T2 is unknown, query the original key. Release requires confirmation that no ticket exists, authorization and sufficient budget. A failed release leaves 10 units held for manual review.](../../images/ch12/figures/Fig-12-02-EN.svg)
 
-**Fig. 12.2** Compensation after a reservation
+**Fig. 12.2** Checking the ticket outcome before releasing reserved quota
 
 Compensation is itself an action with authorization, identity, timeout, query, and retry concerns. Releasing a reservation requires a stable compensation identity linked to the original step. Repeated releases must not drive the allocation below zero. The example links the reservation through `saga_id` and changes only `reserved` to `released` under a state condition. Subsequent calls report that release has already occurred. Recovery must use current ledger state. Sending a compensation request alone cannot establish completion.
 
