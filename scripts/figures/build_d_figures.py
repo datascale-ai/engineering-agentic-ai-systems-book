@@ -266,29 +266,6 @@ manifest.append(f.save())
 
 f = Figure(
     33,
-    "fig-33-02-enterprise-integration",
-    height=600,
-    description="主体身份约束知识和业务，批准独立，审计串联主体、证据与结果。",
-)
-f.box("user", 35, 65, 205, 90, "员工请求|稳定主体")
-f.box("identity", 325, 65, 220, 90, "身份与授权|角色／撤销版本", True)
-f.box("assistant", 325, 265, 220, 100, "助手控制器|证据与任务")
-f.box("knowledge", 650, 65, 225, 90, "企业知识库|版本与数据域", True)
-f.box("approval", 650, 265, 225, 100, "批准流程|主管与申请对象", True)
-f.box("business", 650, 465, 225, 90, "业务工具|查询／提交", True)
-f.box("audit", 35, 465, 205, 90, "关联审计|主体与结果")
-f.arrow("authenticate", [(240, 110), (325, 110)])
-f.arrow("context", [(435, 155), (435, 265)])
-f.arrow("knowledge-query", [(545, 290), (585, 290), (585, 110), (650, 110)])
-f.arrow("approve", [(545, 315), (650, 315)])
-f.arrow("execute", [(435, 365), (435, 510), (650, 510)])
-f.arrow("approval-gate", [(762, 365), (762, 465)], "批准有效", 820, 425)
-f.arrow("audit-flow", [(325, 330), (285, 330), (285, 510), (240, 510)], dashed=True)
-f.text(140, 265, "服务账户不替代|用户与业务授权", 20, MUTED)
-manifest.append(f.save())
-
-f = Figure(
-    33,
     "fig-33-03-adoption-stages",
     height=490,
     description="阶段验收决定扩大，失败回到修复，停止时保留人工服务。",
@@ -392,37 +369,6 @@ f.arrow(
     "late", [(400, 530), (690, 530)], "旧世代结果 → 拒绝，不提交", 545, 515, dashed=True
 )
 f.text(560, 595, "角色提议不产生批准；最终责任由控制器收口", 20, MUTED)
-manifest.append(f.save())
-
-f = Figure(
-    34,
-    "fig-34-05-platform-control",
-    height=620,
-    description="控制面约束执行面，持久状态与事件支持恢复和取消。",
-)
-f.frame(25, 25, 1070, 170, "控制面")
-for x, key, label in [
-    (65, "config", "配置与发布版本"),
-    (420, "auth", "主体与权限"),
-    (775, "evaluation", "评测／观测／回滚"),
-]:
-    f.box(key, x, 90, 280, 75, label, True)
-f.frame(25, 250, 1070, 330, "执行面")
-f.box("runtime", 65, 335, 250, 95, "任务运行时|世代与预算")
-f.box("state", 420, 335, 250, 95, "持久状态|检查点与事件", True)
-f.box("tool", 775, 335, 280, 95, "证据核验与工具|提交点复验", True)
-f.arrow("persist", [(315, 382), (420, 382)])
-f.arrow("commit", [(670, 382), (775, 382)])
-f.arrow("config-binding", [(205, 165), (205, 335)])
-f.arrow("auth-binding", [(560, 165), (560, 220), (915, 220), (915, 335)])
-f.arrow(
-    "observe",
-    [(915, 430), (915, 505), (560, 505), (560, 430)],
-    "恢复／流式事件／取消持久化",
-    700,
-    540,
-)
-f.arrow("telemetry", [(1055, 382), (1070, 382), (1070, 128), (1055, 128)], dashed=True)
 manifest.append(f.save())
 
 f = Figure(

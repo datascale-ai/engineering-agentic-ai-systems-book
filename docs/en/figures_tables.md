@@ -442,6 +442,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Table 33.2](part8/ch33_enterprise_adoption.md#tab-33-2) | Human-agent RACI at Galaxy Services |
 | [Table 33.3](part8/ch33_enterprise_adoption.md#tab-33-3) | Scenario assumptions and costs in yuan, with N=1000 and an hourly rate of 120 yuan |
 | [Fig. 33.3](part8/ch33_enterprise_adoption.md#fig-33-3) | Pilot, shadow operation, and controlled expansion |
+| [Fig. 33.4](part8/ch33_enterprise_adoption.md#fig-33-4) | How shared dependencies determine the scope of a service suspension |
 
 ## [Chapter 34: Capstone Projects and Reference Architectures](part8/ch34_capstone_reference_architectures.md)
 
@@ -453,6 +454,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Fig. 34.3](part8/ch34_capstone_reference_architectures.md#fig-34-3) | Task and evidence flow in PRJ-1 |
 | [Fig. 34.4](part8/ch34_capstone_reference_architectures.md#fig-34-4) | Role communication and acceptance sequence in PRJ-2 |
 | [Fig. 34.5](part8/ch34_capstone_reference_architectures.md#fig-34-5) | The control and execution planes in PRJ-3 |
+| [Fig. 34.6](part8/ch34_capstone_reference_architectures.md#fig-34-6) | Two transaction orders for cancellation and ticket creation |
 | [Table 34.2](part8/ch34_capstone_reference_architectures.md#tab-34-2) | Recorded results for the deterministic local paths |
 | [Table 34.3](part8/ch34_capstone_reference_architectures.md#tab-34-3) | Expected ticket outcomes and behavior to inspect under faults |
 

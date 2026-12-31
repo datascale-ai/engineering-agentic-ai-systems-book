@@ -439,6 +439,7 @@
 | [图33.1](part8/ch33_enterprise_adoption.md#fig-33-1) | 跨部门服务中的人机分工（场景插画） |
 | [图33.2](part8/ch33_enterprise_adoption.md#fig-33-2) | 企业身份、知识与业务服务集成 |
 | [图33.3](part8/ch33_enterprise_adoption.md#fig-33-3) | 试点、影子运行与受控扩大 |
+| [图33.4](part8/ch33_enterprise_adoption.md#fig-33-4) | 共享依赖如何决定暂停服务的范围 |
 | [表33.1](part8/ch33_enterprise_adoption.md#tab-33-1) | 三类用例的集成与验收 |
 | [表33.2](part8/ch33_enterprise_adoption.md#tab-33-2) | 星河服务的人机 RACI |
 | [表33.3](part8/ch33_enterprise_adoption.md#tab-33-3) | 场景假设，单位为人民币；N=1000，时薪 120 元 |
@@ -452,6 +453,7 @@
 | [图34.3](part8/ch34_capstone_reference_architectures.md#fig-34-3) | PRJ-1 的任务与证据链 |
 | [图34.4](part8/ch34_capstone_reference_architectures.md#fig-34-4) | PRJ-2 角色通信与验收时序 |
 | [图34.5](part8/ch34_capstone_reference_architectures.md#fig-34-5) | PRJ-3 控制面与执行面 |
+| [图34.6](part8/ch34_capstone_reference_architectures.md#fig-34-6) | 取消与创建工单的两种事务顺序 |
 | [表34.1](part8/ch34_capstone_reference_architectures.md#tab-34-1) | 跨项目对象与版本矩阵 |
 | [表34.2](part8/ch34_capstone_reference_architectures.md#tab-34-2) | 确定性本地路径的实际结果 |
 | [表34.3](part8/ch34_capstone_reference_architectures.md#tab-34-3) | 故障下的工单数与待核对行为 |

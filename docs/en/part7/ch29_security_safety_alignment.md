@@ -60,9 +60,9 @@ At network egress, the destination matters. At the tool boundary, the caller mus
 | Model → memory | Summaries, preferences, facts | Persistent contamination across sessions | Write policy, provenance, expiry, review |
 | Execution environment → network | Requests, attachments | Data exfiltration, lateral movement | Domain allowlist, egress proxy, auditing |
 
-Fig. 29.1 traces how an input reaches components capable of acting outside the system.
+Two paths converge at the tool gateway in Fig. 29.1. The model proposes a call based on the task and the material it has read. The identity service supplies the principal and granted scope independently. A tool result can change the next proposal, but it cannot expand that scope. The egress proxy still checks the destination of an allowed call.
 
-![Trust boundaries and primary entry points among users, external content, the model, memory, the tool gateway, and the execution environment.](../../images/part7/fig_29_01_trust_boundaries-EN.svg)
+![The model proposes a call using labeled inputs. A gateway checks identity, arguments and approval. A sandbox reaches external services through an egress proxy. Tool results and memory enter the model as data, without granting permissions.](../../images/part7/fig_29_01_trust_boundaries-EN.svg)
 
 <a id="fig-29-1"></a>
 

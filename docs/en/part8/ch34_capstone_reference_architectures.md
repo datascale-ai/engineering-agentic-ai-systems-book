@@ -323,11 +323,11 @@ The local example uses a fixed department B context and current-policy filtering
 
 On the ordinary path, compare each of the 60 decisions with the expected action and count tickets. The runtime checks policy quotations and limits inside the engine, while the archived count of correct decisions compares actions alone rather than expected evidence identifiers. Fault tests address cancellation, recovery, and duplicates. Evaluation suites should report action accuracy, evidence matching, and fault invariants separately so a headline score does not mask evidence-layer mismatches.
 
-Observability links task ID, bound release version, stage transitions, event sequence, rejection reasons, and resulting ticket ID into one traceable record. A finished model response alone says little about business completion. In Fig. 34.5, the control plane manages configuration, permissions, and rollback decisions while the execution plane maintains task state and invokes tools, decoupling policy updates from task-state progression.
+Observability links task ID, bound release version, stage transitions, event sequence, rejection reasons, and resulting ticket ID into one traceable record. A finished model response alone says little about business completion. Figure 34.5 separates the proposed platform controls from the local PRJ-3 implementation. Recovery reads the release bound to the task. Commit requires a current generation. In a deployed service the resource must also enforce the current grant. The observation path can replay recorded events without invoking a tool again.
 
 For remote tool calls, the control plane should issue short-lived, narrowly scoped credentials rather than exposing broad service keys to the execution plane. Binding each credential to the current tenant, permitted action type, and verified spending ceiling bounds potential financial exposure even if a bug or malformed candidate reaches the execution layer.
 
-![The control plane governs configuration, identity and access, and release checks. The execution plane saves checkpoints and events for recovery, preserves cancellation across restarts, and rechecks authority at commit. It records the result and reconciles pending work.](../../images/ch34/fig-34-05-platform-control-en.svg)
+![Release and authorization govern resume and commit. Observations feed release review. The local project stores checkpoints, tickets and events in one database. A remote tool requires its own authorization and reconciliation.](../../images/ch34/fig-34-05-platform-control-en.svg)
 
 <a id="fig-34-5"></a>
 
@@ -366,6 +366,14 @@ The local test fixes the cancellation point at evidence readiness so variable sl
 The user interface can distinguish a task blocked before creation from one whose ticket already exists and awaits withdrawal. That distinction must derive from server-confirmed business state rather than an optimistic client animation. Invoke a formal auditable compensation endpoint where supported, and route remaining cases to a person.
 
 Client applications should also distinguish an explicit user cancellation from a client-side request timeout. Clicking cancel triggers a server-side cancellation transaction that advances the task generation when it wins before commit. A client-side timeout does not itself cancel the server-side operation, which may still be running or already committed. After a client timeout, poll task status by `task_id` and display the confirmed server stage rather than assuming execution stopped.
+
+Both paths in Fig. 34.6 start with the same saved candidate for ticket creation. The archived stream cancellation follows path (a). To reproduce path (b), let the stream finish before sending the cancellation. Inspect the task, its generation and the ticket count together. A held request can also leave zero tickets, so that count alone cannot identify cancellation.
+
+![After the checkpoint, cancellation first advances the generation to 2 and blocks the stale write. Commit first leaves one ticket and generation 1. A later cancellation preserves the completed task.](../../images/ch34/fig-34-06-commit-order-en.svg)
+
+<a id="fig-34-6"></a>
+
+**Fig. 34.6** Two transaction orders for cancellation and ticket creation
 
 ### 34.4.9 Common faults and runtime boundaries
 

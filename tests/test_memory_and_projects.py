@@ -312,3 +312,30 @@ def test_ch34_execution_excludes_answer_key(tmp_path, monkeypatch):
         assert summary["tickets"] == 20
         assert all(row["ticket_count"] == int(row["decision"] == "create")
                    for row in summary["rows"])
+
+
+@pytest.mark.parametrize("cancel_first", [True, False])
+def test_stream_transaction_order_in_figure_34_6(project, cancel_first):
+    """Use the same persisted checkpoint for the two serial orders."""
+    p, documents, task = project
+    tid = task["task_id"]
+    stream = p.stream(task)
+    ready = next(stream)
+    assert ready["kind"] == "evidence_ready" and ready["generation"] == 1
+    assert p.ticket_count(tid) == 0
+    if cancel_first:
+        assert p.cancel(tid)["reason"] == "cancelled_before_commit"
+        with pytest.raises(ProjectError, match="^late_generation$"):
+            next(stream)
+        expected = ("cancelled", 2, 0)
+        tail = ["cancelled"]
+    else:
+        assert next(stream)["result"]["decision"] == "create"
+        assert p.cancel(tid)["reason"] == "already_completed"
+        expected = ("completed", 1, 1)
+        tail = ["accepted", "cancel_after_completion"]
+    stream.close()
+    reopened = Project(p.database, documents)
+    saved = reopened.get(tid)
+    assert (saved["stage"], saved["generation"], reopened.ticket_count(tid)) == expected
+    assert [e["kind"] for e in reopened.events(tid)] == ["task_opened", "checkpoint", *tail]
