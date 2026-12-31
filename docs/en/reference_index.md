@@ -736,7 +736,7 @@ The following entries identify original papers or official documentation. Online
 
 ## [Chapter 37: Agent Unit, Integration, and End-to-End Testing](part9/ch37_agent_testing.md)
 
-[[1](part9/ch37_agent_testing.md#ref-37-1)] Featonby M (n.d.) *Making retries safe with idempotent APIs*. AWS Builders' Library. Covers caller-provided IDs, atomic recording of effects and IDs, and new intent under the same ID. Accessed 11 November 2026. [Article](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
+[[1](part9/ch37_agent_testing.md#ref-37-1)] Featonby M (2021) [Making retries safe with idempotent APIs](https://builder.aws.com/content/3Ev0BENTyBr0XxzRk5FDZzgNYos/making-retries-safe-with-idempotent-apis). AWS Builder Center. Accessed 31 December 2026.
 
 [[2](part9/ch37_agent_testing.md#ref-37-2)] Vocke H (2018) *The Practical Test Pyramid*, 2018-02-26. Ham Vocke's article on Martin Fowler's site, used here for layered organization. [Article](https://martinfowler.com/articles/practical-test-pyramid.html)
 

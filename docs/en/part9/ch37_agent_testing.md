@@ -38,7 +38,7 @@ When production services archive or prune `service_events` after a retention win
 
 The policy assistant checks an application and calls the ticket service. The service writes a ticket, but the response is lost before it reaches the client. Seeing no success, the client retries with a new operation ID. The service treats it as a new request and creates an identical ticket. The assistant says “completed” and a test for those words passes. The database holds two tickets.
 
-The client represented two attempts on one intent as separate operations. The service cannot tell from the amount and description whether a duplicate was intended. A caller should keep a stable request ID and define how to handle equal and different payloads under that ID. The AWS Builders' Library discusses request intent, duplicate detection, and parameter mismatches in idempotent APIs. [1](#ref-37-1)
+The amount and description alone cannot tell the service whether the caller intended to create one ticket or two. Featonby describes how a caller-provided request ID conveys intent and how to handle changed parameters under the same ID [1](#ref-37-1). The ticket service in this chapter scopes each operation ID to a tenant. With the tenant and operation ID held fixed, two tests follow. An identical payload should return the original ticket ID. A changed payload should raise `idempotency_conflict`. Neither request should create another ticket.
 
 This chapter includes a runnable controlled comparison. The intentionally faulty client changes IDs and creates two rows. The repaired path persists its ID, interrupts after commit, and recovers one row. Both paths report `completed`, but independent business acceptance fails on the first and passes on the second. This directly tests whether the test can detect the fault.
 
@@ -546,7 +546,7 @@ This chapter establishes single-task and project-level behavioral testing over l
 <a id="fn:r37-idempotency"></a>
 <a id="ref-37-1"></a>
 
-[1] Featonby M (n.d.) *Making retries safe with idempotent APIs*. AWS Builders' Library. Covers caller-provided IDs, atomic recording of effects and IDs, and new intent under the same ID. Accessed 11 November 2026. [Article](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
+[1] Featonby M (2021) [Making retries safe with idempotent APIs](https://builder.aws.com/content/3Ev0BENTyBr0XxzRk5FDZzgNYos/making-retries-safe-with-idempotent-apis). AWS Builder Center. Accessed 31 December 2026.
 
 <a id="fn:r37-pyramid"></a>
 <a id="ref-37-2"></a>

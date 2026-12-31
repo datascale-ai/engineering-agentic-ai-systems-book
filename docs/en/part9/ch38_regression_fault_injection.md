@@ -191,7 +191,7 @@ Assertion `TA-05` checks ticket-count consistency by comparing the root span's `
 
 The third run injects two subtle defects. First, a tool adapter leaks `Authorization: Bearer sk-demo` into a debug attribute, which `TA-04` catches immediately by scanning the serialized payload for `Bearer ` and `sk-`. Second, after a duplicate retry, the client still self-reports `agent.ticket_count = 1` on the root span while an independent query against `service.sqlite` returns `2`, triggering `TA-05` (`trace_vs_db_mismatch`) and blocking acceptance based solely on self-reported status.
 
-Listing 38.1 implements the stable projection operator, all five observability assertions (`TA-01`–`TA-05`), and the conjunctive per-slice gate from Eq. (38.1) using only the Python 3.11+ standard library. The four blocks separate cleanly by responsibility: `project_stable` performs whitelist projection and canonical sorting, `check_trace_assertions` checks per-trace structure, redaction, and count agreement, `evaluate_slice_gate` combines slice metrics conjunctively, and `demonstrate()` exercises each branch in isolation.
+Listing 38.1 uses the standard library in Python 3.11 or later to implement the stable projection, five trace assertions (`TA-01` through `TA-05`) and the gate in Eq. (38.1). The function `project_stable` selects and sorts the specified fields. For each trace, `check_trace_assertions` checks structure, redaction and count agreement. The gate `evaluate_slice_gate` passes only when every slice meets its constraints. The function `demonstrate` uses constructed traces to exercise the branches separately.
 
 ```python
 from dataclasses import dataclass
@@ -233,7 +233,7 @@ First, `TA-02` calls `ops.index(...)` to locate the first occurrence of each lif
 
 Second, `TA-03` fires only when `status == "rejected"` and `reason` lies in the pre-execution policy rejection set. When a defective candidate wrongly allows a high-risk claim to reach `completed`, `TA-03`'s precondition does not hold and no trace error is emitted; this explains directly from the code why `cand-prompt-regression` in the Section 38.5.2 regression comparison produces three unauthorized writes with zero trace failures. Finally, `TA-01` inspects only `roots[0]` without flagging duplicate root spans, `TA-04` matches four fixed plaintext prefixes rather than encoded tokens, and `TA-05` cannot detect underreporting when both inputs share one source.
 
-Structurally, `check_trace_assertions` accumulates all violations in `errors` rather than returning on the first failure. Full collection matters in CI: if one run omits `agent.policy_version` while also leaking a `Bearer ` credential in a debug attribute, returning early on `TA-01` would conceal the more urgent credential leak, whereas collecting all findings exposes structural omissions, secret leaks, and count mismatches in one pass.
+A single trace can violate several constraints. Suppose the root span lacks `agent.policy_version` and a debug attribute contains a plaintext credential. Returning at the first `TA-01` failure would hide the leak that `TA-04` should report. By collecting violations in `errors`, `check_trace_assertions` lets maintainers review missing fields, redaction failures and count discrepancies in one report.
 
 ```python
 def check_trace_assertions(

@@ -810,7 +810,7 @@
 
 [返回本章](part9/ch37_agent_testing.md)。
 
-**[1](part9/ch37_agent_testing.md#ref-37-1)** Featonby M. [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). AWS Builders’ Library。参见调用者请求标识、作用与标识的原子记录、同标识异意图；访问并核对：2026-11-11。
+**[1](part9/ch37_agent_testing.md#ref-37-1)** Featonby M (2021) [Making retries safe with idempotent APIs](https://builder.aws.com/content/3Ev0BENTyBr0XxzRk5FDZzgNYos/making-retries-safe-with-idempotent-apis). AWS Builder Center. [2026-12-31].
 
 **[2](part9/ch37_agent_testing.md#ref-37-2)** Vocke H. [The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html), 2018-02-26。作者为 Ham Vocke，页面刊载于 Martin Fowler 网站；本章采用分层组织思想，不采用固定数量比例。
 
