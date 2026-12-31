@@ -274,9 +274,9 @@ A fixed seed controls only the random source to which it applies. Model services
 
 Start from a valid observation and update the estimate. Propose an action and check authority, freshness, and preconditions before acting. Use feedback to choose waiting, querying, or observing again. Verify completion through independent postconditions and continue only if still permitted. Bound the loop by steps, time, and root budget.
 
-![Feedback loop with observation, estimation, preflight checks, action, queries, and postcondition verification](../../images/ch21/fig-21-01-observe-act-loop-en.svg)
+Figure 21.1 distinguishes two reasons for reading the environment again. Before submission, stale evidence requires a fresh observation. After submission, uncertainty about a write calls for a query using the original operation ID.
 
-Figure 21.1 places checks before execution and outcome verification after it.
+![Stale observations lead back to sensing before action. An unknown write triggers a lookup. Verify confirmed effects, stop at the limits and hand off unresolved writes.](../../images/ch21/fig-21-01-observe-act-loop-en.svg)
 
 <a id="fig-21-1"></a>
 

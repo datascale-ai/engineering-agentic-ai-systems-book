@@ -287,7 +287,7 @@ A summary about one policy may not need recalculation after an unrelated display
 
 Figure 14.3 shows a fact update that commits while the previous summary is still being computed.
 
-![A summary worker reads state v8 and fact revision r4. New facts commit as v9 and r5 before publication, so the state service rejects the summary and asks the worker to reread.](../../images/ch14/fig-14-03-state-summary-sequence-en.svg)
+![A worker reads state v8 and fact revision r4. A new fact commits as v9 and r5 before publication, so the service rejects the old summary and requests a fresh read.](../../images/ch14/fig-14-03-state-summary-sequence-en.svg)
 
 <a id="fig-14-3"></a>
 
