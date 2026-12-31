@@ -138,6 +138,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Fig. 9.1](part3/ch09_task_decomposition_planning.md#fig-9-1) | Two prerequisites for approval and independent verification after submission |
 | [Table 9.1](part3/ch09_task_decomposition_planning.md#tab-9-1) | Example subtask schema |
 | [Fig. 9.2](part3/ch09_task_decomposition_planning.md#fig-9-2) | Static validation, preflight review, execution, and independent verification of the outcome |
+| [Fig. 9.3](part3/ch09_task_decomposition_planning.md#fig-9-3) | Candidate validity and goal feasibility for the same environment snapshot |
 | [Table 9.2](part3/ch09_task_decomposition_planning.md#tab-9-2) | Plan defect matrix |
 | [Table 9.3](part3/ch09_task_decomposition_planning.md#tab-9-3) | Deterministic experiment results for three plan-processing configurations |
 | [Table 9.4](part3/ch09_task_decomposition_planning.md#tab-9-4) | Key terms and common confusions |
@@ -184,6 +185,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Table 13.2](part3/ch13_action_traces_recovery.md#tab-13-2) | Acceptance rules |
 | [Fig. 13.2](part3/ch13_action_traces_recovery.md#fig-13-2) | Recovery decisions after verification |
 | [Table 13.3](part3/ch13_action_traces_recovery.md#tab-13-3) | Initial judgments and query costs by verification method |
+| [Fig. 13.3](part3/ch13_action_traces_recovery.md#fig-13-3) | Evidence sufficiency and business conditions in four simulated traces |
 
 ## [Chapter 14: Agent State, Working Memory, and Context Management](part4/ch14_state_working_memory_context.md)
 

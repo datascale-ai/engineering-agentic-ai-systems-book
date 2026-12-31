@@ -432,6 +432,14 @@ For `Ch13-018`, an event and a query disagree at the same state version. Repeati
 
 Viewing these four traces along the two orthogonal axes of Eq. (13.2) separates evidence sufficiency from business-condition satisfaction. Both `Ch13-001` and `Ch13-011` satisfy the evidence prerequisite $P(E)$, with the former meeting all business conditions and the latter failing definitively on a draft state. By contrast, `Ch13-017` and `Ch13-018` stop at the evidence gate: one read-only refresh restores freshness in `Ch13-017` and yields a pass, whereas persistent same-version conflict in `Ch13-018` escalates.
 
+Figure 13.3 separates the two reasons a verifier can withhold a pass. In trace 011 the draft is conclusive evidence that a condition failed. In 018 the records disagree about the same version, so the condition cannot yet be judged. Routing both traces to a writer could alter the very state that the reviewer needs to inspect.
+
+![Events and an independent read support a pass for 001 and a failure for draft 011. Rechecking resolves stale evidence for 017. A conflict at the same version leaves 018 unknown.](../../images/ch13/figures/Fig-13-03-EN.svg)
+
+<a id="fig-13-3"></a>
+
+**Fig. 13.3** Evidence sufficiency and business conditions in four simulated traces
+
 ### 13.5.4 Running, Inspecting, and Diagnosing the Experiment
 
 The evaluation records Python and platform versions, the fixed clock, SHA-256 hashes of inputs and implementation, groups, metrics, individual results, and recovery records. Additional tests use transformed samples to check incorrect binding and provenance, future and stale times, version conflicts, wrong objects, unknown enumerations, non-Boolean authorization, empty goals, causally outdated evidence, and risk, permission, and budget boundaries. After editing samples, preserve the old report and rerun to a separate output path to keep versions distinct.

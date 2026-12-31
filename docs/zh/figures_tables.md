@@ -137,6 +137,7 @@
 | --- | --- |
 | [图9.1](part3/ch09_task_decomposition_planning.md#fig-9-1) | 审批前的两条依赖与提交后的状态核验 |
 | [图9.2](part3/ch09_task_decomposition_planning.md#fig-9-2) | 候选计划的静态检查、执行前复核与独立验收 |
+| [图9.3](part3/ch09_task_decomposition_planning.md#fig-9-3) | 同一环境快照下的候选有效性与目标可行性 |
 | [表9.1](part3/ch09_task_decomposition_planning.md#tab-9-1) | 子任务模式（示例） |
 | [表9.2](part3/ch09_task_decomposition_planning.md#tab-9-2) | 计划缺陷矩阵 |
 | [表9.3](part3/ch09_task_decomposition_planning.md#tab-9-3) | 三组计划处理配置的确定性实验结果 |
@@ -157,7 +158,7 @@
 | 编号 | 图题或表题 |
 | --- | --- |
 | [图11.1](part3/ch11_tool_discovery_calling.md#fig-11-1) | 工具调用前的准入检查与调用后的输出校验 |
-| [图11.2](part3/ch11_tool_discovery_calling.md#fig-11-2) | 本地工具与协议工具的授权和结果校验边界 |
+| [图11.2](part3/ch11_tool_discovery_calling.md#fig-11-2) | 本地工具与远端工具的信任边界 |
 | [表11.1](part3/ch11_tool_discovery_calling.md#tab-11-1) | 工具卡（节选；完整目录在第11.5节按工具类型说明） |
 | [表11.2](part3/ch11_tool_discovery_calling.md#tab-11-2) | 错误语义与处置边界 |
 | [表11.3](part3/ch11_tool_discovery_calling.md#tab-11-3) | 工具选择与网关处理结果 |
@@ -181,6 +182,7 @@
 | --- | --- |
 | [图13.1](part3/ch13_action_traces_recovery.md#fig-13-1) | 从用户目标到独立验收的证据链 |
 | [图13.2](part3/ch13_action_traces_recovery.md#fig-13-2) | 恢复决策树。结果未知时先补证，补偿另需授权 |
+| [图13.3](part3/ch13_action_traces_recovery.md#fig-13-3) | 四条模拟轨迹中的证据充分性与业务条件 |
 | [表13.1](part3/ch13_action_traces_recovery.md#tab-13-1) | 行动轨迹字段（示例字段） |
 | [表13.2](part3/ch13_action_traces_recovery.md#tab-13-2) | 验收规则 |
 | [表13.3](part3/ch13_action_traces_recovery.md#tab-13-3) | 两种验收方法的首次判断与查询成本 |

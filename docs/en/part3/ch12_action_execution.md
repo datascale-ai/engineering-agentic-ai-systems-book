@@ -47,7 +47,7 @@ Fig. 12.1 distinguishes a server commit from delivery of the response. When the 
 
 <a id="fig-12-1"></a>
 
-![Ticket 1 commits before its response is lost. A lookup by tenant and original key confirms creation without a second write.](../../images/ch12/figures/Fig-12-01-EN.svg)
+![The database commits ticket 1 and its key together. After the reply is lost, the client queries the tenant and original key, learns the ticket ID and avoids a second write.](../../images/ch12/figures/Fig-12-01-EN.svg)
 
 **Fig. 12.1** A committed write with a lost response
 

@@ -11,7 +11,8 @@ def test_english_figure_text():
         chapter = next(EN.glob(f"part*/ch{number:02}_*.md"))
         body = chapter.read_text(encoding="utf-8").split("## References\n")[0]
         images = re.findall(r"!\[[^\]]+\]\(([^)]+\.svg)\)", body)
-        assert len(images) == len(set(images)) == 2
+        expected = 3 if number in (9, 13) else 2
+        assert len(images) == len(set(images)) == expected
         for image in images:
             svg = ElementTree.parse(chapter.parent / image)
             assert not re.search(r"[\u4e00-\u9fff]", "".join(svg.getroot().itertext())), image
