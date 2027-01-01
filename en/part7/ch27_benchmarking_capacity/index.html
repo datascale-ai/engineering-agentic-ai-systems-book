@@ -1,0 +1,3902 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Tianhe Wu, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part7/ch27_benchmarking_capacity/">
+      
+      
+        <link rel="prev" href="../ch26_evaluation_methods/">
+      
+      
+        <link rel="next" href="../ch28_reliability_failure/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-27-benchmarking-performance-analysis-and-capacity-planning" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part7/ch27_benchmarking_capacity/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#271-workload-models-and-capacity-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1 Workload models and capacity limits
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.1 Workload models and capacity limits">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2711-arrival-processes-and-feedback" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.1 Arrival processes and feedback
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2712-resource-demand-and-shifting-bottlenecks" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.2 Resource demand and shifting bottlenecks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2713-long-tail-failures-during-peak-periods" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.3 Long-tail failures during peak periods
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2714-why-the-mean-cannot-describe-tails-and-timeouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.4 Why the mean cannot describe tails and timeouts
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2715-model-speed-is-not-task-speed" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.5 Model speed is not task speed
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2716-benchmarking-starts-with-a-clear-question" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.6 Benchmarking starts with a clear question
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#272-basic-quantities-of-end-to-end-time-and-capacity" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2 Basic quantities of end-to-end time and capacity
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.2 Basic quantities of end-to-end time and capacity">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2721-time-to-first-meaningful-response-and-end-to-end-task-latency" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.1 Time to first meaningful response and end-to-end task latency
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2722-service-time-waiting-time-and-business-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.2 Service time, waiting time, and business time
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2723-model-retrieval-tool-and-platform-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.3 Model, retrieval, tool, and platform time
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2724-concurrency-throughput-and-arrival-rate" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.4 Concurrency, throughput, and arrival rate
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2725-utilization-saturation-point-and-backpressure" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.5 Utilization, saturation point, and backpressure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2726-percentiles-windows-and-statistical-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.6 Percentiles, windows, and statistical units
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2727-the-critical-path-determines-the-end-to-end-time-of-parallel-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.7 The critical path determines the end-to-end time of parallel tasks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2728-service-demand-supports-an-initial-capacity-estimate" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.8 Service demand supports an initial capacity estimate
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#273-designing-reproducible-load-experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3 Designing reproducible load experiments
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.3 Designing reproducible load experiments">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2731-load-models-derive-from-actual-arrivals-and-task-mix" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.1 Load models derive from actual arrivals and task mix
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2732-locating-the-performance-knee-with-seven-load-levels" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.2 Locating the performance knee with seven load levels
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2733-short-medium-and-long-tasks-enter-the-experiment-together" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.3 Short, medium, and long tasks enter the experiment together
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2734-step-burst-mixed-and-cold-start-experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.4 Step, burst, mixed, and cold-start experiments
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2735-fixed-experiment-windows-and-environment-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.5 Fixed experiment windows and environment configuration
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2736-quality-checks-run-throughout-performance-experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.6 Quality checks run throughout performance experiments
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2737-warm-up-steady-state-and-cool-down-require-separate-observation" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.7 Warm-up, steady state, and cool-down require separate observation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2738-the-measurement-system-itself-requires-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.8 The measurement system itself requires validation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#274-locating-bottlenecks-from-curves-and-traces" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4 Locating bottlenecks from curves and traces
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.4 Locating bottlenecks from curves and traces">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2741-model-service-bottlenecks" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.1 Model service bottlenecks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2742-tool-and-external-service-bottlenecks" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.2 Tool and external service bottlenecks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2743-queue-worker-and-connection-pool-bottlenecks" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.3 Queue, worker, and connection pool bottlenecks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2744-throttling-timeouts-and-failures-form-feedback-loops" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.4 Throttling, timeouts, and failures form feedback loops
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2745-the-load-generator-can-also-become-a-bottleneck" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.5 The load generator can also become a bottleneck
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2746-joint-curves-identify-effective-capacity" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.6 Joint curves identify effective capacity
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2747-controlled-experiments-verify-bottlenecks-rather-than-relying-on-correlation" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.7 Controlled experiments verify bottlenecks rather than relying on correlation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#275-cost-concurrency-options-and-capacity-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5 Cost, concurrency options, and capacity boundaries
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.5 Cost, concurrency options, and capacity boundaries">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2751-cost-per-successful-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.1 Cost per successful task
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2752-serial-execution-bounded-concurrency-and-unbounded-fan-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.2 Serial execution, bounded concurrency, and unbounded fan-out
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2753-queue-capacity-and-task-deadlines" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.3 Queue capacity and task deadlines
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2754-scale-out-gain-and-shared-bottlenecks" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.4 Scale-out gain and shared bottlenecks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2755-measured-scope-and-extrapolation-assumptions" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.5 Measured scope and extrapolation assumptions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2756-capacity-models-turn-demand-into-resource-plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.6 Capacity models turn demand into resource plans
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2757-an-estimation-example-for-a-constrained-tool-scenario" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.7 An estimation example for a constrained tool scenario
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2758-failure-margin-and-growth-margin-should-be-kept-separate" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.8 Failure margin and growth margin should be kept separate
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#276-performance-budgets-and-reusable-assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6 Performance budgets and reusable assets
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.6 Performance budgets and reusable assets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2761-allocating-performance-budgets-along-the-critical-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6.1 Allocating performance budgets along the critical path
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2762-three-dedicated-assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6.2 Three dedicated assets
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2763-performance-reports-use-a-unified-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6.3 Performance reports use a unified structure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2764-from-performance-budgets-to-operational-governance" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6.4 From performance budgets to operational governance
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#271-workload-models-and-capacity-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1 Workload models and capacity limits
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.1 Workload models and capacity limits">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2711-arrival-processes-and-feedback" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.1 Arrival processes and feedback
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2712-resource-demand-and-shifting-bottlenecks" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.2 Resource demand and shifting bottlenecks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2713-long-tail-failures-during-peak-periods" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.3 Long-tail failures during peak periods
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2714-why-the-mean-cannot-describe-tails-and-timeouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.4 Why the mean cannot describe tails and timeouts
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2715-model-speed-is-not-task-speed" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.5 Model speed is not task speed
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2716-benchmarking-starts-with-a-clear-question" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.6 Benchmarking starts with a clear question
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#272-basic-quantities-of-end-to-end-time-and-capacity" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2 Basic quantities of end-to-end time and capacity
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.2 Basic quantities of end-to-end time and capacity">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2721-time-to-first-meaningful-response-and-end-to-end-task-latency" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.1 Time to first meaningful response and end-to-end task latency
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2722-service-time-waiting-time-and-business-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.2 Service time, waiting time, and business time
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2723-model-retrieval-tool-and-platform-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.3 Model, retrieval, tool, and platform time
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2724-concurrency-throughput-and-arrival-rate" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.4 Concurrency, throughput, and arrival rate
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2725-utilization-saturation-point-and-backpressure" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.5 Utilization, saturation point, and backpressure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2726-percentiles-windows-and-statistical-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.6 Percentiles, windows, and statistical units
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2727-the-critical-path-determines-the-end-to-end-time-of-parallel-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.7 The critical path determines the end-to-end time of parallel tasks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2728-service-demand-supports-an-initial-capacity-estimate" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.8 Service demand supports an initial capacity estimate
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#273-designing-reproducible-load-experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3 Designing reproducible load experiments
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.3 Designing reproducible load experiments">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2731-load-models-derive-from-actual-arrivals-and-task-mix" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.1 Load models derive from actual arrivals and task mix
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2732-locating-the-performance-knee-with-seven-load-levels" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.2 Locating the performance knee with seven load levels
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2733-short-medium-and-long-tasks-enter-the-experiment-together" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.3 Short, medium, and long tasks enter the experiment together
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2734-step-burst-mixed-and-cold-start-experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.4 Step, burst, mixed, and cold-start experiments
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2735-fixed-experiment-windows-and-environment-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.5 Fixed experiment windows and environment configuration
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2736-quality-checks-run-throughout-performance-experiments" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.6 Quality checks run throughout performance experiments
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2737-warm-up-steady-state-and-cool-down-require-separate-observation" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.7 Warm-up, steady state, and cool-down require separate observation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2738-the-measurement-system-itself-requires-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.8 The measurement system itself requires validation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#274-locating-bottlenecks-from-curves-and-traces" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4 Locating bottlenecks from curves and traces
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.4 Locating bottlenecks from curves and traces">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2741-model-service-bottlenecks" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.1 Model service bottlenecks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2742-tool-and-external-service-bottlenecks" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.2 Tool and external service bottlenecks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2743-queue-worker-and-connection-pool-bottlenecks" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.3 Queue, worker, and connection pool bottlenecks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2744-throttling-timeouts-and-failures-form-feedback-loops" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.4 Throttling, timeouts, and failures form feedback loops
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2745-the-load-generator-can-also-become-a-bottleneck" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.5 The load generator can also become a bottleneck
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2746-joint-curves-identify-effective-capacity" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.6 Joint curves identify effective capacity
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2747-controlled-experiments-verify-bottlenecks-rather-than-relying-on-correlation" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.7 Controlled experiments verify bottlenecks rather than relying on correlation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#275-cost-concurrency-options-and-capacity-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5 Cost, concurrency options, and capacity boundaries
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.5 Cost, concurrency options, and capacity boundaries">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2751-cost-per-successful-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.1 Cost per successful task
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2752-serial-execution-bounded-concurrency-and-unbounded-fan-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.2 Serial execution, bounded concurrency, and unbounded fan-out
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2753-queue-capacity-and-task-deadlines" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.3 Queue capacity and task deadlines
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2754-scale-out-gain-and-shared-bottlenecks" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.4 Scale-out gain and shared bottlenecks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2755-measured-scope-and-extrapolation-assumptions" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.5 Measured scope and extrapolation assumptions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2756-capacity-models-turn-demand-into-resource-plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.6 Capacity models turn demand into resource plans
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2757-an-estimation-example-for-a-constrained-tool-scenario" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.7 An estimation example for a constrained tool scenario
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2758-failure-margin-and-growth-margin-should-be-kept-separate" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.8 Failure margin and growth margin should be kept separate
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#276-performance-budgets-and-reusable-assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6 Performance budgets and reusable assets
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.6 Performance budgets and reusable assets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2761-allocating-performance-budgets-along-the-critical-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6.1 Allocating performance budgets along the critical path
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2762-three-dedicated-assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6.2 Three dedicated assets
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2763-performance-reports-use-a-unified-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6.3 Performance reports use a unified structure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2764-from-performance-budgets-to-operational-governance" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6.4 From performance budgets to operational governance
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      Chapter summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-27-benchmarking-performance-analysis-and-capacity-planning">Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Capacity is the sustained load a service can handle for a given task mix, arrival process and service objective. This chapter compares open and closed workloads and derives throughput bounds from resource demand. A peak-load case connects queueing, tail latency, timeouts and cost per successful task to benchmark design, profiling and scaling decisions.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Benchmarking · End-to-end task latency · Throughput · Load testing · Profiling · Capacity planning</p>
+<h2 id="271-workload-models-and-capacity-limits">27.1 Workload models and capacity limits</h2>
+<h3 id="2711-arrival-processes-and-feedback">27.1.1 Arrival processes and feedback</h3>
+<p>An open workload schedules arrivals by an external clock so a new request enters the system even while its predecessor is still running. A closed workload maintains a fixed population of active users or worker threads, each waiting for a response and a think interval before issuing the next request. Scheduled procurement reconciliation and asynchronous ticket jobs fit the open model, whereas interactive desks constrained by a fixed staff roster fit the closed model. Production services often carry both streams at once.</p>
+<p>Closed workloads can mask overload when used to represent externally driven arrivals because they embed negative feedback. Suppose <span class="arithmatex">\(N\)</span> closed users operate with mean end-to-end response time <span class="arithmatex">\(W\)</span> and mean think time <span class="arithmatex">\(Z\)</span>. In steady operation, the aggregate request issue rate follows the interactive response-time law:</p>
+<div class="arithmatex">\[
+\lambda_{\text{closed}} = \frac{N}{W + Z}.
+\tag{27.1}
+\]</div>
+<p>With <span class="arithmatex">\(N = 10\)</span> users and negligible think time (<span class="arithmatex">\(Z = 0\)</span>), raising mean response time from 0.5 s to 2.0 s cuts the issue rate by Eq. (27.1) from 20 down to 5 requests per second. Even with <span class="arithmatex">\(Z = 1.5\text{ s}\)</span>, latency degrading from 0.5 s to 2.0 s depresses arrivals from 5.0 down to roughly 2.86 requests per second. A slower service automatically relieves pressure on itself. If real external traffic continues arriving at 20 requests per second, a closed load test misses the rapid queue buildup and timeout cascade. Recording scheduled arrival times, client dispatch times, server receipt times, service start times, and completion times together separates genuine server capacity from a slowed load client or network transit delay.</p>
+<h3 id="2712-resource-demand-and-shifting-bottlenecks">27.1.2 Resource demand and shifting bottlenecks</h3>
+<p>Let <span class="arithmatex">\(D_k\)</span> denote the mean resource consumption per task on resource <span class="arithmatex">\(k\)</span>: slot-seconds or connection-seconds summed across visits for an exclusive concurrency pool, or mean calls per task or tokens per task for a rate quota. Given available pool capacity or unit-time rate quota <span class="arithmatex">\(C_k\)</span>, and ignoring queueing, retries, and cross-task interference, the long-run throughput ceiling of a multi-resource system is bounded by its tightest constraint:</p>
+<div class="arithmatex">\[
+X_{\max} = \min_{k} \frac{C_k}{D_k}.
+\tag{27.2}
+\]</div>
+<p>Suppose each task occupies one of two identical worker slots for 0.10 s on average, giving a worker ceiling of <span class="arithmatex">\(2 / 0.10 = 20\)</span> tasks per second. If each task also makes two calls to a shared external endpoint capped at 30 calls per second, that endpoint caps sustained throughput at <span class="arithmatex">\(30 / 2 = 15\)</span> tasks per second. By Eq. (27.2), system capacity is bounded above by 15 tasks per second, and adding worker slots alone cannot raise it. Once caching cuts endpoint calls, the bottleneck may shift to workers or databases, so every architectural change calls for recomputing bounds across all candidate resources.</p>
+<p>The ideal bound in Eq. (27.2) omits bursts and queueing delay. Even when average arrivals over a window stay below <span class="arithmatex">\(X_{\max}\)</span>, clustered arrivals push later tasks past business deadlines, and service-time variance widens waiting disparities near saturation. Deliverable effective capacity must therefore satisfy tail latency, failure rate, quality thresholds, and queue stability under representative arrival patterns.</p>
+<p>A discrete-time recurrence compares two queues with the same mean arrival rate yet different burstiness. Let <span class="arithmatex">\(B_t\)</span> be the backlog just before <span class="arithmatex">\(A_t\)</span> tasks arrive at the start of second <span class="arithmatex">\(t\)</span>. With capacity for 15 equal tasks per second, backlog evolves as <span class="arithmatex">\(B_{t+1} = \max(0, B_t + A_t - 15)\)</span>. Starting empty, steady arrivals of <span class="arithmatex">\(A = (12, 12, 12, 12)\)</span> leave zero backlog at every second boundary, and every task finishes within its arrival slot. Delivering all 48 tasks in the first second as <span class="arithmatex">\(A = (48, 0, 0, 0)\)</span> leaves end-of-second backlogs of 33, 18, 3, and 0.</p>
+<p>Both streams share the same four-second mean arrival rate of 12 tasks per second, the same average resource utilization of <span class="arithmatex">\(48 / (4 \times 15) = 80\%\)</span>, and the same zero queue length at second four. Yet under a two-slot completion deadline, only tasks 1 through 30 finish on time in the burst group while the remaining 18 finish in slots three and four, producing a deadline miss rate of <span class="arithmatex">\(18 / 48 = 37.5\%\)</span>. Sampling queue depth only at second four or inspecting four-second mean utilization misses the entire overload. For heterogeneous task sizes, replace task counts with remaining work at the bottleneck and pair the recurrence with scheduling order to identify which requests time out.</p>
+<h3 id="2713-long-tail-failures-during-peak-periods">27.1.3 Long-tail failures during peak periods</h3>
+<p>Continuing the illustrative case from Chapter 26, suppose an enterprise opens its procurement agent across multiple departments. During the pilot, mean end-to-end task latency sits at 18 s, comfortably below the team's 25 s target. On low-traffic weekday mornings, staff move smoothly through catalog lookups, budget checks, and procurement draft generation, and dashboard model latency shows no unusual spike.</p>
+<p>When month-end purchase requests arrive in a concentrated burst, users report pages stalling on “Checking quote.” Monitoring shows mean latency climbing only to 23 s, still near target, yet P95 jumps to 92 s and roughly 8% of tasks time out. Trajectory inspection reveals that model inference time barely changed; waiting piles up ahead of the quote tool, where the global connection pool is exhausted and incoming calls sit in local queues while a few long tasks fan out multiple supplier queries and keep holding connections.</p>
+<p>A single mean conceals both the tail experience users face and the stage where time accumulates. Optimizing model inference or switching to a smaller model leaves the quote connection pool bottleneck untouched. Scaling out application replicas without resolving pool contention makes additional replicas compete for the same external tool quota, potentially worsening pool wait times and 429 throttling.</p>
+<p>This incident shows why performance analysis needs to examine latency distributions, task composition, queue positions, failure rates, and shared resource ceilings together. The rest of this chapter builds the end-to-end timing and queueing quantities, designs reproducible load tests to locate knees and bottlenecks, and ties quality gates and cost per successful task into scaling decisions.</p>
+<h3 id="2714-why-the-mean-cannot-describe-tails-and-timeouts">27.1.4 Why the mean cannot describe tails and timeouts</h3>
+<p>Mean latency is easily pulled down by abundant short tasks. Across one hundred tasks where ninety take exactly 10 s and ten take 100 s, the arithmetic mean is only 19 s even though one in ten users waits more than five times that mean. P50 describes typical performance, P90, P95, and P99 capture tail behavior, and maxima alongside timeout rates expose extreme stalls <a href="#ref-27-2">2</a>.</p>
+<p>Percentile reports pair each figure with its sample size, time window, and estimator. Under the nearest-rank convention with 60 ascending observations, P95 is the 57th value, matching the archived run convention in <a href="../../part8/ch34_capstone_reference_architectures/#tab-34-2">Chapter 34</a> (Table 34.2); linear interpolation can yield a different figure on identical data.</p>
+<p>Small samples make extreme percentiles unstable. With 20 valid runs, nearest-rank P95 is the 19th ordered value and P99 is the 20th, the sample maximum. A single observation can therefore determine P99. Even 100 observations yield only one expected exceedance above the population P99 in a continuous distribution. The required slice size depends on the target precision and confidence. Aggregating an entire 24-hour day into one P95 likewise lets quiet overnight traffic dilute peak-hour congestion, so performance tables should slice percentiles by fixed window, task class, and terminal status.</p>
+<p>Timed-out tasks belong inside latency summaries rather than disappearing from the denominator. When runs terminate at a 60 s cap, 60 s is the observed terminal-state latency while the latent uncensored completion time is right-censored. Reports should therefore separate observed terminal latency over all started runs, successful-completion latency, and timeout rate. As Section 26.6.3 demonstrated, reporting completed runs alone makes a timeout-prone regression appear faster on mean latency.</p>
+<h3 id="2715-model-speed-is-not-task-speed">27.1.5 Model speed is not task speed</h3>
+<p>Agentic workflows chain or fan out multiple model calls, retrieval lookups, tool executions, approval waits, and state writes. Fast time to first token from the model does not imply fast supplier quote calls, and a 0.5 s tool call does not imply fast execution across ten serial steps plus two retries. End-to-end latency is governed jointly by call counts, dependency structure, and stage queueing.</p>
+<p>Parallelism does not automatically cut tail latency either; it can trigger fan-out tail amplification. Suppose a task fans out to <span class="arithmatex">\(k\)</span> independent, identically distributed external tool calls, each exceeding a latency threshold <span class="arithmatex">\(\tau\)</span> with marginal probability <span class="arithmatex">\(q\)</span>. At the join barrier waiting for all <span class="arithmatex">\(k\)</span> calls, the probability that at least one branch exceeds <span class="arithmatex">\(\tau\)</span> is</p>
+<div class="arithmatex">\[
+P\Bigl(\max_{1\le j \le k} T_j &gt; \tau\Bigr) = 1 - (1 - q)^k.
+\tag{27.3}
+\]</div>
+<p>Setting the per-call exceedance probability to <span class="arithmatex">\(q = 0.05\)</span> (matching the single-call P95 under a continuous distribution), fanning out <span class="arithmatex">\(k = 4\)</span> independent quote calls raises the barrier exceedance probability to <span class="arithmatex">\(1 - 0.95^4 \approx 18.55\%\)</span>; fanning out <span class="arithmatex">\(k = 8\)</span> calls pushes it to <span class="arithmatex">\(1 - 0.95^8 \approx 33.66\%\)</span>. Contention for a shared pool can increase branch latencies and introduce dependence among them. Optimization therefore starts by mapping the critical path and bounding fan-out rather than launching every step concurrently.</p>
+<p>End-to-end procurement tasks can also cross human approval steps. Business turnaround time spent awaiting supervisor review must be tracked separately from active platform processing and internal queueing. The former guides workflow alerts and staffing, while the latter guides compute sizing and external quotas; merging both prevents optimizing either effectively.</p>
+<h3 id="2716-benchmarking-starts-with-a-clear-question">27.1.6 Benchmarking starts with a clear question</h3>
+<p>Every performance experiment begins by naming the engineering decision it resolves before choosing an arrival model, task mix, or metric set. Typical questions ask what arrival rate one instance sustains within P95 targets, whether adding replicas scales successful throughput linearly, which internal or external resource saturates first, how much queue buffering and backpressure a short burst needs, or whether cost per successful task stays inside budget. Distinct questions demand distinct load shapes: steady capacity requires stepped mixed load, whereas recovery checks require burst-and-drain profiles.</p>
+<p>Even for the same procurement agent, three common engineering questions require distinct experiment setups. An open-loop stepped sweep with one replica estimates single-instance capacity. A second sweep compares one, two and four replicas under the same mixed workload and fixed external quotas. Qualified throughput and connection-pool wait reveal whether extra replicas help. A burst test triples arrivals for 60 seconds and tracks the queue until it drains. Keeping prompt length and tool counts unchanged mid-benchmark preserves attribution for observed shifts.</p>
+<p>All benchmark comparisons bind directly to the quality conventions and hard gates of Chapter 26. Performance comparisons evaluate only configurations passing identical task success, approval compliance, and zero high-impact violation thresholds; otherwise a variant that skips authorization checks, truncates evidence, or aborts early looks deceptively fast. Raw records retain token, tool, and compute consumption from every failed, timed-out, and retried attempt so remediation overhead stays visible in cost accounting.</p>
+<h2 id="272-basic-quantities-of-end-to-end-time-and-capacity">27.2 Basic quantities of end-to-end time and capacity</h2>
+<h3 id="2721-time-to-first-meaningful-response-and-end-to-end-task-latency">27.2.1 Time to first meaningful response and end-to-end task latency</h3>
+<p>Time to first meaningful response, defined as MET-042 in Appendix B, starts when the service accepts a request and ends when the user interface displays the first substantive feedback. In streaming interfaces, that feedback corresponds to the first comprehensible passage of text or a structured progress update tied to live execution; a static placeholder such as “Request received” emitted immediately by an ingress proxy does not qualify as a valid first response. End-to-end task latency (MET-043) spans request acceptance until the service commits a terminal state, including success, correct refusal, user cancellation, timeout, and system failure; user-perceived end-to-end latency including network delivery and front-end rendering should be labeled separately from backend terminal-state latency.</p>
+<p>Model-layer time to first token (MET-041) cannot be equated directly with user-visible first response. Before model inference begins, a request may queue at the ingress gateway and task scheduler, then wait for context retrieval and permission validation; after the model emits its first token, output still traverses safety policy filters, streaming chunk buffers, and client networks. The first-response clock stops only after meaningful content reaches the front-end presentation layer and finishes rendering for the user.</p>
+<p>For interactive workflows with longer execution chains, telemetry should also record intermediate milestone timestamps such as catalog retrieval start, supplier quote return, supervisor approval handoff, and draft persistence completion. Timely progress updates ease user uncertainty and enable mid-flight correction, yet they cannot replace bounded end-to-end duration and reliable final completion. Production interfaces must balance prompt initial feedback with dependable end-to-end delivery.</p>
+<h3 id="2722-service-time-waiting-time-and-business-time">27.2.2 Service time, waiting time, and business time</h3>
+<p>Service time measures how long a request actively occupies a compute node or downstream interface to perform work, whereas waiting time measures how long it sits queued before acquiring that resource. Across multi-stage agentic pipelines, nearly every hop combines waiting and active service: model gateways queue before inference, tool connection pools wait for free slots before sending outbound calls, and event stores wait for database connections before committing transactions.</p>
+<p>Active system duration can be decomposed into the sum of service time and waiting time across every stage on the critical path, plus cross-process transport and client rendering overhead. For parallel branches, end-to-end wall-clock duration is governed by the slowest required branch entering the join barrier, whereas cumulative machine service time sums resource occupancy across all concurrent branches; the two quantities carry different operational meanings and cannot be merged. Retries and fallback paths introduce extra execution segments that must be recorded along the actual trace as either critical-path latency or cumulative machine demand.</p>
+<p>Human approval waits belong to business turnaround time rather than platform compute demand. Separating total duration cleanly into active system service time, internal system queueing time, and human waiting time gives infrastructure teams clear targets for queue and service hotspots while giving operations teams clear visibility into approval turnaround. The parallel calls in Fig. 27.1 illustrate how overlapping intervals occur and why summing every component duration overestimates end-to-end wall-clock time.</p>
+<p><a class="glightbox" href="../../../images/part7/fig_27_01_end_to_end_waterfall-EN.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="End-to-end waterfall for an agent task showing scheduling waits, model calls, retrieval, parallel tools, verification, state writes, transport, and rendering, with service time and waiting time distinguished" src="../../../images/part7/fig_27_01_end_to_end_waterfall-EN.svg" /></a></p>
+<p><a id="fig-27-1"></a></p>
+<p><strong>Fig. 27.1</strong> End-to-end time breakdown of an agent task</p>
+<h3 id="2723-model-retrieval-tool-and-platform-time">27.2.3 Model, retrieval, tool, and platform time</h3>
+<p>Model timing splits cleanly into four mutually exclusive sub-stages: inference gateway queueing, prompt processing, token generation, and response finalization, while reporting time to first token and total call latency separately as summary indicators. Because one agent task often invokes multiple planning, revision, and synthesis calls, reports pair per-call distributions with calls per task, input and output token totals, and cumulative model service time.</p>
+<p>Under parallel model calls, cumulative model service time can exceed the elapsed wall-clock time of the model stage. Suppose a procurement task runs a 1.8 s budget-check call and a 2.2 s policy-check call concurrently, followed by a 1.6 s synthesis call: the model stage contributes <span class="arithmatex">\(2.2 + 1.6 = 3.8\text{ s}\)</span> to wall-clock duration, yet occupies <span class="arithmatex">\(1.8 + 2.2 + 1.6 = 5.6\)</span> concurrency-seconds of cumulative model service time. Wall-clock time shapes user wait, whereas cumulative service time captures slot occupancy, with monetary cost determined by the provider's billing rules such as token pricing.</p>
+<p>Retrieval timing breaks down into query reformulation, lexical or vector recall, candidate reranking, and full source-passage fetching. Tool timing spans adapter argument validation, connection-pool acquisition wait, network round-trip latency, downstream server processing, retry delays, and structured response normalization. Platform scheduling covers task queue entry, worker lease acquisition, concurrency permit waits, and checkpoint persistence writes.</p>
+<p>Cross-service transport and front-end rendering form hidden segments that profiling often omits. Cross-region network round trips, reverse-proxy streaming flush thresholds, large JSON payload serialization, incremental browser rendering, and constrained client links all extend perceived latency. Joining server-side completion timestamps with client-side render completion timestamps through shared correlation identifiers avoids assuming the two coincide.</p>
+<h3 id="2724-concurrency-throughput-and-arrival-rate">27.2.4 Concurrency, throughput, and arrival rate</h3>
+<p>Concurrency is the number of in-flight tasks actively executing or queueing for resources at an instant; throughput is the rate at which tasks depart into terminal states; arrival rate is the rate at which tasks enter the service boundary. While resources remain unsaturated, raising concurrency hides external wait times and lifts throughput; beyond saturation, higher concurrency only inflates queues, timeouts, and retries while throughput flattens or drops.</p>
+<p>Under approximate steady state, Little's law links mean in-flight task count <span class="arithmatex">\(L\)</span>, mean effective entry rate <span class="arithmatex">\(\lambda\)</span>, and mean residence time <span class="arithmatex">\(W\)</span> <a href="#ref-27-8">8</a>:</p>
+<div class="arithmatex">\[
+L = \lambda W.
+\tag{27.4}
+\]</div>
+<p>For example, if a procurement service receives and completes <span class="arithmatex">\(\lambda = 2.0\)</span> tasks per second in steady operation with a mean residence time of <span class="arithmatex">\(W = 18\text{ s}\)</span>, Eq. (27.4) implies an average concurrency of <span class="arithmatex">\(L = 2.0 \times 18 = 36\)</span> in-flight tasks. This identity rests on two firm premises: statistical stationarity with no persistent queue growth inside the window, and identical boundary definitions for arrivals and departures. During overload where arrivals reach <span class="arithmatex">\(\lambda_{\text{in}} = 3.0\text{ tasks/s}\)</span> while completions cap at <span class="arithmatex">\(\lambda_{\text{out}} = 2.0\text{ tasks/s}\)</span>, net in-flight work-in-progress grows by 1 task per second (matching waiting-queue growth when active in-service count stays constant), and Eq. (27.4) does not hold for sizing steady concurrency.</p>
+<p>Throughput binds to defined event boundaries and completion criteria. Started tasks per minute are not throughput, and counting fast rejections as completions makes rapid failure look high-throughput. Standard reports distinguish actual arrival rate from server receipt events (MET-053), completion throughput from all terminal events (MET-054), and successful throughput from terminal events passing Chapter 26 quality gates (MET-055), accompanied by failure, timeout, and cancellation counts.</p>
+<h3 id="2725-utilization-saturation-point-and-backpressure">27.2.5 Utilization, saturation point, and backpressure</h3>
+<p>Utilization <span class="arithmatex">\(\rho\)</span> is the fraction of time that a resource is busy. For a single server with first-in, first-out service, assume independent renewal arrivals, independent and identically distributed service times independent of arrivals, finite second moments, and <span class="arithmatex">\(\rho&lt;1\)</span>. Let <span class="arithmatex">\(c_a^2\)</span> and <span class="arithmatex">\(c_s^2\)</span> denote the squared coefficients of variation of interarrival and service times and let <span class="arithmatex">\(E[S]\)</span> denote mean service time. Kingman’s heavy-traffic result <a href="#ref-27-13">13</a> motivates the following GI/G/1 approximation for the stationary mean wait before service:</p>
+<div class="arithmatex">\[
+E[W_q] \approx \frac{\rho}{1 - \rho} \cdot \frac{c_a^2 + c_s^2}{2} \cdot E[S].
+\tag{27.5}
+\]</div>
+<p>While multi-slot connection pools follow multi-server queueing dynamics rather than the GI/G/1 single-server approximation directly, Eq. (27.5) highlights two drivers of mean-wait growth and tail pressure. First is the saturation factor <span class="arithmatex">\(\frac{\rho}{1-\rho}\)</span>: with <span class="arithmatex">\(E[S] = 1.0\text{ s}\)</span>, Poisson arrivals, and exponential service (<span class="arithmatex">\(c_a^2 = c_s^2 = 1\)</span>), mean wait is 4.0 s at <span class="arithmatex">\(\rho = 0.80\)</span>, yet a 10-point increase to <span class="arithmatex">\(\rho = 0.90\)</span> moves the factor from 4 to 9 and pushes mean wait to 9.0 s.</p>
+<p>Variability matters even at the same utilization. Holding <span class="arithmatex">\(\rho=0.80\)</span> and <span class="arithmatex">\(E[S]=1.0\text{ s}\)</span> fixed while increasing both <span class="arithmatex">\(c_a^2\)</span> and <span class="arithmatex">\(c_s^2\)</span> to 4 gives an estimated mean wait of 16.0 s. The first two moments alone cannot establish a heavy tail or determine the 99th percentile. To locate the bottleneck, compare queue growth and utilization at each resource, including the CPU, model quota, tool connections, and database locks.</p>
+<p>Backpressure is the primary mechanism against unbounded queue growth. Under downstream congestion, the service caps queue depth, enforces wait deadlines, returns retryable rejections, or switches to degraded paths. Without backpressure, requests sit in queues past client deadlines while workers continue spending model tokens and tool quota on abandoned work.</p>
+<p>Active cancellation is equally part of capacity control. When a user disconnects or a task reaches its global deadline, cancellation propagates across the scheduler, model stream, tool adapters, and state stores so slots and connections release promptly, with cancellation release latency (MET-067) tracked as a capacity metric.</p>
+<h3 id="2726-percentiles-windows-and-statistical-units">27.2.6 Percentiles, windows, and statistical units</h3>
+<p>Percentiles are nonlinear statistics, so cross-instance reporting cannot average per-node P95 values. Suppose node A serves 900 short queries all completing within 5 s (P95 of 5 s), while node B serves 100 long workflows all exceeding 5 s with a 50th sorted observation of 60 s and a P95 of 85 s. Averaging those two P95 figures yields 45 s, yet when all 1,000 runs are sorted together, the nearest-rank global P95 is the 950th value, namely node B's 50th observation of 60 s rather than 45 s. Cross-instance aggregation requires pooling raw samples or merging compatible quantile sketches and bounded-error histograms whose buckets span the high-latency tail rather than collapsing extreme values into one overflow bin.</p>
+<p>Fixed measurement windows keep comparisons consistent across load steps. Protocols separate warm-up, steady-state measurement, and cool-down windows: primary capacity metrics draw from the steady window alone, while burst tests preserve full second-by-second series to track peak backlog and drain duration.</p>
+<p>Task duration class, terminal status, and risk slice all shape latency distributions. Short-query P95 does not represent multi-tool workflows, and fast 50 ms rate-limit rejections artificially depress pooled latency. Every performance summary displays task mix, sample counts, and terminal status filters together.</p>
+<h3 id="2727-the-critical-path-determines-the-end-to-end-time-of-parallel-tasks">27.2.7 The critical path determines the end-to-end time of parallel tasks</h3>
+<p>After unfolding loops and retries into distinct execution instances, an observed execution trace forms a directed acyclic dependency graph: serial stage durations add, while parallel branches preceding a join barrier take the wall-clock duration of the slowest required branch. Consider a concrete procurement request waterfall: the request waits 1.2 s in the scheduling queue, spends 2.4 s in the planning model call, then fires a catalog lookup (1.8 s) and a supplier quote call (4.6 s) in parallel, followed by rule verification (1.1 s), draft persistence (0.4 s), and front-end rendering (0.3 s).</p>
+<p>With both queries running concurrently without pool contention, backend terminal-state latency upon draft persistence equals <span class="arithmatex">\(1.2 + 2.4 + 4.6 + 1.1 + 0.4 = 9.7\text{ s}\)</span>, user-perceived end-to-end wall-clock latency including rendering equals 10.0 s, and cumulative queue-plus-service time across all stages sums to 11.8 s.</p>
+<p>Production traces frequently reveal work written as parallel yet executed serially. If the catalog lookup and quote call share a single-connection pool or a per-tenant concurrency lock, the two calls execute back to back and stretch user-perceived wall-clock time to 11.8 s. During month-end quote-pool congestion, if the quote branch stretches from 4.6 s to 18.0 s, total user-perceived task latency jumps immediately to 23.4 s. Likewise, wiring an optional logging call or secondary recommendation into the main join barrier needlessly lengthens the critical path. Waterfall charts should plot both logical prerequisites and actual start timestamps so hidden serialization stands out immediately.</p>
+<p>Performance tuning should focus on stages along the longest dependency chain first. In the 10.0 s baseline trace above, shrinking the 1.8 s noncritical catalog lookup to 0.5 s saves 1.3 s of cumulative resource time without trimming the 10.0 s end-to-end latency by a single millisecond. End-to-end wall-clock latency drops only when tuning shortens a critical branch itself or releases shared connections and token quotas contended by that branch.</p>
+<h3 id="2728-service-demand-supports-an-initial-capacity-estimate">27.2.8 Service demand supports an initial capacity estimate</h3>
+<p>Service demand <span class="arithmatex">\(D_k\)</span> quantifies average consumption of resource <span class="arithmatex">\(k\)</span> per task, bridging single-task profiling and cluster sizing. For a medium procurement task making 3 model calls on average at 2.0 s of inference concurrency each, model demand is <span class="arithmatex">\(D_{\text{model}} = 3 \times 2.0 = 6.0\)</span> concurrency-seconds. If it makes 2 quote-tool calls averaging 0.8 s each, connection demand is <span class="arithmatex">\(D_{\text{tool}} = 2 \times 0.8 = 1.6\)</span> connection-seconds. Both values are measurable under uncontended low load and quickly estimate resource ceilings.</p>
+<p>Applying Eq. (27.2) identifies which resource is likely to saturate first. With <span class="arithmatex">\(C_{\text{model}} = 60\)</span> model concurrency slots, the model ceiling is <span class="arithmatex">\(60 / 6.0 = 10.0\)</span> tasks per second. With a global limit of <span class="arithmatex">\(C_{\text{tool}} = 8\)</span> quote-tool connections, the tool ceiling is only <span class="arithmatex">\(8 / 1.6 = 5.0\)</span> tasks per second. Even before running stress tests, the calculation flags the quote connection pool as half the capacity of model concurrency and the prime bottleneck candidate.</p>
+<p>The assumptions underlying this bound must stay explicit. Equation (27.2) assumes a stable task mix, balanced slot utilization, no additional unmodeled rate limits, and zero retries or batching delays. In live execution, heavy tails, bursty fan-out, cache-hit swings, and retry backoff push sustainable throughput below the ideal ceiling. Capacity models treat service-demand ceilings as experimental starting points rather than production guarantees.</p>
+<h2 id="273-designing-reproducible-load-experiments">27.3 Designing reproducible load experiments</h2>
+<h3 id="2731-load-models-derive-from-actual-arrivals-and-task-mix">27.3.1 Load models derive from actual arrivals and task mix</h3>
+<p>A load model specifies the arrival time distribution, layered concurrency caps, short-medium-long task proportions, test duration, user pause behavior, retry policies, and burst pulses. Closed workloads can mask overload when used to represent externally driven arrivals, because slower server responses automatically throttle virtual users and hide queueing collapse. Adopting an open arrival model that dispatches requests on an independent schedule tests how well the service absorbs genuine external traffic <a href="#ref-27-11">11</a>.</p>
+<p>Consider month-end procurement traffic of 120 requests per minute tested instead with 20 closed threads and zero think time. When mean response time is 10 s, Eq. (27.1) gives an aggregate issue rate of <span class="arithmatex">\(20 / 10 = 2.0\)</span> requests per second, or 120 per minute. As congestion stretches response time to 30 s, those 20 closed threads automatically self-throttle to <span class="arithmatex">\(20 / 30 \approx 0.67\)</span> requests per second, or 40 per minute, slashing offered load by two-thirds just as overload begins and making benchmark curves appear artificially calm.</p>
+<p>Production access logs provide the preferred empirical basis for arrival rate curves, peak-to-mean ratios, and task-class proportions, after scrubbing incident retry storms, automated health probes, and anomalous batch spikes so accident traffic is not mistaken for normal baseline load. When a new service has not yet launched and lacks logs, estimate initial workload from business transaction forecasts, month-end submission windows, and active user headcounts, tagging every input as a planning assumption in the capacity model until pilot telemetry calibrates it.</p>
+<h3 id="2732-locating-the-performance-knee-with-seven-load-levels">27.3.2 Locating the performance knee with seven load levels</h3>
+<p>The staircase protocol in this chapter uses seven load levels: an idle baseline plus six ratios relative to expected peak <span class="arithmatex">\(R\)</span>, namely <span class="arithmatex">\(0.1R\)</span>, <span class="arithmatex">\(0.3R\)</span>, <span class="arithmatex">\(0.6R\)</span>, <span class="arithmatex">\(1.0R\)</span>, <span class="arithmatex">\(1.3R\)</span>, and <span class="arithmatex">\(1.6R\)</span>, covering low, normal, elevated, expected-peak, over-peak, and limit loads. Exact multipliers adapt to API cost and risk, provided the sweep spans the linear uncontended zone, queueing onset, and explicit overload.</p>
+<p>Each level runs through warm-up, fixed steady-state measurement, and cool-down or reset phases. Windows that are too brief are skewed by cold caches, connection handshakes, and individual random long tasks; windows that are too long inflate token costs and increase exposure to external service drift. The protocol pins per-level duration, concurrency limits, arrival pattern, random seed, and minimum sample counts.</p>
+<p>As load steps upward, track successful throughput, P50, P95, P99, queue length, stage wait times, error rates, timeout rates, and resource utilization together. When actual arrival rate keeps rising while successful throughput flattens or drops and P95 and timeouts climb steeply, the service has passed its effective capacity knee. Table 27.1 maps each load level to its primary diagnostic signals.</p>
+<p><a id="tab-27-1"></a></p>
+<p><strong>Table 27.1</strong> Load levels and primary observation targets</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th style="text-align: right;">Relative to expected peak</th>
+<th>Primary purpose</th>
+<th>Key signals</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Idle baseline</td>
+<td style="text-align: right;">Near zero</td>
+<td>Measure single-task and fixed overhead</td>
+<td>Stage service time, cold start</td>
+</tr>
+<tr>
+<td>Low load</td>
+<td style="text-align: right;">0.1R</td>
+<td>Establish an uncontended baseline</td>
+<td>P50, call counts, cost</td>
+</tr>
+<tr>
+<td>Normal load</td>
+<td style="text-align: right;">0.3R</td>
+<td>Simulate daily operation</td>
+<td>Successful throughput, resource utilization</td>
+</tr>
+<tr>
+<td>Elevated load</td>
+<td style="text-align: right;">0.6R</td>
+<td>Observe the onset of queueing</td>
+<td>P95, queue waiting</td>
+</tr>
+<tr>
+<td>Expected peak</td>
+<td style="text-align: right;">1.0R</td>
+<td>Verify the planning target</td>
+<td>SLO, error rate, margin</td>
+</tr>
+<tr>
+<td>Over-peak load</td>
+<td style="text-align: right;">1.3R</td>
+<td>Identify the knee and backpressure</td>
+<td>Saturated resources, rejections, and timeouts</td>
+</tr>
+<tr>
+<td>Limit load</td>
+<td style="text-align: right;">1.6R</td>
+<td>Verify protection and recovery</td>
+<td>Queue limit, degradation, recovery time</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2733-short-medium-and-long-tasks-enter-the-experiment-together">27.3.3 Short, medium, and long tasks enter the experiment together</h3>
+<p>Procurement workloads span three structurally distinct task classes: short tasks execute one model call paired with a single catalog or policy query; medium tasks run two to four model calls alongside modest parallel tool lookups; long tasks combine multi-step planning, cross-system supplier quote comparisons, supervisor approval handoffs, and exception recovery. Classification should rest on trajectory structure, tool call counts, and resource service demands rather than post-hoc duration labels drawn from a single run.</p>
+<p>Running each class separately under uncontended low load establishes clean single-class service demand baselines, whereas combining all three classes under mixed load reveals cross-class resource interference. Production head-of-line blocking frequently arises when a small fraction of long tasks repeatedly fans out quote queries or holds worker slots long enough to stall dozens of short sub-second queries behind them in shared queues. Performance reports should therefore present per-class slice metrics alongside aggregate mixed figures.</p>
+<p>Task pools and class weights stay frozen across all candidate versions and load levels. If a high-load run accidentally samples a higher proportion of short queries, rising throughput becomes an artifact of lighter workload rather than genuine scaling efficiency. Recording the task pool manifest, class weight vector, and random seed inside the load profile removes this confounding factor.</p>
+<h3 id="2734-step-burst-mixed-and-cold-start-experiments">27.3.4 Step, burst, mixed, and cold-start experiments</h3>
+<p>Four complementary experiment shapes examine distinct sides of a capacity model. Step load raises the arrival rate at fixed intervals to map successful throughput, tail latency, and error curves across the linear regime and into the saturation knee. Each step holds long enough to approach equilibrium; if queue depth grows minute after minute, inflows exceed capacity and that step's transient output cannot be reported as sustainable steady-state capacity.</p>
+<p>Burst load injects a brief multi-fold arrival spike on top of normal traffic before dropping back to baseline, evaluating queue absorption, backpressure rejection cutoffs, autoscaling responsiveness, and post-spike congestion recovery. Core measurements include peak queue depth, active rejection rate, spike-window P95 degradation, scale-out activation time (MET-068), and queue drain time back to the baseline band (MET-066).</p>
+<p>Mixed load preserves realistic short, medium, and long task proportions while incorporating controlled high-risk approval and write workflows. Because it reproduces cross-department contention over shared pools and quotas, mixed load supplies the primary foundation for capacity commitments, whereas single-task microbenchmarks isolate individual tool or model behaviors for targeted diagnosis.</p>
+<p>Cold-start experiments run from empty caches, closed connection pools, freshly launched application instances, or unestablished model sessions, measuring cold-start added latency (MET-051) against steady baselines. This test uncovers a subtle failure mode in which slow instance startup and warm-up cause autoscaling during a spike to worsen tail latency by competing for shared databases and quotas before new capacity stabilizes.</p>
+<h3 id="2735-fixed-experiment-windows-and-environment-configuration">27.3.5 Fixed experiment windows and environment configuration</h3>
+<p>Performance measurements react sensitively to minor environment shifts. Every load test should persist a machine-readable configuration snapshot covering code commit hash, model identifier and inference endpoint, system prompt version, tool implementation, data snapshot, instance type and count, connection-pool caps, queue limits, layered concurrency permits, timeout and retry policies, network region, and external service quotas. Omitting any single constraint breaks reproducibility and cross-version comparability.</p>
+<p>Schedule test windows outside known cloud maintenance or scheduled batch windows while logging live upstream dependency health and throttling counts. Compare candidate versions in interleaved or randomized order within the same window so one candidate does not run consistently during quiet periods while another faces peak upstream congestion. Whenever telemetry shows noticeable external drift mid-experiment, invalidate and rerun the full paired comparison.</p>
+<p>Before launching the full seven-level staircase sweep, run a brief preflight dry run to verify three environment preconditions: clean network paths and socket headroom from load generators to ingress with zero packet loss, clock synchronization skew across participating hosts within documented bounds, and reliable reclamation of isolated write namespaces after write tasks complete. Without preflight checks, teams may discover telemetry errors only after the test has consumed hours of API quota.</p>
+<p>Deploy load generators physically or logically isolated from the system under test, provisioning ample CPU, memory, file descriptors, and outbound sockets. When the load generator saturates first, planned arrival rate climbs while server receipt rate plateaus and server utilization appears comfortable, creating a misleading capacity ceiling.</p>
+<h3 id="2736-quality-checks-run-throughout-performance-experiments">27.3.6 Quality checks run throughout performance experiments</h3>
+<p>Every run executed under load stress remains subject to the task success definitions, environment assertions, and permission constraints established in Chapter 26. Under resource contention, systems can keep latency low by quietly dropping context, skipping secondary verification checks, or returning truncated empty templates; without concurrent quality gating, degraded runs masquerade as fast throughput.</p>
+<p>Consider two one-minute windows at the hypothetical loads in Section 27.5.7. Assume that the numbers of tasks in progress at the beginning and end of each window are equal. At 160 arrivals per minute, 160 tasks reach a terminal state. Four are rejected or canceled. All 156 completed responses pass the quality and permission checks, so the successful throughput is 156 tasks per minute.</p>
+<p>At 180 arrivals per minute, ten tasks time out or are rejected. Completed responses rise from 156 to 170 per minute, an increase of 9.0%. Of these 170 responses, 28 bypassed a required approval check and another 14 returned empty templates after context truncation. Successful throughput falls to <span class="arithmatex">\(170 - 28 - 14 = 128\)</span> tasks per minute, a decline of 17.9%. All-terminal throughput (MET-054) counts the other outcomes as well and rises from 160 to 180. The three measures give different answers to the same capacity question.</p>
+<p>Every load level should report task success rate (MET-004), approval compliance (MET-008), evidence sufficiency (MET-027), and state consistency alongside latency and throughput. Effective capacity (MET-064) is defined as the highest sustained successful throughput achievable while quality and hard risk thresholds, latency and error-rate objectives, and queue stability all hold, reported separately from the highest passing arrival rate. High raw response rates accompanied by control failures, missed checks, or empty outputs must stay outside capacity commitments.</p>
+<h3 id="2737-warm-up-steady-state-and-cool-down-require-separate-observation">27.3.7 Warm-up, steady state, and cool-down require separate observation</h3>
+<p>The three phases of a load test perform distinct measurement duties and stay separated. Warm-up establishes persistent connections, populates caches, completes runtime compilation, and brings autoscaling to initial equilibrium. Pooling warm-up runs into steady windows distorts low-load baselines with initialization spikes, while discarding warm-up altogether hides the cold-start experience real users face after restarts or failovers. Archive and report warm-up separately, reserving the protocol's steady window for primary capacity comparisons.</p>
+<p>Steady state does not mean every second of throughput or latency traces a flat horizontal line; rather, actual arrival rate, completion throughput, and queue depth show no persistent one-way statistical drift across the measurement window. If queue depth grows every minute, inflow persistently exceeds outflow and the workload will exhaust buffers and trigger widespread timeouts over longer runs even when window-average throughput appears steady. Extend the window or step load down until queue balance is confirmed.</p>
+<p>Cool-down follows load cessation and checks whether backlogs drain within expected bounds, tool and database connections release cleanly, timed-out or canceled tasks stop background execution immediately, and scale-in proceeds smoothly. Heavy model or tool traffic continuing minutes after load stops indicates unpropagated cancellations or retry queues lacking global deadlines. Cool-down traces directly inform post-burst recovery assessments.</p>
+<h3 id="2738-the-measurement-system-itself-requires-validation">27.3.8 The measurement system itself requires validation</h3>
+<p>Accurate bottleneck attribution depends on reliable clocks and correlation chains. Clients, ingress gateways, schedulers, model gateways, and tool services propagate shared task and run identifiers end to end. Within a single host, compute stage durations from differences on a monotonic clock: Python's <code>time.monotonic()</code> resists system-clock adjustments, though its reference point is unspecified and readings from different hosts are not directly comparable <a href="#ref-27-6">6</a>. When building cross-service waterfalls, preserve each node's clock-skew bound so synchronization offset is not misread as a child call starting before its parent.</p>
+<p>Telemetry sampling directly shapes tail visibility. Recording full payloads and fine-grained traces for every request under high load can become costly, yet request counts, terminal states, error codes, and latency histograms covering the full tail stay 100% unsampled. Sampling only successful runs or dropping rare slow traces uniformly omits the exact paths driving tail latency; tail-based sampling that prioritizes slow and failed executions preserves diagnostic power.</p>
+<p>Instrumentation itself consumes CPU, memory, network bandwidth, and storage I/O. Before formal capacity runs, compare full tracing against production sampling at the same load level to quantify monitoring overhead. Even when overhead is visible, mandatory permission-audit and security events stay enabled during benchmarking so measured capacity matches compliant production operation.</p>
+<h2 id="274-locating-bottlenecks-from-curves-and-traces">27.4 Locating bottlenecks from curves and traces</h2>
+<h3 id="2741-model-service-bottlenecks">27.4.1 Model service bottlenecks</h3>
+<p>Model service bottlenecks appear through lengthening inference-gateway queues, rising time to first token, token quotas nearing exhaustion, and increased upstream 429 throttling responses. Diagnosis must examine per-call duration, model calls per task, and average output tokens together: sometimes inference nodes still have ample headroom, while an unguarded reflection loop turns three intended calls into eight and exhausts the token quota.</p>
+<p>A token-quota calculation quantifies how quickly call inflation erodes capacity. Suppose a model endpoint enforces a 300,000 tokens-per-minute quota. Under normal three-step procurement execution averaging 4,500 tokens per task, the ideal token-quota ceiling reaches <span class="arithmatex">\(300{,}000 / 4{,}500 \approx 66.7\)</span> tasks per minute. If an uncontrolled reflection loop expands execution to eight steps carrying accumulated history, per-task consumption jumps to 16,000 tokens and the ceiling under the same quota collapses to <span class="arithmatex">\(300{,}000 / 16{,}000 = 18.75\)</span> tasks per minute, a 71.9% capacity drop. Buying higher quota before fixing loop termination rules wastes inference spend linearly.</p>
+<p>Once a model bottleneck is confirmed, trim unnecessary demand before expanding quotas or swapping models. Practical steps include pruning redundant reasoning passes, compressing repeated context, capping intermediate structured outputs, merging adjacent classification steps, and routing tasks across model tiers under bounded concurrency. Any switch to a faster model or shorter system prompt must re-pass the quality and risk thresholds of Chapter 26 before rollout so speed gains do not hide missed checks.</p>
+<h3 id="2742-tool-and-external-service-bottlenecks">27.4.2 Tool and external service bottlenecks</h3>
+<p>Tool and external service bottlenecks manifest as climbing wait or service time for one tool, connection-pool occupancy pinned near 100%, rising external 429 responses, and synchronized spikes in timeouts and retries. Even when a quote endpoint averages a few hundred milliseconds per call, a tight requests-per-minute quota or global concurrency ceiling on that single endpoint caps the throughput of the entire agent cluster.</p>
+<p>Tool-layer optimizations must honor business semantics. Read-only catalog and historical reference lookups that tolerate bounded staleness benefit from TTL-backed shared caches, whereas inventory reservations, budget locks, and purchase submissions require live state checks rather than cached answers.</p>
+<p>Suppose a task makes 1.80 quote requests on average (Section 27.5.7). For 60% of these requests, policy permits reuse of the entire result. If 75% of eligible requests hit the cache before acquiring a connection, the mean number of external calls falls by <span class="arithmatex">\(0.60 \times 0.75 = 45.0\%\)</span> to <span class="arithmatex">\(1.80 \times 0.55 = 0.99\)</span> per task. At 0.75 s per miss, connection demand falls from 1.35 to 0.7425 connection-seconds per task. Eight connections then give an ideal ceiling of about 646 tasks per minute, up from 356. Caching a catalog field alone does not save a connection if the application must still obtain a fresh price. Shared refreshes and staggered expiry can limit coincident misses, which this mean-demand calculation omits.</p>
+<p>Batching consolidates fragmented round trips to save connections, yet introduces batching wait and widens the scope of a single failure. Caching, batching, and bounded concurrency all need to preserve permission isolation, freshness bounds, and write idempotency.</p>
+<h3 id="2743-queue-worker-and-connection-pool-bottlenecks">27.4.3 Queue, worker, and connection pool bottlenecks</h3>
+<p>Rising time between enqueue and execution with stable service time calls for a closer look at where workers wait. If worker utilization approaches 100% while the quote connection pool is only 40% occupied, the next check is whether local work has exhausted the worker slots. If workers spend 95% of their time acquiring connections while quote service time stays flat, the pool is a stronger suspect. Timestamps for enqueue, lease acquisition, execution start, release and timeout help distinguish these cases.</p>
+<p>Connection-pool sizing balances local waiting against downstream stability. A pool that is too small stalls requests locally while the backend sits idle; an oversized pool overwhelms databases or external quote services during bursts.</p>
+<p>Sizing must account for horizontal replica multiplication: if each application replica holds 8 quote connections, scaling out to 4 replicas exposes <span class="arithmatex">\(4 \times 8 = 32\)</span> concurrent connections. Against a downstream cap of 8 concurrent connections, four busy replicas generate fourfold contention and widespread connection timeouts. Shared external endpoints therefore require global distributed concurrency caps alongside per-replica pool limits.</p>
+<h3 id="2744-throttling-timeouts-and-failures-form-feedback-loops">27.4.4 Throttling, timeouts, and failures form feedback loops</h3>
+<p>Suppose the system initiates 100 quote calls per minute, retries only HTTP 429 responses, and permits two retries per call. If 40% of attempts at each stage receive that response, the expected volume at a sustained input rate is <span class="arithmatex">\(100 \times (1 + 0.4 + 0.4^2) = 156\)</span> calls per minute. This estimate holds the conditional throttling rate fixed. In a congested service, additional calls can raise that rate. Measuring initial calls, first retries, and second retries separately reveals whether the 56% increase assumed here understates the actual amplification (MET-079).</p>
+<p>Breaking retry storms requires three coordinated controls: exponential backoff with jitter, a service-wide retry budget, and clear separation between retryable and non-retryable error codes. Every retry must also check remaining end-to-end deadline: if a procurement task carries a 25 s deadline and 19 s have already elapsed when a tool call times out, a 10 s retry timeout exceeds the remaining deadline. Cap the retry timeout at the remaining budget, allowing time for finalization and backoff. Derive stage timeouts from normal-load P99 durations, remaining task deadlines, and recovery rules; when an external write times out with an unknown outcome, query ledger state by idempotency key before issuing another write.</p>
+<h3 id="2745-the-load-generator-can-also-become-a-bottleneck">27.4.5 The load generator can also become a bottleneck</h3>
+<p>When a load test shows a flat throughput plateau, rule out load-generator saturation before attributing the ceiling to the system under test. A client harness running on one host can hit event-loop blocking, CPU saturation, ephemeral-port exhaustion, or file-descriptor caps and fail to maintain its planned schedule. Generators must record planned send time, actual send time, send lag, and client socket errors per request, publishing load generator achievement rate (MET-070) in the main report.</p>
+<p>Consider a common client-side misdiagnosis: a benchmark schedules 160 open-loop procurement tasks per minute, yet a single-host generator hits local socket and scheduler limits and dispatches only 118 tasks per minute while send lag climbs, yielding a load generator achievement rate of <span class="arithmatex">\(118 / 160 = 73.75\%\)</span>. Meanwhile, server CPU holds at 35% and quote-pool wait remains near zero. Without inspecting generator metrics, teams easily misreport 118 tasks per minute as the service's effective capacity ceiling.</p>
+<p>Scaling load tests calls for distributed generators synchronized on time with globally unique task identifiers. Compute server arrival rate and queueing from server receipt events and completion or successful throughput from server terminal events, while retaining client timestamps to measure end-to-end network and user-facing delay.</p>
+<h3 id="2746-joint-curves-identify-effective-capacity">27.4.6 Joint curves identify effective capacity</h3>
+<p>Inspecting throughput alone overstates usable capacity because raw throughput can still edge upward while tail latency and error rates breach business limits. Plot planned arrival rate, successful throughput, P95 latency, timeout and error rates, and queue depth along one shared load or time axis.</p>
+<p>Figure 27.2 distinguishes four regions. At low load, successful throughput tracks arrivals and P95 stays flat. As queues grow, throughput still rises but waits for workers and connections raise tail latency. Near saturation, throughput levels off and timeouts and HTTP 429 responses appear. Beyond that point, backpressure can shed excess arrivals to protect admitted work. With unbounded queues, useful throughput may fall. The plotted curves depict qualitative trends, and concrete boundaries must be measured under the target hardware, quotas, and task mix.</p>
+<p><a class="glightbox" href="../../../images/part7/fig_27_02_load_capacity_curves-EN.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Successful throughput, P95 latency, and error rate curves across load levels, marking the linear region, queueing region, saturation point, and protection region" src="../../../images/part7/fig_27_02_load_capacity_curves-EN.svg" /></a></p>
+<p><a id="fig-27-2"></a></p>
+<p><strong>Fig. 27.2</strong> Relationship among load, successful throughput, P95 end-to-end task latency, and error rate. The curves show qualitative trends</p>
+<p>The recommended operating limit (MET-065) sits below the measured saturation knee to absorb traffic spikes, node degradation, and upstream jitter. Headroom should not default to one arbitrary percentage; size it from task deadlines, peak-to-mean ratios, scale-out activation latency, and the business cost of timeouts.</p>
+<p>Growing queues can stem from very different resource constraints. Table 27.2 pairs seven common bottleneck signals with single-factor verification tests and engineering mitigations so teams test hypotheses rather than adjust configurations by guesswork.</p>
+<p><a id="tab-27-2"></a></p>
+<p><strong>Table 27.2</strong> Common bottleneck signals and verification experiments</p>
+<table>
+<thead>
+<tr>
+<th>Candidate bottleneck</th>
+<th>Main signals</th>
+<th>Verification method</th>
+<th>Possible measures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model service</td>
+<td>Model queueing, rate limiting, slower first token</td>
+<td>Fix tool load and vary model concurrency</td>
+<td>Call reduction, context control, routing</td>
+</tr>
+<tr>
+<td>Tool service</td>
+<td>Rising P95 and 429 responses for a specific tool</td>
+<td>Step load on one tool, quota checks</td>
+<td>Bounded concurrency, caching, batching</td>
+</tr>
+<tr>
+<td>Scheduling queue</td>
+<td>Stable service time, growing waiting time</td>
+<td>Compare enqueue and start times</td>
+<td>Backpressure, priorities, more workers</td>
+</tr>
+<tr>
+<td>Connection pool</td>
+<td>High pool wait while downstream has spare capacity</td>
+<td>Change the pool limit and observe downstream</td>
+<td>Pool tuning, connection reuse</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Rising query and lock waits</td>
+<td>Query profiling, index and lock checks</td>
+<td>Indexes, shorter transactions, read/write separation</td>
+</tr>
+<tr>
+<td>External throttling</td>
+<td>429 responses and retries growing together</td>
+<td>Rate-limit experiments, quota checks</td>
+<td>Global rate limiting, backoff, quota requests</td>
+</tr>
+<tr>
+<td>Load generator</td>
+<td>Actual sends below plan</td>
+<td>Client resources and send delay</td>
+<td>Distributed generators, connection tuning</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2747-controlled-experiments-verify-bottlenecks-rather-than-relying-on-correlation">27.4.7 Controlled experiments verify bottlenecks rather than relying on correlation</h3>
+<p>Two metrics climbing together generate a hypothesis rather than proof of causation. Rising model queueing alongside end-to-end P95 may signal scarce inference concurrency, or a retry-policy edit may have doubled model calls per task. Confirming a bottleneck follows the hypothesis, prediction, and controlled-test loop of performance analysis <a href="#ref-27-3">3</a>: vary one constraint at a time, such as fixing calls per task while doubling model concurrency, or holding model capacity steady while trimming tool fan-out. When multiple factors interact, Jain's experimental design framework separates main effects from interactions <a href="#ref-27-5">5</a>.</p>
+<p>Verification criteria should be fixed ahead of the run. If relaxing a suspected resource lifts successful throughput, trims wait at that stage, and leaves sibling resources within safe utilization bounds, the bottleneck diagnosis gains direct support; if end-to-end metrics remain flat, co-binding bottlenecks, insufficient load, or a non-binding accompanying symptom may explain the result. Every verification run holds task mix and Chapter 26 quality gates constant so reduced workload or relaxed checks cannot masquerade as optimization.</p>
+<p>CPU or memory hot spots flagged by profilers must likewise be read in task and compliance context. A function consuming 30% of CPU may perform required permission validation or sensitive-data redaction, and heavy disk writes may satisfy mandatory audit logs. Sound optimizations batch writes, offload non-blocking persistence, precompile policy rules, or reuse connections without deleting required security and audit checks.</p>
+<h2 id="275-cost-concurrency-options-and-capacity-boundaries">27.5 Cost, concurrency options, and capacity boundaries</h2>
+<h3 id="2751-cost-per-successful-task">27.5.1 Cost per successful task</h3>
+<p>Evaluating agent operating economics centers on cost per successful task (MET-072) rather than per-call API pricing or cost per started run. It divides all relevant expenditure across the observation window by the number of tasks passing the success and risk gates of Chapter 26:</p>
+<div class="arithmatex">\[
+C_{\text{succ}} = \frac{C_{\text{total}}}{N_{\text{succ}}}.
+\tag{27.6}
+\]</div>
+<p>The numerator <span class="arithmatex">\(C_{\text{total}}\)</span> includes every dollar spent across successes, failures, timeouts, and retries; summing only successful runs hides the true bill generated by failed attempts. When <span class="arithmatex">\(N_{\text{succ}} = 0\)</span>, Eq. (27.6) is undefined and the report lists total window spend alongside zero successes.</p>
+<p>Suppose two candidates each start the same 100 procurement tasks. Candidate A costs USD 0.09 per start and passes all gates on 60 tasks. Its total cost is USD 9.00, or <span class="arithmatex">\(9.00 / 60 = 0.15\)</span> dollars per successful task. Candidate B adds an initial check and verifies supporting evidence. The cost per start rises by 20% to USD 0.108, and 90 tasks pass. The total cost is USD 10.80, or <span class="arithmatex">\(10.80 / 90 = 0.12\)</span> dollars per successful task. B spends 20% more on the same workload but 20% less per valid outcome. At that price, B must complete more than <span class="arithmatex">\(10.80 / 0.15 = 72\)</span> tasks successfully to improve on A.</p>
+<p>Complete cost accounting aligns with Table 27.3's five cost categories plus total per successful task: model calls, tools and retrieval (including third-party API fees), compute resources, storage and network, and human processing. Fixed compute costs allocate consistently across the window alongside marginal variable spend to support scaling extrapolations.</p>
+<p><a id="tab-27-3"></a></p>
+<p><strong>Table 27.3</strong> Reporting conventions for cost per successful task</p>
+<table>
+<thead>
+<tr>
+<th>Cost item</th>
+<th>Scope</th>
+<th>Allocation method</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model calls</td>
+<td>All attempts and retries</td>
+<td>Actual usage per run</td>
+<td>Record input, output, and cached pricing</td>
+</tr>
+<tr>
+<td>Tools and retrieval</td>
+<td>All requests</td>
+<td>Per call or service billing</td>
+<td>Failed external calls may still be charged</td>
+</tr>
+<tr>
+<td>Compute resources</td>
+<td>Full measurement window</td>
+<td>Allocated by instance time</td>
+<td>Includes idle headroom and scale-out delay</td>
+</tr>
+<tr>
+<td>Storage and network</td>
+<td>Trajectories, state, and transport</td>
+<td>Per window or actual usage</td>
+<td>Long trajectories increase downstream cost</td>
+</tr>
+<tr>
+<td>Human processing</td>
+<td>Approval and error correction separated</td>
+<td>Estimated by role time</td>
+<td>Normal approval is not mixed with rework</td>
+</tr>
+<tr>
+<td>Per successful task</td>
+<td>Sum of the costs above</td>
+<td>Divided by verified successful tasks</td>
+<td>Failures and timeouts must not be removed from the numerator</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2752-serial-execution-bounded-concurrency-and-unbounded-fan-out">27.5.2 Serial execution, bounded concurrency, and unbounded fan-out</h3>
+<p>Concurrency control for multi-tool agents spans three distinct patterns. Serial execution issues one external call at a time, keeping resource usage steady and traces linear while avoiding intra-task contention, yet accumulating high end-to-end latency when workflows query several suppliers or verify inventory and budget jointly.</p>
+<p>Bounded concurrency permits a capped number of independent branches in parallel, such as at most two quote calls concurrently, shortening the critical path while leaving headroom in shared connection pools. Unbounded fan-out fires every eligible call at once, looking fastest in idle tests yet saturating connection pools, amplifying fan-out tail latency as in Section 27.1.5, and triggering 429 throttling under peak traffic.</p>
+<p>A task needs four supplier quotes. With an uncontended service time of 0.75 s per call, serial execution takes 3.00 s on one connection. A limit of two concurrent calls allows two waves to finish in 1.50 s. Four concurrent calls finish in 0.75 s when the pool is idle. Now let three such tasks start together. Their 12 calls compete for eight connections. If eight calls start immediately, four wait 0.75 s. The last quote arrives at 1.50 s, but the number of tasks delayed depends on which calls the pool admitted. Serving two complete tasks first delays one task. Spreading the four waiting calls across all three tasks delays all three.</p>
+<p>Reliable concurrency control layers caps across five boundaries: fan-out per task, concurrent tasks per user, tool connections per instance, global external request rate across the service, and provider account quotas. Throttling inside individual workers alone lets horizontal scale-out breach global downstream ceilings through replica multiplication.</p>
+<p>Compare concurrency designs under one frozen mixed workload, task pool, and Chapter 26 quality gate, reporting P50, P95, successful throughput, timeout rate, cost per successful task, and downstream connection utilization together. The sound engineering choice typically sits where further fan-out yields minimal P95 reduction before queueing and throttling escalate.</p>
+<h3 id="2753-queue-capacity-and-task-deadlines">27.5.3 Queue capacity and task deadlines</h3>
+<p>Before sizing multi-node clusters, a single-slot example clarifies how burstiness breaks deadlines at identical average utilization. Suppose one execution slot finishes 1 equal task per second starting from an empty queue. Five tasks arriving evenly every 2 seconds over 10 seconds encounter zero wait. When the same five tasks arrive together at <span class="arithmatex">\(t = 0\)</span> and all execute without being dropped, the first starts immediately while tasks two through five wait 1, 2, 3, and 4 seconds respectively. Both streams share a 10-second mean arrival rate of 0.5 tasks per second and 50% average utilization, yet under a 2-second waiting-time target the fourth and fifth burst tasks miss that target. Equal mean utilization admits different timely volumes depending on arrival clustering.</p>
+<p>Within a fixed queue boundary, net queue change equals actual enqueues minus total departures. Departures count both tasks dispatched to execution and tasks canceled or expired while waiting. Below the queue cap, sustained net inflow grows backlog continuously. Even when a full queue begins rejecting arrivals and holds queue depth numerically steady, reviewers must still inspect successful throughput, rejection rates, and quality gates instead of mistaking rejection clipping for healthy steady state.</p>
+<p>For a statistically stable queue, multiplying long-run total departure rate by mean queue wait time estimates average queue size, provided canceled and expired entries are counted consistently in both terms. Set queue caps from allowed waiting deadlines, scheduling policy, and burst test curves: attach an absolute deadline to every task on enqueue so the scheduler rejects or degrades tasks early whenever predicted start time already misses that deadline.</p>
+<p>Priority queues separate interactive procurement lookups, background reconciliations, and high-impact recovery workflows, but sustained high-priority inflows can starve low-priority tasks over long periods. Pair priority tiers with weighted fair scheduling or wait-age promotion, reporting wait percentiles and completion rates by priority slice rather than only in aggregate.</p>
+<h3 id="2754-scale-out-gain-and-shared-bottlenecks">27.5.4 Scale-out gain and shared bottlenecks</h3>
+<p>Scale-out gain measures the incremental successful throughput delivered per added compute replica, worker, or quota unit, evaluated alongside P95 latency, error rate, and cost per successful task. Warehouse-scale services must be analyzed across servers, interconnects, and shared downstream dependencies as one coupled system <a href="#ref-27-1">1</a>.</p>
+<p>A constructed multi-replica profile illustrates how shared bottlenecks erode scaling efficiency. Suppose one application replica sustains 45 qualified successful tasks per minute within P95 and quality gates. Scaling to 2 replicas lifts successful throughput to 84 tasks per minute, a scaling efficiency of <span class="arithmatex">\(84 / 90 = 93.3\%\)</span> against the ideal 90.</p>
+<p>Doubling again to 4 replicas pushes the shared quote connection pool close to saturation: successful throughput reaches only 112 tasks per minute, cutting per-replica output from 45 down to 28 tasks per minute and dropping scaling efficiency to <span class="arithmatex">\(112 / 180 = 62.2\%\)</span> while tool wait doubles. That pattern locates the binding limit outside stateless compute, inside shared model quotas, quote pools, database locks, or global rate limiters; confirm the binding constraint via Table 27.2 before provisioning more instances.</p>
+<p>Horizontal scale-out also multiplies local per-replica resources. Beyond the connection-pool amplification analyzed in Section 27.4.3, fresh replicas trigger cold-cache misses that hammer retrieval indexes and databases while raising instantaneous concurrency against model gateways. Capacity models list per-replica and cluster-wide shared resources separately, computing ceilings for each before taking the minimum via Eq. (27.2). Formal scaling acceptance should cover at least one, two, and multiple replicas to plot scaling efficiency and pinpoint diminishing returns.</p>
+<p>Autoscaling triggers need to match the actual bottleneck. For agent services constrained by external token quotas or quote concurrency, default CPU-based rules react poorly: queues can saturate below 25% host CPU, or adding replicas during external throttling worsens 429 errors. Queue wait time, in-flight task count, token consumption rate, and tool throttling rate provide sharper triggers for scaling or shedding load, and trigger thresholds account for scale-out activation time (MET-068) and cold-start warm-up.</p>
+<h3 id="2755-measured-scope-and-extrapolation-assumptions">27.5.5 Measured scope and extrapolation assumptions</h3>
+<p>Capacity conclusions apply only to the tested configuration snapshot, task mix, arrival pattern, and dependency environment. A staircase run tested up to 100 tasks per minute cannot substantiate a claim of 1,000 tasks per minute. Although the NIST cloud computing definition highlights on-demand self-service, resource pooling, and measured service as core properties, elastic infrastructure does not erase shared quotas, lock contention, or queueing nonlinearity <a href="#ref-27-10">10</a>.</p>
+<p>Linear extrapolation relies on three demanding assumptions: constant per-task resource demand, negligible cross-replica contention, and proportional expansion of all external quotas. In practice, queueing delay accelerates nonlinearly near saturation as Eq. (27.5) shows, while slight shifts toward long tasks, cache-hit drops, or retry waves break proportionality. Time-horizon extrapolation carries parallel blind spots: a clean 10-minute test does not rule out slow memory leaks, growing trajectory tables, daily vendor quota exhaustion, or accumulating approval queues over an 8-hour workday, so pre-launch validation must pair staircase sweeps with sustained soak tests. Planning models may extrapolate provisionally, provided every assumption is logged in the capacity sheet and verified at target load prior to major traffic ramps.</p>
+<p>Capacity tables should report four figures separately: measured effective capacity ceiling, recommended operating limit after headroom, current planned peak, and unverified long-term targets. The recommended operating limit derives jointly from quality gates, P95 budgets, error caps, and safety margins rather than the highest load at which the service barely stayed alive.</p>
+<h3 id="2756-capacity-models-turn-demand-into-resource-plans">27.5.6 Capacity models turn demand into resource plans</h3>
+<p>A capacity model translates business traffic forecasts into concrete provisioning and configuration plans that teams can procure and deploy. Its inputs cover normal and peak arrival rates, burst multipliers, short-medium-long task proportions, per-class resource service demands, Chapter 26 quality gates, end-to-end and stage latency budgets, external provider quotas, organic growth forecasts, and failure margins. Its outputs specify application instance counts, worker counts, layered concurrency caps, queue limits, connection-pool settings, model and tool quota reservations, cost-per-successful-task budgets, and autoscaling trigger thresholds.</p>
+<p>Modeling proceeds iteratively across three steps: measuring single-task demand at low load, calibrating resource contention under mixed stepped load, and verifying congestion recovery under bursts. Gunther organizes capacity planning as a continuous cycle of measurement, modeling, and validation <a href="#ref-27-4">4</a>, while Menascé et al. provide analytical methods for modeling software contention across locks, thread pools, and shared connections <a href="#ref-27-9">9</a>. Every discrepancy between model prediction and load-test observation feeds back to update model parameters. Table 27.4 maps core planning inputs to the provisioning outputs verified against load experiments.</p>
+<p><a id="tab-27-4"></a></p>
+<p><strong>Table 27.4</strong> Core inputs and outputs of capacity planning</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Core fields</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Business load</td>
+<td>Normal, peak, burst multiplier, growth rate</td>
+<td>Business plan, production logs</td>
+</tr>
+<tr>
+<td>Task mix</td>
+<td>Short, medium, and long proportions; tool distribution; risk slices</td>
+<td>Chapter 26 task set, trajectories</td>
+</tr>
+<tr>
+<td>Service demand</td>
+<td>Model, tool, retrieval, and state service time</td>
+<td>Low-load profiling</td>
+</tr>
+<tr>
+<td>Quality constraints</td>
+<td>Success rate, approval, state consistency</td>
+<td>Chapter 26 metric dictionary</td>
+</tr>
+<tr>
+<td>Performance targets</td>
+<td>Time to first meaningful response, P95 end-to-end task latency, timeout, throughput</td>
+<td>Performance budget</td>
+</tr>
+<tr>
+<td>External constraints</td>
+<td>Model tokens, tool rate, connection limits</td>
+<td>Provider and platform configuration</td>
+</tr>
+<tr>
+<td>Resource outputs</td>
+<td>Instances, workers, concurrency, queues, connections</td>
+<td>Capacity model</td>
+</tr>
+<tr>
+<td>Economic outputs</td>
+<td>Cost per successful task, peak cost, margin cost</td>
+<td>Billing and load experiments</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2757-an-estimation-example-for-a-constrained-tool-scenario">27.5.7 An estimation example for a constrained tool scenario</h3>
+<p>The procurement agent scenario provides a complete planning calculation and clarifies how planned ceilings differ from measured throughput. Suppose expected weekday peak arrival rate is 120 tasks per minute, with short, medium, and long task shares fixed at 50%, 35%, and 15%, averaging 1, 2, and 4 quote-tool calls respectively. At 0.75 s average connection occupancy per call, weighted average calls per task equal <span class="arithmatex">\(0.50 \times 1 + 0.35 \times 2 + 0.15 \times 4 = 1.8\)</span>, giving an average connection service demand of <span class="arithmatex">\(D_{\text{tool}} = 1.8 \times 0.75 = 1.35\)</span> connection-seconds.</p>
+<p>With a global cap of <span class="arithmatex">\(C_{\text{tool}} = 8\)</span> concurrent quote connections, Eq. (27.2) yields an ideal connection-pool ceiling of <span class="arithmatex">\(8 / 1.35 \approx 5.93\)</span> tasks per second, or roughly 356 tasks per minute, assuming no tails, retries, or competing limits. Although 356 tasks per minute sits well above the 120 tasks per minute peak, it does not guarantee sufficient capacity. External quote endpoints often enforce requests-per-minute caps, long tasks making 4 parallel calls can occupy half the pool in a burst, and the ideal ceiling omits both queueing wait and model execution stages.</p>
+<p>Contrasting this planning estimate against load-test traces directly guides scaling actions. If mixed load keeps all 8 connections saturated with waits piling up ahead of pool acquisition, adding application replicas amplifies contention as shown in Section 27.4.3 without lifting effective throughput. Conversely, if connections show spare headroom while local workers stay busy and scheduling queues lengthen, hold tool quotas constant, add one application replica, and verify that both qualified successful throughput and tail latency improve together.</p>
+<p>A hypothetical mixed-load threshold pair illustrates headroom calculation. Suppose mixed load under frozen weights and Chapter 26 quality gates passes all quality, latency, and queue-stability criteria at 160 tasks per minute, while stepping up to 180 tasks per minute pushes tool P95 past budget and triggers 429 responses. That makes 160 tasks per minute the highest verified passing arrival level in this scenario, distinct from the recommended operating limit after subtracting safety headroom; it leaves 40 tasks per minute above the 120 tasks per minute peak, a <span class="arithmatex">\((160 - 120) / 160 = 25.0\%\)</span> margin relative to that passing ceiling. Each load level must still report measured successful throughput passing quality gates separately as defined in Section 27.2.4.</p>
+<p>If business forecasts push peak demand to 170 tasks per minute in six months, exceeding the 160 tasks per minute tested boundary, capacity planning compares four concrete options: requesting higher quote-tool quotas, adding bounded-freshness caching for read-only lookups, shifting background reconciliations off peak windows, or integrating a second quote provider. Each option requires re-testing result consistency, cost per successful task, and failover semantics.</p>
+<h3 id="2758-failure-margin-and-growth-margin-should-be-kept-separate">27.5.8 Failure margin and growth margin should be kept separate</h3>
+<p>Growth margin and failure margin address distinct hazards and cannot collapse into one generic headroom percentage. Growth margin absorbs gradual organic traffic increases and seasonal swings over coming months, whereas failure margin keeps critical paths within service targets when an instance crashes, an availability zone drops, or an external service degrades. Leaving 20% idle capacity may cover six months of steady growth, yet in a two-zone deployment losing one zone removes 50% of compute immediately, overwhelming a 20% buffer.</p>
+<p>For <span class="arithmatex">\(z\)</span> equally provisioned active zones, let <span class="arithmatex">\(c\)</span> be the sustainable throughput per zone under the required service objectives. To sustain 120 tasks per minute after any one zone fails, the surviving zones must satisfy <span class="arithmatex">\((z-1)c \ge 120\)</span>. Two zones require at least 120 tasks per minute each, or 240 in total. Three require at least 60 each, or 180 in total. The respective surpluses over peak demand are 100% and 50%. These are lower bounds. They assume that traffic can be redistributed evenly, the survivors retain their measured capacity, and shared endpoints and quotas remain available. A failover test must also cover the interval before routing converges.</p>
+<p>Capacity models should enumerate available resources and permitted task classes separately for normal, peak, and degraded states. Under degradation, backpressure and priority controls can defer background batch jobs, narrow long-task fan-out, or route high-value procurement writes into human review queues, while preserving authorization checks, approval gates, and state consistency standards intact.</p>
+<p>Failure margins also account for correlated dependencies. Multiple stateless replicas sharing one model provider and account quota cannot resist provider throttling or regional outages; tool adapters across two zones sharing one primary database do not achieve full fault isolation. Capacity planning and Chapter 28's fault-domain analysis therefore share one resource dependency graph to expose single shared failure points.</p>
+<h2 id="276-performance-budgets-and-reusable-assets">27.6 Performance budgets and reusable assets</h2>
+<h3 id="2761-allocating-performance-budgets-along-the-critical-path">27.6.1 Allocating performance budgets along the critical path</h3>
+<p>Performance engineering allocates response-time goals into verifiable stage budgets during architecture design rather than patching after failed load tests <a href="#ref-27-12">12</a>. This chapter distributes the end-to-end budget across eight stages: ingress, scheduling, model inference, retrieval, tool execution, verification, state persistence, and front-end rendering. A budget sets monitorable limits for P50, P95, timeouts, and errors across each stage rather than demanding identical duration on every single call.</p>
+<p>For the procurement assistant, suppose the main serial path has a 25.0 s budget. Ingress and scheduling receive 2.0 s, planning and synthesis 9.0 s, catalog and policy retrieval 2.5 s, and quote calls 8.0 s. Permission checks and draft persistence receive 2.5 s, leaving 1.0 s for transport and rendering. The six allowances add to 25.0 s. The six measured P95 values need not add to the end-to-end P95.</p>
+<p>For example, suppose each of six independent stages meets its own allowance on 95% of requests. Only <span class="arithmatex">\(0.95^6 \approx 73.5\%\)</span> of requests meet all six allowances. Some of the others can still finish on time because a fast stage offsets a slow one. A shared queue also makes delays dependent, invalidating the product calculation. Stage budgets help locate delays. Compliance with the end-to-end target requires complete traces under the intended mix of requests.</p>
+<p>First-response budgets and end-to-end budgets should be defined and alerted separately. A multi-step procurement agent may take 15 to 25 s to finish quote comparisons and checks, yet its UI can return meaningful progress within 2 s, provided progress events tie to actual state transitions rather than synthetic progress bars hiding a stall. Unattended background jobs instead focus budgets on completion deadlines, successful throughput, and queue wait limits.</p>
+<p>Budgets also stratify by short, medium, and long task classes. Applying a 5 s short-query budget to multi-tool workflows generates constant noise, while applying a 30 s long-task budget to single lookups conceals queueing regressions on simple queries. When an overall service-level objective is needed, combine slice latency distributions by traffic weights to recompute overall percentiles, or weight per-slice deadline attainment, rather than take a weighted average of slice P95 values.</p>
+<h3 id="2762-three-dedicated-assets">27.6.2 Three dedicated assets</h3>
+<p>Turning one-off profiling runs into repeatable capacity baselines depends on three versioned assets accessible via <a href="../../asset_contract/">companion resources</a>.</p>
+<p><code>capacity_model.md</code> records task-mix weights, per-call connection occupancy, mean service demand, ideal ceiling derivations, and margin calculations for the quote-tool scenario, tagging which inputs are illustrative assumptions and which require replacement by live measurements.</p>
+<p><code>load_profile.yaml</code> codifies the open arrival model, seven load ratios, short-medium-long task weights, per-level durations, warm-up and cool-down lengths, layered concurrency caps, burst pulse definitions, and random seeds. Both load generators and reporting scripts read this single configuration to prevent input drift.</p>
+<p><code>profiling_report.md</code> registers the local example entry point alongside collection conventions for full procurement load tests. After formal execution, the report links configuration snapshots, timing waterfalls, joint load curves, controlled bottleneck verification results, Chapter 26 quality outcomes, cost per successful task, and capacity bounds.</p>
+<p>The local open-loop load runner in <a href="../../asset_contract/">companion resources</a> logs scheduled dispatch, server receipt, service start, and completion timestamps separately, enforcing distinct window boundaries for two core metrics. Suppose a task enters the queue near the end of warm-up and succeeds inside the main measurement window: it enters the window's successful-throughput numerator yet stays outside the latency cohort defined by arrivals inside that window.</p>
+<p>Conversely, tasks arriving near the end of the measurement window must be tracked to completion even during cool-down so the longest-queued tail samples are not dropped. The local harness simulates quote calls with timed sleeps and supports proportional time-scale compression across interarrival intervals, simulated waits, and window durations to reproduce queue buildup and pool contention quickly on one machine. Because operating-system timer granularity and local event-loop scheduling overhead do not scale down proportionally, compressed local runs serve to validate queueing mechanics and cohort window accounting, whereas formal capacity sign-off still requires unscaled measurements against real staging dependencies.</p>
+<h3 id="2763-performance-reports-use-a-unified-structure">27.6.3 Performance reports use a unified structure</h3>
+<p>A capacity claim can be audited only when task composition, quality gates, and runtime configuration appear alongside performance numbers. Table 27.5 unifies these preconditions, timing waterfalls, bottleneck checks, and cost accounting into one eight-section report schema.</p>
+<p><a id="tab-27-5"></a></p>
+<p><strong>Table 27.5</strong> Suggested structure of a profiling report</p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Main content</th>
+<th>Key evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Objective and scope</td>
+<td>Decision question, target, tasks, quality thresholds</td>
+<td>Protocol and Chapter 26 benchmark card</td>
+</tr>
+<tr>
+<td>Environment configuration</td>
+<td>Versions, instances, concurrency, queues, connections, quotas</td>
+<td>Configuration snapshot</td>
+</tr>
+<tr>
+<td>Load design</td>
+<td>Levels, durations, arrival model, task mix</td>
+<td><code>load_profile.yaml</code></td>
+</tr>
+<tr>
+<td>Time breakdown</td>
+<td>Time to first meaningful response, end-to-end task latency, service time, and waiting time</td>
+<td>Correlated events, waterfall chart</td>
+</tr>
+<tr>
+<td>Load results</td>
+<td>Throughput, percentiles, errors, queues, utilization</td>
+<td>Raw time series</td>
+</tr>
+<tr>
+<td>Bottleneck analysis</td>
+<td>Candidate bottlenecks, verification experiments, conclusions</td>
+<td>Stage metrics, trajectories</td>
+</tr>
+<tr>
+<td>Cost and capacity</td>
+<td>Cost per successful task, ceiling, margin, extrapolation</td>
+<td>Billing, capacity model</td>
+</tr>
+<tr>
+<td>Improvements and retesting</td>
+<td>Measures, expected impact, retest conditions</td>
+<td>Owners and acceptance metrics</td>
+</tr>
+</tbody>
+</table>
+<p>Every curve and percentile in the report should rebuild deterministically from archived raw time series without manual editing. Tests executed against simulated fixtures and tests calling live external providers must be labeled separately so measurements from local timed-wait stubs are not mistaken for production vendor throughput commitments.</p>
+<p>Live production monitoring and offline capacity analysis can share raw observation records and metric definitions while preserving aggregation temporality. In the OpenTelemetry metrics data model, delta aggregation and cumulative aggregation carry incompatible time semantics and cannot be added directly <a href="#ref-27-7">7</a>, so exported telemetry records retain both temporality labels and exact window start and end timestamps to keep offline recomputations consistent with live dashboards.</p>
+<h3 id="2764-from-performance-budgets-to-operational-governance">27.6.4 From performance budgets to operational governance</h3>
+<p>A load-calibrated capacity model feeds five operational parameters directly into Chapter 30's production monitoring and governance framework: recommended operating limits, autoscaling trigger thresholds, queue backpressure and fast-rejection boundaries, alert thresholds for external model and tool quotas, and cost-per-successful-task budgets. After launch, observed production arrival rates, short-medium-long task shares, and stage service demands should flow back into the capacity model weekly or monthly so provisioning plans evolve with actual business traffic rather than freeze at pre-launch assumptions.</p>
+<p>Timeouts, retry storms, sluggish cancellation release, and unknown external write outcomes uncovered during load stress testing hand off directly to Chapter 28's reliability and failure engineering workflows. Performance and reliability couple tightly in live production: localized downstream faults generate extra retry load, while overload induces cascading timeouts and state inconsistencies, requiring both evidence streams to be reviewed together at release gates.</p>
+<p>Model version upgrades, substantial system prompt revisions, newly added tools, connection-pool reconfigurations, or shifts in business task mix can all invalidate prior capacity limits. Engineering teams should maintain a change-impact matrix specifying which edits require only low-load single-task microbenchmarks, which edits require targeted single-tool stress tests, and which changes require rerunning the full seven-level staircase and burst capacity suite.</p>
+<p>During peak retesting, replaying production access logs with their original interarrival intervals alongside an evenly spaced stream carrying the exact same minute total isolates burst effects cleanly. If both streams share identical per-minute request counts and average resource utilization yet only the original arrival stream develops long tails and timeouts, investigation should immediately turn to second-level queue depth, transient connection-pool occupancy, and downstream rate-limit replenishment windows, because minute-level averages cannot reconstruct that fine-grained congestion timeline.</p>
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>End-to-end agent performance emerges from model inference, retrieval, tool execution, scheduling queues, network transport, and client rendering, shaped by the feedback differences between open and closed arrival models. Because mean latency and ideal resource ceilings conceal burst backlogs and fan-out tails, reporting must combine P50, P95, P99, timeout rates, and separate terminal-state and successful-completion latency slices while separating service time, waiting time, and human turnaround along the critical path.</p>
+<p>Reproducible capacity validation pairs open arrival generators, seven-level staircase sweeps, mixed short-medium-long workloads, and step, burst, mixed, and cold-start tests while enforcing Chapter 26 quality gates across distinct warm-up, steady, and cool-down windows. Confirming bottlenecks across models, tools, queues, connection pools, external quotas, or load generators requires joint curves and single-factor controlled tests rather than raw correlation.</p>
+<p>Accounting for failures and retries inside cost per successful task, distinguishing analytical demand ceilings from measured effective capacity and separating growth from failure margins, and maintaining versioned capacity models, load profiles, and profiling reports connect offline load testing directly to production governance and reliability engineering.</p>
+<h2 id="references">References</h2>
+<p><a id="ref-27-1"></a></p>
+<p>[1] Barroso L A, Clidaras J, Hölzle U (2013) The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines, 2nd edn. Morgan &amp; Claypool. <a href="https://doi.org/10.1007/978-3-031-01741-4">https://doi.org/10.1007/978-3-031-01741-4</a>.</p>
+<p><a id="ref-27-2"></a></p>
+<p>[2] Dean J, Barroso L A (2013) The Tail at Scale. Communications of the ACM 56(2):74–80. <a href="https://doi.org/10.1145/2408776.2408794">https://doi.org/10.1145/2408776.2408794</a>.</p>
+<p><a id="ref-27-3"></a></p>
+<p>[3] Gregg B (n.d.) <a href="https://www.brendangregg.com/methodology.html">Performance Analysis Methodology</a>. Scientific Method.</p>
+<p><a id="ref-27-4"></a></p>
+<p>[4] Gunther N J (2007) Guerrilla Capacity Planning: A Tactical Approach to Planning for Highly Scalable Applications and Services. Springer. <a href="https://doi.org/10.1007/978-3-540-31010-5">https://doi.org/10.1007/978-3-540-31010-5</a>.</p>
+<p><a id="ref-27-5"></a></p>
+<p>[5] Jain R (1991) The Art of Computer Systems Performance Analysis. Wiley. <a href="https://www.wiley.com/en-us/The+Art+of+Computer+Systems+Performance+Analysis%3A+Techniques+for+Experimental+Design%2C+Measurement%2C+Simulation%2C+and+Modeling-p-9780471503361">Publisher description and table of contents</a>.</p>
+<p><a id="ref-27-6"></a></p>
+<p>[6] Python Software Foundation (n.d.) <a href="https://docs.python.org/3.11/library/time.html#time.monotonic">Time access and conversions</a>. Python 3.11 documentation.</p>
+<p><a id="ref-27-7"></a></p>
+<p>[7] OpenTelemetry (n.d.) <a href="https://opentelemetry.io/docs/specs/otel/metrics/data-model/">Metrics Data Model</a>. Sums and aggregation temporality.</p>
+<p><a id="ref-27-8"></a></p>
+<p>[8] Little J D C (1961) A Proof for the Queuing Formula L = λW. Operations Research 9(3):383–387. <a href="https://doi.org/10.1287/opre.9.3.383">https://doi.org/10.1287/opre.9.3.383</a>.</p>
+<p><a id="ref-27-9"></a></p>
+<p>[9] Menasce D A, Almeida V A F, Dowdy L W (2004) Performance by Design: Computer Capacity Planning by Example. Prentice Hall. <a href="https://www.informit.com/store/performance-by-design-computer-capacity-planning-by-9780130906731">Publisher’s catalog</a></p>
+<p><a id="ref-27-10"></a></p>
+<p>[10] NIST (2011) The NIST Definition of Cloud Computing. Special Publication 800-145. <a href="https://doi.org/10.6028/NIST.SP.800-145">https://doi.org/10.6028/NIST.SP.800-145</a>.</p>
+<p><a id="ref-27-11"></a></p>
+<p>[11] Schroeder B, Wierman A, Harchol-Balter M (2006) Open Versus Closed: A Cautionary Tale. In: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and Implementation, pp 239–252. <a href="https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale">https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale</a>.</p>
+<p><a id="ref-27-12"></a></p>
+<p>[12] Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley. <a href="https://www.informit.com/store/performance-solutions-a-practical-guide-to-creating-9780201722291">Publisher’s catalog</a></p>
+<p><a id="ref-27-13"></a></p>
+<p>[13] Kingman J F C (1961) The single server queue in heavy traffic. Proceedings of the Cambridge Philosophical Society 57(4):902–904. <a href="https://doi.org/10.1017/S0305004100036094">https://doi.org/10.1017/S0305004100036094</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch26_evaluation_methods/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 26: Agent Evaluation Methods">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 26: Agent Evaluation Methods
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch28_reliability_failure/" class="md-footer__link md-footer__link--next" aria-label="Next: Chapter 28: Reliability and Failure Engineering">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Chapter 28: Reliability and Failure Engineering
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

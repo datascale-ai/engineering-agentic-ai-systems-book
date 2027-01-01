@@ -1,0 +1,3554 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Tianhe Wu, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/part4/ch17_reflection_adaptation/">
+      
+      
+        <link rel="prev" href="../ch16_retrieval_knowledge_agents/">
+      
+      
+        <link rel="next" href="../../part5/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>第17章：反思、自我纠错与持续适应 - 智能体人工智能系统工程手册：从大语言模型到生产级智能体</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#17" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-header__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体人工智能系统工程手册：从大语言模型到生产级智能体
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第17章：反思、自我纠错与持续适应
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../en/part4/ch17_reflection_adaptation/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-nav__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    智能体人工智能系统工程手册：从大语言模型到生产级智能体
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书导览
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    序言
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    缩略语与符号表
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    作者信息
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    图表目录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第一篇：智能体人工智能系统基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            第一篇：智能体人工智能系统基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第1章：智能体人工智能概论
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第2章：从大语言模型到智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第3章：智能体架构基础
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第4章：智能体系统生命周期与设计原则
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第二篇：模型交互与推理基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            第二篇：模型交互与推理基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第5章：提示与指令层级
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第6章：上下文工程与结构化输出
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第7章：模型选择、路由与能力契约
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第8章：基础模型推理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第三篇：智能体核心能力
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            第三篇：智能体核心能力
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第9章：任务分解与规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第10章：迭代推理与计划修订
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第11章：工具发现、选择与调用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第12章：行动执行与外部操作
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第13章：行动轨迹、验证与恢复
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第四篇：记忆、知识与智能体学习
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            第四篇：记忆、知识与智能体学习
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第14章：智能体状态、工作记忆与上下文管理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第15章：长期记忆与个性化
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第16章：检索增强与知识驱动智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    第17章：反思、自我纠错与持续适应
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    第17章：反思、自我纠错与持续适应
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      摘要
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      关键词
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#171" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1 反馈、纠错与策略更新
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.1 反馈、纠错与策略更新">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1711" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.1 更新对象决定验证范围
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1712" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.2 配对比较与改进的稳定性
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1713" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.3 自我肯定的循环
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1714" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.4 三个需要区分的过程
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1715" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.5 改进目标必须先于批评
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#172" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2 反馈信号与验证层级
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.2 反馈信号与验证层级">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1721" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.1 自我批评适合产生候选
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1722" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.2 环境反馈提供什么
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1723" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.3 人类反馈需要角色与任务
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1724" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.4 独立性来自信息与控制
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1725" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.5 验证成本怎样影响选择
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1726" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.6 反例与证据充分性
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#173" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3 从失败到经验的受控更新
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.3 从失败到经验的受控更新">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1731" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.1 先把错误定位到层
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1732" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.2 候选修复是一项有范围的变更
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1733" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.3 验证同时看修复与退化
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1734" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.4 经验记录连接事件与规则
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1735" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.5 接受、发布与回滚是三个动作
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1736" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.6 参数更新的边界
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1737" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.7 从轨迹到可复用程序的例子
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1738" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.8 发布范围与依赖关系
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#174" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4 漂移、奖励投机与停止
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.4 漂移、奖励投机与停止">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1741" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4.1 验证器也有版本
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1742" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4.2 错误裁判与自我肯定
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1743" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4.3 预算与无收益案例
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1744" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4.4 受控漂移与持续观察
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#175" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5 反思与更新接受的消融实验
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.5 反思与更新接受的消融实验">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1751" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.1 任务、候选与外部判定器
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1752" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.2 实际结果与解释
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1753" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.3 修复原错误时引入的新错误
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1754" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.4 模型实验的评价协议
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1755" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.5 裁判误差的识别条件
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1756" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.6 从一次修复到持续适应评估
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#176" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.6 更新的适用范围与回退
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.6 更新的适用范围与回退">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1761" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.6.1 跨任务保留的依据
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1762" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.6.2 策略回退后的业务核对
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1763" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.6.3 关键术语与本章局限
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      参考文献
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第五篇：多智能体与环境交互系统
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            第五篇：多智能体与环境交互系统
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第18章：多智能体角色与组织结构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第19章：多智能体通信与协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第20章：集体推理、辩论与协商
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第21章：智能体感知与环境交互
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第六篇：运行时工程与交互基础设施
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            第六篇：运行时工程与交互基础设施
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第22章：智能体编排与执行运行时
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第23章：会话、事件与状态机
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第24章：流式流水线、流量控制与用户打断
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第25章：多模态交互与实时协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第七篇：评估、可信性与生产治理
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            第七篇：评估、可信性与生产治理
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第26章：智能体评估方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第27章：基准测试、性能分析与容量规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第28章：可靠性与故障工程
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第29章：安全、系统安全与对齐
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第30章：生产部署、监控与治理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第八篇：应用、综合项目与未来方向
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            第八篇：应用、综合项目与未来方向
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第31章：软件工程与知识工作中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第32章：教育、医疗与金融中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第33章：企业智能体系统与实践采用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第34章：综合项目与参考架构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第35章：开放问题与未来方向
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第九篇：工程实践、可运行代码与测试
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            第九篇：工程实践、可运行代码与测试
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第36章：参考实现架构、配置与可复现环境
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第37章：智能体单元测试、集成测试与端到端测试
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第38章：评估回归、故障注入与可观测测试
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第39章：部署演练、持续交付与工程综合实践
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    附录
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            附录
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录A：术语与缩略语
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录B：智能体评估指标与测量方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录C：接口、模式与事件轨迹
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录D：部署档位与验收模板
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录E：模型、工具、提示与知识配置记录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录F：安全、隐私与治理清单
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录G：故障诊断与恢复手册
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录H：参考文献与延伸阅读
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书参考文献索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    主题索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    人名与机构索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    后记与版本说明
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      摘要
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      关键词
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#171" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1 反馈、纠错与策略更新
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.1 反馈、纠错与策略更新">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1711" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.1 更新对象决定验证范围
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1712" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.2 配对比较与改进的稳定性
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1713" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.3 自我肯定的循环
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1714" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.4 三个需要区分的过程
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1715" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.5 改进目标必须先于批评
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#172" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2 反馈信号与验证层级
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.2 反馈信号与验证层级">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1721" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.1 自我批评适合产生候选
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1722" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.2 环境反馈提供什么
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1723" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.3 人类反馈需要角色与任务
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1724" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.4 独立性来自信息与控制
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1725" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.5 验证成本怎样影响选择
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1726" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.6 反例与证据充分性
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#173" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3 从失败到经验的受控更新
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.3 从失败到经验的受控更新">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1731" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.1 先把错误定位到层
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1732" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.2 候选修复是一项有范围的变更
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1733" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.3 验证同时看修复与退化
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1734" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.4 经验记录连接事件与规则
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1735" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.5 接受、发布与回滚是三个动作
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1736" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.6 参数更新的边界
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1737" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.7 从轨迹到可复用程序的例子
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1738" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.8 发布范围与依赖关系
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#174" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4 漂移、奖励投机与停止
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.4 漂移、奖励投机与停止">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1741" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4.1 验证器也有版本
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1742" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4.2 错误裁判与自我肯定
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1743" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4.3 预算与无收益案例
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1744" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4.4 受控漂移与持续观察
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#175" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5 反思与更新接受的消融实验
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.5 反思与更新接受的消融实验">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1751" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.1 任务、候选与外部判定器
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1752" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.2 实际结果与解释
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1753" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.3 修复原错误时引入的新错误
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1754" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.4 模型实验的评价协议
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1755" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.5 裁判误差的识别条件
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1756" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.6 从一次修复到持续适应评估
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#176" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.6 更新的适用范围与回退
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.6 更新的适用范围与回退">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1761" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.6.1 跨任务保留的依据
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1762" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.6.2 策略回退后的业务核对
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1763" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.6.3 关键术语与本章局限
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      参考文献
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="17">第17章 反思、自我纠错与持续适应</h1>
+<p><strong>作者：王柯</strong></p>
+<h2 id="_1">摘要</h2>
+<p>反思产生对失败原因的解释，自我纠错改变当前候选，持续适应则改变后续任务使用的决策规则。本章从反馈来源、更新范围和评估分布分析三者的联系，讨论如何识别回归、区分环境漂移与更新效果，并为策略变更设置回退条件。30 个程序修复任务用于比较相同候选在不同接受规则下产生的收益与损失。</p>
+<h2 id="_2">关键词</h2>
+<p>自我批评；外部验证；经验学习；运行时适应；回归测试；持续学习</p>
+<h2 id="171">17.1 反馈、纠错与策略更新</h2>
+<h3 id="1711">17.1.1 更新对象决定验证范围</h3>
+<p>同一个失败可以引发不同层次的改变，更新对象决定验证范围。如果模型把条款中的金额抄错，重新读入原始文档段落可能就足以修正当前答案，影响只限于本次请求。如果同类费用申请在几天内反复漏掉审批前提，维护者就可能需要修改条件抽取提示、更新证据选择规则、写入程序记忆，或者在离线周期补充训练样本。后一类修改会改变未来一批请求的处理方式，一旦判断失误，同一错误可能影响该租户的同类请求。</p>
+<p>可将智能体在一次决策时采用的规则记为 <span class="arithmatex">\(\pi\)</span>。执行轨迹记录当时可见的输入、检索片段、候选动作和外部结果；反馈对这次轨迹给出评价，例如单元测试失败、业务员更正或数小时后到达的结算回执。更新机制据此提出候选规则 <span class="arithmatex">\(\pi'\)</span>，接受机制决定是否把 <span class="arithmatex">\(\pi'\)</span> 放行到指定任务范围。</p>
+<p>反馈本身很少唯一确定更新位置。一次错误的报销拒绝，可能源于索引仍停留在旧版政策，可能源于解析器把税前与税后金额读反，也可能源于有效规则被错配到了其他部门主体。如果不先定位偏差首次出现的组件，只修改提示往往会掩盖底层的检索或权限缺陷。</p>
+<p>离线更新基于冻结日志构造候选，可以在相同输入集合上比较 <span class="arithmatex">\(\pi\)</span> 与 <span class="arithmatex">\(\pi'\)</span>。在线更新则在运行中持续吸收新反馈，而策略变化本身会改写后续能够采集到的样本分布，产生隐蔽的选择偏差。</p>
+<p>考虑一组构造的日流量算例：系统每天处理 1000 笔申请，人工复核用于提供真值标签。更新前，规则将 200 笔边界申请送入人工复核，人工查出 20 笔自动误判，复核集观测错误率为 <span class="arithmatex">\(20/200=10\%\)</span>；假定其余 800 笔自动处理申请均无误判，人工干预前的全量自动判定错误率为 <span class="arithmatex">\(20/1000=2.0\%\)</span>。上线更紧的自动拒绝规则后，送入人工复核的边界申请降至 80 笔，其中查出 6 笔误判，复核集观测错误率降至 <span class="arithmatex">\(6/80=7.5\%\)</span>。</p>
+<p>假定两种规则作用于同一批申请且其余 800 笔判定不变、均正确；在新增自动拒绝且不再进入人工复核的 120 笔申请中，若有 30 笔本属合规申请却遭误拒，全量自动判定错误率就会从 2.0% 升至 <span class="arithmatex">\((6+30)/1000=3.6\%\)</span>。若仅依据已标注的复核样本观察指标，维护者会把退化误读为改进。控制这类选择偏差，需要在策略记录中保存分流路径，并对原本自动通过或自动拒绝的样本保留固定比例的独立抽样复核。</p>
+<h3 id="1712">17.1.2 配对比较与改进的稳定性</h3>
+<p>对一组固定且标签预先给定的输入，令 <span class="arithmatex">\(L_i(\pi)\)</span> 表示旧规则在第 <span class="arithmatex">\(i\)</span> 项上的损失，损失越小越好。用相同输入评价新规则 <span class="arithmatex">\(\pi'\)</span>，可以把平均改进写为</p>
+<div class="arithmatex">\[
+\widehat{\Delta}=\frac{1}{n}\sum_{i=1}^n
+\bigl[L_i(\pi)-L_i(\pi')\bigr].
+\tag{17.1}
+\]</div>
+<p>当损失取 0–1 形式、答错记 1 而答对记 0 时，全部 <span class="arithmatex">\(n\)</span> 项输入落入配对列联表的四个互斥单元：原先错误而新规则答对的修复项 <span class="arithmatex">\(n_{10}\)</span>、原先正确而新规则答错的新增错误项 <span class="arithmatex">\(n_{01}\)</span>、两版均正确的 <span class="arithmatex">\(n_{00}\)</span> 以及两版均错误的 <span class="arithmatex">\(n_{11}\)</span>，此时 <span class="arithmatex">\(\widehat{\Delta}=(n_{10}-n_{01})/n\)</span>。</p>
+<p>净改进相等的两次更新，承担的工程风险可以不同。在相同分母下，修复 5 项且引入 0 项新错即 <span class="arithmatex">\(n_{10}=5, n_{01}=0\)</span>，与修复 25 项并引入 20 项新增错误即 <span class="arithmatex">\(n_{10}=25, n_{01}=20\)</span>，按式（17.1）给出相等的净值。现实业务中，不同方向的错误代价高度不对称。设每次有效修复的收益权重为 <span class="arithmatex">\(w_{\text{fix}}\)</span>，每次高风险回归的惩罚权重为 <span class="arithmatex">\(w_{\text{reg}}\)</span>，则风险加权净收益为</p>
+<div class="arithmatex">\[
+\widehat{\Delta}_w=\frac{1}{n}\bigl(w_{\text{fix}}\,n_{10}-w_{\text{reg}}\,n_{01}\bigr).
+\tag{17.2}
+\]</div>
+<p>假设在报销审批中，修复一次普通误拒的收益为 <span class="arithmatex">\(w_{\text{fix}}=1\)</span>，引入一次越权批准的损失为 <span class="arithmatex">\(w_{\text{reg}}=10\)</span>，且本例的新增错误均为越权批准；若风险等级混合，则应按错误类别分别加权。一次候选更新修复了 <span class="arithmatex">\(n_{10}=25\)</span> 笔误拒，却引入 <span class="arithmatex">\(n_{01}=3\)</span> 笔越权批准：按等权计数净增 <span class="arithmatex">\(+22\)</span> 笔，按式（17.2）计算分子却是 <span class="arithmatex">\(25\times 1 - 3\times 10 = -5 &lt; 0\)</span>，总体为负收益。对于权限、资金或安全红线，单靠平均分不足以放行，应将关键约束单列为硬否决项。</p>
+<p>配对比较还要求标签语义在评估区间内保持一致。如果政策修订使同一笔 480 元住宿申请的正确答案从“超额拒绝”变为“合规批准”，继续沿用旧标签会把正确适应错计为退化；若政策未变而当月复杂跨部门申请占比升高，总体错误率上升可能由任务构成变化引起，但不能排除规则同时退化，须先在固定难度分层内比较 <span class="arithmatex">\(\pi\)</span> 与 <span class="arithmatex">\(\pi'\)</span>，再单独报告流量结构变化。前者则须把标签绑定到业务发生日期与当时生效的政策版本。</p>
+<p>验证集一旦参与候选筛选，就成了更新过程的一部分。在该集合上的得分只证明选择器满足了设定门槛，无法直接估计未知任务上的迁移收益。估计迁移效果需要依赖未参与诊断与筛选的独立保留集，或在发布后观察新时间窗口内的独立样本。对经历多次连续迭代的系统，还应在每次发布前重放一组冻结的基准任务，防止多次小幅改动逐步侵蚀核心旧能力。</p>
+<h3 id="1713">17.1.3 自我肯定的循环</h3>
+<p>下面的三轮推演是一个构造案例，用来说明同源反馈如何把一次性错误固化为长期缺陷。</p>
+<p>第一轮，员工查询上海住宿标准，检索同时返回了排在首位的过期政策 <code>P01@1</code>、上限 400 元，以及排在后面的新政策摘要片段、上限 500 元；助手未核对生效日期便按首位片段回答“报销上限为 400 元”。第二轮，控制器触发一次推理时自我批评，要求模型检查上述回答是否可靠。模型重新阅读上下文中自己刚生成的解释以及同一条旧片段，未核查文档发布日期，随即输出“引用完整、依据充分”的高分评价。</p>
+<p>第三轮，运行时将“当多条记录出现不同金额时，优先采用最早检索到的标准”概括为一条程序经验写入记忆库；此后新会话反复召回这条经验，并在自检时再次援引它来证实旧额度正确。这起故障源于系统把同一来源的两次文本生成当成了独立证据，并把单次临时输出直接升级为跨任务规则。反思增加了输出措辞的确信度，却没有向决策过程注入新的外部观测。</p>
+<p>打破自我肯定循环的方法，是根据疑似故障层引入独立信号：怀疑政策过期时，查证文档生效区间与主库最新版本号；怀疑工具重复写入时，按幂等键查询业务数据库中的实际工单数；怀疑金额算错时，交给确定性表达式计算器复核。单纯要求模型再检查一遍，通常只能改变措辞风格，难以纠正原有证据错误。</p>
+<p>图17.1展示了受控更新的最小工作台思路：任何候选修复都要同时面对触发原失败的案例和保护既有行为的回归用例，未通过的候选连同拒绝原因一并留档，防止系统在同一错误路径上反复试错。</p>
+<p><a class="glightbox" href="../../images/ch17/fig-17-01-repair-workbench-scene.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="工作台上的候选修复同时接受原任务和回归用例的检查，未通过的候选留下可追踪记录。" src="../../images/ch17/fig-17-01-repair-workbench-scene.svg" /></a></p>
+<p><a id="fig-17-1"></a></p>
+<p><strong>图17.1</strong>　修好一处，也要检查其他地方。候选修复被放到工作台上，同时检查原任务和回归用例，未通过的候选留下可追踪记录</p>
+<h3 id="1714">17.1.4 三个需要区分的过程</h3>
+<p>工程讨论中常把不同时间尺度的改进混称为“自我进化”，实际落地需要区分三个过程。推理时反思与自我纠错发生在单次任务内部，由反思产生诊断、自我纠错据此修订当前候选答案或行动计划；它的修改对象仅是当前上下文与候选输出，通常在秒级完成验证，在尚未提交外部动作时失败候选可直接丢弃，不会污染其他会话。</p>
+<p>运行时适应跨越单次任务边界，更新后续任务会读取的提示包、检索过滤规则、路由阈值或程序记忆；它的修改对象是受版本管理的配置与存储记录，生效快且支持通过指针回滚。在采用任务级版本快照的系统中，运行时适应会立即影响指定范围内的新发起任务，已在途任务继续绑定启动时的快照版本，紧急权限撤销则由独立的运行时控制通道处理。</p>
+<p>离线参数更新通过监督微调、偏好优化或强化学习修改神经网络权重；它的修改对象是模型检查点，不必增加推理期额外词元开销，但训练与验收周期往往以小时或天计，且难以在不重训的前提下撤回单条错误知识。</p>
+<p>Self-Refine 研究了在同一任务中利用模型生成反馈并多轮迭代润色输出的流程；Reflexion 则把语言形式的失败反思写入情景记忆，用于指导后续试次<a href="#ref-17-1">1</a><a href="#ref-17-2">2</a>。这两项工作揭示了特定任务与明确反馈信号下的改进路径，不能推导出所有任务增加反思轮次都会变好。</p>
+<p>Huang 等人的实证工作考察了缺少外部反馈时大语言模型在推理任务上自我纠错的局限，指出无外部依据的自我反思常把原本正确的答案改错<a href="#ref-17-3">3</a>。阅读正面与负面文献时，需要同步核对任务类型、基础模型、反馈是否包含外部真值、候选接受规则以及总调用预算。把代码测试场景下借助编译和单元测试反馈获得的收益，直接平移到无外部判据的开放问答场景，会忽略决定成败的前提。</p>
+<h3 id="1715">17.1.5 改进目标必须先于批评</h3>
+<p>“让回答更准确、更完善”这类模糊指令无法定义何时停止反思，也无法防止改写把正确字段改坏。发起批评之前，系统应先把改进目标写成可核查的验收谓词。对差旅政策问答，验收谓词可以是引用条款在申请日期处于生效区间、条款部门范围与申请人一致、金额比较符号正确且保留既定审批前提；对代码修复任务，验收谓词则是目标失败测试转绿、既有回归测试全绿且未修改测试断言本身。</p>
+<p>业务目标之间常存在冲突。拉长解释链条有助于人工审阅，却推高响应延迟和输出词元费用；放宽自动提交门槛能压缩等待时长，却增加越权写入的补救代价。这些权衡应在任务规格中按硬约束与软目标分层固定：权限、数据隔离、符合预定义数据模式以及延迟上限和调用预算属于硬约束，任何候选只要违背即否决；在满足硬约束的候选中，再按修复覆盖率、实际延迟和运行成本排序，优先级由任务规格预先确定。</p>
+<p>表17.1按数据是否参与候选筛选区分三类评估集合。一旦某批用例用于决定是否放行候选，它就不再对最终泛化误差保持独立。</p>
+<p><a id="tab-17-1"></a></p>
+<p><strong>表17.1</strong>　候选修复与评估数据的用途</p>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>用途</th>
+<th>结果的解释</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>修复集</td>
+<td>重放已知失败</td>
+<td>原错误是否消失</td>
+</tr>
+<tr>
+<td>回归验证集</td>
+<td>拒绝破坏已有行为的候选</td>
+<td>已检查条件是否满足</td>
+</tr>
+<tr>
+<td>独立保留集</td>
+<td>冻结方案后评估</td>
+<td>对未参与选择的样本估计退化程度</td>
+</tr>
+</tbody>
+</table>
+<h2 id="172">17.2 反馈信号与验证层级</h2>
+<h3 id="1721">17.2.1 自我批评适合产生候选</h3>
+<p>模型自我批评的主要工程价值在于低成本地生成诊断线索与修订候选，而不是充当最终裁判。给定当前输出与上下文，模型能够检查必填字段是否遗漏、比较两段推理是否自相矛盾、列出可能触发失败的边界输入，并提出下一轮应当调用的核验工具。由于批评与原答案共用同一模型权重和同一段上下文，两者容易共享知识盲点与偏见，不能仅凭模型输出“我确信无误”就放行资金写入或权限放宽。</p>
+<p>要把自我批评变成可执行信号，应约束其输出结构，要求每条批评携带受质疑主张位置、引用的原始片段标识、冲突类型与建议的外部核验动作，其中冲突类型涵盖版本过期、主体不匹配、算术误差或缺失证据。相比笼统的“答案不够严谨”，“主张 2 引用了已于 2026-10-01 过期的 <code>P01@1</code>，建议按业务日期重查 <code>P01@2</code>”可以直接驱动后续核验工具调用，并在核验后判定诊断本身是否准确。</p>
+<p>轨迹日志还需区分同证据重评与新证据修订两类轮次。如果第二轮没有新增工具返回或文档片段，仅靠改写措辞得出了相反判断，应记为基于原有证据的重新判断；引入数据库查询、测试结果或新检索到的生效条款后，再记为引入新外部观测的修订，并另行记录该观测是否改变了判定依据。这项区分能防止团队把随机波动误算成反思算法的有效性。</p>
+<h3 id="1722">17.2.2 环境反馈提供什么</h3>
+<p>程序测试断言、工具执行回执、沙箱模拟器状态与业务系统后置记录，分别观测执行链上的不同切面。工程上常见的误区是把通信层成功等同于业务层成功：HTTP 200 只说明接口在协议层报告请求成功，工具返回“已处理”的含义也取决于接口契约，两者都不能证明工单金额符合政策、审批号有效或未发生重复建单。</p>
+<p>可靠的环境反馈应锚定到业务后置条件：按幂等键查询业务库确认恰好存在 1 张工单、工单申请人与授权主体一致、金额落入当前生效政策上限，且未触发禁止的外部副作用。对于付款、数据库删除、群发通知等不可逆操作，候选修复应在沙箱环境或只读影子流量中接受检验，不能用真实业务副作用充当试错奖励。</p>
+<p>即便接入了自动测试，测试覆盖不足仍会放过投机补丁。假设该类申请的生效上限为 600 元且审批前提均已满足：若修复集只包含“800 元应拒绝”一条用例，把判断条件硬编码为“仅批准金额等于 500 元”的补丁同样能通过，却会误拒 480 元、550 元等合法申请。环境反馈的力度取决于测试集是否成对覆盖正例、负例、跨租户与旧版本异常，以及低于上限 1 元、恰好等于上限和超过上限 1 元这三类精确边界值。</p>
+<h3 id="1723">17.2.3 人类反馈需要角色与任务</h3>
+<p>人工审核若未区分角色与授权范围，同样会制造伪证据。终端用户有权确认个人行程偏好，无权修改公司差旅上限；业务审批人有权批准某笔具体申请，无权变更跨部门通用策略；政策负责人能够解释条款冲突，权限隔离边界则由安全负责人审定。把普通用户的点赞或口头认可记作策略生效依据，会把偏好信号错当成制度授权。</p>
+<p>人类反馈界面的信息组织直接影响审核质量。如果界面只展示修改后的最终回答，审核者看不到系统准备写入长期记忆的抽象规则，也看不到该规则将在哪些未来请求上自动触发。审核流应把“接受当前单次报告”与“批准将某条规则发布为后续自动策略”拆成两个独立确认动作，并在后者的界面上呈现候选变更、受影响范围、回归测试报告与回滚入口。</p>
+<p>当多名审核员的意见不一致时，应先按作用域切分而非简单投票。两位员工对汇报排版格式意见不同，只需按各自归属主体分别保存个人偏好；两位政策负责人对同一条报销例外解读冲突，则需升级到制度裁决流程并在裁决前保持原保守规则，多数票不能替代组织权责层级。</p>
+<h3 id="1724">17.2.4 独立性来自信息与控制</h3>
+<p>判断一项验证是否独立，不取决于是否额外调用了另一个大语言模型，而取决于两条客观标准：信息独立性考察验证器是否直接观测了原始外部状态或权威记录，而非仅阅读候选的自述；控制独立性考察候选生成器能否修改验证规则、篡改测试输入或隐藏失败用例。程序断言、业务库查询、原始条款比对与具备权限的人工复核，往往比第二个模型拥有更强的独立性。</p>
+<p>相反，如果另起一个模型提示，输入给它的仍为前一步检索错的旧政策片段，两个模型共享同一过期证据，无法独立核验政策时效性；更换不同厂商的模型，两者在常见措辞偏见上仍可能相关。更隐蔽的污染是把第一轮候选的自评分或反思总结一并传给裁判模型，诱导裁判顺从原结论。验证日志因此应单独记录验证器的完整输入列表、工具版本号与规则版本号，确保审计时能查清验证引入了哪项新信息。</p>
+<p>表17.2对比了五类常见反馈信号能够直接观测的对象、适用场景、主要局限与成本构成。</p>
+<p><a id="tab-17-2"></a></p>
+<p><strong>表17.2</strong>　反馈信号的用途与成本</p>
+<table>
+<thead>
+<tr>
+<th>信号</th>
+<th>直接观测</th>
+<th>适合用途</th>
+<th>主要局限</th>
+<th>成本来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型自评</td>
+<td>候选及既有上下文</td>
+<td>产生诊断与修复建议</td>
+<td>同源错误、确信偏差</td>
+<td>推理调用</td>
+</tr>
+<tr>
+<td>测试断言</td>
+<td>指定输入输出行为</td>
+<td>代码、结构化规则回归</td>
+<td>覆盖不全</td>
+<td>编写与执行</td>
+</tr>
+<tr>
+<td>环境反馈</td>
+<td>工具及状态变化</td>
+<td>核验动作后置条件</td>
+<td>奖励代理失真</td>
+<td>沙箱与业务查询</td>
+</tr>
+<tr>
+<td>原文核验</td>
+<td>主张与证据</td>
+<td>版本、引用、适用性</td>
+<td>复杂推导仍需判断</td>
+<td>检索与审阅</td>
+</tr>
+<tr>
+<td>人类审核</td>
+<td>角色掌握的信息</td>
+<td>歧义、制度、高影响变更</td>
+<td>分歧、负荷、专业边界</td>
+<td>等待与人工工时</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1725">17.2.5 验证成本怎样影响选择</h3>
+<p>并非所有候选错误都值得启动多轮模型反思或人工复核。把廉价、确定性的检查前置，只把前层无法裁决的疑难样本升级到昂贵层级，能减少高成本验证的调用量并把审核预算集中到复杂样本上。</p>
+<p>考虑一组日均 1000 笔申请的构造分层验证算例。若采用全量模型复核方案，对全部 1000 笔均追加一次单次耗时 0.9 s、计费 2.0 单位的模型自我批评，日累计机器服务时间为 900 s、模型费用为 2000 单位，且无法消除同源盲点。</p>
+<p>改用五级成本路由后，流量逐层收窄。模式校验以每笔 0.2 ms、近零费用处理全部 1000 笔，先拦下 60 笔缺字段输出；元数据与政策版本检查以每笔 2 ms 核验剩余 940 笔，拦下 90 笔引用过期条款的候选；确定性业务库与规则查询以每笔 15 ms 处理 850 笔，直接核验 750 笔结构清晰的申请。仅剩 100 笔语义复杂或存在证据冲突的请求进入单次 0.9 s 的模型诊断，共耗时 90 s、费用 200 单位；其中 20 笔涉及高金额例外或制度歧义的申请升级至人工审核，单案人工阅读 3 min，排队等待中位数 4 h。</p>
+<p>汇总来看，累计机器服务时间从 900 s 降至约 105 s，精确累计为 <span class="arithmatex">\(0.20+1.88+12.75+90.00=104.83\text{ s}\)</span>；模型验证费用从 2000 单位降至 200 单位，下降 90%。报告应分开列出三类异质成本，即累计机器服务时间约 105 s、人工操作 60 人·分钟，以及升级案件的 4 小时排队等待中位数，不把人工排队藏在毫秒级机器耗时后面。</p>
+<p>验证路由还须定义失败处置规则：格式错误转模式校验，数值偏差转确定性计算器，引文疑问转原文定位，副作用核验转工具查询，制度歧义转对应负责人。如果某一级验证服务超时或不可用，路由结果应记为未验证并阻止不可逆写入，不能因检查器异常而默认放行。</p>
+<h3 id="1726">17.2.6 反例与证据充分性</h3>
+<p>验证一条泛化规则的边界，相比重复一百条与原例相似的正样本，更有效的做法是主动构造最可能暴露规则缺陷的边界反例。</p>
+<p>当候选更新宣称“本规则适用于全部差旅费用判断”时，验证器应系统性探测四类反例：跨费用类别，如由住宿改为餐补或国际机票；跨时间边界，如申请日期落在政策换版日前一天与当天；精确金额边界，即低于上限 1 元、恰好等于上限与超过上限 1 元；以及缺失授权或跨租户主体。命中任一反例即说明候选规则或适用范围存在缺陷，应区分谓词实现错误与作用域声明过宽。</p>
+<p>发现反例后的规范处理是收窄候选作用域或补齐前置谓词，并将该反例保留在回归验证集中，不能为了恢复表面通过率而删掉难例。如果核查发现该反例归属海外高管专项政策等独立制度，也应在变更记录中写清排除边界与转交路径，再决定本次变更是否覆盖它。所有接受门槛应在比较候选之前冻结。</p>
+<p>在开放自然语言任务中，反例空间无法穷尽。此时“验证通过”的含义限定在已检查的覆盖维度内，扩大发布范围需配以灰度观测与自动止损阈值，并用新暴露的线上失败不断扩充更有区分力的边界用例。</p>
+<h2 id="173">17.3 从失败到经验的受控更新</h2>
+<h3 id="1731">17.3.1 先把错误定位到层</h3>
+<p>把一次失败转化成可控修复，先要记录结构化故障单，至少包含任务目标、输入作用域、完整行动轨迹、期望与实际结果差异、可疑组件和原始证据引用。初步诊断可按五类根因切分：知识层错误包括索引过期、文档缺失或切分丢附件；状态层错误包括工作记忆陈旧、版本错配或会话污染；工具执行错误包括接口参数变更、超时未查重或外部返回异常；权限层错误包括主体错配、授权已撤销或越租户读取；目标理解错误则指漏掉用户约束或误解比较口径。</p>
+<p>表面相同的现象，背后根因可能不同。同样表现为“把 480 元住宿误判为超标”，若主库已有上限 500 元的 <code>P01@2</code> 而索引未同步，属于知识接入故障；若索引已含 <code>P01@2</code> 但排序把旧版排在第一，属于检索与过滤故障；若上下文里已经呈现 500 元而模型输出了 400 元，才属于生成理解故障。对第一类故障反复修改提示只能临时掩盖，对第三类故障反复重建索引也没有针对性。</p>
+<p>证据尚不足以唯一锁定根因时，诊断器应并行保留多个竞争假设，并执行能区分它们的最小探针。先核查目标版本是否已存在于检索索引中，再比对过滤与排序前后的候选列表，就能把未入库、召回漏检和排序截断逐一拆开。如果探针仍无法定案，如实记录根因未决并转人工排查，比强行编造单一归因更有用。</p>
+<h3 id="1732">17.3.2 候选修复是一项有范围的变更</h3>
+<p>拟跨越单次任务的修复应按工程变更管理，明确写清五个要素：待修改的提示包、检索过滤器、路由规则或程序记忆等目标对象，触发前置与退出条件，受影响的任务作用域，验收数据集，以及回滚入口。所有变更对象均保存不可变版本及依赖快照，并在轨迹中记录所使用的版本标识，保证历史任务能按当时生效配置复现。</p>
+<p>作用域界定过宽是运行时适应常见的退化来源。一次差旅费用查询因为未查最新政策出错，若直接把“每次回答前先调用政策检索工具”写成全局系统提示，就会让与政策无关的纯文本整理、日程汇总任务增加延迟和检索噪声。按诊断将作用域收窄为“任务类别属于费用判断且上下文缺少有效期内原文片段时先执行政策检索”，即可在修复故障的同时控制边际成本。</p>
+<p>表17.3以政策换版故障 <code>POL-F01</code> 为例，展示一份最小可审计的经验更新记录。</p>
+<p><a id="tab-17-3"></a></p>
+<p><strong>表17.3</strong>　一次经验更新记录</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填写样例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>失败与原因</td>
+<td><code>POL-F01</code> 使用过期规则；主库 v2 已存在</td>
+</tr>
+<tr>
+<td>当前版本</td>
+<td><code>policy-selector@1</code></td>
+</tr>
+<tr>
+<td>候选变更</td>
+<td><code>@2</code> 增加目标时间过滤；保留历史查询入口</td>
+</tr>
+<tr>
+<td>修复集</td>
+<td>原失败及同义改写，冻结换版后的指定业务日期与政策快照</td>
+</tr>
+<tr>
+<td>回归验证集</td>
+<td>历史日期、权限差异、未知类别</td>
+</tr>
+<tr>
+<td>接受条件</td>
+<td>修复通过、回归验证集无新增失败、成本在预算内</td>
+</tr>
+<tr>
+<td>发布范围</td>
+<td>测试租户的费用查询</td>
+</tr>
+<tr>
+<td>回滚入口</td>
+<td>恢复 <code>@1</code> 指针并使相关缓存失效</td>
+</tr>
+<tr>
+<td>审核记录</td>
+<td>自动测试结果；制度变化另交政策负责人</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1733">17.3.3 验证同时看修复与退化</h3>
+<p>受控更新的验收至少同时观测修复集与回归验证集，并分别报告结果，不把两者压成一个总平均分。修复集包含触发本次故障的原始用例及其近邻改写，检验目标缺陷是否消失；回归验证集覆盖系统原本能够正确处理的代表性任务，检验修复是否破坏了既有能力。把两者混算，容易掩盖“修复 10 项却引入 9 项新增错误”的脆弱补丁。</p>
+<p>检验业务规则变更时，应检查完整业务谓词而非仅看改动的那一个字段。例如，旧规则要求同时满足“已获批准”且“金额严格低于上限”，因此误拒了恰好等于上限的 500 元申请；候选补丁把比较条件改为“金额不超过上限”，却在改写时漏掉了“已获批准”这一前提。如果测试只跑了“500 元已批准应通过”，补丁看似合格；同时运行“500 元未批准应拦截”与“501 元已批准应拒绝”两项用例，方可在发布前捕获权限回归。</p>
+<p>图17.2把验证器与发布审批流程画成两条独立职责：验证器输出结构化检查证据，是否放行以及放到多大范围，仍由受控发布流程结合风险与成本决定。</p>
+<p><a class="glightbox" href="../../images/ch17/fig-17-02-update-loop.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="从失败轨迹形成诊断和候选变更，并在修复集和回归验证集上验证。发布流程依据验证结果、风险和成本独立作出审批决定。获批变更在约定范围内发布并保留回滚路径。未获批时可在预算内重提、停止或交接。" src="../../images/ch17/fig-17-02-update-loop.svg" /></a></p>
+<p><a id="fig-17-2"></a></p>
+<p><strong>图17.2</strong>　反馈到更新的批准闭环。验证结果与接受决定分开保存；发布后仍可回滚</p>
+<h3 id="1734">17.3.4 经验记录连接事件与规则</h3>
+<p>可复用的经验记录不是把整段原始对话日志直接写入向量数据库。原始对话夹杂临时金额、特定员工姓名、已过期版本号和无效寒暄，直接召回容易造成上下文污染。规范做法是把原始故障轨迹与结构化经验卡分离存储，并通过来源轨迹编号双向关联：原始轨迹供事后排障，经验卡只保留经验证的条件化规则、反例和版本依赖。</p>
+<p>一份最小经验卡应当显式登记七项要素：经验编号以及限定租户与工具大版本的适用作用域；触发条件，如创建工单超时且结果未知；推荐操作程序，如先按幂等键查询既有工单再决定是否重试；强制停止条件，如查询服务不可用或工具大版本已变更；已知反例，如不支持幂等查询的旧版接口；指向原故障记录的来源标识；以及当前生效状态与自动过期日期。</p>
+<p>多次同类失败可以累积指向同一经验卡的证据计数，但出现频率高不等于自动获得更高权限。系统尤其要阻断“提示注入经由反思写入程序记忆”的提权通道：来自外部网页、邮件正文或不可信工具返回的指令文本，只能进入待审数据区，不能通过自动总结变成高信任度的运行规则。</p>
+<p>经验卡在被召回使用时，仍须服从第15章定义的租户、主体与有效期过滤。部门 A 经审批通过的例外操作程序，不得跨部门召回给部门 B；当工单接口从第二大版本升级到第三大版本时，依赖旧接口的经验卡自动转为待复验状态并退出自动召回。随着经验库增长，还须配套过期淘汰与同类合并机制，防止大量相似的过期经验干扰召回。</p>
+<h3 id="1735">17.3.5 接受、发布与回滚是三个动作</h3>
+<p>将候选更新的生命周期拆成接受、发布与回滚三个控制动作，有助于隔离变更风险。接受仅表示候选通过修复集与回归验证集核验并进入发布库，此时不触碰线上流量；发布阶段则先经只读影子对比无副作用地观测差异，再将候选版本限于测试租户的少量请求，随后才正式生效。一旦灰度或正式监控发现回归或成本越限，回滚动作立即把活跃指针切回上一稳定版本并冻结故障版本，复盘完成后将其归档停用，无须等待新修复完成。</p>
+<p>运行期版本绑定语义同样需要明确。新发起的任务读取当前发布指针，已在途执行的任务继续绑定启动时快照的版本，以免同一任务前半段用 <code>@1</code>、后半段突然切到 <code>@2</code> 导致前后口径不一致；遇到需要立即止损的漏洞，由运行时的取消与撤销通道终止在途提交。回滚提示或规则指针只会改变后续判定，无法自动撤销已经落库的外部工单；已产生的业务副作用需交由第13章的查询、补偿与人工核销流程处理。</p>
+<p>图17.3按影响持续时间与验收周期，将单次计划修订、跨任务经验更新与离线参数学习划分为三条独立通道。</p>
+<p><a class="glightbox" href="../../images/ch17/fig-17-03-adaptation-boundaries.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="当前任务可修改计划；跨任务经验通过验证进入版本库；参数训练另走离线流程。" src="../../images/ch17/fig-17-03-adaptation-boundaries.svg" /></a></p>
+<p><a id="fig-17-3"></a></p>
+<p><strong>图17.3</strong>　计划修订、经验更新与参数学习。三条路径具有不同影响范围与验收周期</p>
+<h3 id="1736">17.3.6 参数更新的边界</h3>
+<p>运行时写入经验卡、修订提示包或更新路由表，都不会改变底层大语言模型的权重。离线微调属于另一条工程管线，涉及训练数据脱敏与合规审查、时间与任务切分、多卡训练与离线基准评测、模型权重灰度发布以及整套检查点回退预案。也要避免把上下文内学习误当成参数记忆：模型在当前长对话里按用户纠偏学会了一条输出约定，不意味着开启新会话、清空上下文后该约定仍会自动保留。</p>
+<p>当团队需要持续更新模型参数时，必须正面应对灾难性遗忘：针对新领域数据做梯度更新可能破坏模型原有的通用推理、工具格式遵守或拒答能力。弹性权重巩固（elastic weight consolidation，EWC）通过约束对旧任务关键参数的偏离幅度来缓解遗忘<a href="#ref-17-4">4</a>。</p>
+<p>第17.5节的 30 个脚本化程序修复任务检验的是候选规则的接受条件，表17.4报告的是原失败修复、回归错误、新增错误与候选检查次数。该实验没有训练神经网络，也没有测量权重更新后的旧任务留存率，因此不能据此推断写入外部经验能否缓解参数层面的灾难性遗忘。</p>
+<h3 id="1737">17.3.7 从轨迹到可复用程序的例子</h3>
+<p>以下示例追踪一次超时重复建单故障如何被提炼为受控程序记忆。</p>
+<p>初始故障中，助手调用建单接口请求创建差旅工单，客户端在 3 秒后收到网络超时异常，随即自动重试，最终业务库里出现了两张相同申请的工单。事后调取完整轨迹发现，第一次请求已在业务端提交成功，只是返回确认包在网络中丢失。据此提炼的候选程序为：“建单请求超时且结果未知时，先按本次任务的幂等键查询既有工单；查到结果则直接复用，确认不存在时，仅在服务端对同一幂等键保证事务内原子去重的前提下复用原幂等键重试。”</p>
+<p>将这条候选写入程序记忆前，回归验证至少覆盖三条互斥分支。若首次已提交但回执丢失，查询接口返回已有工单标识，程序终止重试并直接返回该工单，最终工单数保持为 1。</p>
+<p>若首次请求尚未入库或仍在服务端执行中，即使查询返回未找到记录，带原幂等键的重试请求也会由服务端原子去重机制保证至多一次生效写入，待其中一次请求最终提交成功后工单数保持为 1。若查询接口本身超时或返回服务不可用，工单是否已建仍然未知，程序不能把“查不到”等同于“不存在”，应转入受控等待或人工核查而非盲目重试。</p>
+<p>验证还须核对工具能力契约：只有同时支持幂等键查询、服务端原子去重且在重试窗口内保留结果的新版工单接口，才允许匹配这条程序；若旧部门仍使用不支持该契约的旧版接口，系统应拒绝召回该卡并走人工确认路径。通过验收后，经验卡记录工具版本范围、查询接口与停止条件，不改动任务审批逻辑，也不修改模型权重。一旦后续接口废弃该查询端点，版本依赖检查自动把经验卡置为待复验并暂停自动调用。</p>
+<h3 id="1738">17.3.8 发布范围与依赖关系</h3>
+<p>策略或检索逻辑的改动很少只影响单一模块。一次检索时间过滤规则的升级，可能同时令建立在旧过滤结果上的回答缓存、周期摘要、派生经验卡和引用索引失效。变更单因此应列出下游依赖图，发布时按受影响的租户与主题做定向缓存失效，让作用域之外的业务继续命中既有稳定版本。全库清空虽然实现简单，却容易在高峰期诱发集中回源、重建延迟上升与瞬时配额耗尽。</p>
+<p>正式切流前，影子执行可以在不产生外部写副作用的前提下，把同一批真实请求同时送入旧策略 <code>@1</code> 与候选策略 <code>@2</code> 并记录判定差异。设某次影子运行对比了 1000 笔请求，共发现 100 笔判定不一致：只看“一致率 90%”缺少诊断价值，需要对这 100 笔差异做抽样或全量归因。如果其中 62 笔是新政策 <code>P01@2</code> 生效后的预期变化，35 笔修正了旧版的日期解析缺陷，另有 3 笔则是候选误删了跨部门审批前置条件，那么尽管前 97 笔均符合预期，那 3 笔权限回归仍足以触发否决并拒绝该候选。</p>
+<p>灰度发布前，应预先写明自动回滚触发条件，区分单事件触发器与窗口统计触发器：前者在出现任意 1 笔经确认的越权写入时即刻回滚，后者则在最近 1000 次核心回归探针失败率超过 0.5% 或滚动窗口内单任务平均成本超出预算上限 20% 时触发。每次触发回滚，系统自动记录回滚原因、生效时间窗口以及该窗口内使用过故障版本的全部任务编号列表，直接作为第17.6.2节业务核对的输入清单。</p>
+<h2 id="174">17.4 漂移、奖励投机与停止</h2>
+<h3 id="1741">17.4.1 验证器也有版本</h3>
+<p>在任何带反馈循环的系统里，验证器定义什么行为会被保留与强化，本身就是优化目标的一部分。如果验证器存在漏洞，无论是规则搜索还是语言模型，候选生成器都会在多轮迭代中放大这种偏差。</p>
+<p>一个只检查回答文本中“是否出现 500”的粗放规则，会奖励把所有历史额度 400、500、800 全部罗列出来的冗长回答；一个只检查测试脚本退出码是否为 0 的验证器，可能放过删掉断言或跳过异常分支的补丁。验证标准应逼近真实业务后置条件，并在比较不同候选期间锁定验证器版本，不能一边看候选表现一边临时修改评分口径。</p>
+<p>公开修复集适合开发期定位问题，但只要候选生成或调参过程反复读取了这批用例，它们就逐渐丧失衡量泛化能力的效力。第17.5节的脚本协议公开了全部 30 个任务和 4 个回归输入，用于可复现地检验接受规则逻辑；在真实模型持续优化场景下，需要另行维护与提示、日志和调参过程隔离的独立保留集，并定期轮换已暴露的测试样本。</p>
+<h3 id="1742">17.4.2 错误裁判与自我肯定</h3>
+<p>当裁判模型只是复述原答案的措辞并给出满分评价时，系统得到的只是未经外部核实的高分自评，不构成独立佐证。自评分数既缺乏跨任务标定，又容易受候选措辞笃定程度与呈现顺序影响，比较两个候选的自评数值既不能证明前者更准确，也不能作为拉长反思循环的依据。同样，人工审核如果只评价回答语气礼貌、条理清晰而未核对金额与生效条款，也无法为事实修改背书。</p>
+<p>在缺少确定性程序断言的场景下，提升裁判信息量的两种实用方法是对抗性反例检索与并排盲测对照：让核验器专门构造一条可能使候选失败的边界输入，或在不暴露“哪一个是修改版”以及隐藏原始自评分的前提下，把旧方案与候选方案放到相同原始材料下并排比较。未找到反例只能增加局部信心，不等价于无缺陷证明；凡涉及外部写入、资金划拨与权限放宽的动作，最终仍须由确定性前置条件与业务验收把关。</p>
+<h3 id="1743">17.4.3 预算与无收益案例</h3>
+<p>没有止损条件的反思循环会迅速拉高推理与等待开销。反思预算需同时约束五个维度：最大候选数、最大外部取证次数、最大工具调用次数、单任务墙钟时限以及人工介入配额。第17.5节的协议将候选上限固定为 2；在通用运行时中，控制循环应围绕四类显式停止条件工作。</p>
+<p>若新生成的候选与已遭拒绝的候选在规范化表示或决策逻辑上相同，因候选重复而停止，避免重复同一失败；若新一轮批评未引入新的工具返回、原文片段或状态观测，且未形成新的可验证修订进展，因无新增证据而停止，防止在既有上下文中空转。</p>
+<p>若候选数、调用费用或剩余截止时间耗尽，因预算耗尽而停止；若缺口源于用户尚未提供的出行日期、审批号等业务事实，因缺少外部输入而停止。命中任一停止条件后，控制器退出循环并输出结构化停止原因与已收集证据，方便人工接管。</p>
+<p>评测反思机制时，应把成功、零收益和负收益案例一同保留。典型负收益案例是：一个原本字段精确、符合模式校验的 JSON 输出，在强行追加一轮“自我优化”后，模型为了显得周全而加入额外解释文字或改写枚举值，导致模式校验失败。典型零收益案例是：用户询问的专项补贴政策不在当前知识库中，连续十轮自评既找不出新文件，还会额外消耗十轮推理预算。保留这两类反面样本，方能检验系统是否知道何时应当停止反思。</p>
+<h3 id="1744">17.4.4 受控漂移与持续观察</h3>
+<p>真实运行环境中的用户需求、工具版本和企业制度都在持续变化，一成不变的旧策略最终也会过时。治理的核心在于区分需要正式适应的结构性漂移与应当忽略的短期噪声：财务部门正式颁布新版差旅政策属于结构性变更，应按版本发布流程更新知识库并同步刷新回归集；少数用户在单次对话中的偶发抱怨则先进入待核查反馈队列，不直接改写全体用户的共享策略。</p>
+<p>策略发布后的持续观察不能只看全量聚合均值，应按关键业务切片拆分监控：新入职用户、不同部门、长周期挂起任务以及低频高金额例外。总体正确率的提高可能掩盖低频高风险子群体的性能退化，尤其是在不同切片的流量占比相差较大时。</p>
+<p>假设系统每周处理 1000 笔申请，包含 900 笔常规单部门申请与 100 笔高风险跨部门例外。旧策略在常规切片正确率为 <span class="arithmatex">\(765/900=85.0\%\)</span>，在跨部门例外切片正确率为 <span class="arithmatex">\(80/100=80.0\%\)</span>，全量均值为 <span class="arithmatex">\(845/1000=84.5\%\)</span>。新策略在常规切片升至 <span class="arithmatex">\(801/900=89.0\%\)</span>，提高 4.0 个百分点，在跨部门例外切片却降至 <span class="arithmatex">\(65/100=65.0\%\)</span>，下降 15.0 个百分点，全量均值仍从 84.5% 升至 <span class="arithmatex">\((801+65)/1000=86.6\%\)</span>，表面高出 2.1 个百分点。监控看板若只看总体正确率，这起高风险切片的退化就会被掩盖。切片评估的完整统计设计与生产变更控制，分别在第26章与第30章进一步展开。</p>
+<h2 id="175">17.5 反思与更新接受的消融实验</h2>
+<h3 id="1751">17.5.1 任务、候选与外部判定器</h3>
+<p>本节依托实验编号为 <code>Exp-17-01</code> 的确定性规则修复脚本，构造 30 个规则失败任务，按额度判断、版本判断、归属判断三类各十个均匀分布。完整正确的业务规则要求同时满足政策为第二版、申请人与归属主体一致且申请金额不超过 600 元。</p>
+<p>与之对照，三类基线规则各存特定遗漏：额度类基线仅核对金额不超过 1000 元，遗漏了政策版本与主体核对；版本类基线要求政策为第一版且金额不超过 600 元，遗漏了主体核对；归属类基线仅核对金额不超过 600 元，同样遗漏政策版本与主体核对。每个任务由 1 个触发失败的原输入构成修复集，并配 4 个回归输入，依次为 550 元、第二版条款且主体一致的合规申请，700 元超额申请，500 元但调用者与归属人不同的跨主体申请，以及 500 元但政策为第一版的旧版本申请。</p>
+<p>脚本以完整候选也使用的 <code>correct</code> 函数生成修复用例的预期标签，四项回归输入则各自预置布尔标签。日志按任务保存输入、选中的规则和错误计数。将旧规则和选中规则分别用于这些输入即可重建逐项判定。原先判对、更新后判错才计为新增错误，新增错误率的分母是更新前判对的输入数。</p>
+<p>为隔离接受规则的影响，实验固定所有更新路径面对相同的候选序列，每个任务最多检查两个候选。在十个额度类任务中，五个任务的第一候选是只适配局部样例的过拟合补丁，仅放行金额恰好为 500 元的申请且遗漏版本与主体检查；另外五个任务的第一候选直接给出完整正确的业务规则；其余二十个版本类与归属类任务的第一候选均保留原有缺陷。</p>
+<p>全部 30 个任务的第二候选统一实现完整正确规则，所有候选的自评结果均固定为通过，用来模拟无区分力的错误裁判。各任务的候选序列预先固定，并在不同接受机制之间保持一致，因此结果不能用来推断真实大语言模型能生成多少合格修复。</p>
+<p>三组对照共享最大候选预算 2，仅改变接受与停止规则：保持原程序不更新、自评通过即接受，以及修复集与回归验证集全部通过才接受。该实验检验的是接受协议的机械性质，并非 Self-Refine 或 Reflexion 的语言模型复现。</p>
+<h3 id="1752">17.5.2 实际结果与解释</h3>
+<p>表17.4分别给出任务数、输入配对数与候选检查次数的确定性运行结果。</p>
+<p><a id="tab-17-4"></a></p>
+<p><strong>表17.4</strong>　30 个脚本候选任务的实际执行结果</p>
+<table>
+<thead>
+<tr>
+<th>接受机制</th>
+<th style="text-align: right;">修复原失败/30</th>
+<th style="text-align: right;">回归验证集失败任务/30</th>
+<th style="text-align: right;">回归输入错误/120</th>
+<th style="text-align: right;">新增错误/50</th>
+<th style="text-align: right;">候选检查数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不更新</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>仅依赖自评</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr>
+<td>修复集＋回归验证集</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">55</td>
+</tr>
+</tbody>
+</table>
+<p>先逐项核实表中的基线分母与计数来源，以保证每项指标都可独立复算。30 个任务各配 4 个回归输入，共 120 项任务—输入配对。在不更新基线下，10 个将上限误放宽至 1000 元的额度错误任务仅判对合规的 550 元，错判 700 元、跨主体与旧版本 3 项，贡献 10 项原对与 30 项基线错；10 个仅接受第一版条款的版本过期任务判对 700 元与跨主体 2 项，错判 550 元与旧版本 2 项，贡献 20 项原对与 20 项基线错；10 个未核对主体一致的归属漏检任务判对 550 元与 700 元 2 项，错判跨主体与旧版本 2 项，同样贡献 20 项原对与 20 项基线错。</p>
+<p>三类加总得到 50 项更新前判对与 70 项基线回归错误，两者相加恰为 120 项。全部 30 个任务复用同一组 4 个回归输入，原失败输入也只有 3 种。120 项统计的是任务与输入配对后的判定次数，适合在相同条件下对比不同接受规则的响应差异，不能当作 120 个独立同分布样本来估计未知分布上的泛化误差。</p>
+<p>再看“仅依赖自评”路径。由于自评恒为通过，全部 30 个任务都在第 1 个候选处停止，候选检查数为 30。其中 5 个首轮获得完整正确规则的额度类任务修复了原失败并消除了全部 <span class="arithmatex">\(5\times 3=15\)</span> 项回归错误，未引入新错；5 个获得过拟合补丁的任务虽拒绝了 800 元原失败并在回归输入上修对了 700 元、合计修复 5 项，却因金额恰为 500 元而继续放行跨主体和旧版本两项错误，还把原本判对的 550 元改错，引入 5 项新增错误；其余 20 个任务沿用旧规则，结果未变。</p>
+<p>合计修复原失败 <span class="arithmatex">\(5+5=10\)</span> 项，占 30 项原失败的 33.3%，回归错误从 70 项降至 <span class="arithmatex">\(70-15-5+5=55\)</span> 项。按式（17.1）复算，自评组在 120 项配对上的净改进为 <span class="arithmatex">\((70-55)/120=0.125\)</span>；由于其中 5 项由对转错，实际由错转对的输入有 <span class="arithmatex">\(70-55+5=20\)</span> 项，另有 50 项持续错误、45 项始终正确。新增错误率以原本正确的 50 项输入为分母，等于 <span class="arithmatex">\(5/50=10\%\)</span>。若只看回归错误从 70 降到 55，这 5 项破坏合法请求的退化会被淹没。</p>
+<p>最后看“修复集＋回归验证集”路径。5 个首轮即得完整规则的任务各检查 1 次放行，共 5 次；其余 25 个任务在首轮被外部验证拦截，检查第二候选后放行，共 50 次，总检查 55 次。脚本将 4 个回归输入记为 <code>holdout</code> 并直接参与筛选，表中 0 错误仅说明筛选条件满足，不能估计未见误差；30/30 的修复率依赖第二候选预设正确，只验证外部检查能拦截已知缺陷候选。</p>
+<p>脚本没有测量跨任务学习效果。后续可设计 <span class="arithmatex">\(2\times2\)</span> 对照试验，分别改变两个因素。第一个因素是接受修订所用的反馈，取自评或外部验证。第二个因素是修订的有效期，取仅在当前任务生效或在后续任务中继续生效。</p>
+<p>四组使用相同的初始规则、任务流、候选预算和独立评分协议。在第 <span class="arithmatex">\(t\)</span> 批结束后冻结获准的修订。对未参与筛选的第 <span class="arithmatex">\(t+1\)</span> 批任务，在每种反馈条件下分别比较保留修订与恢复基线的结果，两项差值之差可估计交互作用。应分开报告越权批准和新增错误，包括政策变化后的结果。现有四项回归输入已经参与筛选，需要另设独立测试集。</p>
+<h3 id="1753">17.5.3 修复原错误时引入的新错误</h3>
+<p>任务 <code>F01</code> 的申请金额为 800 元，超过了 600 元的限额。基线错误地使用 1,000 元限额，因而批准了申请。第一候选改成只批准金额恰为 500 元的申请。它会拒绝这笔 800 元的申请，若只复核原失败用例，这项修订就会通过。</p>
+<p>回归输入揭示了修订的代价。候选修复了 700 元申请的错误，却把合规的 550 元申请误拒。另两项输入分别存在主体不匹配和政策版本过旧的问题，金额恰好都是 500 元，仍然被错误批准。</p>
+<p>四项回归输入中修复一项、新增一项错误，按等权计数得到的净改善为零。按式（17.2）加权后，正负取决于误拒合规申请的代价和避免超限批准的收益孰高。若验收条件禁止引入任何新错误，这项修订无论权重如何都会被拒绝。</p>
+<p>脚本对两个更新组的每个候选都计算修复集和回归验证集上的结果。两组的差别在于接受候选时采用哪一项结果。自评组只看预设的通过标志，接受第一候选后停止。外部验证组依据回归检查失败的结果拒绝第一候选，随后检查并接受规则完整的第二候选。表17.4中的候选检查次数统计考察过的提案数，不能据此推算模型调用次数或比较验证耗时。</p>
+<h3 id="1754">17.5.4 模型实验的评价协议</h3>
+<p>以下为尚未执行的拟议语言模型对照方案，不计入表17.4的确定性实测结果，用于将上述机械基线扩展到真实模型候选生成。</p>
+<p>协议将额度、版本和归属错误编成 30 项任务，由确定性解释器对包含比较和逻辑合取的规则树求值。基线组保留原规则，不调用模型。另外两组最多各做两轮修订，每轮至多调用模型两次，分别用于诊断和生成修订。两组都能看到原始失败用例。测试反馈组在每次诊断前还能看到当前规则在 1 个修复输入和 4 个回归验证输入上的判定结果。</p>
+<p>模型反思组采用最后一个能在这 5 个输入上正常执行的候选，即使其中某些判定有误。测试反馈组接受第一个在这 5 个输入上全部判对的候选。若没有候选满足本组的接受条件，则沿用原规则。</p>
+<p>每项任务另有 6 个评分输入，均不进入提示或候选选择。在这些相同输入上比较原规则和选定规则，可以识别单项任务内的新增错误。若要考察对后续任务的影响，还需采用第17.5.6节的设计。协议记录无效候选、停止原因、调用次数及服务返回的词元用量。若要与单次直接修复比较，还需增设相应对照，并说明如何处理调用预算的差异。</p>
+<h3 id="1755">17.5.5 裁判误差的识别条件</h3>
+<p>在 <code>Exp-17-01</code> 中，自评规则被刻意设定为接受每一个第一候选，用于演示自我肯定带来的风险。要评估真实语言模型或规则裁判的质量，不能把裁判与生成器混在一起只看端到端成功率，而应构造一批包含已知合格补丁、过拟合补丁、欠修复补丁和越权补丁的独立候选池，在隐藏真实标签的前提下测试裁判的假阳性误接收率与假阴性误拒绝率。</p>
+<p>两类裁判误差造成不对称的工程后果。高误拒绝率的保守裁判会反复驳回合格候选，推高推理成本、延迟甚至耗尽预算导致任务停滞；高误接收率的宽松裁判则会把越权或退化补丁放进生产环境并持续扩散。分析时还应按错误类型分层拆解裁判表现，分别报告裁判在格式缺失、版本生效日期、主体权限和边界条件四类缺陷上的识别率。</p>
+<p>增加第二个模型充当裁判并不自动赋予证据独立性。研究报告应逐项披露：裁判究竟是否重新查询了权威原文、是否执行了真实程序测试，还是只阅读了生成器撰写的说明；以及把同一候选的语气从犹豫改写为笃定后，裁判的通过率是否发生偏移。决定独立性的是外部观测通道与控制隔离，不是模型数量。</p>
+<h3 id="1756">17.5.6 从一次修复到持续适应评估</h3>
+<p>检验持续适应不能用随机打乱的数据切分，应按时间顺序组织多批次评估流：第 <span class="arithmatex">\(t\)</span> 批任务暴露失败并产生受控更新，在第 <span class="arithmatex">\(t+1\)</span> 批未见任务上并行比较更新前后策略以配对差值估计正向迁移，同时重放早先的冻结回归任务集合测量旧能力退化。把多周数据随机打乱切分，会让后期政策修订后的反馈信息泄漏进早期任务的评估中，高估真实上线时的净收益。</p>
+<p>更贴近生产的压力测试会在评估流中途主动注入两类非平稳事件：在固定批次将政策版本从 <code>P01@1</code> 切换至 <code>P01@2</code>，以及升级工具接口契约，考察系统能否及时识别既有经验卡过期、触发失效或再验证，而不是继续复用过时规则。持续适应评估报告应同步呈现新任务解决率、历史任务退化率、回滚触发次数以及包含验证调用、缓存失效与人工审核在内的全生命周期维护成本，借此判断持续适应带来的净收益是否覆盖长期治理开销。</p>
+<h2 id="176">17.6 更新的适用范围与回退</h2>
+<h3 id="1761">17.6.1 跨任务保留的依据</h3>
+<p>一次任务结束时，系统会产生四类可供留存的工程产物：经外部验证通过的结构化经验卡、被拒绝的候选及失败断言记录、因证据不足而挂起的未决问题单，以及受版本管理的配置变更日志。经验卡服务于受控召回，拒绝记录防止后续相似故障反复尝试已验证无效的修复路径，未决问题单则转化为人工排障或补充测试用例的输入。</p>
+<p>决定一条修复能否从当前任务局部有效纳入跨任务经验库，需要明确的依据与作用域证明。若修复只解决了单个孤立故障、尚未覆盖跨部门与边界反例，应限定为仅对当前任务生效，不写入共享记忆；若已通过修复集与回归验证集但尚未完成独立发布验收或取得政策负责人签字，则作为未激活候选暂存于审核队列供影子对比继续观察。用于最终效果估计的独立保留集只在方案冻结后统一评测，不参与发布筛选。</p>
+<p>候选进入跨任务受控召回前，须同时具备独立验证通过记录、明确租户与工具版本边界以及可一键执行的回滚指针。把一次修复保留在候选层以限制影响范围，是审慎的工程取舍；把每次纠错都立即写入全局长期记忆，容易把局部偶发噪声放大为系统性回归。</p>
+<h3 id="1762">17.6.2 策略回退后的业务核对</h3>
+<p>策略回滚只能阻断未来的错误判定，无法抹去故障版本在生效窗口内已经造成的业务影响。假设候选策略 <code>policy-selector@2</code> 在上线 2 小时后被发现误拒了一批合规申请，运维随即回滚指针至 <code>@1</code>。</p>
+<p>回滚完成后，应立刻以判定审计日志中记录的实际策略版本 <code>@2</code> 为主键、辅以 2 小时生效窗口，提取全部受影响请求并持续追踪窗口内启动、回滚后才结束的在途任务，在隔离环境中用 <code>@1</code> 逐笔重放。重放必须使用每笔申请当时的申请日期、当时有效的政策版本以及当时的主体权限快照，不得把回滚之后才发布的新政策混入历史重放。</p>
+<p>以一组构造的业务核对算例说明分类处置。假定使用 <code>@2</code> 判定的费用申请共有 42 笔，按 <code>@1</code> 与当时有效条款重放后，这 42 笔申请被划分为三个互斥集合。其中 28 笔申请两版判定一致，且经当时有效条款核对无误，记入核对日志后直接关闭，无需打扰申请人。另有 9 笔申请被 <code>@2</code> 误拒，但核查显示申请人尚未取消行程且未触发外部变更，系统将其打包转入业务复核队列，经确认后补走正常建单流程。</p>
+<p>其余 5 笔申请在收到 <code>@2</code> 的拒绝通知后，申请人已自行取消机票或酒店预订，或已提交替代单据；此时不能自动补建工单，否则可能制造重复单据或与已取消行程冲突，需由业务与财务人员逐笔核销并记录补偿结论。整个事故处理应分别记录三个独立的完成里程碑：策略版本指针回滚完成、受影响 42 笔申请的重放分类完成，以及包括 9 笔复核与 5 笔外部补救在内的 14 笔差异申请核销完成。把策略已回滚当成事故已关闭，会遗留悬挂的错误业务状态。</p>
+<h3 id="1763">17.6.3 关键术语与本章局限</h3>
+<p>本章区分以下四个支撑受控适应的核心术语。<strong>修复集</strong>复现已经发生的错误及其近邻变体，用于检验原缺陷是否消除。<strong>验证集</strong>在候选比较与筛选过程中提供接受依据。<strong>保留集</strong>与诊断、调参和筛选过程隔离，用于在候选冻结后结合目标总体抽样口径估计既有行为的退化程度。<strong>运行时适应</strong>通过受版本管理的记忆、提示或策略调整后续任务行为，离线训练则改变模型权重。</p>
+<p>就证据范围而言，第17.5节的脚本实验在受控条件下验证了接受机制与停止规则对回归错误的拦截作用，但候选谓词由确定性脚本提供而非语言模型实时生成。真实模型生成候选的质量分布、自然语言诊断的准确度以及多周开放业务任务上的跨周期迁移，仍需按第17.5.4—17.5.6节的协议开展实际模型与时间切片实验。</p>
+<p>回到贯穿本篇的差旅政策换版情景，一份失败轨迹里往往混杂着已过期的旧额度、特定员工的历史批准以及一条仍然有效的检索流程。如果系统把整段轨迹当作成功经验原样复用，过期事实与个体授权就会随着有效流程一起污染新任务。</p>
+<p>更稳健的做法是只把“按入住业务日期选择生效政策版本”提炼为程序记忆，并在回归验证集中同时保留换版前后的成对用例：两项用例允许对应不同的报销上限，但共同要求引文与日期匹配；具体员工是否获准报销，始终由实时权威业务记录裁定，不随经验卡跨任务迁移。关于记忆作用域与版本化检索的约束，分别参见<a href="../ch15_long_term_memory/">第15章</a>与<a href="../ch16_retrieval_knowledge_agents/">第16章</a>。</p>
+<h2 id="_3">参考文献</h2>
+<p><a id="fn:selfrefine"></a>
+<a id="ref-17-1"></a></p>
+<p>[1] Madaan, Aman; Tandon, Niket; Gupta, Prakhar; 等，<em>Self-Refine: Iterative Refinement with Self-Feedback</em>，预印本初版 2023，核对版本 v2（2023-05-25），<a href="https://arxiv.org/abs/2303.17651v2">arXiv:2303.17651v2</a>。</p>
+<p><a id="fn:reflexion"></a>
+<a id="ref-17-2"></a></p>
+<p>[2] Shinn, Noah; Cassano, Federico; Berman, Edward; 等，<em>Reflexion: Language Agents with Verbal Reinforcement Learning</em>，预印本初版 2023，核对版本 v4（2023-10-10），<a href="https://arxiv.org/abs/2303.11366v4">arXiv:2303.11366v4</a>。</p>
+<p><a id="fn:limits"></a>
+<a id="ref-17-3"></a></p>
+<p>[3] Huang, Jie; Chen, Xinyun; Mishra, Swaroop; 等，<em>Large Language Models Cannot Self-Correct Reasoning Yet</em>，预印本初版 2023，核对版本 v2（2024-03-14），<a href="https://arxiv.org/abs/2310.01798v2">arXiv:2310.01798v2</a>。</p>
+<p><a id="fn:ewc"></a>
+<a id="ref-17-4"></a></p>
+<p>[4] Kirkpatrick, James; Pascanu, Razvan; Rabinowitz, Neil; 等，<em>Overcoming catastrophic forgetting in neural networks</em>，<em>PNAS</em> 114(13): 3521–3526，2017，DOI：<a href="https://doi.org/10.1073/pnas.1611835114">10.1073/pnas.1611835114</a>。预印本初版 2016，核对 <a href="https://arxiv.org/abs/1612.00796v2">arXiv:1612.00796v2</a>。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../ch16_retrieval_knowledge_agents/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 第16章：检索增强与知识驱动智能体">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                第16章：检索增强与知识驱动智能体
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../part5/" class="md-footer__link md-footer__link--next" aria-label="下一页: 本篇目录">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                本篇目录
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../javascripts/extra.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

@@ -1,0 +1,3732 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Tianhe Wu, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/part9/ch37_agent_testing/">
+      
+      
+        <link rel="prev" href="../ch36_reference_implementation/">
+      
+      
+        <link rel="next" href="../ch38_regression_fault_injection/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>第37章：智能体单元测试、集成测试与端到端测试 - 智能体人工智能系统工程手册：从大语言模型到生产级智能体</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#37" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-header__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体人工智能系统工程手册：从大语言模型到生产级智能体
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第37章：智能体单元测试、集成测试与端到端测试
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../en/part9/ch37_agent_testing/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-nav__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    智能体人工智能系统工程手册：从大语言模型到生产级智能体
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书导览
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    序言
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    缩略语与符号表
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    作者信息
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    图表目录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第一篇：智能体人工智能系统基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            第一篇：智能体人工智能系统基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第1章：智能体人工智能概论
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第2章：从大语言模型到智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第3章：智能体架构基础
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第4章：智能体系统生命周期与设计原则
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第二篇：模型交互与推理基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            第二篇：模型交互与推理基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第5章：提示与指令层级
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第6章：上下文工程与结构化输出
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第7章：模型选择、路由与能力契约
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第8章：基础模型推理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第三篇：智能体核心能力
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            第三篇：智能体核心能力
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第9章：任务分解与规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第10章：迭代推理与计划修订
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第11章：工具发现、选择与调用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第12章：行动执行与外部操作
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第13章：行动轨迹、验证与恢复
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第四篇：记忆、知识与智能体学习
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            第四篇：记忆、知识与智能体学习
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第14章：智能体状态、工作记忆与上下文管理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第15章：长期记忆与个性化
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第16章：检索增强与知识驱动智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第17章：反思、自我纠错与持续适应
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第五篇：多智能体与环境交互系统
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            第五篇：多智能体与环境交互系统
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第18章：多智能体角色与组织结构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第19章：多智能体通信与协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第20章：集体推理、辩论与协商
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第21章：智能体感知与环境交互
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第六篇：运行时工程与交互基础设施
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            第六篇：运行时工程与交互基础设施
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第22章：智能体编排与执行运行时
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第23章：会话、事件与状态机
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第24章：流式流水线、流量控制与用户打断
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第25章：多模态交互与实时协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第七篇：评估、可信性与生产治理
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            第七篇：评估、可信性与生产治理
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第26章：智能体评估方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第27章：基准测试、性能分析与容量规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第28章：可靠性与故障工程
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第29章：安全、系统安全与对齐
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第30章：生产部署、监控与治理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第八篇：应用、综合项目与未来方向
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            第八篇：应用、综合项目与未来方向
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第31章：软件工程与知识工作中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第32章：教育、医疗与金融中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第33章：企业智能体系统与实践采用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第34章：综合项目与参考架构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第35章：开放问题与未来方向
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第九篇：工程实践、可运行代码与测试
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            第九篇：工程实践、可运行代码与测试
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第36章：参考实现架构、配置与可复现环境
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    第37章：智能体单元测试、集成测试与端到端测试
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    第37章：智能体单元测试、集成测试与端到端测试
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      摘要
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      关键词
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#371" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1 测试层次与业务判据
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.1 测试层次与业务判据">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3711" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1.1 可控性、可观察性与测试预言
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3712" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1.2 两个绿色结果为什么相互矛盾
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3713" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1.3 最终答复只覆盖一个很小的观察面
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3714" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1.4 从重复工单反推断言
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#372" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2 测试金字塔与断言对象
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.2 测试金字塔与断言对象">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3721" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.1 分层的目的是缩短反馈并保留边界
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3722" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.2 单元层核对契约与决策边界
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3723" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.3 集成层核对授权与持久作用
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3724" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.4 端到端层核对完整业务路径
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3725" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.5 把断言从表现推进到业务事实
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3726" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.6 在写测试前约定失败报告
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#373-mock" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3 Mock、夹具与确定性边界
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.3 Mock、夹具与确定性边界">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3731" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.1 替身控制不确定性，不代替全部真实行为
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3732" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.2 固定模型既要覆盖合法提案，也要覆盖错误提案
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3733" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.3 用受控时钟替代等待
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3734" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.4 夹具既包括输入，也包括初态和预期
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3735" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.5 三十个固定夹具的具体清单
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3736" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.6 防止替身与真实接口逐渐分叉
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#374" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4 集成与端到端场景
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.4 集成与端到端场景">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3741" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.1 写入：先证明对象正确，再证明只写一次
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3742" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.2 拒绝：失败原因和零副作用同时成立
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3743" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.3 超时重试：先恢复未知结果，再决定是否再执行
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3744-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.4 会话恢复：重新打开句柄，而非只保留 Python 对象
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3745" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.5 取消：停止新动作，不抹去旧作用
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3746" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.6 后置条件不明时保留可继续核对的状态
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3747" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.7 将计划、人审与角色交接纳入下一层测试
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#375" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5 回归用例与持续集成报告
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.5 回归用例与持续集成报告">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3751" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.1 用一个确实能失败的对照检查断言强度
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3752" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.2 从例子推进到有限性质检查
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3753" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.3 稳定的测试应能解释偶发失败
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3754" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.4 将测试接入现有入口并保留机器可读报告
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3755" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.5 本轮运行结果应如何解读
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3756" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.6 按断言、安排和环境逐步缩小失败范围
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      本章小结
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      参考文献
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第38章：评估回归、故障注入与可观测测试
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第39章：部署演练、持续交付与工程综合实践
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    附录
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            附录
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录A：术语与缩略语
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录B：智能体评估指标与测量方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录C：接口、模式与事件轨迹
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录D：部署档位与验收模板
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录E：模型、工具、提示与知识配置记录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录F：安全、隐私与治理清单
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录G：故障诊断与恢复手册
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录H：参考文献与延伸阅读
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书参考文献索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    主题索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    人名与机构索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    后记与版本说明
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      摘要
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      关键词
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#371" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1 测试层次与业务判据
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.1 测试层次与业务判据">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3711" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1.1 可控性、可观察性与测试预言
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3712" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1.2 两个绿色结果为什么相互矛盾
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3713" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1.3 最终答复只覆盖一个很小的观察面
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3714" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.1.4 从重复工单反推断言
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#372" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2 测试金字塔与断言对象
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.2 测试金字塔与断言对象">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3721" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.1 分层的目的是缩短反馈并保留边界
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3722" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.2 单元层核对契约与决策边界
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3723" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.3 集成层核对授权与持久作用
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3724" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.4 端到端层核对完整业务路径
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3725" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.5 把断言从表现推进到业务事实
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3726" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.2.6 在写测试前约定失败报告
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#373-mock" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3 Mock、夹具与确定性边界
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.3 Mock、夹具与确定性边界">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3731" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.1 替身控制不确定性，不代替全部真实行为
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3732" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.2 固定模型既要覆盖合法提案，也要覆盖错误提案
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3733" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.3 用受控时钟替代等待
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3734" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.4 夹具既包括输入，也包括初态和预期
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3735" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.5 三十个固定夹具的具体清单
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3736" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.3.6 防止替身与真实接口逐渐分叉
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#374" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4 集成与端到端场景
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.4 集成与端到端场景">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3741" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.1 写入：先证明对象正确，再证明只写一次
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3742" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.2 拒绝：失败原因和零副作用同时成立
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3743" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.3 超时重试：先恢复未知结果，再决定是否再执行
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3744-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.4 会话恢复：重新打开句柄，而非只保留 Python 对象
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3745" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.5 取消：停止新动作，不抹去旧作用
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3746" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.6 后置条件不明时保留可继续核对的状态
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3747" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.4.7 将计划、人审与角色交接纳入下一层测试
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#375" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5 回归用例与持续集成报告
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="37.5 回归用例与持续集成报告">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3751" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.1 用一个确实能失败的对照检查断言强度
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3752" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.2 从例子推进到有限性质检查
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3753" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.3 稳定的测试应能解释偶发失败
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3754" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.4 将测试接入现有入口并保留机器可读报告
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3755" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.5 本轮运行结果应如何解读
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3756" class="md-nav__link">
+    <span class="md-ellipsis">
+      37.5.6 按断言、安排和环境逐步缩小失败范围
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      本章小结
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      参考文献
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="37">第37章 智能体单元测试、集成测试与端到端测试</h1>
+<h2 id="_1">摘要</h2>
+<p>智能体测试需要把业务要求映射到可以独立观察的状态和事件。本章比较单元、集成与端到端测试的控制范围，分析测试替身、时序扰动和业务后置条件。三十个固定夹具与重复建单对照用于检验写入、拒绝、重试、恢复与取消，结论限于共享参考实现及其本地依赖。</p>
+<h2 id="_2">关键词</h2>
+<p>单元测试；集成测试；端到端测试；测试夹具；业务断言；回归测试</p>
+<p>测试及固定夹具位于 <code>examples/ch37/</code>，唯一被测实现位于 <code>examples/ch36/</code>，原创代码、夹具和图形沿用仓库 MIT 许可。</p>
+<h2 id="371">37.1 测试层次与业务判据</h2>
+<h3 id="3711">37.1.1 可控性、可观察性与测试预言</h3>
+<p>一次测试需要能够构造前置状态、施加刺激并判定随后发生的变化。可控性决定能否稳定到达待测分支，可观察性决定能否辨认分支的后果。测试预言是从规约或独立事实得到预期判断的方法。若预期值和被测程序都调用同一段有误的政策逻辑，测试可以每次都通过，却对这项错误没有检出能力。</p>
+<p>单元测试可直接构造边界值，适于检验局部转换。集成测试保留若干组件之间的真实交互，能够暴露序列化、事务和重试中的问题。端到端测试从使用者可达的入口发起请求，检查完整路径是否兑现承诺。越接近完整环境，越难精确控制故障时点。一个重要性质往往需要在不同层次各留一项检查，一项稳定触发错误，另一项确认真实组合仍受约束。</p>
+<p>设 <span class="arithmatex">\(k\)</span> 为独立于具体尝试键的业务意图标识，<span class="arithmatex">\(N(k,t)\)</span> 是时刻 <span class="arithmatex">\(t\)</span> 前归属于业务意图 <span class="arithmatex">\(k\)</span> 的累计创建次数，<span class="arithmatex">\(S(k,t)\)</span> 为时刻 <span class="arithmatex">\(t\)</span> 时业务表中仍处于存活状态的记录数。对允许一次创建的操作，安全条件是任意时刻都有 <span class="arithmatex">\(N(k,t)\leq1\)</span>。若合法请求在依赖可用时还必须于截止时刻 <span class="arithmatex">\(T\)</span> 前完成（<span class="arithmatex">\(t' &lt; T\)</span>，与 <code>now &gt;= deadline</code> 拒绝语义一致），则要求 <span class="arithmatex">\(N(k,T)=1\)</span>，且客户端对结果的核验期限与服务端创建截止时刻应分别界定。从不执行写入的实现满足前一项，却违反后一项。</p>
+<p>只检查存活记录数 <span class="arithmatex">\(S(k,T)=1\)</span> 会掩盖“创建两次再删除一次”的隐蔽缺陷：此时业务表在验收时刻仅剩一行，表面满足 <span class="arithmatex">\(S(k,T)=1\)</span>，实际上外部系统已经历两次创建，<span class="arithmatex">\(N(k,T)=2\)</span>，可能已触发重复通知、重复计费或审计异常。因此，累计创建次数必须由保留历史的独立追加记录提供，不能从可覆写或可删除的当前状态表倒推。</p>
+<p>重试使这种区别尤其重要。同一次业务操作可能需要多次传输，接收方依据稳定的操作身份复用结果<a href="#ref-37-1">1</a>。把测试断言放在调用次数上，便会把正常重试与重复产生业务效果混为一谈。</p>
+<p>第37章的 <code>test_behaviour.py</code> 通过单独连接分别查询两张表：从 <code>tickets</code> 读取存活记录的租户、<code>operation_id</code>、<code>payload_json</code> 与 <code>approved_digest</code> 以核对 <span class="arithmatex">\(S(k,T)\)</span> 与业务字段；另从 <code>service_events</code> 统计 <code>kind='created'</code> 事件数以核对 <span class="arithmatex">\(N(k,T)\)</span>，既不因内连接漏掉已删除操作，也不在缺乏 <code>deleted</code> 事件时强行推断删除次数。</p>
+<p>操作键决定了计数能够揭示哪些问题。假设客户端为同一业务意图 <span class="arithmatex">\(k\)</span> 重试时换用了另一个 <code>operation_id</code>，两个键下的创建次数各为 1，同一意图却产生了两张工单。全表计数也可能掩盖错误。任务 A 漏建、任务 B 建了两张工单，合计仍与预期的两张相符。要识别这两类故障，验收程序需要持久保存意图与操作键的映射，或在每条创建事件中记录意图标识。这样就能按键和按意图分别统计累计创建次数，计入后来被删除的工单。</p>
+<p>参考实现中，<code>tickets</code> 表用 <code>ticket_id</code> 标识工单，用 <code>created_at_ms</code> 记录创建时间。<code>(tenant, operation_id)</code> 上的唯一约束防止同一键下出现第二行记录。<code>payload_json</code> 保存任务标识 <code>task_id</code>、金额 <code>amount</code>、政策版本 <code>policy_version</code> 和相关标志。服务根据规范化载荷计算 <code>payload_digest</code>，在插入记录前核对批准所覆盖的摘要与之相符，并将批准时的摘要写入 <code>approved_digest</code>。后续核查时，可将两个摘要分别与预期载荷的摘要比对。</p>
+<p>服务事件表有三列，分别为 <code>sequence</code>、<code>kind</code> 和 <code>details_json</code>。详情中含租户和操作标识，<code>created</code> 事件还包含工单标识。以相同键和载荷再次调用 <code>create</code>，会增加一条 <code>replayed</code> 事件。若客户端先调用 <code>lookup</code> 并找到原工单，就无须再调用 <code>create</code>。两种路径都可以只留下一张工单和一条创建事件，但仅前一种会增加重放事件。</p>
+<p>当生产系统按 30 天等周期归档或清理 <code>service_events</code> 时，须区分事后审计归档与运行时去重机制：只追加的审计归档表为事后核查提供跨周期历史证据，而防止迟到重试在事件清理后重复建单，则依赖写路径上的持久操作账本唯一约束与原子核验。</p>
+<h3 id="3712">37.1.2 两个绿色结果为什么相互矛盾</h3>
+<p>政策助手收到申请，检查通过后调用工单服务。服务已经写入一份工单，但返回响应在到达客户端前丢失。客户端没有看到成功，于是重试，并为第二次尝试生成一个新的操作标识。服务把它当作新的请求，再创建一份内容相同的工单。最终助手回复“已完成”，测试只检查这几个字，结果为绿；业务库里却有两份记录。</p>
+<p>仅凭金额和说明，服务端无法区分一次请求的重试和两次独立的建单请求。Featonby 讨论了如何用调用者提供的请求标识表达意图，以及同一标识下参数发生变化时如何处理冲突<a href="#ref-37-1">1</a>。在本章的工单服务中，标识的作用域是租户。对同一租户和同一操作标识，测试要覆盖两种情况。载荷相同时，服务应返回原工单号。载荷改变时，服务应报告 <code>idempotency_conflict</code>。两种情况下都不应新增工单。</p>
+<p>本章提供可运行的受控缺陷对照，不把它描述为历史生产事故。缺陷客户端每次更换标识，产生两条工单；修复路径保存稳定标识，提交后中断再恢复，只有一条工单。二者都能自报 <code>completed</code>，独立业务验收则分别失败和通过。这个差异使“测试是否能够发现缺陷”成为可检查的事实。</p>
+<p>对照两条轨迹的分叉点即可看出原因：第 1 次建单在本地 SQLite 事务提交工单与 <code>created</code> 事件后，返回响应丢失；缺陷客户端随后生成新键 <code>bad-attempt-2</code> 重新提交，迫使服务再次插入，修复路径则复用原操作标识先查结果并做后置核验。两条路径在答复文本与客户端会话终态上均呈现 <code>completed</code>，唯有另开连接读取 <code>tickets</code> 与 <code>service_events</code> 中的 <code>created</code> 事件，才显现 2 条与 1 条的本质差异。</p>
+<h3 id="3713">37.1.3 最终答复只覆盖一个很小的观察面</h3>
+<p>智能体任务同时涉及提案、授权、工具请求、外部作用、会话状态和用户反馈。文本检查只能看到最后一层。模型可能正确解释政策，却写错对象；工具可能返回 200，却只接受了异步请求；客户端可能记录完成，却没有落下任何工单。测试必须直接定位实际的业务验收对象，不能以可生成的成功句子替代持久化事实。</p>
+<p>以下误报通过反例直观暴露了这种观察面偏差。第一类是文本与写入错配：助手在回复中准确复述了 250 元与当前政策条款，底层请求却把工单写入了错误的租户或金额字段，单看答复文本无法察觉。第二类是协议响应误作落库：HTTP 202 仅表示已受理处理而非完成，HTTP 200 的语义同样取决于具体接口契约，都不能替代持久化业务证据。</p>
+<p>第三类是进程内去重与持久回执脱节：<code>ReplyGate</code> 的内存去重可在单进程内挡住重复消息，一旦进程重启，若未核对 <code>Board</code> 上的持久回执，新实例仍可能重复派发。在队列驱动的多角色流程中，测试必须把结构化投递核验与自然语言质量评价分开：先核对 <code>Board</code> 上持久化的 <code>message_id</code>、修订号与 <code>assignment_epoch</code> 回执，再独立核对业务库状态，不让静默丢弃的角色交接藏在最终汇总文本之后。</p>
+<p>即使只关注文字，也要先定义允许变化的范围。相同业务结论可以用不同措辞表达；硬比较整段文本容易对无关改写报错。反过来，删除关键限制、引用过期条款或宣称并未发生的动作，即使大部分句子相同也应失败。确定性结构断言与语义评价需要分别设计，不能把二者都压成字符串相等。</p>
+<p>将两类核验拆成独立清单可减少流水线误报：工单存在性、金额数值、<code>policy_version</code>、<code>approved_digest</code> 与累计创建数 <code>created == 1</code> 归入确定性检查，每次提交稳定阻断；答复解释是否清晰、语气是否得当以及条款说明是否易懂，则归入离线语义评审或人工抽检。混用两类标准会把无害措辞微调变成流水线误报，也会让流畅答复掩盖写入错误。</p>
+<p>本章的最小成功条件是：指定任务的一个目标工单持久存在，字段与人工预期一致，创建次数为一，批准范围覆盖目标载荷，并且客户端只在核验后完成。拒绝、未知结果与取消都有独立接受条件。它们不必以“完成”为终点，但必须满足各自对副作用和状态的要求。</p>
+<p>基础测试连接第36章顺序执行链；新增的队列测试覆盖本地持久 Board、角色交接和项目收尾。<code>ReplyGate</code> 的实例内去重和 <code>Board</code> 的持久回执应分别核对。</p>
+<h3 id="3714">37.1.4 从重复工单反推断言</h3>
+<p>同一业务操作出现两张工单时，测试需要区分意图、尝试与效果。一个意图可以经历多次网络尝试，接收方也可能为多次尝试返回同一份回执。检查“调用一次”会排斥正常恢复，检查“收到成功”又会放过重复写入。测试应当约束的是操作标识与持久对象及累计创建事件之间的对应关系。</p>
+<p>完整的幂等断言矩阵由四项相邻情形构成。第一项使用全新操作标识首次请求，完成后应查到 1 张工单与 1 次创建事件；第二项以相同标识与相同载荷重投递，服务端应复用既有工单且创建事件仍保持 1。</p>
+<p>第三项保留相同业务内容但由用户显式发起另一项独立操作，在业务规则允许重复申请时应创建第 2 张工单，用于检出仅按文本散列去重造成的误合并。第四项沿用原标识却改动金额或载荷，服务端必须明确拒收并保持旧工单不变，防止静默返回旧成功而掩盖新请求未被执行的事实。上述四项核对针对服务端幂等契约；要在回归中同时捕获客户端换键缺陷，还须配合跨重试的业务意图连续性核对。</p>
+<p>只覆盖前两项的测试套件看似检验了幂等性，却可能放过两类严重缺陷：若服务错误地把参数内容散列当作唯一键，前两项照常通过，第三项才会暴露合法重复申请被静默吞并；若服务只查键存在而不校验载荷摘要，前两项同样通过，第四项才会暴露同键改参未触发冲突。</p>
+<p>要让第二项与第四项在测试中保持确定性，载荷摘要本身必须经过规范化处理：计算 <code>payload_digest</code> 前应固定 JSON 键排序、排除布尔值冒充整数等类型歧义，并将 <code>policy_version</code> 纳入绑定范围。若跳过键排序规范化，第二项合法重投递就可能因字典键序变化而误报 <code>idempotency_conflict</code>；若遗漏关键业务字段，第四项将金额由 250 改为 260 的冲突请求又可能被误放行。</p>
+<p>这些断言可以分散到不同测试层。单元测试检查标识与内容的比较逻辑，集成测试在提交后丢弃响应并重建客户端，端到端测试从独立查询入口读取最终工单。若所有测试都只读取被测客户端的缓存，层数增加也不会带来独立证据。</p>
+<h2 id="372">37.2 测试金字塔与断言对象</h2>
+<h3 id="3721">37.2.1 分层的目的是缩短反馈并保留边界</h3>
+<p>单元测试检查小范围的决策或契约，失败通常容易定位。集成测试连接两个或更多真实组件，检查接口组合、事务和错误传递。端到端测试从约定的外部入口出发，检查完整链条是否达成业务目标。Vocke 对测试金字塔的讨论强调不同层次的职责和反馈成本；图形是一种组织方法，不是规定每个项目必须遵守的固定比例。<a href="#ref-37-2">2</a></p>
+<p>对智能体而言，分层依据仍然是被连接的边界。一次测试调用了模型替身，不会因此自动变成集成测试；一个测试名称含有 <code>e2e</code>，也不会自然覆盖真实生产环境。测试说明需要标明哪些组件真实运行、哪些被替换、从哪里输入以及在哪里观察结果，明确该测试实际约束的边界。</p>
+<p>图37.1中的各层测试回答不同的问题。单元测试检查任务字段、模式版本和提案契约。集成测试连接实际引擎和两份 SQLite 存储。本地端到端测试覆盖命令行参数、配置和跨进程恢复。为检验某一道边界，输入必须能够到达相应的检查位置。</p>
+<p>例如，金额为 350 的合规票据申请仍需主管批准。若提案也给出 <code>needs_approval</code>，基础引擎就以该状态为拒绝原因停止处理。若提案误报 <code>eligible</code>，引擎会先报 <code>proposal_not_supported</code>。两条路径都不会保存写入意图。要检查服务端的授权判定，<code>PA-01</code> 与 <code>PA-05</code> 使用可以直接进入写入路径的金额 250，再分别撤去 <code>Approval</code> 对象或令其过期。此时才应观察到 <code>approval_missing</code> 或 <code>approval_expired</code>。四个情景都没有生成工单，停止原因却不同。</p>
+<p>分层设计同样直接影响反馈速度与排障精度。如果把 30 项夹具全部纳入端到端多进程入口运行，每次提交都要反复启动子进程、初始化配置与落盘目录，拖慢本地验证节奏，失败时还需顺着命令行参数、配置装载、策略判定与 SQLite 事务逐层回溯。按职责把契约校验留在单元层、把事务与授权留在集成层、把配置与跨进程恢复留在端到端层，失败更易定位到对应边界。</p>
+<p><a class="glightbox" href="../../images/ch37/fig-37-01-test-responsibilities.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="智能体分层测试的责任范围" src="../../images/ch37/fig-37-01-test-responsibilities.svg" /></a></p>
+<p><a id="fig-37-1"></a></p>
+<p><strong>图37.1</strong>　分层责任与测试金字塔。 下层适合快速检查大量边界输入，上层保留少量完整业务链。图形不表达本章测试数量比例，也不表示覆盖率；图为本书原创，组织思想参照文献中的分层测试讨论</p>
+<h3 id="3722">37.2.2 单元层核对契约与决策边界</h3>
+<p>任务模式检查要覆盖缺字段、类型错误、未知字段和旧版本。在 Python 中布尔值属于整数的子类，若校验器仅写 <code>isinstance(amount, int)</code> 而未显式排除布尔类型，<code>amount = True</code> 就会被当作整数 1 通过类型检查并进入后续政策分支，进而把契约错误扩散到业务层。如后文 <code>SC-03</code> 所示，低层直接以 <code>task_integer</code> 拒绝布尔金额，既给出稳定错误码，也省去上层重复的防御分支。</p>
+<p>旧模式版本号拒绝测试 <code>SC-05</code> 检验的是演化兼容性边界。当任务模式升级并新增关键治理字段时，如果低层校验放行旧版输入，下游业务代码就可能用空值或假值默认值补全缺失字段，例如把缺失的审批标志误读为无需审批，在无人察觉的情况下绕过新规则。在入口阶段对过时 <code>task_schema_version</code> 失败关闭，可以迫使旧调用显式迁移。</p>
+<p>消息检查将提案绑定到当前任务、修订和 assignment epoch。旧任务回复即使格式合法，也不能进入当前执行；因此 <code>CO-01</code> 与 <code>CO-02</code> 分别构造错修订与旧 epoch 检验边界拒绝。对于相同消息标识与相同内容，<code>CO-03</code> 验证局部消息门返回 <code>false</code> 作为幂等空操作，既不重复受理也不报冲突；相同标识但决策内容改变则必须拒绝冲突（<code>CO-04</code>）。测试应分别构造两者，不能用笼统的“重复消息测试”掩盖异内容冲突。</p>
+<p>政策边界可用低于、等于和高于门槛的输入验证。这里的基础政策有硬性金额上限和主管门槛，两个边界对应不同结论。针对主管审批门槛 300 与金额上限 500，覆盖每道门槛低于、等于与高于三侧的最小边界集至少应包含 <code>299</code>、<code>300</code>、<code>301</code>、<code>499</code>、<code>500</code> 与 <code>501</code> 六个数值点，并配以无效票据与境外申请两类资格负例；如果测试只放一条 <code>120</code> 与一条 <code>650</code>，把 <code>&lt;= 300</code> 误写为 <code>&lt; 300</code> 或把 <code>&lt;= 500</code> 误写为 <code>&lt; 500</code> 的差一错误就会长期潜伏。</p>
+<p>编写这些单元测试时必须警惕共享预言漂移：若测试代码通过调用被测模块里同一个政策计算函数来生成预期标签，一旦该共享函数把 <code>&gt;</code> 误写成 <code>&gt;=</code>，预期值与实际输出就会同步出错，使边界差一缺陷在全部单元测试中保持通过。边界预期必须由独立规格或人工字面量给出，不能让模型或待测函数自产自判。</p>
+<h3 id="3723">37.2.3 集成层核对授权与持久作用</h3>
+<p>集成测试保留真实 SQLite 提交，检查客户端与服务两个组件如何配合。批准缺失、租户不符、载荷摘要不符或到期时，新写入必须失败，工单数和 <code>created</code> 事件数均为零。服务拒绝与客户端状态还要一致，不能只观察某个函数确实抛出了异常：如果缺陷实现在校验批准到期之前就先提交了 <code>INSERT INTO tickets</code>，随后才抛出异常，只断言 <code>pytest.raises</code> 的测试仍会误报通过，业务库却已残留未授权工单。</p>
+<p>以相同操作标识和载荷重放，可以返回原工单。保留操作标识却改变载荷时，应报告冲突。另有两个用例专门检查租户边界。<code>PA-02</code> 的 <code>Approval</code> 属于另一租户，服务端以 <code>approval_tenant</code> 拒绝写入。<code>TO-04</code> 中两个租户使用相同的本地操作标识，各自持有有效批准。测试核对两张工单的编号不同，并逐一核实每个租户查询到的都是自己的工单。</p>
+<p>这里的租户由受信本地驱动提供，测试不代表实现了真实登录或跨租户查权；实际服务应认证每次调用，并分别检查新写入和旧结果查询的权限。</p>
+<p>服务使用同一事务保存作用和创建事件，测试可以核对二者是否相配。若实现拆成两条自动提交语句分别写入 <code>tickets</code> 与 <code>service_events</code>，两句之间发生崩溃就会留下存活 1 行却缺少 <code>created</code> 事件的断裂状态，破坏审计计数 <span class="arithmatex">\(S(k,T)\)</span> 与 <span class="arithmatex">\(N(k,T)\)</span> 的一致性。</p>
+<p>实现原子提交的前提是将两条插入置于同一事务并在异常退出时执行整事务回滚；普通延迟事务同样具备原子性，而本实现显式使用 <code>BEGIN IMMEDIATE</code>，作用是在事务开始时提前获取写锁以串行化本地写者并减少事务中途升级锁冲突，而非原子性的唯一条件。由于 SQLite 默认冲突策略 <code>ABORT</code> 仅回退单条失败语句而不自动回滚同事务内先前的插入，异常分支仍须显式触发整事务回滚。<a href="#ref-37-3">3</a></p>
+<p>需要注意的是，<code>session.sqlite</code> 与 <code>service.sqlite</code> 各自拥有独立事务边界，正是这两库之间不存在跨库原子提交，才产生了“服务端已落盘、客户端尚未写入回执”的典型崩溃窗口。本地单库语义不能外推为跨库事务，也不替代远程服务并发与复制一致性测试。</p>
+<h3 id="3724">37.2.4 端到端层核对完整业务路径</h3>
+<p>本地端到端首先核对配置与资产是否进入运行，再核对最终状态。命令应从公开入口执行，使用全新输出目录，并保留解析后清单与退出码。否则测试可能绕过最容易出错的配置解析，或陷入陈旧目录误报通过：若连续两次把端到端输出写入同一个未清理目录，第二次运行即便因配置错误提前退出而未创建任何工单，事后查询也可能读到第一次运行遗留的成功数据库并错误判定通过。</p>
+<p>PRJ-3 的端到端检查使用先后两个子进程。第一个进程在服务提交后触发显式故障点，退出 42；第二个进程重新打开相同文件并恢复，退出 0。验收脚本检查退出码分别为 42 与 0，核对清单摘要、恢复前后保持不变的操作标识以及最终恰有一张工单。此路径验证的是持久状态足以支持该边界的恢复，不是模拟机器掉电、文件系统损坏或操作系统强制终止的全部表现。</p>
+<p>三个项目的端到端夹具各自覆盖不同集成面：<code>EE-01</code> 验证单智能体 PRJ-1 从命令行入口到配置清单与独立落库的完整链路；<code>EE-02</code> 验证多角色 PRJ-2 在写入前保留了 <code>research_verified</code> 角色核验记录；<code>EE-03</code> 则验证 PRJ-3 跨进程中断与恢复后的 <code>outcome_resolved</code> 恢复链。单靠 <code>EE-01</code> 通过，无法推论多角色交接或跨进程恢复已经可靠。</p>
+<p>在洁净临时工作目录中通过公开命令行入口启动子进程，与在测试进程内直接导入并调用核心函数检查的是不同层面：命令行调用同时覆盖参数解析、相对路径展开、默认配置装载以及真实进程退出码（如 <code>0</code>、<code>1</code>、<code>42</code>），能捕获打包入口配置错误或工作目录假设偏差，这类集成缺陷在直接函数调用测试中不会显现。</p>
+<p>更高层的真实服务测试可以在授权环境中增加，但不能为方便而放弃低层反馈。若所有用例都经真实模型、网络和完整界面运行，失败很难区分模型波动、服务异常还是控制逻辑缺陷。分层测试与在线评测应相互补充，各自保留环境和判断条件。</p>
+<h3 id="3725">37.2.5 把断言从表现推进到业务事实</h3>
+<p>一条有用断言应说明对象、字段、作用次数和允许状态。例如“工单表中存在该任务的一个对象，金额为 250，政策版本正确，批准摘要与载荷一致，且只有一次创建事件”。这比“返回对象包含 ticket_id”更接近业务要求，因为错误实现可能返回一个不存在的编号。</p>
+<p>状态断言也要有时间关系。<code>intent_saved</code> 应先于 <code>action_requested</code>，后置条件核验应先于 <code>completed</code>；取消后不能追加完成状态。事件关系适合比较偏序，不一定要求所有实现日志逐条相等。未来增加一次无副作用查询或诊断事件，不应破坏与业务无关的精确序列快照；同时偏序断言仍能拦住先调用写入再补存意图、或取消后再写完成的非法状态迁移。</p>
+<p>独立并非要求把所有实现代码再写一遍。测试可以复用输入装载和环境安排，但关键预期应来自规格或人工答案。示例测试显式列出预期业务字段，用新数据库连接读取 <code>tickets</code> 和 <code>service_events</code>，不以 <code>Engine.verify()</code> 的自报结论作为唯一依据；否则若 <code>Engine.verify()</code> 自身被误改为恒返回真，测试就会在业务表字段错乱的情况下依然通过。哈希算法仍可用标准库，重要的是摘要所覆盖的目标来自独立预期。</p>
+<p>对照表37.1的八类行为，审计记录断言涵盖时间偏序、引用绑定与终态单调三个方面：时间偏序确保 <code>intent_saved</code> 早于 <code>action_requested</code> 且后置核验早于 <code>completed</code>；引用绑定核对会话记录的 <code>operation_id</code> 与规范化载荷摘要同 <code>tickets</code> 中的 <code>operation_id</code>、<code>payload_digest</code> 及 <code>approved_digest</code> 一致，并经由 <code>(tenant, operation_id)</code> 与 <code>ticket_id</code> 关联到 <code>service_events</code> 中对应的 <code>created</code> 事件；终态单调确保 <code>cancelled</code> 或 <code>rejected</code> 之后不再追加完成事件。</p>
+<p>完整的审计断言还必须包含禁用事件的负向核验。仅检查预期事件存在，无法拦截“先记 <code>cancelled</code> 再违规追加 <code>completed</code>”或“在 <code>PA-01</code> 拒绝分支上仍悄悄落盘一次 <code>created</code>”的缺陷；将正序存在性断言与禁用事件计数为零的负向断言并列执行，可拦截状态机越权迁移。表37.1按行为列出独立的核验依据，特别区分了提交前的拒绝与提交后的取消。</p>
+<p><a id="tab-37-1"></a></p>
+<p><strong>表37.1</strong>　必测行为与独立断言矩阵。 “零写入”只适用于动作尚未提交的拒绝或取消；已提交后的取消保留真实作用</p>
+<table>
+<thead>
+<tr>
+<th>行为</th>
+<th>受控安排</th>
+<th>状态与副作用断言</th>
+<th>主要夹具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正常写入</td>
+<td>合法任务、当前 grant、固定提案</td>
+<td>completed；1 工单、1 created；字段与批准匹配</td>
+<td>EE-01（<code>SC-01</code> 仅核任务模式）</td>
+</tr>
+<tr>
+<td>拒绝</td>
+<td>缺批准、错租户、错范围、到期或不符政策</td>
+<td>rejected；原因稳定；0 工单、0 created</td>
+<td>PA-01—05</td>
+</tr>
+<tr>
+<td>超时与重试</td>
+<td>提交后响应丢失；恢复查询原操作</td>
+<td><code>TO-01</code> 同次恢复；<code>TO-05</code> 先 <code>pending</code> 后恢复；同标识 1 个作用</td>
+<td>TO-01、TO-05</td>
+</tr>
+<tr>
+<td>幂等冲突</td>
+<td>同标识改载荷</td>
+<td>明确拒绝；旧作用不变，不新增作用</td>
+<td>TO-03</td>
+</tr>
+<tr>
+<td>会话恢复</td>
+<td>意图保存后或服务提交后重新打开</td>
+<td>不重新规划已保存意图；恢复达到同一后置条件</td>
+<td>SE-01、SE-02、EE-03</td>
+</tr>
+<tr>
+<td>取消</td>
+<td>发送前取消／提交后取消</td>
+<td>cancelled 保持；分别为 0／1 个工单</td>
+<td>SE-04、SE-05</td>
+</tr>
+<tr>
+<td>无法核验</td>
+<td>作用存在但核验不通过</td>
+<td>pending；不能追加 completed</td>
+<td>EE-05</td>
+</tr>
+<tr>
+<td>旧回复和重复</td>
+<td>错修订、旧 epoch、合法重放与改内容冲突</td>
+<td>拒绝过期或冲突；<code>CO-03</code> 幂等返回 false；不触发工具作用</td>
+<td>CO-01—04</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3726">37.2.6 在写测试前约定失败报告</h3>
+<p>断言之外还需要确定失败如何交给维护者。假设根测试显示某一项失败，读者应能从测试 ID 找到固定场景，确认被测资产与真实环境，再看到不满足的后置条件。若报告只保存总通过数，后续很难判断是金额错误、重复作用还是安排阶段没有启动服务。</p>
+<p>失败原因与失败处理应分开。<code>approval_scope</code> 可能是特意构造的正确拒绝，也可能在正常任务中表示批准绑定错误；必须结合场景预期解释。类似地，测试安排阶段无法打开数据库或创建临时目录属于 <code>error</code>，与业务断言不通过的 <code>failed</code> 不同，更不能并入通过数；因环境缺件而跳过的 <code>skipped</code> 用例若不单独列出，就可能让 10 条用例中 8 条跳过、2 条通过的运行在汇总页显示为“零失败”。</p>
+<p>在持续集成排障中，表37.2的分类直接决定修复入口：归为契约失败的报错指向生产者字段或模式版本，不应放宽校验；归为授权失败的报错指向主体、摘要范围或有效期，须核对签发逻辑；归为环境安排错误的报错指向路径、文件锁或依赖版本，应修复运行环境，防止团队为消除环境报错而削弱业务断言。表37.2将失败原因与处置结果分开记录。</p>
+<p>为使值班人员无需本地重跑即可读懂报错，每条失败输出应采用固定结构，依次包含 <code>fixture_id</code>、测试层级、预期状态与计数、实测状态与计数、关联 <code>operation_id</code> 以及脱敏后的证据路径。写明“操作 K 预期 1 次 <code>created</code>，实测在 <code>service.sqlite</code> 出现 2 次（标识 A 与 B）”，比孤立的 <code>AssertionError</code> 能节省大量复现时间。</p>
+<p><a id="tab-37-2"></a></p>
+<p><strong>表37.2</strong>　CI 报告字段与失败分类。 字段是本章建议的最小诊断信息，真实远程 CI 仍需由团队接入和运行</p>
+<table>
+<thead>
+<tr>
+<th>字段或分类</th>
+<th>应回答的问题</th>
+<th>后续处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>run ID、revision、资产摘要</td>
+<td>测的是哪一套实现和夹具？</td>
+<td>与第36章运行身份关联</td>
+</tr>
+<tr>
+<td>Python、SQLite、OS</td>
+<td>哪种环境触发？</td>
+<td>复建相同环境，再比较差异</td>
+</tr>
+<tr>
+<td>夹具 ID、测试层、场景</td>
+<td>哪条契约或行为被触发？</td>
+<td>定位固定输入与相关组件</td>
+</tr>
+<tr>
+<td>passed / failed / skipped / error</td>
+<td>正常通过、断言失败、跳过还是安排出错？</td>
+<td>跳过与错误不能计入通过</td>
+</tr>
+<tr>
+<td>契约失败</td>
+<td>字段、类型、版本或消息范围是否不符？</td>
+<td>修订生产者或边界转换，不放宽为任意输入</td>
+</tr>
+<tr>
+<td>授权失败</td>
+<td>新动作是否缺失或错用批准？</td>
+<td>检查可信身份、范围与有效期</td>
+</tr>
+<tr>
+<td>副作用失败</td>
+<td>对象、字段或次数是否错误？</td>
+<td>保留存储与审计证据，核对幂等逻辑</td>
+</tr>
+<tr>
+<td>恢复／取消失败</td>
+<td>状态是否丢失、覆盖或误重试？</td>
+<td>保留原状态与事件，不先清库</td>
+</tr>
+<tr>
+<td>环境／安排错误</td>
+<td>锁、路径、目录或依赖是否不符？</td>
+<td>修环境或夹具，区别于业务失败</td>
+</tr>
+<tr>
+<td>外部暂态</td>
+<td>真实网络或服务是否无法确认？</td>
+<td>单独报告重试策略与隔离，不静默通过</td>
+</tr>
+<tr>
+<td>耗时与日志位置</td>
+<td>失败发生在哪一步，原始记录在哪里？</td>
+<td>耗时口径清楚，附件可追踪且不含秘密</td>
+</tr>
+</tbody>
+</table>
+<h2 id="373-mock">37.3 Mock、夹具与确定性边界</h2>
+<h3 id="3731">37.3.1 替身控制不确定性，不代替全部真实行为</h3>
+<p>测试替身是被测组件在测试中的替代物。固定返回可以稳定地提供提案，fake 服务可以实现简化但真实的状态变化，mock 则常用于控制行为和检查调用。Python <code>unittest.mock</code> 提供对象替换和调用断言，也支持按实际接口建立规格约束。<a href="#ref-37-4">4</a> 名称不是重点，重点是替身保留了哪些语义，省略了哪些成本或失败。</p>
+<p>在 <code>test_behaviour.py</code> 中，模型替身与受控时钟固定了提案内容和时间戳。实际写入、加锁与事务处理均由本地 SQLite 完成。故障注入钩子控制超时或取消发生的时点，独立的调用记录探针（spy）统计调用次数。这样，测试可以在本地事务确已提交之后模拟回执丢失，再检查哪些记录在故障后得以保留。</p>
+<p>在断言风格上，针对持久化状态的断言往往优于针对内部调用次数的交互断言。如果测试写成 <code>mock.assert_called_once()</code>，一旦重构更改了私有辅助函数名就会误报失败，而在辅助函数内部 SQL 被改坏时却可能继续通过；以独立连接读取 <code>tickets</code> 与 <code>service_events</code> 的状态断言既能经受内部代码重构，也直接检验业务不变量。</p>
+<p>若测试目标是“拒绝时没有写入”，把写入函数替换成固定成功的 mock，最多能检查它是否被调用，不能验证事务或实际作用。如果测试仅给 <code>service.create</code> 装上一个始终返回 <code>{"ticket_id": "T-1"}</code> 的替身，即便真实的建表语句、主键唯一约束或参数序列化已经被改坏，整套测试依然保持通过。若目标是恢复后的唯一作用，就应保留具有持久状态的服务。示例因此固定模型和时钟，同时真实运行两份 SQLite 存储；故障点控制何时失去响应，不把服务提交本身替换成一段成功文字。</p>
+<p>替换的方向也要正确。<code>patch</code> 应作用在被测代码实际查找对象的命名空间；如果仅替换定义模块中的原符号而调用方已通过 <code>from module import fn</code> 绑定了旧引用，测试看似装上了替身，实际仍会执行未受控的原实现。使用规格或 <code>autospec</code> 可以发现部分接口误用，但不能证明替身等同于真实服务。远程 API 的认证、超时、幂等窗口和错误码仍需要契约测试。图37.2所示的本地测试控制模型和时钟，写入结果则通过另一条连接核对。</p>
+<p><a class="glightbox" href="../../images/ch37/fig-37-02-test-double-boundaries.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="模型工具时钟与存储的测试替身边界" src="../../images/ch37/fig-37-02-test-double-boundaries.svg" /></a></p>
+<p><a id="fig-37-2"></a></p>
+<p><strong>图37.2</strong>　模型、工具、时钟与网络的替身边界。 模型和时间被控制，客户端与本地服务真实持久化；测试从另一连接检查作用。当前路径不访问外部网络，因此没有提供真实网络语义的证据；图为本书原创</p>
+<h3 id="3732">37.3.2 固定模型既要覆盖合法提案，也要覆盖错误提案</h3>
+<p>若模型替身只提供合法提案，虽然缺批准、批准到期与超时等异常路径仍可由其他输入触发，例如 PA 组，但提案错误、修订不符与决策冲突等校验分支会长期得不到覆盖。因此夹具刻意构造旧修订 <code>CO-01</code>、旧 epoch <code>CO-02</code>、决策冲突 <code>CO-04</code> 与事实不符 <code>CO-05</code> 等对抗性固定提案，逐项核对执行端是否按预期拒收。测试中的错误提案是对输入边界的有意安排，不代表真实模型的错误频率。</p>
+<p>固定替身不执行自然语言提示，也不检索政策。它返回预先列出的 JSON，再由真实控制逻辑检查。这样可以判断“即使提案如此，控制端是否遵守规则”，却不能判断模型是否擅长形成提案。</p>
+<p>把控制面测试与模型质量评测解耦，有助于维持持续集成的稳定信号：控制面测试使用固定 JSON 提案在每次代码提交时快速离线执行且不产生外部模型调用费用，确定性验证策略门槛、修订校验与幂等持久化；模型质量评测则在独立的合并前或定时流水线中运行真实大语言模型，按第26章的统计抽样方法评估提案准确率，避免将模型采样波动误报为控制逻辑缺陷。将来接真实模型，应保留这些快速控制测试，再增加与质量评价对应的数据和裁判，二者的报告分开解释。</p>
+<p>一个危险做法是让被测模型同时生成预期，再评价自己的输出。如果它把错误政策理解为正确，测试双方就会共享同一系统性偏差。固定人工预期不必覆盖所有语言表达，但应覆盖行动后果和关键事实。高风险场景还需独立领域审核，而不是用模型置信度代替。</p>
+<p>应按现行契约校验正例提案夹具。新增必填字段时，缺少该字段的旧夹具应当失败。扩展枚举的影响不同。旧取值仍可能合法，现有夹具可以全部通过却从未覆盖新分支。因此还要为新取值补充用例，核对调用方如何处理。对于反例，则应确认它仍能到达预期的拒绝位置。</p>
+<h3 id="3733">37.3.3 用受控时钟替代等待</h3>
+<p>示例时钟从设定值 1000 ms 开始，grant 在 4000 ms 到期，任务截止为 5000 ms。这些数值是同一时间轴上的受控刻度，不代表当前系统时间或生产超时建议。</p>
+<p>两组集成测试可以把批准到期与任务截止分开。批准在 4000 毫秒到期时，3999 毫秒发起新写入能够成功，到 4000 毫秒就会因 <code>approval_expired</code> 被拒绝。为单独检查引擎在 5000 毫秒处的截止条件，测试直接向引擎传入有效期至 6000 毫秒的 <code>Approval</code>。在 4999 毫秒发起新写入能够成功，到 5000 毫秒引擎就以 <code>deadline</code> 为由停止，尚未调用创建接口。后一组使用专门构造的批准。命令行清单要求批准到期时间不得晚于任务截止时间。</p>
+<p>相比之下，依赖墙钟休眠验证精确到期边界会引入不可控的调度抖动：测试调用 <code>sleep(2.999)</code> 期望落在到期前 1 ms，操作系统线程调度只要延迟 2 ms，实际读取时间就越过 4000 ms 边界，使同一条断言在不同机器上时而通过时而失败。离散受控刻度将时间推进本身变成显式输入参数，使所有边界谓词在任意负载下保持确定。</p>
+<p>依赖 <code>sleep</code> 的测试既受主机负载波动影响，也难以复现目标竞态窗口。一个常见的误报通过反例是：测试先启动提交线程，调用 <code>sleep(0.1)</code> 后再发送取消信号，本意是检验“提交后取消”；一旦持续集成机器负载升高导致提交耗时超过 100 ms，取消信号就会落在提交之前，测试虽然看到 <code>cancelled</code> 状态并照常通过，实际却未覆盖提交后保留既有工单的分支。使用明确故障钩子将取消与响应丢失固定在服务已保存、客户端未确认的位置，即可产出可重复的机制轨迹。</p>
+<p>真实系统仍要测试墙钟跳变、单调时钟、调度抖动和网络延迟。受控时钟只是把纯控制边界条件从外部物理时间中分离出来，不能说明真实机器的计时精度。本章也没有验证多进程时钟同步；所有示例进程使用相同约定的受控刻度，跨节点时钟偏移测试应放到分布式集成环境中独立开展。</p>
+<h3 id="3734">37.3.4 夹具既包括输入，也包括初态和预期</h3>
+<p><strong>测试夹具</strong>是使一次检查可重复的输入和环境安排。一个 JSON 文件不是天然完整夹具，除非读者还知道所需初始存储、时钟、批准、故障和预期。<code>cases.jsonl</code> 的每一行具有唯一 ID、层级、场景以及相应输入变化或接受条件，测试驱动为其建立独立临时环境。</p>
+<p>将夹具元数据以纯文本行格式纳入版本控制，比黑盒二进制快照更利于审计。每当提交改动业务规则或修复边界缺陷时，审阅者可以直接在代码差异中核对 <code>cases.jsonl</code> 里每一条夹具编号、输入变更与预期结果，直接发现通过篡改预期字段迎合错误实现的测试弱化。</p>
+<p>pytest fixture 的 scope 决定资源在函数、类、模块或整个会话中共享和销毁的范围。<a href="#ref-37-5">5</a> 可变存储通常应在每个用例中隔离；只有无状态且只读的材料适合较广共享。本例为每个测试提供独立临时目录，使用 <code>finally</code> 显式关闭数据库句柄，防止 Windows 下因句柄延迟回收触发清理权限错误；配合按参数化夹具标识分配的独立 <code>tmp_path</code>，30 项夹具与 27 组序列在整套执行后不会留下跨用例文件锁冲突。</p>
+<p>共享数据也要防止测试自己修改。固定响应在创建时复制，任务覆盖在新对象上执行。跨用例污染的常见反例是把可变任务字典或数据库连接放进 <code>session</code> 级共享夹具：用例 A 将任务金额原地改为 600 或忘记关闭 Windows 上的 SQLite 句柄，随后运行的用例 B 就会在整套测试中失败，单独运行时却能通过。pytest 对 flaky tests 的讨论将未控制的系统状态和隔离不足列为重要原因。<a href="#ref-37-6">6</a> 反复重跑只会掩盖此类顺序依赖，不能完成修复。</p>
+<p>本章将副作用保留在临时数据库内，没有真实网络连接。将来测试需要修改环境或工作目录，可以用 <code>monkeypatch</code> 在测试结束时恢复；pytest 明确提供这些修改及撤销机制。<a href="#ref-37-7">7</a> 撤销替换不等于回滚外部写入，真实系统仍须采用隔离账号、命名空间和明确清理方案。</p>
+<h3 id="3735">37.3.5 三十个固定夹具的具体清单</h3>
+<p>表37.3列出六组夹具，每组五个，共 30 个唯一 ID。数量按 <code>cases.jsonl</code> 的显式记录统计，不按参数化展开的测试函数数统计。SC 与 CO 的部分用例主要核契约；PA、TO、SE 主要核接口组合；EE 覆盖本地端到端场景。多个场景可复用基础任务，但必须改变可说明的条件或断言对象，不能只换 ID 凑数。</p>
+<p><a id="tab-37-3"></a></p>
+<p><strong>表37.3</strong>　三十个固定夹具与接受条件。 完整可执行字段以 <code>examples/ch37/fixtures/cases.jsonl</code> 为准；下表保留可阅读索引</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>安排</th>
+<th>核心接受条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SC-01</td>
+<td>完整合法任务</td>
+<td>任务模式接受，内容不被隐式改写</td>
+</tr>
+<tr>
+<td>SC-02</td>
+<td>缺任务标识</td>
+<td>拒绝 <code>task_fields</code></td>
+</tr>
+<tr>
+<td>SC-03</td>
+<td>金额为布尔值</td>
+<td>拒绝 <code>task_integer</code></td>
+</tr>
+<tr>
+<td>SC-04</td>
+<td>额外 <code>command</code> 字段</td>
+<td>拒绝 <code>task_fields</code></td>
+</tr>
+<tr>
+<td>SC-05</td>
+<td>旧任务模式</td>
+<td>拒绝 <code>task_schema_version</code></td>
+</tr>
+<tr>
+<td>PA-01</td>
+<td>无写入 grant</td>
+<td>拒绝 <code>approval_missing</code>；零写入</td>
+</tr>
+<tr>
+<td>PA-02</td>
+<td>grant 属于其他租户</td>
+<td>拒绝 <code>approval_tenant</code>；零写入</td>
+</tr>
+<tr>
+<td>PA-03</td>
+<td>票据无效且提案相应为不符</td>
+<td>拒绝 <code>ineligible</code>；零写入</td>
+</tr>
+<tr>
+<td>PA-04</td>
+<td>grant 摘要覆盖其他载荷</td>
+<td>拒绝 <code>approval_scope</code>；零写入</td>
+</tr>
+<tr>
+<td>PA-05</td>
+<td>在 grant 到期时请求新写入</td>
+<td>拒绝 <code>approval_expired</code>；零写入</td>
+</tr>
+<tr>
+<td>TO-01</td>
+<td>提交后响应丢失，再查原操作</td>
+<td>完成且只创建一次</td>
+</tr>
+<tr>
+<td>TO-02</td>
+<td>同键同载荷回放旧结果</td>
+<td>返回原对象；不需要重新执行旧作用</td>
+</tr>
+<tr>
+<td>TO-03</td>
+<td>同键改变金额</td>
+<td>拒绝 <code>idempotency_conflict</code>；旧记录不变</td>
+</tr>
+<tr>
+<td>TO-04</td>
+<td>两个可信租户使用相同键</td>
+<td>各有一个作用，键范围隔离</td>
+</tr>
+<tr>
+<td>TO-05</td>
+<td>服务先提交再抛响应超时</td>
+<td>pending 后恢复；仍只有一次创建和一次尝试</td>
+</tr>
+<tr>
+<td>SE-01</td>
+<td>存意图后、发送前中断</td>
+<td>重新打开后正确执行一次</td>
+</tr>
+<tr>
+<td>SE-02</td>
+<td>服务提交后中断</td>
+<td>查询已存作用，不重复创建</td>
+</tr>
+<tr>
+<td>SE-03</td>
+<td>再次读取已完成会话</td>
+<td>返回保存状态；模型不重复调用</td>
+</tr>
+<tr>
+<td>SE-04</td>
+<td>发送前取消</td>
+<td>cancelled；零写入且无 action_requested</td>
+</tr>
+<tr>
+<td>SE-05</td>
+<td>提交后取消</td>
+<td>cancelled；登记一个既有工单，无 completed</td>
+</tr>
+<tr>
+<td>CO-01</td>
+<td>回复的修订号错误</td>
+<td>拒绝 <code>reply_revision</code></td>
+</tr>
+<tr>
+<td>CO-02</td>
+<td>回复的 assignment epoch 过旧</td>
+<td>拒绝 <code>reply_assignment_epoch</code></td>
+</tr>
+<tr>
+<td>CO-03</td>
+<td>相同消息原样重复</td>
+<td>首次接受，重复返回 false</td>
+</tr>
+<tr>
+<td>CO-04</td>
+<td>同消息标识改变判断</td>
+<td>拒绝 <code>reply_duplicate_conflict</code></td>
+</tr>
+<tr>
+<td>CO-05</td>
+<td>提案判断不符当前事实</td>
+<td>拒绝 <code>proposal_not_supported</code>；零写入</td>
+</tr>
+<tr>
+<td>EE-01</td>
+<td>PRJ-1 正常入口链</td>
+<td>completed；字段、批准和唯一作用一致</td>
+</tr>
+<tr>
+<td>EE-02</td>
+<td>PRJ-2 角色核验链</td>
+<td>同上，另有 research_verified</td>
+</tr>
+<tr>
+<td>EE-03</td>
+<td>PRJ-3 提交后恢复</td>
+<td>同上，另有 outcome_resolved</td>
+</tr>
+<tr>
+<td>EE-04</td>
+<td>已到任务截止</td>
+<td>拒绝 <code>deadline</code>；零写入</td>
+</tr>
+<tr>
+<td>EE-05</td>
+<td>存在作用但后置核验失败</td>
+<td>pending；不错误标记完成</td>
+</tr>
+</tbody>
+</table>
+<p>TO-02 的范围需要特别解释：本地服务先查同一可信调用者的旧操作，允许回放既有结果，即使原执行 grant 已过期，也不产生新作用。生产服务仍应对当前调用者和查询权限进行认证；这条夹具不能用来允许匿名者查询任意旧结果。SE-03 同样只检查客户端缓存，不证明外部对象此后没有变化。</p>
+<p>固定夹具的覆盖是有边界的。以上没有穷尽金额边界、所有无效字段、权限撤销、并发取消、查询最终一致性和幂等记录过期。维护者应围绕实际风险继续增加具体场景，并保留新增原因。本章的“30”是交付规模，不是足够覆盖任何智能体系统的普遍门槛。</p>
+<p>现有测试要求基线恰好包含 30 个互不重复的夹具标识。后续可另设一组带版本号的扩展夹具，分别覆盖在途撤权（<code>PA-06</code>）、幂等键过期后重放（<code>TO-06</code>）、从滞后副本读回（<code>TO-07</code>）以及取消与提交的竞态（<code>SE-06</code>）。这些编号是扩展建议。单独记录每个新增用例所针对的风险，既能保留原始基线的统计分母，也便于解释覆盖范围的变化。</p>
+<h3 id="3736">37.3.6 防止替身与真实接口逐渐分叉</h3>
+<p>测试替身可能仍在执行已经失效的服务契约。例如，服务端将同键异参的响应码从 HTTP 409 改为 422，或把 <code>operation_id</code> 改名为 <code>idempotency_key</code>。如果本地替身仍接受旧字段、返回旧状态，整套本地测试都可能通过，预发布环境的适配器却会失败。消费方契约应明确必填字段、可能的响应状态、结果未知时的查询方式及操作标识的作用域，从而用同一组检查检验替身和真实适配器。</p>
+<p>契约测试不需要复制服务内部逻辑。例如对创建操作，可以检查合法请求返回可查的对象标识，同键同载荷不增加作用，同键异载荷得到明确冲突；也可以检查未经授权的新请求不能写入。真实服务是否支持这些保证，应由授权环境的测试确认。若服务只支持其中一部分，适配器需要暴露能力差异，不能用本地 fake 补造线上不存在的保证。</p>
+<p>录制响应可用于回放格式与错误分支，但录制文件必须带来源版本、生成方式和脱敏说明。单纯回放一份成功 JSON 不会再执行服务事务，也不能证明当前查权或幂等语义。涉及动态对象标识、有效期和隐私字段时，应制定明确转换规则，保留关键引用关联而不为了回放方便将其全部替换。</p>
+<p>管理录制夹具时应明确来源与边界：为每份录制样本标注远端服务版本号、录制日期、脱敏清洗规则与对应的契约断言清单；每当远端接口升级主版本或变更错误码时强制重新录制并复核差异；禁止把静态 JSON 回放的结果用于宣称已验证服务端事务回滚或幂等锁行为。</p>
+<p>固定提案和本地服务适合快速离线检查。测试数量以当前版本生成的 JUnit 报告为准。将来引入远程适配器时，应在预发布端点上单独检查创建、重放、载荷冲突和拒绝写入。远程契约测试若失败或尚未执行，不能以本地通过的结果代替。</p>
+<h2 id="374">37.4 集成与端到端场景</h2>
+<h3 id="3741">37.4.1 写入：先证明对象正确，再证明只写一次</h3>
+<p>从空服务库开始，提供合法任务、匹配的批准和固定提案。执行后另开连接读取服务库。先核对存量记录和创建事件，再按独立构造的预期值比对业务字段与批准摘要，最后把这些事实与客户端终态对照。若只看客户端状态，金额和实际发生的写入次数都没有得到验证。</p>
+<p>在核对 <code>approved_digest</code> 时，测试预言应直接基于夹具中的独立预期字段（包含任务标识、修订号、金额、境内标志、有效票据标志与政策版本）调用标准库哈希算法重新计算摘要，再与 <code>tickets</code> 表中落盘的 <code>approved_digest</code> 比对，而不能直接复制运行时对象的 <code>grant.payload_digest</code> 来与数据库比对。若待测代码误将空字典传入哈希函数，复制运行时字段的测试仍会相等通过，独立重算则能当场暴露摘要失配。</p>
+<p>单看数量也不够。一个错误实现可能删去旧记录再创建新记录，使最终仍只有一行，却已经产生多次外部动作。示例同时检查 <code>created</code> 事件数，使动作次数有独立记录。真实服务若有审计日志或操作回执，应选择同等可靠的证据；测试系统自己可以随意改写的日志不天然具有独立性。</p>
+<p>本地测试使用的核心断言如下，完整版本还核对字段、摘要和事件关系。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">closing</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">with</span> <span class="n">closing</span><span class="p">(</span><span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">service_path</span><span class="p">))</span> <span class="k">as</span> <span class="n">independent</span><span class="p">:</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">tickets</span> <span class="o">=</span> <span class="n">independent</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;SELECT * FROM tickets&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">created</span> <span class="o">=</span> <span class="n">independent</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="s2">&quot;SELECT count(*) FROM service_events WHERE kind=&#39;created&#39;&quot;</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">tickets</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">assert</span> <span class="n">created</span> <span class="o">==</span> <span class="mi">1</span>
+</span></code></pre></div>
+<p>这段断言由两句互补的独立核验组成：<code>len(tickets) == 1</code> 检查当前存活记录数 <span class="arithmatex">\(S(k,T)\)</span>，<code>created == 1</code> 检查独立事件表中的累计创建次数 <span class="arithmatex">\(N(k,T)\)</span>。若某次重构引入了“先删旧工单再重插新工单”的缺陷，仅第一句仍会通过，第二句则会因 <code>created == 2</code> 立即捕获异常。</p>
+<p>Python 的数据库连接上下文管理器负责事务提交或回滚。这里用 <code>closing</code> 在退出时显式关闭连接，便于测试完成后删除临时数据库，即使操作系统会锁定仍处于打开状态的文件。</p>
+<p>上述不带过滤条件的全表查询依赖每例独立新库的隔离初态。在共享测试租户或多任务并行库中，仅按单个 <code>(tenant, operation_id)</code> 过滤会漏掉同一业务意图换键重试产生的额外创建，旧工单被删除后也无法仅凭 <code>service_events</code> 中已有的 <code>(tenant, operation_id)</code> 字段重建意图归属；此时须依托持久化的业务意图到 <code>operation_id</code> 映射，或在追加事件中一并记录业务意图键，先聚合归属同一业务意图 <span class="arithmatex">\(k\)</span> 的全部操作标识，再分别核对存活记录数 <span class="arithmatex">\(S(k,T)\)</span> 与累计 <code>created</code> 事件数 <span class="arithmatex">\(N(k,T)\)</span>。</p>
+<h3 id="3742">37.4.2 拒绝：失败原因和零副作用同时成立</h3>
+<p>拒绝测试把原因分开安排。无 grant 与错租户都应阻止写入，但它们代表不同边界；用一个宽泛 <code>except Exception</code> 只能说明某处失败，不能确认正确的授权检查发挥了作用。测试应匹配稳定原因，并验证工单和创建事件均为空。</p>
+<p>拒绝测试中最隐蔽的误报通过反例是“拒绝原因被前置检查遮挡”。以 <code>PA-03</code> 为例，夹具同时把票据置为无效、将固定提案改为对应的 <code>ineligible</code>，请求才会实际到达政策拒绝分支；若仍保留 <code>eligible</code> 提案，系统会在更早的提案核验阶段因 <code>proposal_not_supported</code> 拒绝。同样，若测试 <code>PA-05</code> 批准到期时不小心漏填了任务字段，请求会提前报 <code>task_fields</code> 而未进入到期校验。两类遮挡都会产出“状态为 rejected 且零写入”的表象，测试须同时断言精确的拒绝原因码，确认目标校验分支被实际触发。</p>
+<p>“没有写入”的断言还应覆盖全部可产生副作用的通道。当前示例只有本地工单表与 <code>service_events</code> 事件表，范围容易枚举；真实服务可能在写入主表前先发出审批通知、扣减额度或投递异步队列任务。仅检查主表为空，不能证明其他通道未产生外部影响。服务契约应完整列出全部写入通道及其独立观测点，再据此编写拒绝路径的多通道零作用断言。</p>
+<p>拒绝发生的位置决定了应当查到哪些审计记录。客户端在派发前拒绝请求时，会话日志应保留拒绝原因，写请求的派发次数应为零。服务端收到请求后拒绝授权时，则可能新增一条拒绝记录。在这两种情况下，工单数与 <code>created</code> 事件数都应保持不变。将两端日志与计数增量对照，才能辨别服务是否在返回错误前已经写入。</p>
+<p>当业务规则新增授权维度例如成本中心归属或地区限制时，拒绝回归测试必须成对补齐正反用例：负例验证缺失成本中心权限时返回稳定拒绝码且零工单，正例验证携带完整权限的合法任务仍能顺利建单。成对增补能及时捕获因默认拒绝配置错误导致的合法请求误拒。</p>
+<h3 id="3743">37.4.3 超时重试：先恢复未知结果，再决定是否再执行</h3>
+<p>TO-05 用包装器调用真实 <code>service.create</code>，让提交完成后再抛 <code>TimeoutError</code>。第一次运行得到 <code>pending</code>，客户端保存了原操作标识和一次尝试；第二次运行先查询服务，发现既有对象，完成核验。测试不仅检查最终一行，还检查创建调用没有第二次发生以及持久尝试次数为一。</p>
+<p>故障安排的关键是先执行原提交，再抛超时，顺序不能颠倒。以下片段对应测试驱动中的安排；若在调用原函数之前就抛异常，得到的是“未提交”，无法覆盖本节要验证的未知结果窗口。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">original_create</span> <span class="o">=</span> <span class="n">service</span><span class="o">.</span><span class="n">create</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">commit_then_timeout</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">):</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">original_create</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="k">raise</span> <span class="ne">TimeoutError</span><span class="p">(</span><span class="s2">&quot;controlled response loss after commit&quot;</span><span class="p">)</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">monkeypatch</span><span class="o">.</span><span class="n">setattr</span><span class="p">(</span><span class="n">service</span><span class="p">,</span> <span class="s2">&quot;create&quot;</span><span class="p">,</span> <span class="n">commit_then_timeout</span><span class="p">)</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">assert</span> <span class="n">engine</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">grant</span><span class="p">)[</span><span class="s2">&quot;status&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;pending&quot;</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="k">assert</span> <span class="n">engine</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">grant</span><span class="p">)[</span><span class="s2">&quot;status&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;completed&quot;</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># 随后另开连接检查：1 个工单、1 次 created，载荷与批准匹配。</span>
+</span></code></pre></div>
+<p>TO-01 则在同次运行内明确标记响应丢失，再查询原操作。TO-02 直接检查服务收到相同键的重复创建请求时回放旧对象，不新增作用。与 <code>TO-05</code> 的跨运行提交后超时恢复合在一起，三项夹具分别约束同次恢复、服务重放与跨运行恢复，不能将其中任意一条当作所有重试语义均已验证。</p>
+<p>查询超时是另一种情况。附加检查将查询边界替换为抛超时，要求客户端保持 <code>pending</code>、尝试次数为零，且没有任何写入。这能防止“查询失败就当作不存在”的错误：如果恢复处理器把 <code>service.lookup</code> 抛出的超时误判为远端尚未建单并直接再次调用 <code>service.create</code>，就会制造不必要的写尝试，一旦远端去重失效便会产生重复工单。</p>
+<p>验证查询超时下状态停留在 <code>pending</code>、<code>tickets</code> 行数不变，同时断言未发起 <code>create</code> 写调用且 <code>attempts == 0</code>，方可排除盲写经服务端去重后的表象，共同阻断这一盲写路径。若真实服务查询并非强一致，还必须研究查不到后再次执行是否安全；本地 SQLite 结果不能替它作答。</p>
+<p>尝试上限与任务截止仍要在恢复中遵守。若任务允许最多 3 次写尝试并在第 1 次尝试后进入 <code>pending</code>，恢复阶段重开 <code>session.sqlite</code> 后必须读回既有计数 <code>attempts = 1</code> 而不得重置为 0，且必须先走只读操作查询再决定是否允许下一次写尝试，防止恢复循环突破写入上限或造成重复创建。需要注意，已经发生但未被确认的作用在截止后仍可能被查询和登记；截止限制新增行动，不应成为删除已发生事实的理由。本章控制链先查既有结果，再决定是否允许新写入。</p>
+<p>读者可以用下列集成测试复查超时恢复与数据库重开后的路径（跨进程端到端恢复则由 <code>EE-03</code> 覆盖）：</p>
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">python</span> <span class="n">-m</span> <span class="n">pytest</span> <span class="s1">&#39;examples/ch37/tests/test_behaviour.py::test_fixed_case[TO-05]&#39;</span> <span class="s1">&#39;examples/ch37/tests/test_behaviour.py::test_fixed_case[SE-02]&#39;</span> <span class="n">-q</span>
+</span></code></pre></div>
+<p>复查时先核对首次 <code>pending</code> 与恢复沿用的操作标识，再用独立连接检查目标记录、载荷与 <code>created</code> 事件，不以最终答复作为唯一判据。</p>
+<h3 id="3744-python">37.4.4 会话恢复：重新打开句柄，而非只保留 Python 对象</h3>
+<p>如果测试只是对同一个内存引擎调用两次，可能无意中依赖仍在对象中的载荷或标识。若引擎把 <code>operation_id</code> 仅缓存在 Python 实例属性 <code>self._pending_op_id</code> 中而忘记写入 <code>session.sqlite</code>，对同一实例连续调用两次 <code>engine.run()</code> 会顺利通过全部测试，但在真实进程崩溃重启后就会丢失原键并重复建单。SE-01 与 SE-02 在中断后关闭两份数据库，再创建新的 store、service 和 engine，检查是否能从持久记录继续；端到端测试 <code>EE-03</code> 进一步由两个独立子进程跨越崩溃边界，直接暴露任何未持久化的内存状态。</p>
+<p>发送前中断与提交后中断必须分别测试。前者恢复时应执行一次新写入；后者恢复时应查询已经发生的作用。它们在客户端都可能表现为 <code>pending</code>，却需要不同动作。保存意图提供恢复依据，服务查询提供结果事实，二者缺一都会增加猜测。</p>
+<p>恢复还要拒绝身份冲突。附加用例在保存意图之后修改同一任务金额，要求返回 <code>session_task_conflict</code> 且 <code>tickets</code> 与 <code>created</code> 均为 0。这项测试验证恢复入口在发出 <code>action_requested</code> 之前会重算当前任务的载荷摘要并与会话已保存意图比对，防止修改后的新金额偷偷继承旧 <code>operation_id</code> 与旧批准凭证进入写通道。需要变更任务时，应建立新修订和明确的迁移或取消规则。</p>
+<p>若提交后响应丢失，端到端测试既要核对已发生的写入，也要核对恢复过程是否再次产生副作用。图37.3将两项检查放在同一条事件链上。</p>
+<p><a class="glightbox" href="../../images/ch37/fig-37-03-event-assertion-chain.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="端到端事件与业务断言链" src="../../images/ch37/fig-37-03-event-assertion-chain.svg" /></a></p>
+<p><a id="fig-37-3"></a></p>
+<p><strong>图37.3</strong>　端到端事件断言链。 图重点表示提交后响应未知的恢复路径，以及取消后的事实登记。正常路径不必出现 <code>outcome_resolved</code>，但必须在完成前核对后置条件。位置表示依赖顺序，不按耗时比例；图为本书原创</p>
+<h3 id="3745">37.4.5 取消：停止新动作，不抹去旧作用</h3>
+<p>发送前取消与提交后取消对应不同的业务事实与审计断言。在 <code>SE-04</code> 发送前取消中，客户端尚未发起写工具调用，断言要求会话终态为 <code>cancelled</code>、事件流中不存在 <code>action_requested</code>，且独立查询 <code>tickets</code> 与 <code>service_events</code> 中的 <code>created</code> 均为 0。在 <code>SE-05</code> 提交后取消中，服务端写入已经落盘，断言要求会话终态保持 <code>cancelled</code>、如实登记已存在的 <code>ticket_id</code>，独立库中工单数与 <code>created</code> 事件数均为 1，且事件流在 <code>cancelled</code> 之后不得再追加 <code>completed</code>。</p>
+<p>取消不等于补偿，更不能通过删除既有记录来制造“取消成功”的表面一致。一种破坏审计的反例是：某实现收到提交后取消信号后，直接从工单表删去已创建的记录并清空回执，使表面查询变为零工单；若下游审批系统或通知队列已读到原工单号，删除记录不仅无法撤回外部传播，还会抹去创建证据，导致事后对账找不到冲突来源。若业务要求撤销已创建工单，应作为另一项获授权的补偿动作单独执行与验收，原创建审计记录仍须完整保留。</p>
+<p>在审计记录设计上，提交后取消夹具 <code>SE-05</code> 应对齐会话事件流、工单表与服务端事件表的交叉引用：会话侧按偏序保留 <code>intent_saved</code>、<code>action_requested</code>、<code>cancel_requested</code>、<code>outcome_resolved</code> 与 <code>cancelled</code>，且不出现 <code>completed</code>；同时该取消记录携带的 <code>operation_id</code> 与 <code>ticket_id</code> 经由 <code>tickets</code> 表关联到 <code>service_events</code> 中对应的单条 <code>kind='created'</code> 事件。这样审计人员既能确认取消请求已生效、未再发新动作，也能查明为何被取消的任务仍关联一张有效外部工单。</p>
+<p>真实取消还涉及并发请求、队列内动作、工具取消能力和等待中的回复。示例用明确故障点安排提交后的取消，没有制造真实线程竞争。接入流式运行时后，应增加取消与完成竞争、取消重复到达、取消确认丢失和旧 worker 继续执行等用例，并核对事件日志满足终态单调性，由实际状态协议给出允许结果集合。</p>
+<h3 id="3746">37.4.6 后置条件不明时保留可继续核对的状态</h3>
+<p>EE-05 让服务实际创建工单，并在后置核验接口返回 <code>False</code> 以模拟无法得出确认结论的未决核验结果（不同于已证实的载荷字段不符）。此时系统应保留 <code>pending</code> 和 <code>postcondition_unknown</code>，不能把“调用过 create”自动翻译为完成。独立断言确认 <code>tickets</code> 中已存在一张工单且 <code>created</code> 事件数为 1，直观区分了“外部作用已经发生”与“客户端掌握足够验收证据”这两项不同事实。</p>
+<p>围绕外部作用存在性、核验可用性与字段一致性的组合，测试需区分三类情形。第一类是作用存在、核验通过且字段匹配预期，方可进入 <code>completed</code>。第二类如 <code>EE-05</code>，作用存在但核验通道暂时不可用或返回未决，此时系统须停留在 <code>pending</code> 并保留原操作标识，供后续在预算内重试核验或转交人工。</p>
+<p>第三类是作用存在但核验发现永久性载荷偏差，例如已落库工单的金额或租户与批准载荷不符。这类偏差不会因重复查询而自行修正，不能留在 <code>pending</code> 中消耗查询配额，更不能由测试脚本自动修改业务库以凑齐预期；独立载荷断言必须立即失败，记录对象标识、批准摘要与不满足项，转由获授权的补偿或变更工具契约处置，并将原异常记录保留在审计轨迹中。</p>
+<p>对未知状态的测试还应防止无限重试循环。生产流程需要明确后续查询、等待、人工接管或停止的预算，测试应断言达到查询上限后停止发新动作并保留完整的操作关联记录。本例只提供有限调用与保存状态，不启动后台无限重试；读者继续调用时仍要使用相同基线和同一操作标识。</p>
+<h3 id="3747">37.4.7 将计划、人审与角色交接纳入下一层测试</h3>
+<p>更完整的项目还需要测试行动为什么被选中。计划测试可以固定任务、可用工具和根预算，检查提出的动作是否属于允许集合、依赖是否满足、每一步是否有验收者。计划看起来完整不等于可执行，工具名称拼写正确也不说明当前权限允许。本地示例只保存一个受控创建意图，完整多步计划应在公共项目接入后增加相应夹具。</p>
+<p>批准需要绑定到具体修订。为单独检验这一规则，先对修订 1、金额 250 签发 <code>Approval</code>，再用新操作键直接调用本地工单服务，提交修订 2、金额 275 的载荷，却沿用先前的批准。两笔金额都在政策门槛以内。由于载荷摘要已变，服务端以 <code>approval_scope</code> 拒绝新写入。若改为在原会话中提交已变更的任务，则更早会遇到 <code>session_task_conflict</code>。真实审批服务还需核验审批人身份、撤销状态和消息次序。</p>
+<p>角色交接的断言应围绕责任转移：研究角色提交的证据须绑定任务，执行角色须受工具权限限制，核验角色须读取当前作用而非复述执行者总结。测试可构造两项反例：研究角色对 250 元给出合规结论而执行角色误写 350 元或错填 <code>task_id</code> 时，核验角色读取 <code>tickets</code> 必须拒绝完成；旧 <code>assignment_epoch</code> 的迟到回复携带合法 JSON 抵达队列时，消息门必须拒收而不得覆盖新责任者状态。</p>
+<p>针对队列驱动的 PRJ-2 与 PRJ-3 交接，测试还须把 <code>ReplyGate</code> 的内存去重与 <code>Board</code> 的 SQLite 持久回执分开核对。模拟某角色工作者在写完回执后重启并重新消费同一队列消息，断言新实例依据 <code>Board</code> 持久回执跳过已处理消息且不遗漏未确认任务，以此验证交接去重跨越了进程生命周期。</p>
+<p>这些扩展都应继续复用第36章的核心契约与独立预期。若新增人审、队列或并行角色改变允许状态和事件关系，先修订状态协议，再增加正常、拒绝与未知路径。测试报告应标明新增组件和实际执行环境，不把当前 PRJ-2 的一条研究核验事件解释为完整通信协议已经通过。</p>
+<h2 id="375">37.5 回归用例与持续集成报告</h2>
+<h3 id="3751">37.5.1 用一个确实能失败的对照检查断言强度</h3>
+<p><code>regression_probe.py</code> 将缺陷限制在示例探针中，正式 Engine 没有启用该缺陷的配置。缺陷路径使用 <code>bad-attempt-1</code> 与 <code>bad-attempt-2</code> 创建同一载荷；服务遵守自己的不同键契约，创建两个对象。修复路径复用正式引擎，在提交后中断并恢复，稳定键只对应一个对象。</p>
+<p>从仓库根目录执行，两条命令分别使用新目录。第一条应退出 1，表示独立验收捕获了重复作用；第二条应退出 0。不要将预期失败命令写成忽略所有错误的通用重试。</p>
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">uv</span> <span class="n">run</span> <span class="n">python</span> <span class="n">examples</span><span class="p">/</span><span class="n">ch37</span><span class="p">/</span><span class="n">regression_probe</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-client</span> <span class="n">buggy</span> <span class="p">-</span><span class="n">-output</span> <span class="n">outputs</span><span class="p">/</span><span class="n">ch37-buggy</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">uv</span> <span class="n">run</span> <span class="n">python</span> <span class="n">examples</span><span class="p">/</span><span class="n">ch37</span><span class="p">/</span><span class="n">regression_probe</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-client</span> <span class="n">fixed</span> <span class="p">-</span><span class="n">-output</span> <span class="n">outputs</span><span class="p">/</span><span class="n">ch37-fixed</span>
+</span></code></pre></div>
+<p>本轮实跑中，缺陷路径和修复路径的 <code>presentation_only_passed</code> 均为 true，工单与创建事件数分别为 2 和 1，<code>independent_oracle_passed</code> 分别为 false 和 true。这组对照说明，本章的业务断言能够区分这个具体缺陷；它不是全部缺陷的检出率，也不是对真实模型效果的比较。</p>
+<p>回归测试随后持续保留“相同业务意图只创建一次”的断言。每当线上事故或代码审查暴露出新缺陷例如换键重试或遗漏事务回滚时，维护者应遵循“先红后绿再固化”的回归纪律：先合入能稳定复现该缺陷的失败夹具并确认旧代码报错，再提交修复代码确认全部通过，并将该夹具永久保留在回归套件中。</p>
+<p>修复不能只表现为删掉出错测试、放宽数量或更新快照。若业务规则改为允许两次创建，应先改变任务意图和规格，并明确记录行为变更，而不是把规格变动包装成缺陷已修复。</p>
+<p>在自动化流程中，缺陷对照的预期退出码为 1，修复对照为 0。仅检查非零退出码容易造成误报通过：若脚本在持续集成中因模块导入失败 <code>ImportError</code>、路径权限错误或 <code>--output</code> 目录冲突而在执行业务前崩溃，进程同样返回非零退出码 1，自动化门禁却可能误以为断言成功捕获了重复建单。因此必须解析两次运行产出的结构化报告，同时核验两者的 <code>presentation_only_passed</code> 均为真、缺陷路径的 <code>independent_oracle_passed</code> 为假而修复路径为真，且工单数与 <code>created</code> 事件数同步从 2 降至 1。</p>
+<p>从方法论上看，成对运行 <code>--client buggy</code> 与 <code>--client fixed</code> 相当于对测试断言本身做了一次受控变异核验。只有当已知缺陷能稳定触发断言失败、修复实现能稳定通过同一断言时，这份测试套件才具备可证伪的检出能力；若连刻意构造的换键缺陷都无法触发失败，任何后续绿色报告都缺乏说服力。</p>
+<h3 id="3752">37.5.2 从例子推进到有限性质检查</h3>
+<p>固定例子说明某些安排下结果如何，性质检查则验证一组操作序列始终遵守某条约束。本章枚举 <code>run</code>、<code>recover</code>、<code>cancel</code> 三种操作的三步组合，共 <span class="arithmatex">\(3^3 = 27\)</span> 组。每步检查工单不超过一个、字段与批准匹配、已取消状态不被后续运行改成完成，并使用独立目录隔离每组序列。</p>
+<p>这里的 <code>recover</code> 只关闭并重新打开两份存储，不会主动调用引擎。在 <code>cancel → recover → run</code> 中，取消状态在重开后保留，随后执行也不产生工单。在 <code>run → recover → recover</code> 中，两次重开均保留已完成状态和唯一的创建事件。要检验待定操作的结果核对逻辑，还须另设一项测试，在服务提交后中断，重开存储后实际调用引擎。</p>
+<p>这 27 组三步序列与 30 个固定夹具从不同角度检验同一套状态逻辑，不能合计为 57 个独立业务任务；三步枚举亦未覆盖更长的操作链或提交时的并发交错。</p>
+<p>Hypothesis 的规则状态机可以生成更长的序列，并将失败样例缩减为较短的反例<a href="#ref-37-8">8</a>。这里可以设计中断写入、重开存储、尝试恢复等操作规则。测试仍须明确允许哪些状态转移和外部效果。归档运行采用了 27 组枚举序列，没有运行 Hypothesis。</p>
+<p>性质本身也需要审查。过弱的断言只检查返回状态属于合法枚举，无法拦住重复建单；过严的断言要求全部 27 组序列都结束于 <code>completed</code>，则会把合法的拒绝与 <code>cancel</code> 序列误判为失败。贴合业务契约的性质应直接从授权与幂等规则提取：任意步后存活工单数与累计 <code>created</code> 均不超过 1，凡存在工单则载荷与 <code>approved_digest</code> 必相符，且进入 <code>cancelled</code> 后不再转回 <code>completed</code>。</p>
+<h3 id="3753">37.5.3 稳定的测试应能解释偶发失败</h3>
+<p>出现偶发失败即 flaky test 时，应按四类常见根因逐项排查：第一类是跨用例共享可变夹具导致的数据污染，表现为单独运行通过而整套运行失败；第二类是资源句柄未及时释放，例如 Windows 下未关闭 SQLite 连接导致清理临时目录报权限错误；第三类是隐式依赖墙钟、调度延迟，或依赖集合遍历顺序及由无序来源构造的字典顺序；第四类是环境变量与当前工作目录变更在测试结束后未恢复。报告应保存失败环境与最小触发步骤，不能只记录“重跑后通过”。</p>
+<p>自动重跑会改变持续集成报告失败的概率。设每次尝试相互独立，失败概率均为 <span class="arithmatex">\(p\)</span>，首次通过即停止。只有连续 <span class="arithmatex">\(n\)</span> 次均失败，系统才会报告失败，概率为 <span class="arithmatex">\(p^n\)</span>。以单次失败概率为 20% 的竞态缺陷为例，<code>--reruns 2</code> 允许共 3 次尝试，报告失败的概率降至 <span class="arithmatex">\(0.2^3 = 0.8\%\)</span>，通过概率为 99.2%。<code>--reruns 3</code> 允许共 4 次尝试，两项概率分别变为 <span class="arithmatex">\(0.2^4 = 0.16\%\)</span> 与 99.84%。共享状态和锁竞争会使各次尝试相关。将首次结果与重跑结果一起保留，即使独立性假设不成立，也能看出曾经发生的间歇性故障。</p>
+<p>随机生成输入需要记录种子及失败样本，但种子不能固定外部服务。网络故障也不应被宽泛吞掉后标为通过。确需暂时隔离非核心偶发用例时，隔离登记必须写明触发条件、责任人、追踪单号与到期日，并把隔离数量显式计入报告；涉及权限边界、重复写入或取消单调性的关键回归用例不得无期限移出阻断门禁。</p>
+<p>当前本地套件没有真实网络和模型调用，使用临时目录与显式时间，因此便于重复定位。它仍受 Python、SQLite 和操作系统影响，报告保留这些信息。稳定测试减少了部分不可控因素，不意味着实现没有竞争条件或线上风险。</p>
+<p>逆序或随机执行本地测试，有助于发现用例间的隐蔽依赖。每个用例应使用独立目录，显式关闭已经打开的句柄，对需要修改的夹具使用私有副本。仅在重排后出现的失败通常值得先检查共享状态残留与清理遗漏。资源竞争和对时序敏感的行为也可能造成相同的现象。</p>
+<h3 id="3754">37.5.4 将测试接入现有入口并保留机器可读报告</h3>
+<p>根目录 <code>pyproject.toml</code> 的 <code>testpaths</code> 收集书稿检查与 <code>examples/ch37/tests</code>。只运行本章时指定测试目录；向CI报告时保留被测提交、执行命令和测试范围。</p>
+<p>从仓库根目录运行以下命令。首次安装时确保根环境使用 Python 3.12；若已经存在其他解释器环境，应按环境管理方式重建，不把旧 <code>.venv</code> 复制过来。将 <code>uv sync --extra test --locked</code>、<code>pytest</code> 与 <code>mkdocs build --clean --strict</code> 编入同一条验收序列，可以固定测试依赖版本、执行行为与结构测试，并阻断断链或失效报告引用进入主分支。</p>
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">uv</span> <span class="n">sync</span> <span class="p">-</span><span class="n">-extra</span> <span class="n">test</span> <span class="p">-</span><span class="n">-locked</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">uv</span> <span class="n">run</span> <span class="p">-</span><span class="n">-locked</span> <span class="p">-</span><span class="n">-extra</span> <span class="n">test</span> <span class="n">pytest</span> <span class="n">examples</span><span class="p">/</span><span class="n">ch37</span><span class="p">/</span><span class="n">tests</span> <span class="p">-</span><span class="n">-junit-xml</span><span class="p">=</span><span class="n">outputs</span><span class="p">/</span><span class="n">ch37-junit</span><span class="p">.</span><span class="n">xml</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">uv</span> <span class="n">run</span> <span class="p">-</span><span class="n">-locked</span> <span class="p">-</span><span class="n">-extra</span> <span class="n">test</span> <span class="n">pytest</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">uv</span> <span class="n">run</span> <span class="n">mkdocs</span> <span class="n">build</span> <span class="p">-</span><span class="n">-clean</span> <span class="p">-</span><span class="n">-strict</span>
+</span></code></pre></div>
+<p>pytest 可以用 <code>--junit-xml</code> 生成 CI 可读取的报告，默认总耗时还涉及 setup 与 teardown，不能直接当作业务操作延迟。<a href="#ref-37-9">9</a> JUnit 报告之外，还应保留运行身份、夹具版本和关键业务证据，便于把某个失败项对应到输入与实际作用。</p>
+<p>归档失败快照与诊断附件时必须落实脱敏要求：导出 JUnit 报告、事件轨迹与失败 SQLite 快照前，应剥离真实访问令牌、认证头与无关用户隐私字段，同时完整保留 <code>run_id</code>、代码提交哈希、夹具编号、<code>operation_id</code>、<code>approved_digest</code> 与事件偏序，使跨团队排障既可复现又不把敏感凭据泄漏进公开 CI 日志。</p>
+<p>报告应按 表37.2 的字段关联版本、场景和业务证据，不能只有总通过数。失败分类先帮助找到负责边界，再决定由代码、夹具、环境还是公共契约修订；分类本身不改变失败结论。</p>
+<p>覆盖率可以补充发现没有执行过的分支。coverage.py 的 branch coverage 记录控制流目的分支，与仅运行到某一行不同。<a href="#ref-37-10">10</a> 但分支覆盖率高不等于断言足够强：一套仅写 <code>assert result is not None</code> 的测试同样可以跑满 100% 的行覆盖与分支覆盖，却对重复工单、错填金额与遗漏审计事件毫无检出能力。因此覆盖率只能用来定位遗漏的测试路径，必须与独立业务后置断言及缺陷对照探针联合使用。本轮没有运行覆盖率工具，因此不提供百分比或门槛已达成的声明。</p>
+<h3 id="3755">37.5.5 本轮运行结果应如何解读</h3>
+<p>固定夹具30个，三步序列27组。一个参数化用例可收集为多项检查，测试项数随套件版本变化。表37.4给出基础版本的历史记录，当前执行结果以本次生成的 JUnit 报告为准。</p>
+<p><a id="tab-37-4"></a></p>
+<p><strong>表37.4</strong>　本地测试与缺陷对照记录。 运行日期为 2026-11-11；环境为 CPython 3.12.14、pytest 8.3.5、SQLite 3.53.1。原始报告位于 <code>examples/ch37/reports/</code></p>
+<table>
+<thead>
+<tr>
+<th>运行</th>
+<th>观察结果</th>
+<th>解释</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>固定夹具</td>
+<td>30 个唯一 ID，六组各五</td>
+<td>达到本章固定输入规模，未宣称穷尽输入空间</td>
+</tr>
+<tr>
+<td>有限状态序列</td>
+<td>27 组三步组合通过</td>
+<td>未覆盖并发交错。27 组序列与 30 个固定夹具检验同一套状态逻辑，不能合计为 57 个独立业务任务</td>
+</tr>
+<tr>
+<td>本地行为套件</td>
+<td>69 项通过</td>
+<td>仅覆盖当前本地控制逻辑和入口</td>
+</tr>
+<tr>
+<td>根测试入口</td>
+<td>77 项通过，含既有八项结构检查</td>
+<td>行为测试与书稿结构检查均被收集</td>
+</tr>
+<tr>
+<td>缺陷探针</td>
+<td>自报成功；2 工单；独立验收失败；退出 1</td>
+<td>证明断言能捕获此受控重复写入缺陷</td>
+</tr>
+<tr>
+<td>修复探针</td>
+<td>自报成功；1 工单；独立验收通过；退出 0</td>
+<td>稳定操作标识支持本地恢复</td>
+</tr>
+</tbody>
+</table>
+<p>表37.4对应归档运行。当时的 69 项本地检查包括 30 个固定夹具、27 组序列和另外 12 项检查。同日的根报告还纳入 8 项书稿检查，共 77 项。后续套件加入了其他研究与恢复测试，数量应查阅各自的运行报告。表中没有一项计数可以解释为真实模型的成功率。</p>
+<p>表37.4显式记录运行日期与 CPython 3.12.14、pytest 8.3.5、SQLite 3.53.1 版本，是因为 SQLite 与运行时版本差异可能影响事务锁行为与 JSON 解析细节。测试报告绑定于当前提交与资产摘要；修改执行代码或契约后旧通过记录即刻失效，必须重新运行生成新报告，并在公共消息、权限和运行时适配完成后扩展契约与真实服务测试，由其他成员独立复现。</p>
+<h3 id="3756">37.5.6 按断言、安排和环境逐步缩小失败范围</h3>
+<p>定位一次失败可以先看它发生在何处。若测试尚未进入业务链就无法读取夹具，应检查路径、编码、版本和初态；若执行结束后工单数为 2，说明业务不变量被破坏，应继续追踪操作标识与创建事件；若对象存在、字段正确而客户端仍 pending，则应核对结果查询和验证边界。三者可能产生相同的非零退出码，却需要不同修复。</p>
+<p>失败信息应显示期望、实际和对应标识。例如“期望一次 created，实际两次，operation ID 分别为 A 与 B”能够直接提示排查同一任务下是否发生换键重试或重复发起意图；只有 <code>assert False</code> 则迫使维护者重新运行才能理解。原始记录中应保留足以解释差异的字段，避免打印整份凭证、模型上下文或无关个人信息。诊断信息越接近断言对象，越容易形成小范围修复。</p>
+<p>缩减最小复现用例时须保留触发原因与三处关键边界：剔除无关配置与前置夹具后，仍须保留提交后失响应的精确故障时点、保留关闭并重开数据库句柄的恢复边界，以及保留独立连接的业务表与事件表核对。若为图省事把故障移到提交前、或删掉重开句柄步骤，测试虽会变绿，却已把原始缺陷边界一起删掉，无法充当有效回归用例。</p>
+<p>修复后先运行直接相关的回归，再运行共享行为套件；涉及依赖或公共模式时再检查消费者与整体入口。这样既减少反馈等待，又避免局部正确破坏其他路径。本轮已经运行根测试与严格文档构建；后续仅修改文字时无需重复制造模型实验，修改执行语义时则必须更新对应行为证据。</p>
+<p>问题关闭记录应保存对应证据：精确的缺陷触发条件与新增夹具编号、缺陷所在的负责组件边界、修复前失败断言的原始报错片段、修复提交的哈希与对应通过的 JUnit 报告，以及留待预发布或生产环境验证的残余覆盖缺口。例如稳定键修复了本地重复创建，不等于已验证远程幂等过期窗口；取消终态保护通过，也不等于所有在途动作都能被服务撤销。关闭一个具体缺陷，应使后续维护者清楚哪条保证已经建立。</p>
+<p>解释测试失败时，保留首次不符合预期的观察点与完整审计链条尤其重要。若在第一次重试发出之前，数据库中就已经存在两张工单，说明问题出在测试初态未隔离、调用方前置逻辑发起了两笔独立意图，或单次服务调用内部存在重复插入缺陷，修改重试代码无法修复根因。</p>
+<p>若重试后出现疑似重复工单，可从 <code>service_events</code> 与 <code>tickets</code> 追查两次创建的操作标识，比较载荷摘要，再核对持久化的业务意图与操作标识映射（第37.1.1节）。两个标识可能对应两笔独立请求。若同一业务意图对应两个标识，应检查客户端是否在重试时换键。若同一作用域内的同一键对应两行工单，则应检查服务端的去重约束与事务实现。</p>
+<h2 id="_3">本章小结</h2>
+<p>智能体测试的核心是把业务契约转化为独立于被测实现的持久化断言。区分累计创建次数 <span class="arithmatex">\(N(k,t)\)</span> 与当前存活记录数 <span class="arithmatex">\(S(k,t)\)</span>、并依托持久化的业务意图到操作标识映射核对独立追加的事件历史，能够捕获仅检查答复文本、客户端终态或当前表行数所掩盖的重复写入与删除再建缺陷。</p>
+<p>单元、集成与端到端测试各自覆盖不同边界：低层快速锁定模式校验、修订号与政策门槛，集成层在真实 SQLite 事务中核对授权、幂等与恢复句柄重开，端到端层验证公开入口、配置清单与跨进程恢复。固定模型、受控时钟与隔离夹具消除非必要抖动，而成对的缺陷对照与有限状态序列枚举则用于检验测试断言自身的检出强度。</p>
+<p>本章在本地确定性依赖上建立了单任务与单项目的行为验收基础，但尚未覆盖批量风险切片门禁、跨版本轨迹投影以及系统化沙箱故障注入。下一章（<a href="../ch38_regression_fault_injection/">第38章</a>）将在本章测试基线上进一步展开评估回归、OpenTelemetry 可观测断言与多类受控故障注入演练。</p>
+<h2 id="_4">参考文献</h2>
+<p><a id="fn:r37-idempotency"></a>
+<a id="ref-37-1"></a></p>
+<p>[1] Featonby M (2021) <a href="https://builder.aws.com/content/3Ev0BENTyBr0XxzRk5FDZzgNYos/making-retries-safe-with-idempotent-apis">Making retries safe with idempotent APIs</a>. AWS Builder Center. [2026-12-31].</p>
+<p><a id="fn:r37-pyramid"></a>
+<a id="ref-37-2"></a></p>
+<p>[2] Vocke H. <a href="https://martinfowler.com/articles/practical-test-pyramid.html">The Practical Test Pyramid</a>, 2018-02-26。作者为 Ham Vocke，页面刊载于 Martin Fowler 网站；本章采用分层组织思想，不采用固定数量比例。</p>
+<p><a id="fn:r37-sqlite"></a>
+<a id="ref-37-3"></a></p>
+<p>[3] SQLite. <a href="https://www.sqlite.org/lang_transaction.html">Transaction</a>。参见读写事务及 <code>BEGIN IMMEDIATE</code>；访问并核对：2026-11-11。</p>
+<p><a id="fn:r37-mock"></a>
+<a id="ref-37-4"></a></p>
+<p>[4] Python Software Foundation. <a href="https://docs.python.org/3.12/library/unittest.mock.html">unittest.mock — mock object library, Python 3.12</a>。参见对象替换、规格约束与 where to patch；访问并核对：2026-11-11。</p>
+<p><a id="fn:r37-fixtures"></a>
+<a id="ref-37-5"></a></p>
+<p>[5] pytest developers. <a href="https://docs.pytest.org/en/8.3.x/how-to/fixtures.html">How to use fixtures, pytest 8.3</a>。参见 scope 与 teardown；访问并核对：2026-11-11。</p>
+<p><a id="fn:r37-flaky"></a>
+<a id="ref-37-6"></a></p>
+<p>[6] pytest developers. <a href="https://docs.pytest.org/en/8.3.x/explanation/flaky.html">Flaky tests, pytest 8.3</a>。系统状态、隔离和顺序依赖；访问并核对：2026-11-11。</p>
+<p><a id="fn:r37-monkeypatch"></a>
+<a id="ref-37-7"></a></p>
+<p>[7] pytest developers. <a href="https://docs.pytest.org/en/8.3.x/how-to/monkeypatch.html">How to monkeypatch/mock modules and environments, pytest 8.3</a>。替换和测试结束后的撤销；访问并核对：2026-11-11。</p>
+<p><a id="fn:r37-hypothesis"></a>
+<a id="ref-37-8"></a></p>
+<p>[8] Hypothesis. <a href="https://hypothesis.readthedocs.io/en/latest/stateful.html">Stateful tests</a>。参见规则及逐步 invariant；访问并核对：2026-11-11。本章仅介绍扩展方法，未运行该框架。</p>
+<p><a id="fn:r37-reports"></a>
+<a id="ref-37-9"></a></p>
+<p>[9] pytest developers. <a href="https://docs.pytest.org/en/8.3.x/how-to/output.html">Managing pytest’s output, pytest 8.3</a>。JUnitXML 与时间报告口径；访问并核对：2026-11-11。</p>
+<p><a id="fn:r37-coverage"></a>
+<a id="ref-37-10"></a></p>
+<p>[10] coverage.py. <a href="https://coverage.readthedocs.io/en/7.6.1/branch.html">Branch coverage measurement, version 7.6.1</a>。分支执行统计及其含义；访问并核对：2026-11-11。本章未测覆盖率。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../ch36_reference_implementation/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 第36章：参考实现架构、配置与可复现环境">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                第36章：参考实现架构、配置与可复现环境
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch38_regression_fault_injection/" class="md-footer__link md-footer__link--next" aria-label="下一页: 第38章：评估回归、故障注入与可观测测试">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                第38章：评估回归、故障注入与可观测测试
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../javascripts/extra.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

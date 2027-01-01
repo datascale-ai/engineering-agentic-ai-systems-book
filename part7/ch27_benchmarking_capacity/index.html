@@ -1,0 +1,3910 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Tianhe Wu, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/part7/ch27_benchmarking_capacity/">
+      
+      
+        <link rel="prev" href="../ch26_evaluation_methods/">
+      
+      
+        <link rel="next" href="../ch28_reliability_failure/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>第27章：基准测试、性能分析与容量规划 - 智能体人工智能系统工程手册：从大语言模型到生产级智能体</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#27" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-header__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体人工智能系统工程手册：从大语言模型到生产级智能体
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第27章：基准测试、性能分析与容量规划
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../en/part7/ch27_benchmarking_capacity/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-nav__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    智能体人工智能系统工程手册：从大语言模型到生产级智能体
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书导览
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    序言
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    缩略语与符号表
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    作者信息
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    图表目录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第一篇：智能体人工智能系统基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            第一篇：智能体人工智能系统基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第1章：智能体人工智能概论
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第2章：从大语言模型到智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第3章：智能体架构基础
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第4章：智能体系统生命周期与设计原则
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第二篇：模型交互与推理基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            第二篇：模型交互与推理基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第5章：提示与指令层级
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第6章：上下文工程与结构化输出
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第7章：模型选择、路由与能力契约
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第8章：基础模型推理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第三篇：智能体核心能力
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            第三篇：智能体核心能力
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第9章：任务分解与规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第10章：迭代推理与计划修订
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第11章：工具发现、选择与调用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第12章：行动执行与外部操作
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第13章：行动轨迹、验证与恢复
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第四篇：记忆、知识与智能体学习
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            第四篇：记忆、知识与智能体学习
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第14章：智能体状态、工作记忆与上下文管理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第15章：长期记忆与个性化
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第16章：检索增强与知识驱动智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第17章：反思、自我纠错与持续适应
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第五篇：多智能体与环境交互系统
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            第五篇：多智能体与环境交互系统
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第18章：多智能体角色与组织结构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第19章：多智能体通信与协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第20章：集体推理、辩论与协商
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第21章：智能体感知与环境交互
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第六篇：运行时工程与交互基础设施
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            第六篇：运行时工程与交互基础设施
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第22章：智能体编排与执行运行时
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第23章：会话、事件与状态机
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第24章：流式流水线、流量控制与用户打断
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第25章：多模态交互与实时协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第七篇：评估、可信性与生产治理
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            第七篇：评估、可信性与生产治理
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第26章：智能体评估方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    第27章：基准测试、性能分析与容量规划
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    第27章：基准测试、性能分析与容量规划
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      摘要
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      关键词
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#271" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1 负载模型与容量边界
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.1 负载模型与容量边界">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2711" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.1 到达过程与反馈
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2712" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.2 资源需求与瓶颈迁移
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2713" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.3 高峰期出现的长尾故障
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2714" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.4 平均值无法描述长尾与超时
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2715" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.5 模型速度不等于任务速度
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2716" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.6 基准评测从明确问题开始
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#272" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2 端到端时间与容量的基本量
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.2 端到端时间与容量的基本量">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2721" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.1 首响应与完整任务延迟
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2722" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.2 服务时间、等待时间与业务时间
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2723" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.3 模型、检索、工具与平台时间
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2724" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.4 并发、吞吐与到达率
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2725" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.5 利用率、饱和点与背压
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2726" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.6 分位数、窗口与统计单位
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2727" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.7 关键路径决定并行任务的完整时间
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2728" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.8 服务需求支持初步容量估算
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#273" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3 可重复的负载实验设计
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.3 可重复的负载实验设计">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2731" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.1 负载模型来自实际到达与任务组合
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2732" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.2 用七档阶梯负载定位性能拐点
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2733" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.3 短、中、长任务同时进入实验
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2734" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.4 阶梯、突发、混合与冷启动实验
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2735" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.5 固定实验窗口与环境配置
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2736" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.6 质量检查贯穿性能实验
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2737" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.7 预热、稳态与冷却需要分别观察
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2738" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.8 测量系统本身需要校验
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#274" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4 从曲线与轨迹定位瓶颈
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.4 从曲线与轨迹定位瓶颈">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2741" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.1 模型服务瓶颈
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2742" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.2 工具与外部服务瓶颈
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2743-worker" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.3 队列、worker与连接池瓶颈
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2744" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.4 限流、超时与失败形成反馈回路
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2745" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.5 负载发生器也可能成为瓶颈
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2746" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.6 联合曲线识别有效容量
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2747" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.7 受控实验验证瓶颈而不只依赖相关性
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#275" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5 成本、并发方案与容量边界
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.5 成本、并发方案与容量边界">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2751" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.1 每成功任务成本
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2752" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.2 串行、受限并发与无界扇出
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2753" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.3 队列容量与任务期限
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2754" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.4 扩容收益与共享瓶颈
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2755" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.5 实测范围与外推假设
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2756" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.6 容量模型把需求转化为资源计划
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2757" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.7 一个受限工具场景的估算示例
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2758" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.8 故障余量与正常增长余量应分开
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#276" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6 性能预算与可复用资产
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.6 性能预算与可复用资产">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2761" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6.1 性能预算分配到关键路径
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2762" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6.2 三项专用资产
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2763" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6.3 性能报告使用统一结构
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2764" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6.4 从性能预算进入运行治理
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      本章小结
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      参考文献
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第28章：可靠性与故障工程
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第29章：安全、系统安全与对齐
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第30章：生产部署、监控与治理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第八篇：应用、综合项目与未来方向
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            第八篇：应用、综合项目与未来方向
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第31章：软件工程与知识工作中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第32章：教育、医疗与金融中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第33章：企业智能体系统与实践采用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第34章：综合项目与参考架构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第35章：开放问题与未来方向
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第九篇：工程实践、可运行代码与测试
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            第九篇：工程实践、可运行代码与测试
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第36章：参考实现架构、配置与可复现环境
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第37章：智能体单元测试、集成测试与端到端测试
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第38章：评估回归、故障注入与可观测测试
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第39章：部署演练、持续交付与工程综合实践
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    附录
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            附录
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录A：术语与缩略语
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录B：智能体评估指标与测量方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录C：接口、模式与事件轨迹
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录D：部署档位与验收模板
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录E：模型、工具、提示与知识配置记录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录F：安全、隐私与治理清单
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录G：故障诊断与恢复手册
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录H：参考文献与延伸阅读
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书参考文献索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    主题索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    人名与机构索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    后记与版本说明
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      摘要
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      关键词
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#271" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1 负载模型与容量边界
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.1 负载模型与容量边界">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2711" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.1 到达过程与反馈
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2712" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.2 资源需求与瓶颈迁移
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2713" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.3 高峰期出现的长尾故障
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2714" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.4 平均值无法描述长尾与超时
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2715" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.5 模型速度不等于任务速度
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2716" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.1.6 基准评测从明确问题开始
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#272" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2 端到端时间与容量的基本量
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.2 端到端时间与容量的基本量">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2721" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.1 首响应与完整任务延迟
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2722" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.2 服务时间、等待时间与业务时间
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2723" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.3 模型、检索、工具与平台时间
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2724" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.4 并发、吞吐与到达率
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2725" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.5 利用率、饱和点与背压
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2726" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.6 分位数、窗口与统计单位
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2727" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.7 关键路径决定并行任务的完整时间
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2728" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.2.8 服务需求支持初步容量估算
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#273" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3 可重复的负载实验设计
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.3 可重复的负载实验设计">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2731" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.1 负载模型来自实际到达与任务组合
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2732" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.2 用七档阶梯负载定位性能拐点
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2733" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.3 短、中、长任务同时进入实验
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2734" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.4 阶梯、突发、混合与冷启动实验
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2735" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.5 固定实验窗口与环境配置
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2736" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.6 质量检查贯穿性能实验
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2737" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.7 预热、稳态与冷却需要分别观察
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2738" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.3.8 测量系统本身需要校验
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#274" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4 从曲线与轨迹定位瓶颈
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.4 从曲线与轨迹定位瓶颈">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2741" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.1 模型服务瓶颈
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2742" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.2 工具与外部服务瓶颈
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2743-worker" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.3 队列、worker与连接池瓶颈
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2744" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.4 限流、超时与失败形成反馈回路
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2745" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.5 负载发生器也可能成为瓶颈
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2746" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.6 联合曲线识别有效容量
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2747" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.4.7 受控实验验证瓶颈而不只依赖相关性
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#275" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5 成本、并发方案与容量边界
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.5 成本、并发方案与容量边界">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2751" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.1 每成功任务成本
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2752" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.2 串行、受限并发与无界扇出
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2753" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.3 队列容量与任务期限
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2754" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.4 扩容收益与共享瓶颈
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2755" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.5 实测范围与外推假设
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2756" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.6 容量模型把需求转化为资源计划
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2757" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.7 一个受限工具场景的估算示例
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2758" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.5.8 故障余量与正常增长余量应分开
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#276" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6 性能预算与可复用资产
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="27.6 性能预算与可复用资产">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2761" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6.1 性能预算分配到关键路径
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2762" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6.2 三项专用资产
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2763" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6.3 性能报告使用统一结构
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2764" class="md-nav__link">
+    <span class="md-ellipsis">
+      27.6.4 从性能预算进入运行治理
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      本章小结
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      参考文献
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="27">第27章 基准测试、性能分析与容量规划</h1>
+<h2 id="_1">摘要</h2>
+<p>容量是服务在给定任务组合、到达过程和服务目标下能够持续承受的负载。本章比较开放与封闭负载模型，从资源需求推导吞吐上界，再以高峰期服务为例分析排队、尾延迟、超时与每成功任务成本，说明基准设计和性能剖析如何支撑扩容判断。</p>
+<h2 id="_2">关键词</h2>
+<p>基准评测；端到端延迟；吞吐；负载测试；性能剖析；容量规划</p>
+<h2 id="271">27.1 负载模型与容量边界</h2>
+<h3 id="2711">27.1.1 到达过程与反馈</h3>
+<p>开放负载由外部时钟按预定节奏安排请求到达，即使上一项任务尚未完成，下一项仍按计划进入系统。封闭负载则维持固定数量的并发用户或工作线程，每名用户必须等待前一次响应返回并经过一段思考时间后，才发出下一次请求。独立提交的定时采购对账、异步工单处理更贴近开放负载，受固定坐席人数约束的交互界面更贴近封闭负载，生产服务往往同时承载这两类流量。</p>
+<p>封闭负载在用于模拟外部驱动的到达过程时，容易因隐蔽的负反馈而掩盖真实过载。设系统有 <span class="arithmatex">\(N\)</span> 名封闭用户，平均端到端响应时间为 <span class="arithmatex">\(W\)</span>，平均思考时间为 <span class="arithmatex">\(Z\)</span>，则稳态下的总发起速率遵循交互响应定律：</p>
+<div class="arithmatex">\[
+\lambda_{\text{closed}} = \frac{N}{W + Z}.
+\tag{27.1}
+\]</div>
+<p>取 <span class="arithmatex">\(N=10\)</span> 且思考时间可忽略即 <span class="arithmatex">\(Z=0\)</span>：当平均响应时间从 0.5 秒升至 2.0 秒时，由式（27.1）可得总发起速率从每秒 20 次降到每秒 5 次。即使加入 <span class="arithmatex">\(Z=1.5\)</span> 秒的思考时间，响应时间从 0.5 秒恶化到 2.0 秒也会把到达率从每秒 5.0 次压低到约每秒 2.86 次。</p>
+<p>服务变慢会自动形成负反馈。如果真实线上请求继续以每秒 20 次的开放速率涌入，封闭压测就会漏掉队列迅速堆积和大量超时的全过程。基准报告须同时记录计划到达时刻、客户端实际发送时刻、服务端实际接收时刻、开始处理时刻和终态完成时刻；把这五个时间戳并列核对，即可分辨究竟是系统承受住了外部压力、负载发生器被拖慢，还是网络传输引入了额外延迟。</p>
+<h3 id="2712">27.1.2 资源需求与瓶颈迁移</h3>
+<p>设单项任务对第 <span class="arithmatex">\(k\)</span> 类资源的平均消耗量为 <span class="arithmatex">\(D_k\)</span>：对可独占并发槽位或连接池，<span class="arithmatex">\(D_k\)</span> 表示单任务各次访问累计占用的槽位秒或连接秒；对按次或按词元计量的速率配额，<span class="arithmatex">\(D_k\)</span> 表示单任务消耗的平均调用次数或词元数。给定资源可用并发容量或单位时间配额 <span class="arithmatex">\(C_k\)</span>，在忽略排队、重试与跨任务干扰的理想条件下，多资源系统的长期吞吐上界由最紧约束决定：</p>
+<div class="arithmatex">\[
+X_{\max} = \min_{k} \frac{C_k}{D_k}.
+\tag{27.2}
+\]</div>
+<p>例如，一项任务平均占用两个同速工作槽中的一个共 0.10 秒，工作槽给出的理想上界为 <span class="arithmatex">\(2 / 0.10 = 20\)</span> 项/秒。如果该任务还需调用两次限额为每秒 30 次的共享外部接口，接口上界降至 <span class="arithmatex">\(30 / 2 = 15\)</span> 项/秒。由式（27.2）可知系统长期吞吐上界受限于 15 项/秒，单独扩充工作槽无法突破共享接口的约束。一旦后续通过缓存削减了接口调用，瓶颈便可能迁移到工作槽或数据库，因此每次架构调整后都要重新核算所有候选资源。</p>
+<p>式（27.2）给出的理想上界忽略了突发到达与排队延迟。即便观察窗口内的平均到达率低于 <span class="arithmatex">\(X_{\max}\)</span>，成批涌入的请求仍会让靠后的任务错过业务期限。靠近瓶颈时，服务时长的方差还会放大等待差异。可交付的有效容量因此必须在代表性的到达形态下，同时满足尾延迟、失败率、质量门槛和队列稳定性四项条件。</p>
+<p>一个离散时间队列递推可以直观对比“同均值、不同突发”的峰值差异。设第 <span class="arithmatex">\(t\)</span> 秒开始时尚有 <span class="arithmatex">\(B_t\)</span> 项等待，本秒初新到达 <span class="arithmatex">\(A_t\)</span> 项，服务端每秒最多处理 15 项等量任务，则下一秒初的积压满足 <span class="arithmatex">\(B_{t+1}=\max(0, B_t + A_t - 15)\)</span>。从空队列出发，连续四秒均匀到达 12 项即 <span class="arithmatex">\(A=(12,12,12,12)\)</span> 时，每秒末积压均为 0，所有任务都在到达当秒内完成。改成第一秒集中到达 48 项、随后三秒为零即 <span class="arithmatex">\(A=(48,0,0,0)\)</span>，四个时点末的积压依次为 33、18、3、0。</p>
+<p>两组负载在四秒内的平均到达率同为每秒 12 项，平均资源利用率同为 <span class="arithmatex">\(48 / (4\times 15) = 80\%\)</span>，第四秒末的队列长度也同为 0。但如果业务规定任务必须在到达后的两个时间槽内完成，突发组里只有第 1 至第 30 项能按期完成，其余 18 项落在第 3、第 4 槽才离开，期限违约率高达 <span class="arithmatex">\(18/48 = 37.5\%\)</span>。只在第四秒末抽查队列长度或只看四秒平均利用率，会漏掉整个拥塞过程。面对耗时不等的异构任务，可把递推中的任务计数改为瓶颈资源上的剩余工作量，再结合调度顺序判断具体哪些请求超时。</p>
+<h3 id="2713">27.1.3 高峰期出现的长尾故障</h3>
+<p>沿用第26章的构造案例，假设某企业将采购智能体开放给多个部门。试运行时完整任务平均耗时为 18 秒，低于团队设定的 25 秒目标。工作日上午流量较低时，用户能够连续完成目录查询、预算核对和采购草稿生成，监控面板上的模型延迟也没有明显异常。</p>
+<p>月末采购集中提交后，用户开始报告页面长时间停留在“正在查询报价”。监控显示平均耗时只上升到 23 秒，看起来仍接近目标，但 P95 已经达到 92 秒，约 8% 的任务超时。进一步排查轨迹发现，模型调用时间变化不大，主要等待发生在报价工具之前：全局工具连接池已经占满，后续调用在本地队列中长时间排队；少量长任务多次扇出比价查询，又持续占用宝贵连接。</p>
+<p>单一平均值既没有呈现用户实际遇到的长尾，也没有指出时间究竟消耗在哪个环节。如果研发团队凭直觉优化模型推理或更换小模型，报价连接池这一主瓶颈依然存在；如果直接横向增加应用副本，更多副本会同时争抢同一个外部工具配额，导致连接等待与 429 限流进一步恶化。</p>
+<p>这一场景表明，性能判断必须把延迟分布、任务结构、排队位置、失败率与共享资源约束放在同一张视图里审视。本章接下来先建立端到端时间与队列基本量，再设计可重复的负载实验定位拐点与瓶颈，最后把质量门槛与每成功任务成本纳入容量与扩容决策。</p>
+<h3 id="2714">27.1.4 平均值无法描述长尾与超时</h3>
+<p>平均延迟很容易被大量短任务拉低。一百项任务中，若九十项恰好耗时 10 秒、十项耗时 100 秒，算术平均值只有 19 秒，却有十分之一用户的等待时间达到平均值的五倍以上。P50 描述典型水平，P90、P95 和 P99 描述长尾体验，最大值与超时率则暴露极端阻塞<a href="#ref-27-2">2</a>。</p>
+<p>报告分位数时必须同时写清样本数、时间窗和计算方法。例如，按最近秩法将 60 个观测值升序排列，P95 取第 57 个值，与<a href="../../part8/ch34_capstone_reference_architectures/#tab-34-2">第34章</a>归档运行的口径一致；改用线性插值时，同一批数据会得到略微不同的结果。</p>
+<p>样本数过小同样会让高分位失效：当每个切片仅有 20 次有效运行时，按最近秩法 P95 落在第 19 个观测值、P99 直接落在第 20 个值即最大值本身，单个离群点便会明显改写尾部读数；即便有 100 次观测，超出真实 P99 的期望样本数也只有 1 次，因此切片样本量应按目标估计精度与置信要求确定。把全天 24 小时聚合为一个 P95，还会用夜间低谷稀释白天高峰的排队恶化，因此性能表应按固定测量窗、任务切片和终态分别报告分位数。</p>
+<p>超时任务不应从延迟分母中直接抹去。若系统在 60 秒强制终止，60 秒只是观测到的终态耗时，而未截断的潜在完成时间属于右删失观测。报告应分别列出全量有效启动任务的终态耗时分布、成功完成任务的耗时分布和超时率。第26.6.3节已经用算例说明，只统计成功完成样本会让更容易超时的退化版本在均值上显得更快。</p>
+<h3 id="2715">27.1.5 模型速度不等于任务速度</h3>
+<p>智能体任务通常串联或并联了多次模型调用、知识检索、工具执行、审批等待和状态写入。模型首令牌延迟很低，不代表外部报价工具很快；单次工具接口耗时 0.5 秒，也不代表十个串行步骤加两次重试很快。完整任务延迟由调用次数、数据依赖拓扑和各阶段排队共同决定。</p>
+<p>并行调用同样不会自动压低尾部延迟，反而可能触发扇出放大效应。假设一项任务并行扇出 <span class="arithmatex">\(k\)</span> 个相互独立、同分布的外部工具调用，每个调用超过某延迟阈值的概率为 <span class="arithmatex">\(q\)</span>，则汇合点等待全部 <span class="arithmatex">\(k\)</span> 个调用完成时，至少有一个分支超阈值的概率为</p>
+<div class="arithmatex">\[
+P\Bigl(\max_{1\le j \le k} T_j &gt; \tau\Bigr) = 1 - (1 - q)^k.
+\tag{27.3}
+\]</div>
+<p>取单次调用超阈值概率 <span class="arithmatex">\(q=0.05\)</span>（在连续分布下对应单次调用的 P95 阈值）：并行扇出 <span class="arithmatex">\(k=4\)</span> 次独立报价查询时，任务在汇合点超过该阈值的概率升至 <span class="arithmatex">\(1 - 0.95^4 \approx 18.55\%\)</span>；扇出 <span class="arithmatex">\(k=8\)</span> 次时，这一概率高达 <span class="arithmatex">\(1 - 0.95^8 \approx 33.66\%\)</span>。如果这些并行分支还争用同一个受限连接池，共享池竞争既会抬高单条分支耗时，也会在分支之间引入统计相关性。性能优化因此要先识别关键路径并控制扇出上限，而非盲目并发所有步骤。</p>
+<p>完整任务还可能跨越人工审批节点。用户等待主管审批的业务周转时间与平台主动计算、排队时间必须分开记录。前者用于优化审批流程与提醒机制，后者用于核算实例数与外部配额；混成同一个端到端数字既无法指导架构扩容，也无法准确评估审批效率。</p>
+<h3 id="2716">27.1.6 基准评测从明确问题开始</h3>
+<p>性能实验必须先写清待回答的工程问题，再选择到达模型、任务比例与观测指标。常见问题包括：单实例在满足 P95 目标下能支撑多大到达率、横向加副本能否线性提升成功吞吐、哪一类内部或外部资源最先饱和、短时突发需要多大的队列缓冲与背压阈值，以及单位成功任务的综合成本是否落在预算之内。不同问题对应的负载形态各有侧重，例如稳态容量看阶梯混合负载，恢复能力看突发与冷却曲线。</p>
+<p>同一套采购智能体面对三类典型问题时，实验编排也不相同。评估单实例基线时，固定为单副本并执行开放式阶梯加压；评估横向扩展收益时，保持外部报价与模型配额不变，依次对比 1、2、4 副本在同一混合负载下的合格吞吐与等待变化；评估突发韧性时，则在常态负载上叠加持续 60 秒的三倍到达脉冲并完整跟踪冷却排空。实验过程中不能中途改动系统提示长度或工具数量，否则吞吐与延迟变化无法归因。</p>
+<p>所有基准对比都必须绑定第26章冻结的质量定义与硬门槛。性能报告只允许在同时满足任务成功率、审批遵循率和零高影响越权的配置之间比较吞吐与延迟；否则一个跳过权限检查、截断证据或提前报错的版本在延迟曲线上可能占尽优势。同时，原始计量表必须保留失败、超时与重试消耗的全部令牌、工具调用和计算时长，防止把纠错开销藏在成功样本之外。</p>
+<h2 id="272">27.2 端到端时间与容量的基本量</h2>
+<h3 id="2721">27.2.1 首响应与完整任务延迟</h3>
+<p>首响应延迟对应附录B的 MET-042，从服务端接受请求开始计时，到用户界面呈现第一段有意义反馈为止。在流式交互中，它对应首段包含实质信息的文本或结构化状态提示；网关立即返回的“请求已受理”静态占位符不能充当有效首响应。完整任务延迟对应 MET-043，覆盖从请求接受到服务端进入终态的全过程，终态包括成功、正确拒绝、用户取消、超时和系统失败；若需度量包含网络回传与前端渲染在内的用户体感端到端延迟，应与服务端终态延迟分开标注起点与终点。</p>
+<p>模型层的首个令牌时间对应 MET-041，不能直接等同于用户的首响应延迟。一个请求在触发模型推理前，可能先在入口网关和调度队列中排队，随后还要经历上下文检索与权限校验；模型吐出首个令牌后，输出仍需经过安全策略过滤、流式分片缓冲和客户端网络传输。只有当有效内容到达前端呈现层并完成渲染时，首响应计时才算闭合。</p>
+<p>面向较长执行链路的交互式任务，还应分段记录关键里程碑时间，例如开始检索目录、报价工具返回、进入主管审批等待和草稿落库完成。及时的进展反馈能缓解用户焦虑并支持中途纠偏，但不能替代完整任务延迟与成功完成率。系统设计需要兼顾首响应敏捷度与终态交付可靠性。</p>
+<h3 id="2722">27.2.2 服务时间、等待时间与业务时间</h3>
+<p>服务时间表示请求实际占用某项计算或接口资源执行处理的时长，等待时间表示请求进入队列后、获得该资源使用权之前的排队时长。在多阶段智能体链路中，几乎每一跳都同时包含等待与服务两段：模型网关先排队再推理，工具连接池先等空闲连接再发起调用，事件存储写入也可能先等数据库连接池再提交事务。</p>
+<p>系统主动耗时可分解为关键路径上各阶段服务时间与等待时间之和，再加上跨进程传输与前端呈现开销。对于并行分支，端到端墙钟时间取决定汇合点放行的最慢必要分支，而累计机器服务时间则是全部并发分支的占用之和，二者统计含义不同，不能混为一谈。重试与回退产生的额外尝试会拉长实际轨迹，必须按真实执行记录计入关键路径或累计开销。</p>
+<p>人工审批等待属于业务周转时间而非平台消耗。容量与性能报告把总时长清晰拆成系统主动服务时间、系统内部排队时间和人工等待时间三段，让基础架构团队盯紧排队与服务热点，让业务流程团队优化审批时效。图27.1展示了并行调用下重叠区间的关系，说明为何简单相加所有组件耗时会高估端到端墙钟时间。</p>
+<p><a class="glightbox" href="../../images/part7/fig_27_01_end_to_end_waterfall-ZH.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="智能体任务端到端调用瀑布图，展示调度等待、模型调用、检索、并行工具、验证、状态写入、传输和呈现，并区分服务时间与等待时间" src="../../images/part7/fig_27_01_end_to_end_waterfall-ZH.svg" /></a></p>
+<p><a id="fig-27-1"></a></p>
+<p><strong>图27.1</strong>　智能体任务端到端时间分解</p>
+<h3 id="2723">27.2.3 模型、检索、工具与平台时间</h3>
+<p>模型阶段可拆分为四个互不重叠的子段：推理网关排队、输入提示处理、输出词元生成与响应收尾；同时单独报告首个令牌时间与完整调用耗时两项汇总指标。智能体单次任务常触发多轮规划、反思与汇总调用，报告除了单次调用分布，还须统计单任务模型调用次数、输入输出词元数以及累计模型服务时间。</p>
+<p>并行发起多路模型调用时，累计模型服务时间会大于模型阶段本身的墙钟耗时。例如，一项采购任务先并行执行耗时 1.8 秒的预算核对调用与 2.2 秒的条款比对调用，随后执行 1.6 秒的汇总生成调用：模型阶段对墙钟时间的贡献为 <span class="arithmatex">\(2.2 + 1.6 = 3.8\)</span> 秒，而向推理网关占用的累计模型服务时间达到 <span class="arithmatex">\(1.8 + 2.2 + 1.6 = 5.6\)</span> 并发秒。前者决定用户等待，后者刻画并发槽位占用，实际费用则需再结合供应商的词元或时长计价规则核算。</p>
+<p>检索阶段可拆分为查询改写、词法或向量召回、精排打分以及原文片段拉取。工具阶段则细分为适配器参数校验、连接池获取等待、网络往返、下游服务端处理、失败重试和结果结构化转换。平台调度阶段覆盖任务入队、工作进程获取租约、并发许可等待以及检查点持久化写入。</p>
+<p>跨服务传输与前端呈现是常被忽视的隐藏段。跨地域专线往返、反向代理流式缓冲阈值、大报文序列化、前端增量渲染与弱网客户端都会拉长用户实际体感。服务端记录的任务完成时刻与客户端记录的呈现完成时刻应通过共享关联标识对齐，不能默认两者相差无几。</p>
+<h3 id="2724">27.2.4 并发、吞吐与到达率</h3>
+<p>并发表示某一时刻系统内部正在执行或排队占用资源的在途任务数，吞吐表示单位时间内离开系统进入终态的任务数，到达率表示单位时间内进入系统边界的任务数。三者紧密相关却度量不同物理量：在资源未饱和区间，适度提高并发可以掩盖外部等待并提升吞吐；越过饱和点后，继续堆高并发只会拉长排队、放大超时与重试，吞吐反而停滞甚至下跌。</p>
+<p>在近似稳态下，Little 定律把系统内平均在途任务数 <span class="arithmatex">\(L\)</span>、平均有效进入速率 <span class="arithmatex">\(\lambda\)</span> 与平均停留时间 <span class="arithmatex">\(W\)</span> 联系起来<a href="#ref-27-8">8</a>：</p>
+<div class="arithmatex">\[
+L = \lambda W.
+\tag{27.4}
+\]</div>
+<p>例如，稳态下系统每秒接收并完成 <span class="arithmatex">\(\lambda = 2.0\)</span> 项采购任务，平均端到端停留时间为 <span class="arithmatex">\(W = 18\)</span> 秒，则由式（27.4）可知系统内平均在途并发为 <span class="arithmatex">\(L = 2.0 \times 18 = 36\)</span> 项任务。该公式有两个硬前提：观察窗口处于统计稳态且队列无单向积压，同时进入与离开边界的统计口径一致。如果在过载窗口内实际到达速率达到 <span class="arithmatex">\(\lambda_{\text{in}} = 3.0\)</span> 项/秒而最大完成速率只有 <span class="arithmatex">\(\lambda_{\text{out}} = 2.0\)</span> 项/秒，系统内在途任务数每秒净增 1 项（当正在处理的任务数保持恒定时，这一增量即表现为等待队列净增长），此时式（27.4）不再成立，不能用稳态公式反推所需并发槽位。</p>
+<p>报告吞吐必须固定事件边界与完成语义。单位时间启动多少任务不是吞吐，把报错拒绝也算进吞吐会制造“失败越快、吞吐越高”的假象。规范报告应按统一事件口径分别列出以服务端接收事件计的实际到达率 MET-053、以全部终态事件计的完成吞吐 MET-054，以及以通过第26章质量门槛的终态事件计的成功吞吐 MET-055，并附带失败、超时与取消计数。</p>
+<h3 id="2725">27.2.5 利用率、饱和点与背压</h3>
+<p>利用率 <span class="arithmatex">\(\rho\)</span> 是资源处于忙碌状态的时间占比。考虑先到先服务的单服务台，假设相邻到达间隔独立同分布，服务时长也独立同分布，两个序列彼此独立，二阶矩有限，且 <span class="arithmatex">\(\rho&lt;1\)</span>。记到达间隔和服务时长的变异系数平方为 <span class="arithmatex">\(c_a^2\)</span> 与 <span class="arithmatex">\(c_s^2\)</span>，平均服务时长为 <span class="arithmatex">\(E[S]\)</span>。基于 Kingman 的重负荷极限结果<a href="#ref-27-13">13</a>，GI/G/1 队列在稳态下开始服务前的平均等待时间可近似为</p>
+<div class="arithmatex">\[
+E[W_q] \approx \frac{\rho}{1 - \rho} \cdot \frac{c_a^2 + c_s^2}{2} \cdot E[S].
+\tag{27.5}
+\]</div>
+<p>多槽位连接池在并行服务下遵循多服务台排队特性而非直接套用 GI/G/1 单台近似，但式（27.5）刻画了推高平均排队并放大尾部风险的两类核心机制。其一是饱和拐点项 <span class="arithmatex">\(\frac{\rho}{1-\rho}\)</span>：设 <span class="arithmatex">\(E[S]=1.0\)</span> 秒，到达过程为泊松过程且服务时长服从指数分布即 <span class="arithmatex">\(c_a^2=c_s^2=1\)</span>，利用率 <span class="arithmatex">\(\rho=0.80\)</span> 时平均排队为 4.0 秒；利用率仅再升高 10 个百分点到 <span class="arithmatex">\(\rho=0.90\)</span>，该因子就从 4 跃升到 9，平均排队跳涨至 9.0 秒。</p>
+<p>利用率相同时，波动程度仍会改变等待时间。保持 <span class="arithmatex">\(\rho=0.80\)</span> 和 <span class="arithmatex">\(E[S]=1.0\)</span> 秒不变，将 <span class="arithmatex">\(c_a^2\)</span> 与 <span class="arithmatex">\(c_s^2\)</span> 都提高到 4，平均排队时间的估计值增至 16.0 秒。仅凭前两阶矩无法判断分布是否重尾，也无法确定第 99 百分位数。定位瓶颈还要逐项比较 CPU、模型配额、工具连接和数据库锁等资源的队列增长与占用情况。</p>
+<p>背压是防止队列失控的首要机制。当下游拥塞时，系统通过限制入队长度、缩短等待期限、主动返回可重试拒绝或切换降级路径，阻止过载向上游扩散。缺少背压时，请求在队列中堆积直到超出客户端期限，后台却仍在为早已无人等待的过期请求消耗昂贵的模型与工具调用。</p>
+<p>主动取消同样属于容量保护。当用户关闭会话或任务触及全局超时，取消信号必须沿调度器、模型流、工具适配器和存储层向下传播，及时释放工作槽与连接，并把取消释放延迟 MET-067 纳入监控。</p>
+<h3 id="2726">27.2.6 分位数、窗口与统计单位</h3>
+<p>分位数是非线性统计量，跨实例汇总时不应把各节点的 P95 直接求算术平均。假设节点 A 处理 900 项短任务且耗时均不超过 5 秒、P95 为 5 秒，节点 B 处理 100 项长任务且全部耗时大于 5 秒、其第 50 个升序观测值为 60 秒、P95 为 85 秒。</p>
+<p>若简单平均两个节点的 P95 会得到 45 秒，但把全部 1,000 项合并排序后，按最近秩法对应的全局 P95 是第 950 个值，即节点 B 的第 50 个观测值 60 秒，既不等于 45 秒，也无法由单节点分位数直接还原。跨实例聚合须合并原始样本，或采用误差边界可控的可合并直方图与分位数摘要；直方图分桶上限须覆盖长尾区间，防止高延迟观测全部落入末尾溢出桶而扭曲分位读数。</p>
+<p>固定时间窗保证了不同负载档位之间的横向可比性。实验按协议清晰切分预热期、稳定测量窗和冷却期：主容量指标只取稳定测量窗数据，突发测试则保留秒级完整时间序列，以便量出峰值队列深度与排空耗时。</p>
+<p>任务结构、终态类别与风险切片都会改变分布形态。短查询的 P95 不能代表多工具长任务，被入口限流在 50 毫秒内快速拒绝的失败运行也会人为拉低全量延迟。每张性能表都必须标明对应的任务组合、样本计数与终态筛选口径。</p>
+<h3 id="2727">27.2.7 关键路径决定并行任务的完整时间</h3>
+<p>将循环与重试展开为独立的执行实例后，一次已观测的执行轨迹构成一张有向无环依赖图：串行步骤的耗时相加，并行分支在汇合节点前的墙钟耗时由最慢的必要分支决定。用一次典型的采购请求瀑布轨迹作分解：请求先在调度队列等待 1.2 秒，规划模型调用耗时 2.4 秒，随后并行发起目录查询 1.8 秒与供应商报价查询 4.6 秒，汇合后执行规则核验 1.1 秒与订单草稿落库 0.4 秒，最后完成前端呈现 0.3 秒。</p>
+<p>当两条查询无额外资源争用时，服务端终态延迟为 <span class="arithmatex">\(1.2 + 2.4 + 4.6 + 1.1 + 0.4 = 9.7\)</span> 秒，计入前端呈现后的用户端到端墙钟时间为 10.0 秒，而各环节累计排队加服务时间为 11.8 秒。</p>
+<p>真实运行时常出现“代码写成并行、执行退化为串行”的现象。如果目录查询与报价查询共享同一容量为 1 的连接池，或受单租户并发锁限制，两条查询被迫首尾相接，用户端到端墙钟时间随即拉长到 11.8 秒。</p>
+<p>在月末高峰报价连接拥堵时，单条报价分支若从 4.6 秒膨胀到 18.0 秒，整项任务的用户端到端墙钟延迟立刻跳升至 23.4 秒。另一方面，若非必要辅助日志或次要推荐分支被误接进主汇合栅栏，也会拖慢整条关键路径。瀑布图因此必须同时标出逻辑前置依赖与实际开始执行时刻，直观暴露隐性串行化。</p>
+<p>性能优化应始终沿着最长关键路径推进。在前述 10.0 秒的正常轨迹中，把 1.8 秒的非关键目录查询压缩到 0.5 秒，虽节省了 1.3 秒累计资源时间，却不会让 10.0 秒的端到端延迟缩短一毫秒。只有当优化缩短了关键分支本身，或释放了被关键分支争用的共享连接与令牌配额时，端到端墙钟延迟才会切实下降。</p>
+<h3 id="2728">27.2.8 服务需求支持初步容量估算</h3>
+<p>服务需求 <span class="arithmatex">\(D_k\)</span> 度量某类任务平均消耗第 <span class="arithmatex">\(k\)</span> 类资源的数量，是连接单任务剖析与集群规划的桥梁。以中等采购任务为例：假设每项任务平均调用模型 3 次、每次占用 1 个推理并发槽位持续 2.0 秒，则其模型服务需求为 <span class="arithmatex">\(D_{\text{model}} = 3 \times 2.0 = 6.0\)</span> 并发秒；若每项任务平均调用报价工具 2 次、每次占用 1 条连接持续 0.8 秒，则其工具连接服务需求为 <span class="arithmatex">\(D_{\text{tool}} = 2 \times 0.8 = 1.6\)</span> 连接秒。单任务服务需求在低负载无竞争基线下即可测得，用来快速推算各类资源的理论天花板。</p>
+<p>代入式（27.2）即可识别潜在的先饱和资源。假设模型服务提供 <span class="arithmatex">\(C_{\text{model}} = 60\)</span> 个并发槽位，单独由模型约束的理想上限为 <span class="arithmatex">\(60 / 6.0 = 10.0\)</span> 项/秒；报价工具全局连接上限为 <span class="arithmatex">\(C_{\text{tool}} = 8\)</span> 条，单独由工具约束的理想上限只有 <span class="arithmatex">\(8 / 1.6 = 5.0\)</span> 项/秒。由此在压测尚未启动前即可预判：在当前配置下，报价工具连接池的理论上限仅为模型并发的一半，最可能率先触及瓶颈。</p>
+<p>需要清楚标出这一估算的前提假设。式（27.2）假定任务比例恒定、各槽位负载均衡、不存在未纳入模型的额外速率限制，也不发生超时重试与批处理等待。真实运行中，长尾耗时、扇出突发、缓存命中率波动和限流退避都会使实际可持续吞吐低于理论天花板。容量模型把服务需求算例当作定位实验区间和排查顺序的起点，而不是直接交付给业务方的生产承诺。</p>
+<h2 id="273">27.3 可重复的负载实验设计</h2>
+<h3 id="2731">27.3.1 负载模型来自实际到达与任务组合</h3>
+<p>负载模型规定请求以何种时间分布到达、并发上限如何约束、短中长任务按何种比例混合、实验持续多久、是否包含重试与突发脉冲。基准测试常见的问题是用固定数量的虚拟用户循环发压来模拟外部驱动的到达过程：一旦被测系统响应变慢，客户端发压速率自动下滑，容易掩盖真实排队崩溃。采用开放到达模型，让发生器独立于服务端响应速度按既定间隔发出请求，方可准确检验系统承受外部流量的极限<a href="#ref-27-11">11</a>。</p>
+<p>以月末每分钟 120 项采购提交为例，若测试人员改用 20 个零思考时间的封闭线程循环发压：在平均响应时间为 10 秒时，由式（27.1）算得总发起速率恰好为 <span class="arithmatex">\(20 / 10 = 2.0\)</span> 项/秒即每分钟 120 项。一旦服务拥塞使响应时间拉长至 30 秒，封闭线程的总发起速率立刻自动跌落至 <span class="arithmatex">\(20 / 30 \approx 0.67\)</span> 项/秒即每分钟 40 项，在系统刚进入过载时替服务端削减了三分之二的施加压力，使压测曲线看起来依然平稳。</p>
+<p>构建负载模型应优先基于生产访问日志提取到达率曲线、峰均比和任务类别占比，但提取前必须清洗故障期重试风暴、爬虫探测和异常批处理脉冲，避免把事故流量误当成常规基线。对于尚未上线的新系统，可由业务部门按日常申请量、月末集中提交窗口和角色人数推算假设负载，并在容量模型中把每项输入明确标注为“规划假设”，待小范围试点采集到真实轨迹后立即校准。</p>
+<h3 id="2732">27.3.2 用七档阶梯负载定位性能拐点</h3>
+<p>本章阶梯实验采用七档负载：空闲基线，以及按预计峰值 <span class="arithmatex">\(R\)</span> 设置的六个比例档，依次为 <span class="arithmatex">\(0.1R\)</span>、<span class="arithmatex">\(0.3R\)</span>、<span class="arithmatex">\(0.6R\)</span>、<span class="arithmatex">\(1.0R\)</span>、<span class="arithmatex">\(1.3R\)</span> 和 <span class="arithmatex">\(1.6R\)</span>，分别对应低负载、常态负载、较高负载、预计峰值、超峰负载和极限负载。具体比例可依据系统计费成本和线上风险酌情微调，但应确保同时覆盖线性无竞争区、排队起步区与明确过载区。</p>
+<p>每一档位都按“预热—稳定测量—冷却或重置”三段执行。稳定窗口过短，读数会被冷缓存、TCP 建连抖动和少数随机长任务支配；窗口过长，则会推高外部模型账单并增大远端服务环境漂移的概率。实验协议需提前锁定每档时长、并发上限、到达分布、随机种子与最小样本数。</p>
+<p>随着档位逐级抬升，监控面板应同步记录成功吞吐、P50、P95、P99、队列长度、阶段等待时间、错误率、超时率和各类资源利用率。当实际到达率继续上行，成功吞吐却趋于平缓甚至回落，同时 P95 延迟与超时率陡然爬升，便意味着系统已经越过有效容量拐点。表27.1按七个档位列出了核心观察目标与判读信号。</p>
+<p><a id="tab-27-1"></a></p>
+<p><strong>表27.1</strong>　负载档位与主要观察目标</p>
+<table>
+<thead>
+<tr>
+<th>档位</th>
+<th style="text-align: right;">相对预计峰值</th>
+<th>主要目的</th>
+<th>重点信号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空闲基线</td>
+<td style="text-align: right;">近零</td>
+<td>测量单任务和固定开销</td>
+<td>阶段服务时间、冷启动</td>
+</tr>
+<tr>
+<td>低负载</td>
+<td style="text-align: right;">0.1R</td>
+<td>建立无竞争基线</td>
+<td>P50、调用次数、成本</td>
+</tr>
+<tr>
+<td>常态负载</td>
+<td style="text-align: right;">0.3R</td>
+<td>模拟日常运行</td>
+<td>成功吞吐、资源利用率</td>
+</tr>
+<tr>
+<td>较高负载</td>
+<td style="text-align: right;">0.6R</td>
+<td>观察排队开始</td>
+<td>P95、队列等待</td>
+</tr>
+<tr>
+<td>预计峰值</td>
+<td style="text-align: right;">1.0R</td>
+<td>验证规划目标</td>
+<td>SLO、错误率、余量</td>
+</tr>
+<tr>
+<td>超峰负载</td>
+<td style="text-align: right;">1.3R</td>
+<td>识别拐点与背压</td>
+<td>饱和资源、拒绝与超时</td>
+</tr>
+<tr>
+<td>极限负载</td>
+<td style="text-align: right;">1.6R</td>
+<td>验证保护与恢复</td>
+<td>队列上限、降级、恢复时间</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2733">27.3.3 短、中、长任务同时进入实验</h3>
+<p>采购工作负载包含结构差异鲜明的三类任务：短任务通常只需单次模型调用加一次目录或政策查询；中任务包含两到四次模型调用及少量并行工具查询；长任务涉及多步规划、跨系统报价核对、审批交互与异常恢复。三类任务的划分应依据轨迹步骤结构、工具调用次数和资源服务需求，而不是事后主观分类贴标签。</p>
+<p>先对三类任务分别做低负载单类基准，可以干净测出各自的服务需求基线；再把三类任务按业务权重放进混合负载实验，才能暴露跨类资源干扰。生产中常见的队头阻塞往往源于少量长任务反复扇出报价工具或长期占据工作进程，导致大量本可秒级返回的短查询在共享队列后方被迫等待。报告因此须同时呈现短、中、长三类切片指标和全量混合指标。</p>
+<p>在比较不同架构版本或不同负载档位时，任务池与三类任务权重必须保持冻结。如果高负载档位下随机抽样恰好混入了更高比例的短任务，表面吞吐上升便成了任务变轻的假象，无法归因于扩容收益。将任务池清单、权重向量和随机种子固化在负载配置文件中，能消除这一混杂因素。</p>
+<h3 id="2734">27.3.4 阶梯、突发、混合与冷启动实验</h3>
+<p>四类实验形态分别检验容量模型的不同侧面。阶梯负载按固定间隔逐级抬升到达率，用来描绘吞吐、延迟和错误率随负载变化的完整曲线，定位线性区尽头与饱和拐点。每一级必须保留足够的稳定观测时间；若该档位内队列长度逐分钟净增长，便说明系统尚未达到平衡，不得把该档位的瞬时输出记作可持续稳态容量。</p>
+<p>突发负载在常态基线上施加短时多倍到达脉冲，随后回落常态，用来检验队列吸收能力、背压拒绝阈值、自动扩容响应和拥塞恢复能力。核心读数包括峰值队列深度、主动拒绝率、脉冲期 P95 恶化幅度、扩容生效时间 MET-068 以及脉冲结束后队列排空恢复基线的耗时 MET-066。</p>
+<p>混合负载维持真实的短中长任务比例，并按受控方式纳入高风险审批与写操作，最贴近真实多部门竞争共享资源的运行态，是出具正式容量结论的主依据。单一任务微基准适合剖析单个工具或模型接口的特性，不能直接外推为综合集群容量。</p>
+<p>冷启动实验专门在空缓存、零预热连接、新拉起应用实例或未建立模型会话的条件下触发，记录首批次任务与稳态基准之间的冷启动附加延迟 MET-051。这项测试能提前暴露“扩容反拖慢尾延迟”的隐患：若新实例拉起和预热耗时过长，在流量峰值到来时自动扩容既来不及救火，还可能因初始化抢占共享数据库或外部配额而放大尾部抖动。</p>
+<h3 id="2735">27.3.5 固定实验窗口与环境配置</h3>
+<p>性能结果对运行环境的微小差异高度敏感。每次负载实验都应以机器可读快照记录完整配置，涵盖代码提交版本、模型标识与推理端点、系统提示、工具实现、数据快照、实例规格与数量、连接池大小、队列上限、各层并发许可、超时与重试策略、网络区域及外部服务配额。缺漏任意一项约束，都会让后续复现或跨版本对比失去锚点。</p>
+<p>安排实验时间窗时应避开已知的云服务维护或批处理窗口，并同步采集外部依赖的健康状态与限流计数。比较两个候选版本时，应采用交错排程或随机配对顺序在同一时段内交替压测，避免候选 A 总跑在网络通畅的清晨、候选 B 总跑在拥堵的下午。一旦监控显示外部依赖在测试期间出现明显漂移，整组配对实验都应作废重跑。</p>
+<p>在正式采集七档阶梯曲线前，还应先执行一次短时预检试跑，核对三项环境前提：负载发生器到入口网关的网络连通与端口配额无丢包、各参与节点之间的时钟同步偏差处于可接受界限内、以及写操作任务分配的隔离命名空间在运行结束后能够按期清理回收。缺少预检容易在耗尽半天压测配额后才发现数据不可复核。</p>
+<p>负载发生器必须与被测系统物理或实例隔离部署，并为其预留充足的 CPU、内存、文件描述符和出口连接数。发生器自身一旦成为瓶颈，就会出现计划到达率继续抬高、服务端实际接收率却停止增长、同时服务端延迟与利用率看起来依然轻松的假象，容易被误判为被测系统触达容量上限。</p>
+<h3 id="2736">27.3.6 质量检查贯穿性能实验</h3>
+<p>高负载压力下的每一次运行，都必须继续执行第26章规定的任务成功判定、环境断言与权限约束检查。在资源紧张时，系统常通过暗中降级、截断上下文、跳过二次核验或提前返回空模板来维持低延迟；如果没有质量门禁伴随压测，这类质量坍塌的运行会被错误算作高性能达标。</p>
+<p>以第27.5.7节假设的两个负载档位为例，分别取一分钟的观测窗口，假定每个窗口起止时的在途任务数相等。到达率为每分钟 160 项时，共有 160 项任务进入终态。其中 4 项被拒绝或取消，返回结果的 156 项全部通过质量与权限检查，成功吞吐量为每分钟 156 项。</p>
+<p>到达率升至每分钟 180 项时，10 项超时或被拒绝。每分钟返回结果的任务从 156 项增至 170 项，增加了 9.0%。逐条核对这 170 份结果，发现 28 项跳过了必需的审批检查，另有 14 项在上下文截断后返回了空模板。成功吞吐量降至每分钟 <span class="arithmatex">\(170 - 28 - 14 = 128\)</span> 项，降幅为 17.9%。若按全部终态计算吞吐量（MET-054），超时和拒绝也计入分子，读数就从每分钟 160 项升至 180 项。同一轮扩容测试，三种口径给出的判断并不相同。</p>
+<p>每个负载档位都应并列报告任务成功率 MET-004、审批遵循率 MET-008、证据充分率 MET-027 和状态一致性，并据此界定有效容量 MET-064：只有在任务成功率、全部硬风险门槛、延迟与错误率目标以及队列稳定性同时满足的前提下，系统能够稳定维持的最高成功吞吐才构成有效容量，并应与该档位对应的最高合格到达率分开列示。超载状态下伴随控制失效、漏检或空答复产生的高原始响应速率，必须排除在容量承诺之外。</p>
+<h3 id="2737">27.3.7 预热、稳态与冷却需要分别观察</h3>
+<p>负载实验的三个阶段承担不同的测量职能，不能混为一谈。预热阶段负责建立长连接、填充热缓存、完成运行时即时编译并让自动扩缩容进入初始稳态。如果把预热样本混进稳态统计，初始化尖峰会扭曲低负载基线；如果把预热记录直接丢弃，团队又看不到新实例上线或故障重启后真实用户的冷启动体验。规范做法是把预热期单独存档报告，仅使用协议锁定的稳定窗计算主容量指标。</p>
+<p>稳态并不意味着每秒吞吐或延迟都呈一条水平直线，其含义是在测量窗内，实际到达率、完成吞吐和队列长度在统计意义上没有持续的单向漂移。如果队列深度每分钟都在净增加，即便窗口内的平均吞吐数字看似稳定，也说明流入持续大于流出，该负载在更长时间内终将耗尽队列并触发大面积超时。此时应延长观测窗口或下调档位，直至确认队列处于平衡。</p>
+<p>冷却阶段紧随停止加压之后，用于检验积压队列能否在预期时间内排空、工具与数据库连接是否如实归还、已超时或取消的任务是否立即停止后台消耗，以及自动缩容是否平稳。如果停止发压数分钟后模型和工具调用量仍居高不下，通常暴露了取消信号未穿透下游或重试队列缺少全局截止期限。冷却证据直接决定系统在经历峰值冲击后能否快速恢复服务。</p>
+<h3 id="2738">27.3.8 测量系统本身需要校验</h3>
+<p>准确的性能归因建立在可靠的计时与关联链路上。客户端、入口网关、调度器、模型网关和工具服务必须透传统一的任务与运行标识。同一主机内计算阶段耗时应读取单调递增时钟的差值，例如 Python 的 <code>time.monotonic()</code> 不受系统校时回拨影响，但其参考起点未定义，不同主机的读数不能直接跨节点相减<a href="#ref-27-6">6</a>。拼接跨服务调用瀑布图时，必须登记各节点的时钟同步误差范围，防止出现“子调用开始时刻早于父调用发出时刻”的伪异常。</p>
+<p>遥测采样策略直接左右尾部问题的可见性。在高吞吐压测中，对全量请求落盘完整正文与细粒度轨迹可能开销过高，但请求计数、终态分类、错误码和覆盖长尾区间的延迟直方图必须保持 100% 全量采集。若详细轨迹抽样只保留成功任务或按均匀概率随机丢弃罕见慢请求，瓶颈定位就会系统性缺失最关键的失败与长尾路径，宜采用面向慢请求和异常终态的尾部优先采样。</p>
+<p>观测系统自身也会消耗 CPU、内存、网络带宽和磁盘写入。正式压测前，团队可在相同负载档位下对照全量详细追踪与生产采样配置，量化可观测性引入的延迟和资源开销。即便开销可见，也不能为了美化压测曲线而关闭生产环境必需的权限审计与安全日志事件，确保基准结果与线上合规运行态保持一致。</p>
+<h2 id="274">27.4 从曲线与轨迹定位瓶颈</h2>
+<h3 id="2741">27.4.1 模型服务瓶颈</h3>
+<p>模型服务瓶颈的典型信号包括推理网关排队拉长、首个令牌时间抬升、每分钟令牌配额逼近上限，以及上游 429 限流响应增多。诊断时必须把单次模型耗时、单任务模型调用次数和平均输出词元数合并查看：有时推理节点本身仍有余量，使请求达到配额上限的实则是控制器陷入无效反思循环，把原本三次调用放大成八次调用。</p>
+<p>用一组词元配额算例可以量化这种放大效应。设模型接口的每分钟词元配额为 300,000 词元。正常三步采购任务平均消耗 4,500 词元，按词元配额折算的理想吞吐上限为 <span class="arithmatex">\(300{,}000 / 4{,}500 \approx 66.7\)</span> 项/分钟。如果反思循环失控导致单任务膨胀至八步并携带累积历史，单任务消耗跃升到 16,000 词元，同等配额下的吞吐上限立刻跌至 <span class="arithmatex">\(300{,}000 / 16{,}000 = 18.75\)</span> 项/分钟，缩水达 71.9%。此时不先修复循环终止条件而直接加买配额，只会线性浪费推理预算。</p>
+<p>定位到模型瓶颈后，应先做不损伤正确性的需求削减，再考虑扩容或换模。可行手段包括剪除冗余推理步骤、压缩重复上下文、为中间结构化输出设置词元上限、合并相邻的同类判别步骤，以及按任务难度做大小模型分层路由并施加受限并发。任何更换更快模型或缩短系统提示的改动，落地前都必须重跑第26章的质量与风险门槛，防止通过漏检换取低延迟。</p>
+<h3 id="2742">27.4.2 工具与外部服务瓶颈</h3>
+<p>工具与外部服务瓶颈表现为某一特定工具的排队或服务时长陡升、连接池占用率持续贴近 100%、外部 429 限流增多、超时与重试同步抬升。即便外部报价接口的平均单次响应只有几百毫秒，只要它施加了严格的每分钟请求数或全局并发上限，这个单一接口就足以约束整套智能体集群的吞吐上界。</p>
+<p>优化工具层必须严格遵守业务语义边界。只读且允许短时缓存的目录与历史基准查询适合加设带失效时间的共享缓存，而涉及库存扣减、预算锁定或订单提交的写操作不可用缓存替代实时核对。</p>
+<p>沿用第27.5.7节每项任务平均发起 1.80 次报价请求的假设。若有 60% 的请求允许复用整份结果，且其中 75% 在申请连接前就命中缓存，则外部调用量减少 <span class="arithmatex">\(0.60 \times 0.75 = 45.0\%\)</span>，平均每项任务只需调用 <span class="arithmatex">\(1.80 \times 0.55 = 0.99\)</span> 次。未命中时仍占用连接 0.75 秒，每项任务的平均连接需求就从 1.35 降至 0.7425 连接秒。8 条连接的理想处理上限由每分钟约 356 项升至约 646 项。如果只缓存了目录字段，报价仍须实时获取，就不能扣除这次连接占用。合并同一键的并发回源请求、错开缓存失效时间，有助于缓解均值计算未体现的集中未命中。</p>
+<p>批处理可以把多次零碎查询合并为一次往返以节省连接，却会引入凑批等待并扩大单次失败的影响面。无论采用缓存、批处理还是受限并发，都必须保持权限隔离、数据时效与写操作幂等语义不变。</p>
+<h3 id="2743-worker">27.4.3 队列、worker与连接池瓶颈</h3>
+<p>后端服务时间基本不变，入队到开始执行的等待却持续上升，此时应追查工作进程的时间花在哪里。若工作进程利用率接近 100%，报价连接池却只占用 40%，可先排查本地工作是否占满了执行槽。若工作进程 95% 的时间都在等待获取连接，而报价服务的处理时长保持平稳，则更应检查连接池容量。对每项任务分别记录入队、获取租约、开始执行、释放资源及超时的时刻，有助于区分这两种情况。</p>
+<p>连接池大小决定本地排队与下游承压之间的平衡。连接池容量不足时，下游明明闲置却在本地排起长队；连接池配置过大时，突发流量会直接冲击数据库或外部报价服务。</p>
+<p>配置时必须算清横向副本的乘法效应：假设单个应用副本配置了 8 条报价连接，当服务扩容到 4 个副本时，集群面向报价服务的并发连接上限达到 <span class="arithmatex">\(4\times 8 = 32\)</span> 条。如果下游接口全局只允许 8 条并发连接，四副本并行满载便会制造四倍争用与大量连接超时。全局共享资源因此必须配合全局分布式并发限额，而不能只靠单副本池上限控制。</p>
+<h3 id="2744">27.4.4 限流、超时与失败形成反馈回路</h3>
+<p>假设每分钟发起 100 次报价调用，只有收到 HTTP 429 响应才重试，每次初始调用最多重试两次。若每一轮实际发出的请求中均有 40% 被限流，在输入速率稳定时，每分钟预期发出 <span class="arithmatex">\(100 \times (1 + 0.4 + 0.4^2) = 156\)</span> 次调用。这个估计假定各轮的条件限流率固定。服务拥塞时，额外的请求可能进一步抬高限流率。分别记录初始调用、首次重试和第二次重试的数量，才能判断按 56% 增幅估算是否低估了实际的重试放大效应（MET-079）。</p>
+<p>抑制重试风暴需要三项配合：带随机抖动的指数退避、全服务级重试预算上限，以及区分可重试与不可重试错误码。每次重试还必须核对任务的剩余截止期限：假设采购任务的端到端期限为 25 秒，工具调用超时时已经过去 19 秒，10 秒的单次重试超时已超出剩余的 6 秒截止期限，应将重试超时上限压低到剩余预算以内，并为退避与收尾留出余地。</p>
+<p>合理的阶段超时应参考正常负载下的 P99 服务时长、剩余任务期限与故障恢复语义。对于外部写操作，一旦超时进入结果未知状态，必须先按幂等键查询业务库状态，而不能直接重发写请求制造重复订单。</p>
+<h3 id="2745">27.4.5 负载发生器也可能成为瓶颈</h3>
+<p>压测得出平缓吞吐曲线时，应先排除负载发生器自身触顶，再归因于被测系统上限。客户端脚本若在单台主机上受限于事件循环阻塞、CPU 饱和、临时端口耗尽或文件描述符上限，就无法按计划节奏发送请求。发生器必须逐条记录计划发送时刻、实际发出时刻、发送滞后和本地网络错误，并把负载发生器达成率 MET-070 写入主报告。</p>
+<p>举一个典型的发压端误判实例：压测计划向采购服务发送每分钟 160 项开放到达请求，但单机发生器受本地端口与协程调度限制，实际每分钟仅发出 118 项，发送滞后持续走高，负载发生器达成率仅为 <span class="arithmatex">\(118 / 160 = 73.75\%\)</span>。与此同时，被测服务端 CPU 利用率仅 35%，报价连接池等待接近于零。若不核对发送侧指标，团队很容易把 118 项/分钟误判为服务端有效容量上限。</p>
+<p>提高压测规模时应把发生器独立部署到多台节点，统一使用时间同步与全局唯一任务标识。汇总统计时，服务端实际到达率与排队以服务端接收事件为准，完成吞吐与成功吞吐以服务端终态事件为准，同时保留客户端发收时间以核算端到端网络与用户体感延迟。</p>
+<h3 id="2746">27.4.6 联合曲线识别有效容量</h3>
+<p>单看吞吐曲线很容易高估系统能力，因为系统在过载崩溃前的一段区间内，吞吐看似仍在缓慢爬升，尾部延迟和失败率却已经突破业务底线。分析时应把计划到达率、成功吞吐、P95 延迟、超时与错误率以及队列深度绘在同一负载横轴或同一时间轴上。</p>
+<p>图27.2将负载响应划分为四个阶段：线性区内成功吞吐随到达率同比上升且 P95 基本平稳；排队区内吞吐继续爬升但连接与队列等待开始推高尾部；饱和拐点处成功吞吐趋平而超时与 429 抬头；保护区内若存在背压则通过快速拒绝保住已受理请求的质量，否则无界积压会使有效吞吐反向下滑。图中曲线展示的是定性趋势，真实边界必须在目标硬件、配额和任务组合下实测确定。</p>
+<p><a class="glightbox" href="../../images/part7/fig_27_02_load_capacity_curves-ZH.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="不同负载水平下的成功吞吐、P95延迟和错误率曲线，标出线性区、排队区、饱和点和保护区" src="../../images/part7/fig_27_02_load_capacity_curves-ZH.svg" /></a></p>
+<p><a id="fig-27-2"></a></p>
+<p><strong>图27.2</strong>　负载、成功吞吐、P95 完整任务延迟与错误率的关系示意。曲线展示定性趋势</p>
+<p>生产环境选定的建议运行上限 MET-065 必须低于实验测得的饱和拐点，留出足够空间吸收突发流量、单节点退化和外部接口抖动。安全余量不应机械套用固定百分比，而要依据业务期限、峰均比、自动扩容生效时长以及单次超时的业务损失综合确定。</p>
+<p>队列同时增长背后可能隐藏着性质各异的资源瓶颈。表27.2将七类常见瓶颈信号与对应的单因子验证实验和工程对策逐一对照，便于团队依据受控实验而非主观猜测调整配置。</p>
+<p><a id="tab-27-2"></a></p>
+<p><strong>表27.2</strong>　常见瓶颈信号与验证实验</p>
+<table>
+<thead>
+<tr>
+<th>候选瓶颈</th>
+<th>主要信号</th>
+<th>验证方法</th>
+<th>可能措施</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型服务</td>
+<td>模型排队、限流、首令牌变慢</td>
+<td>固定工具负载，改变模型并发</td>
+<td>调用削减、上下文控制、路由</td>
+</tr>
+<tr>
+<td>工具服务</td>
+<td>特定工具P95和429上升</td>
+<td>单工具阶梯负载、配额核对</td>
+<td>受限并发、缓存、批处理</td>
+</tr>
+<tr>
+<td>调度队列</td>
+<td>服务时间稳定、等待增长</td>
+<td>比较入队和开始时间</td>
+<td>背压、优先级、扩worker</td>
+</tr>
+<tr>
+<td>连接池</td>
+<td>池等待高、下游仍有余量</td>
+<td>改变池上限并观察下游</td>
+<td>调整池、连接复用</td>
+</tr>
+<tr>
+<td>数据库</td>
+<td>查询和锁等待上升</td>
+<td>查询剖析、索引与锁检查</td>
+<td>索引、事务缩短、读写分离</td>
+</tr>
+<tr>
+<td>外部限流</td>
+<td>429与重试同步增长</td>
+<td>限速实验、配额核对</td>
+<td>全局限流、退避、配额申请</td>
+</tr>
+<tr>
+<td>负载发生器</td>
+<td>实际发送低于计划</td>
+<td>客户端资源与发送延迟</td>
+<td>分布式发生器、连接调整</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2747">27.4.7 受控实验验证瓶颈而不只依赖相关性</h3>
+<p>监控面板上两条曲线同步抬升，只能提出瓶颈假设，不足以确证因果关系。例如，模型排队延迟与端到端 P95 同时升高，既可能是推理服务并发吃紧，也可能是上游重试策略改动使单任务平均模型调用数翻倍。确认瓶颈必须遵循性能分析中的“假设—预测—受控验证”步骤<a href="#ref-27-3">3</a>：每次只调整一项约束，例如先锁定单任务调用次数再把模型并发提高一倍，或者保持模型不变而调低工具扇出。涉及多因子交互效应时，可借助 Jain 提出的系统化实验设计方法拆分主效应与交互项<a href="#ref-27-5">5</a>。</p>
+<p>验证判据同样需要预先约定。如果放宽某一疑似瓶颈资源后，端到端成功吞吐随之提升、对应阶段的队列等待下降，且其他资源仍处于安全利用率区间，则该瓶颈假设获得直接支撑；如果端到端指标未见改善，可能是存在共同起约束作用的并列瓶颈、当前压测负载尚未触及该资源上限，或原指标只是伴随表象。所有验证实验都须冻结任务组合与第26章的质量门槛，防止靠削减工作量或放宽校验制造虚假优化。</p>
+<p>代码剖析工具标出的 CPU 或内存热点，也必须放回业务与合规语境下审视。占用 30% CPU 的函数可能正是参数权限校验或敏感信息脱敏逻辑，高频磁盘写入可能对应不可删减的审计日志。正确的优化路径是引入批量写入、异步落盘、预编译规则或连接复用，而不能只看资源占比就删减安全与审计控制。</p>
+<h2 id="275">27.5 成本、并发方案与容量边界</h2>
+<h3 id="2751">27.5.1 每成功任务成本</h3>
+<p>衡量智能体运行经济性，核心指标是每成功任务成本 MET-072，而不是单次调用报价或每启动任务成本。其计算口径定义为观察窗口内全部相关成本总和除以满足第26章成功与风险门槛的任务数：</p>
+<div class="arithmatex">\[
+C_{\text{succ}} = \frac{C_{\text{total}}}{N_{\text{succ}}}.
+\tag{27.6}
+\]</div>
+<p>分子 <span class="arithmatex">\(C_{\text{total}}\)</span> 必须涵盖窗口内成功、失败、超时和重试产生的所有费用；若只把成功运行自身的账单相加，就会把高频失败与重试消耗隐匿在成本之外。当窗口内验证成功任务数 <span class="arithmatex">\(N_{\text{succ}} = 0\)</span> 时，式（27.6）无定义，报告应直接列出窗口总支出与零成功计数。</p>
+<p>设候选方案 A 和 B 分别执行同一批 100 项采购任务。A 平均每启动一项任务花费 0.09 美元，60 项通过全部检查。总支出为 9.00 美元，每项成功任务的成本为 <span class="arithmatex">\(9.00 / 60 = 0.15\)</span> 美元。B 增加前置检查与证据核验，平均启动成本提高 20%，达到 0.108 美元，共有 90 项通过。总支出为 10.80 美元，每项成功任务的成本为 <span class="arithmatex">\(10.80 / 90 = 0.12\)</span> 美元。在相同的任务集上，B 的总支出增加了 20%，每项成功任务的成本却降低了 20%。按这一价格计算，B 的成功数必须超过 <span class="arithmatex">\(10.80 / 0.15 = 72\)</span> 项，才会在单位成功成本上优于 A。</p>
+<p>完整成本归集按表27.3拆分为五类支出加总计口径：模型调用、工具与检索（含第三方接口费用）、计算资源、存储与网络以及人工处理。固定实例费用按测量窗口一致分摊，并并行公布边际可变成本以支持跨规模外推。</p>
+<p><a id="tab-27-3"></a></p>
+<p><strong>表27.3</strong>　每成功任务成本的报告口径</p>
+<table>
+<thead>
+<tr>
+<th>成本项</th>
+<th>统计范围</th>
+<th>分配方法</th>
+<th>注意事项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型调用</td>
+<td>全部尝试与重试</td>
+<td>按运行实际用量</td>
+<td>记录输入、输出和缓存计价</td>
+</tr>
+<tr>
+<td>工具与检索</td>
+<td>全部请求</td>
+<td>按调用或服务账单</td>
+<td>外部失败调用仍可能收费</td>
+</tr>
+<tr>
+<td>计算资源</td>
+<td>完整测量窗口</td>
+<td>按实例时间分摊</td>
+<td>包含空闲余量和扩容延迟</td>
+</tr>
+<tr>
+<td>存储与网络</td>
+<td>轨迹、状态和传输</td>
+<td>按窗口或实际用量</td>
+<td>长轨迹会增加后续成本</td>
+</tr>
+<tr>
+<td>人工处理</td>
+<td>审批与错误修正分开</td>
+<td>按角色时间估算</td>
+<td>正常审批不与返工混合</td>
+</tr>
+<tr>
+<td>每成功任务</td>
+<td>上述成本之和</td>
+<td>除以验证成功任务数</td>
+<td>失败、超时不能从分子删除</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2752">27.5.2 串行、受限并发与无界扇出</h3>
+<p>多工具智能体的并发策略通常落在三种模式之间。串行执行每次只发起一个外部调用，资源占用平稳、事件轨迹线性清晰，且不会触发单任务扇出争用；但在需要查询多家供应商报价或联合核验库存与预算时，串行累加会拉长端到端耗时。</p>
+<p>受限并发允许每项任务在给定上限内并行执行少量独立分支，例如最多同时并发 2 条报价查询，既缩短关键路径又为共享连接池留出余地。无界扇出把所有可并行的查询一次性全部发出，单任务在空闲时段看似最快，但在多用户高峰期会迅速打满连接池、放大第27.1.5节所述扇出尾延迟并诱发 429 限流。</p>
+<p>一项任务需要查询 4 家供应商的报价。若每次调用独占连接 0.75 秒，串行查询需 3.00 秒。限制为两路并发时，两批调用共需 1.50 秒。连接池空闲时，四路并发只需 0.75 秒。若 3 项任务同时开始，12 次调用争用 8 条连接，首批 8 次立即执行，其余 4 次等待 0.75 秒。最后一份报价在 1.50 秒时返回，但有几项任务受到延误，取决于连接分配顺序。先满足其中两项任务的全部请求，只会延误一项任务。若等待的 4 次调用分属 3 项任务，全部任务都会延误。</p>
+<p>稳健的并发控制需要多层限额协同：单任务扇出上限、单用户并发任务上限、单实例工具连接池上限、全服务级共享外部接口速率上限，以及供应商账号级配额上限。如果只在单个工作进程内限制并发，横向扩容增加副本数量后，总并发乘数仍会突破下游全局上限。</p>
+<p>比较三种并发方案时，必须在冻结的混合负载、任务池与第26章质量门槛下，并列报告 P50、P95、成功吞吐、超时率、每成功任务成本和下游连接利用率。工程上最合适的方案往往位于“继续加扇出已换不到明显 P95 下降、而排队与限流风险尚未抬头”的折中区间。</p>
+<h3 id="2753">27.5.3 队列容量与任务期限</h3>
+<p>在讨论多节点集群前，先用单槽队列明确平均利用率与突发期限的关系。设单个执行槽每秒完成 1 项等量任务，初始队列为空。如果 10 秒内每 2 秒均匀到达 1 项共 5 项任务，每项到达时执行槽均空闲，排队等待时间为 0 秒。</p>
+<p>若同样 5 项任务在起点同时涌入且不中途丢弃，第 1 项立刻执行，第 2 至第 5 项依次等待 1、2、3、4 秒。两组流量的 10 秒平均到达率同为每秒 0.5 项、平均利用率同为 50%，但如果等待时间目标设为 2 秒，突发组里第 4、第 5 项均已超过等待目标。平均利用率相同，目标时间内能接纳的工作量却取决于到达突发形态。</p>
+<p>在同一队列边界内，窗口期的队列净变化量严格等于实际入队数减去总离队数。总离队数既包括成功获得资源开始执行的任务，也包括在排队期间因用户取消或超时过期而被移除的任务。在尚未触及队列上限前，只要实际入队持续大于总离队，积压就会不断增长。即便后续因达到队列上限触发拒收而使队列长度看似稳住，团队仍须单独核验成功吞吐、拒绝率与质量门槛，不能把“满队截断”误读为系统稳态。</p>
+<p>在统计稳定的队列中，把长期总离队速率乘以任务在该队列中的平均等待时长，即可估计平均排队规模；前提是排队期间被取消和过期的任务同时计入离队速率与平均等待时长两个量，保持计量总体一致。队列容量上限应依据允许等待期限、调度策略和突发压测曲线设定：每个任务入队时携带绝对截止时刻，一旦调度器按当前积压估算其开始处理时刻已晚于截止期限，便尽早快速拒绝或降级，不再为注定超时的请求占用队列槽位。</p>
+<p>多优先级队列适合把交互式采购查询、后台批量对账与高影响异常恢复分开调度，但高优先级持续涌入容易导致低优先级任务长期饥饿。可采用加权公平调度或等待老化提权机制，并按优先级切片分别报告等待分位数与完成率，使低优先级滞留在报表中直接可见。</p>
+<h3 id="2754">27.5.4 扩容收益与共享瓶颈</h3>
+<p>扩容收益衡量的是每增加一单位计算副本、工作进程或配额投入所能换取的成功吞吐增量，审查时必须连同 P95 延迟、错误率和每成功任务成本一起判读。大规模在线服务必须把整组机器、网络互连与共享下游作为整体系统分析<a href="#ref-27-1">1</a>。</p>
+<p>用一组多副本构造对照算例可以直观看到共享瓶颈如何拖累扩展效率。设单个应用副本在满足质量与 P95 门槛下可稳定交付 45 项/分钟成功吞吐。扩容到 2 副本时，成功吞吐升至 84 项/分钟，相对理想线性值 90 项/分钟的扩展效率为 <span class="arithmatex">\(84 / 90 = 93.3\%\)</span>。</p>
+<p>继续翻倍到 4 副本时，共享报价连接池逼近满载，成功吞吐仅升至 112 项/分钟，单副本平均产出从 45 降至 28 项/分钟，扩展效率跌至 <span class="arithmatex">\(112 / 180 = 62.2\%\)</span>，同时工具等待时间翻倍。这就说明瓶颈不在无状态应用计算，而在共享的模型配额、报价工具连接、数据库锁或全局限流器；此时应先按表27.2的受控实验定位核心瓶颈，再决定资源投入方向。</p>
+<p>横向扩容还会同步放大每副本持有的本地资源。除了第27.4.3节算过的连接池乘数效应外，新副本冷启动会带来缓存未命中峰值，增加对检索与数据库的穿透查询，并抬高发往模型网关的瞬时并发。容量模型必须把每副本独立资源与全集群共享资源分列两张清单，各自核算上限后再按式（27.2）取最小值。正式扩容验收至少覆盖 1 副本、2 副本与多副本三档，描绘实际扩展效率曲线并标出收益开始递减的拐点。</p>
+<p>自动扩缩容触发指标必须与实际瓶颈匹配。对于主要受外部模型令牌速率或报价工具并发制约的智能体服务，基于主机 CPU 利用率的默认扩容规则既迟钝又容易误触发：CPU 不到 25% 时队列已经排满，或者工具限流时拉起更多副本反而加剧 429 报错。队列等待时间、在途任务数、令牌消耗速率与工具限流率通常是更直接的扩容或降级信号，且策略设计必须把扩容生效时间 MET-068 与新实例冷启动耗时算进触发提前量。</p>
+<h3 id="2755">27.5.5 实测范围与外推假设</h3>
+<p>任何容量结论都只对实测过的配置快照、任务组合、到达形态和外部环境成立。如果阶梯压测最高只验证到每分钟 100 项任务，就不能凭借直觉对外宣称集群支持每分钟 1000 项任务。NIST 的云计算定义把按需自助、资源池化和可计量服务列为基本特征，但弹性底座并不自动消除共享配额、锁竞争和队列非线性带来的上界<a href="#ref-27-10">10</a>。</p>
+<p>把实测结果做线性外推需要三项严苛假设：每项任务的资源需求恒定、跨副本共享争用可以忽略、外部配额按同比例同步放开。实际上，队列等待在接近饱和时遵循式（27.5）所示的非线性陡升，长任务比例微升、缓存命中率下滑或局部超时引发重试，都会迅速打破线性比例。</p>
+<p>时间尺度上的外推同样存在盲区：持续 10 分钟的短时压测表现稳定，并不保证连续运行 8 小时不出现内存缓增、轨迹表膨胀、日级供应商配额耗尽或审批积压队列拖慢查询，正式上线前还需配合长时浸泡测试校验稳态退化。规划阶段可以借助模型做假设外推，但必须把外推依赖的每一项前提写进容量表，并排期在业务放量前完成对应档位的实测验收。</p>
+<p>规范的容量台账应把四个数字明确分开列示：实验验证的实测有效容量上限、扣除波动与故障余量后的建议运行上限、当前业务计划峰值，以及尚未经压测确认的远期目标。建议运行上限由质量门槛、P95 延迟、错误率与安全余量联合决定，不应取压测中勉强还没崩溃的最高到达率。</p>
+<h3 id="2756">27.5.6 容量模型把需求转化为资源计划</h3>
+<p>容量模型将业务增长预测转化为可采购、可配置的资源清单。其输入包括常态与峰值到达率、突发倍数、短中长任务比例、各类任务的资源服务需求、第26章的质量门槛、端到端与阶段延迟预算、外部供应商配额、增长预测和故障余量；其输出包括应用实例数、工作进程数、分层并发上限、队列容量、连接池配置、模型与工具配额需求、每成功任务成本预算及扩缩容触发阈值。</p>
+<p>建模按“低负载定需求、混合负载校争用、突发实验验恢复”三步迭代推进。先在无竞争基线下测准单任务服务需求，再用混合阶梯实验核对共享资源竞争带来的折损。Gunther 把容量规划组织为持续度量、建模与验证的迭代过程<a href="#ref-27-4">4</a>；量化多任务争抢软件锁、线程池和连接池的效应时，可参考 Menascé 等提出的软件争用建模方法<a href="#ref-27-9">9</a>。每次实测偏差都应回写修正模型参数。表27.4汇总了容量规划的核心输入与输出对照。</p>
+<p><a id="tab-27-4"></a></p>
+<p><strong>表27.4</strong>　容量规划的核心输入与输出</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>核心字段</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>业务负载</td>
+<td>常态、峰值、突发倍数、增长率</td>
+<td>业务计划、生产日志</td>
+</tr>
+<tr>
+<td>任务组合</td>
+<td>短中长比例、工具分布、风险切片</td>
+<td>第26章任务集、轨迹</td>
+</tr>
+<tr>
+<td>服务需求</td>
+<td>模型、工具、检索、状态服务时间</td>
+<td>低负载剖析</td>
+</tr>
+<tr>
+<td>质量约束</td>
+<td>成功率、审批、状态一致</td>
+<td>第26章指标字典</td>
+</tr>
+<tr>
+<td>性能目标</td>
+<td>首响应、完整P95、超时、吞吐</td>
+<td>性能预算</td>
+</tr>
+<tr>
+<td>外部约束</td>
+<td>模型令牌、工具速率、连接上限</td>
+<td>供应商与平台配置</td>
+</tr>
+<tr>
+<td>资源输出</td>
+<td>实例、worker、并发、队列、连接</td>
+<td>容量模型</td>
+</tr>
+<tr>
+<td>经济输出</td>
+<td>每成功任务成本、峰值成本、余量成本</td>
+<td>账单与负载实验</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2757">27.5.7 一个受限工具场景的估算示例</h3>
+<p>沿用采购智能体场景给出一段完整的计划容量算例，并与实测吞吐口径明确区分。假设工作日峰值预计每分钟到达 120 项任务，短、中、长三类任务权重固定为 50%、35% 和 15%，平均分别调用报价工具 1 次、2 次和 4 次。单次报价调用平均占用连接 0.75 秒，则全混合任务的加权平均调用次数为 <span class="arithmatex">\(0.50\times 1 + 0.35\times 2 + 0.15\times 4 = 1.8\)</span> 次，平均工具连接服务需求为 <span class="arithmatex">\(D_{\text{tool}} = 1.8 \times 0.75 = 1.35\)</span> 连接秒。</p>
+<p>若报价工具全局允许 <span class="arithmatex">\(C_{\text{tool}} = 8\)</span> 条并发连接，代入式（27.2）并在忽略长尾、重试与其他资源约束的理想条件下，连接池理论处理上限为 <span class="arithmatex">\(8 / 1.35 \approx 5.93\)</span> 项/秒，折合每分钟约 356 项任务。这个 356 项/分钟的规划值远高于 120 项/分钟的预计峰值，但不能据此断定容量富余。首先，外部报价服务往往还附带每分钟总请求数限额；其次，占 15% 的长任务单次包含 4 次调用，若并行扇出，会在短时间内集中占满半数连接；最后，连接时间折算出的理想上界未计入队列等待与模型阶段耗时。</p>
+<p>对照规划值与压测表现，还能直接指导是否扩容。如果混合压测中 8 条报价连接持续占满、主要等待堆积在获取连接之前，此时增加应用副本只会按第27.4.3节的乘数效应加剧争用，无法提高有效吞吐；反过来，如果压测显示报价连接仍有可观余量，而本地工作进程持续满载且队列等待拉长，则值得保持工具配额不变、先增加一个应用副本做受控验证，同步确认合格成功吞吐上升且 P95 下降。</p>
+<p>再以一组假设的混合压测阈值说明安全余量如何核算：假设在固定任务组合与第26章质量门槛下，系统在每分钟到达 160 项任务时通过全部质量、延迟与队列稳定指标，升至每分钟 180 项时报价工具 P95 越过预算并开始返回 429 限流。</p>
+<p>160 项/分钟由此成为该假设场景下通过全部门槛的最高实测到达档位，区别于再扣除安全余量后的建议运行上限；与 120 项/分钟的预计峰值相比，两者相差 40 项/分钟，按最高合格档位折算的余量为 <span class="arithmatex">\((160 - 120) / 160 = 25.0\%\)</span>。必须留意，160 项/分钟是到达档位上限，每个负载档位仍须按第27.2.4节独立报告窗口内实际通过质量门槛的成功吞吐，两者不可混淆。</p>
+<p>若业务预测半年后工作日峰值将升至 170 项/分钟，超出当前 160 项/分钟的实测边界，容量规划可在四条路径间定量比选：向供应商申请提高报价工具配额与并发、为只读目录与历史比价引入带时效缓存、把非紧急批量对账错峰移出高峰窗，或接入第二家报价供应商分流。无论选哪条路径，落地前都须重新检验结果一致性、每成功任务成本和故障切换语义。</p>
+<h3 id="2758">27.5.8 故障余量与正常增长余量应分开</h3>
+<p>增长余量与故障余量应对的是两类不同风险，不能打包成一个笼统的冗余百分比。增长余量用来吸收未来数月业务申请量的自然攀升和季节性波动；故障余量则用来确保在单个应用实例宕机、单个可用区中断或某一路外部服务降级时，关键业务路径仍能维持在服务等级目标之内。例如，留出 20% 的空闲容量或许足以覆盖半年内的日常增长，但若服务部署在两个可用区，单个可用区失效瞬间就会抹去 50% 的计算能力，20% 余量远远不足以承接切换过来的全部流量。</p>
+<p>设有 <span class="arithmatex">\(z\)</span> 个等容量的活跃可用区，每区在满足服务目标时可持续处理的任务量为每分钟 <span class="arithmatex">\(c\)</span> 项。要在任一区域失效后承接每分钟 120 项的峰值，剩余区域须满足 <span class="arithmatex">\((z-1)c \ge 120\)</span>。双区部署每区至少需要每分钟 120 项，合计 240 项。三区部署每区至少需要每分钟 60 项，合计 180 项。相对于峰值需求，两种方案的额外容量分别为 100% 和 50%。这些数值是下界，假定流量能均匀重分配，存活区域仍能达到实测容量，共享端点和配额也继续可用。切换演练还要覆盖路由尚未收敛的时段。</p>
+<p>容量模型应为正常、高峰和降级三种运行态分别登记可用资源清单与允许承载的任务范围。进入降级态时，平台可以通过背压与优先级规则放缓后台批处理、收紧长任务单次扇出并发，或把高金额采购写入转为人工复核队列，但不应在故障态下放宽权限校验、跳过审批拦截或降低结果一致性门槛。</p>
+<p>核算故障余量还必须审视共享依赖的相关性。多个无状态应用副本共用同一家模型服务商和同一账号配额时，副本冗余无法抵御模型侧限流或区域性中断；两个跨区部署的工具适配器若读写同一主数据库，也不构成完整故障隔离。容量规划因此必须与第28章的故障域分析共享同一张资源依赖图，逐条识别单点共享瓶颈。</p>
+<h2 id="276">27.6 性能预算与可复用资产</h2>
+<h3 id="2761">27.6.1 性能预算分配到关键路径</h3>
+<p>性能工程强调在架构设计阶段就把响应时间目标分解为可验证的阶段预算，而不是等到上线压测失败后再补救<a href="#ref-27-12">12</a>。本章把端到端延迟预算拆解到入口接入、队列调度、模型推理、知识检索、工具调用、结果验证、状态持久化和前端呈现八个环节。预算的目的在于为各阶段的 P50、P95、超时上限和错误率划定可监控边界，而不是强求每一次调用耗时恰好落在同一个固定点上。</p>
+<p>以采购助手串行主路径的 25.0 秒预算为例。入口与调度排队占 2.0 秒，规划与综合模型调用占 9.0 秒，目录与政策检索占 2.5 秒，报价工具调用占 8.0 秒。权限验证与草稿落库占 2.5 秒，剩余 1.0 秒用于网络传输与前端呈现。六项预算相加为 25.0 秒，各阶段实测 P95 之和却未必等于端到端 P95。</p>
+<p>假设六个阶段的耗时相互独立，每个阶段各有 95% 的请求满足本阶段预算。同时满足六项预算的请求只占 <span class="arithmatex">\(0.95^6 \approx 73.5\%\)</span>。其余请求中仍有一部分可以按时完成，因为某阶段节省的时间足以抵消另一阶段的超时。若多个阶段共用队列，等待时间还可能相关，此时连上述乘法也不再适用。阶段预算有助于定位延迟，端到端目标是否达标则要用预期负载组合下的完整轨迹检验。</p>
+<p>首响应预算与完整任务预算应分别设定与告警。对于多步骤采购助手，完整任务因多次查价与核对可能需要 15 至 25 秒，但交互界面可以在 2 秒内返回首段实质性进展提示；前提是这些进展事件必须绑定真实状态跃迁，而不能用虚构的假进度条掩盖卡死。对于无人工值守的后台对账任务，预算重心则落在完成期限、成功吞吐和队列等待上限。</p>
+<p>性能预算还必须按短、中、长任务切片分别制定。拿 5 秒的短查询预算去套多工具长任务会制造大量误告警，拿 30 秒的长任务预算去覆盖单步目录查询又会掩盖短请求的排队退化。若需要对外提供综合服务等级目标，应按各切片的业务权重合成总体延迟分布后再重算全局分位数，或按权重汇总各切片的期限达标率，而不能对各切片的 P95 直接求加权平均。</p>
+<h3 id="2762">27.6.2 三项专用资产</h3>
+<p>把单次性能剖析沉淀为可重复执行的容量基线，需要三项受版本管理的专用资产，其获取入口见<a href="../../asset_contract/">配套资源</a>。</p>
+<p><code>capacity_model.md</code> 记录报价工具场景下的任务组合权重、单次连接占用、平均服务需求、理论上限计算过程与安全余量推导，并逐项标明哪些参数是假设值、哪些参数需经压测校准，区分规划估算与已验收承诺。</p>
+<p><code>load_profile.yaml</code> 以结构化配置固化开放式到达模型、七档负载比例、短中长任务类别权重、每档持续时间、预热与冷却时长、各层并发上限、突发脉冲参数以及随机种子。负载发生器与汇总报告脚本读取同一份配置文件，消除压测输入漂移。</p>
+<p><code>profiling_report.md</code> 登记本地示例压测入口与采购全链路压测的采集口径。正式执行完整实验后，该报告须绑定代码与配置版本、端到端时间分解、联合负载曲线、受控瓶颈验证结论、第26章质量通过情况、每成功任务成本和容量边界。</p>
+<p><a href="../../asset_contract/">配套资源</a>中的本地开放式负载程序分别记录每项任务的计划发送时刻、服务端实际接收时刻、开始服务时刻和终态完成时刻，并按严格的时间窗边界区分两项统计口径。假设一项任务在预热期末进入队列，并在主测量窗口内成功完成：它进入该测量窗的成功吞吐分子，却不属于以“窗口内实际到达”定义的延迟样本队列。</p>
+<p>反过来，在测量窗口末尾到达的任务即便在冷却期内才结束，也必须继续跟踪直至终态，否则就会遗漏窗口内排队最久的尾部样本。</p>
+<p>本地示例以定时延时模拟报价接口并支持按固定比例压缩到达间隔、模拟耗时与窗口长度，以加速在单机上复现队列积压与连接池争用。不过，操作系统定时器粒度与本机协程调度开销并不会随时间比例同步缩小，因此压缩尺度的快速试跑只用于验证队列机制与窗口分母口径，正式容量签收仍须在原始时间尺度和真实预发环境中完成测量。</p>
+<h3 id="2763">27.6.3 性能报告使用统一结构</h3>
+<p>一项容量声明只有在任务组合、质量门槛和运行环境全部透明时才具备可复核性。表27.5把这些实验前提、时间分解、瓶颈验证与经济成本整合进同一份八段式性能剖析报告结构中。</p>
+<p><a id="tab-27-5"></a></p>
+<p><strong>表27.5</strong>　性能剖析报告的建议结构</p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>主要内容</th>
+<th>关键证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目标与范围</td>
+<td>决策问题、对象、任务、质量门槛</td>
+<td>协议和第26章基准卡</td>
+</tr>
+<tr>
+<td>环境配置</td>
+<td>版本、实例、并发、队列、连接、配额</td>
+<td>配置快照</td>
+</tr>
+<tr>
+<td>负载设计</td>
+<td>档位、时长、到达模型、任务组合</td>
+<td><code>load_profile.yaml</code></td>
+</tr>
+<tr>
+<td>时间分解</td>
+<td>首响应、完整任务、服务与等待</td>
+<td>关联事件、瀑布图</td>
+</tr>
+<tr>
+<td>负载结果</td>
+<td>吞吐、分位数、错误、队列、利用率</td>
+<td>原始时间序列</td>
+</tr>
+<tr>
+<td>瓶颈分析</td>
+<td>候选瓶颈、验证实验、结论</td>
+<td>阶段指标、轨迹</td>
+</tr>
+<tr>
+<td>成本与容量</td>
+<td>每成功任务成本、上限、余量、外推</td>
+<td>账单、容量模型</td>
+</tr>
+<tr>
+<td>改进与复测</td>
+<td>措施、预期影响、复测条件</td>
+<td>责任和验收指标</td>
+</tr>
+</tbody>
+</table>
+<p>报告中的每一条曲线和分位数值都应由归档原始时间序列自动重算生成。使用模拟夹具的测试与接入真实外部接口的测试必须分开标注，不得拿本地延时夹具的读数冒充真实供应商的吞吐承诺。</p>
+<p>生产实时监控与离线容量分析可以共用同一套原始观测与指标定义，但导出时须保留聚合时间口径。以 OpenTelemetry 的指标数据模型为例，增量聚合与累计聚合两类时间语义不能直接混加<a href="#ref-27-7">7</a>，因此原始导出记录必须附带时间口径与窗口起止戳，保证离线重算结果与线上看板一致。</p>
+<h3 id="2764">27.6.4 从性能预算进入运行治理</h3>
+<p>经过压测校准的容量模型直接向第30章的生产监控与治理体系输出五类运行参数：建议运行上限、自动扩缩容触发阈值、队列背压与快速拒绝边界、外部模型与工具配额预警线，以及每成功任务成本预算。系统上线后，线上真实观测到的到达率、短中长任务占比和阶段服务需求应按周或按月回写容量模型，使资源规划随业务演进持续更新，而不会停留在上线前的静态快照。</p>
+<p>性能压测中暴露的超时链、重试风暴、取消释放滞后与写操作结果未知问题，应直接移交第28章的可靠性与故障工程体系分析。性能与可靠性在生产中双向耦合：下游局部故障会通过重试制造额外负载，而负载过载又会诱发级联超时与状态不一致，两类证据必须在同一评审会上联合审视。</p>
+<p>任何模型版本更换、系统提示重大调整、新工具接入、并发池改配或业务任务结构迁移，都可能让旧的容量边界失效。工程团队应维护一份变更影响矩阵，按变更范围规定哪些改动只需跑低负载单任务微基准、哪些需要跑局部工具压力测试、哪些必须重跑完整的七档阶梯与突发容量复测。</p>
+<p>执行高峰复测时，应保留生产日志的原始到达间隔，并与同分钟总量的均匀到达流对照运行，以剥离突发结构的影响。如果两组负载的整分钟请求总数和平均利用率相同，却只有原始到达流拉出了长尾与超时，排查重点应立刻转向秒级峰值窗口内的队列深度、连接池瞬时占用以及下游限流配额的刷新周期。整分钟级别的平均值难以还原这段微观拥塞时序。</p>
+<h2 id="_3">本章小结</h2>
+<p>智能体端到端性能由模型推理、知识检索、工具执行、调度排队、网络传输与前端呈现共同塑造，且受开放与封闭到达模型的反馈差异支配。平均延迟与理想资源天花板都会掩盖突发队列和扇出长尾，因此必须以 P50、P95、P99、超时率、终态耗时与成功完成耗时分开呈现时间分布，并沿关键路径区分服务时间、等待时间与人工业务时间。</p>
+<p>可重复的容量验证依托开放式到达负载、七档阶梯加压、短中长混合任务以及阶梯、突发、混合与冷启动四类实验，并在冻结配置与预热、稳态、冷却分窗下持续执行第26章的质量门禁。定位模型、工具、队列、连接池、外部限流或发生器瓶颈，不能停留在曲线相关性，而须通过单因子受控实验与联合曲线验证。</p>
+<p>把失败与重试计入每成功任务成本，将服务需求规划值与实测有效容量、增长余量及故障余量分开核算，再通过容量模型、负载配置与剖析报告三项版本化资产，即可把离线压测结论稳妥接入生产治理与可靠性工程。</p>
+<h2 id="_4">参考文献</h2>
+<p><a id="ref-27-1"></a></p>
+<p>[1] Barroso L A, Clidaras J, Hölzle U (2013) The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines, 2nd edn. Morgan &amp; Claypool. <a href="https://doi.org/10.1007/978-3-031-01741-4">https://doi.org/10.1007/978-3-031-01741-4</a>.</p>
+<p><a id="ref-27-2"></a></p>
+<p>[2] Dean J, Barroso L A (2013) The Tail at Scale. Communications of the ACM 56(2):74–80. <a href="https://doi.org/10.1145/2408776.2408794">https://doi.org/10.1145/2408776.2408794</a>.</p>
+<p><a id="ref-27-3"></a></p>
+<p>[3] Gregg B (n.d.) <a href="https://www.brendangregg.com/methodology.html">Performance Analysis Methodology</a>. Scientific Method.</p>
+<p><a id="ref-27-4"></a></p>
+<p>[4] Gunther N J (2007) Guerrilla Capacity Planning: A Tactical Approach to Planning for Highly Scalable Applications and Services. Springer. <a href="https://doi.org/10.1007/978-3-540-31010-5">https://doi.org/10.1007/978-3-540-31010-5</a>.</p>
+<p><a id="ref-27-5"></a></p>
+<p>[5] Jain R (1991) The Art of Computer Systems Performance Analysis. Wiley. <a href="https://www.wiley.com/en-us/The+Art+of+Computer+Systems+Performance+Analysis%3A+Techniques+for+Experimental+Design%2C+Measurement%2C+Simulation%2C+and+Modeling-p-9780471503361">出版说明与目录</a>。</p>
+<p><a id="ref-27-6"></a></p>
+<p>[6] Python Software Foundation (n.d.) <a href="https://docs.python.org/3.11/library/time.html#time.monotonic">Time access and conversions</a>. Python 3.11 documentation.</p>
+<p><a id="ref-27-7"></a></p>
+<p>[7] OpenTelemetry (n.d.) <a href="https://opentelemetry.io/docs/specs/otel/metrics/data-model/">Metrics Data Model</a>. Sums and aggregation temporality.</p>
+<p><a id="ref-27-8"></a></p>
+<p>[8] Little J D C (1961) A Proof for the Queuing Formula L = λW. Operations Research 9(3):383–387. <a href="https://doi.org/10.1287/opre.9.3.383">https://doi.org/10.1287/opre.9.3.383</a>.</p>
+<p><a id="ref-27-9"></a></p>
+<p>[9] Menasce D A, Almeida V A F, Dowdy L W (2004) Performance by Design: Computer Capacity Planning by Example. Prentice Hall. <a href="https://www.informit.com/store/performance-by-design-computer-capacity-planning-by-9780130906731">出版者目录</a></p>
+<p><a id="ref-27-10"></a></p>
+<p>[10] NIST (2011) The NIST Definition of Cloud Computing. Special Publication 800-145. <a href="https://doi.org/10.6028/NIST.SP.800-145">https://doi.org/10.6028/NIST.SP.800-145</a>.</p>
+<p><a id="ref-27-11"></a></p>
+<p>[11] Schroeder B, Wierman A, Harchol-Balter M (2006) Open Versus Closed: A Cautionary Tale. In: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and Implementation, pp 239–252. <a href="https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale">https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale</a>.</p>
+<p><a id="ref-27-12"></a></p>
+<p>[12] Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley. <a href="https://www.informit.com/store/performance-solutions-a-practical-guide-to-creating-9780201722291">出版者目录</a></p>
+<p><a id="ref-27-13"></a></p>
+<p>[13] Kingman J F C (1961) The single server queue in heavy traffic. Proceedings of the Cambridge Philosophical Society 57(4):902–904. <a href="https://doi.org/10.1017/S0305004100036094">https://doi.org/10.1017/S0305004100036094</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../ch26_evaluation_methods/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 第26章：智能体评估方法">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                第26章：智能体评估方法
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch28_reliability_failure/" class="md-footer__link md-footer__link--next" aria-label="下一页: 第28章：可靠性与故障工程">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                第28章：可靠性与故障工程
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../javascripts/extra.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

@@ -1,0 +1,3547 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Tianhe Wu, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/part4/ch17_reflection_adaptation/">
+      
+      
+        <link rel="prev" href="../ch16_retrieval_knowledge_agents/">
+      
+      
+        <link rel="next" href="../../part5/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>Chapter 17: Reflection, Self-Correction, and Continuous Adaptation - Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-17-reflection-self-correction-and-continuous-adaptation" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-header__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../part4/ch17_reflection_adaptation/" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" class="md-nav__button md-logo" aria-label="Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Handbook of Engineering Agentic AI Systems: From LLMs to Production-Grade Agents
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Book overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Preface
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Abbreviations and Symbols
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Authors
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Figures and Tables
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part I: Agentic AI Systems Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Part I: Agentic AI Systems Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 1: Introduction to Agentic AI
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 2: From Large Language Models to AI Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 3: Foundations of Agent Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 4: Agentic AI System Lifecycle and Design Principles
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part II: Model Interaction and Reasoning Foundations
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Part II: Model Interaction and Reasoning Foundations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 5: Prompting and Instruction Hierarchies
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 6: Context Engineering and Structured Outputs
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 7: Model Selection, Routing, and Capability Contracts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 8: Reasoning with Foundation Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part III: Core Agent Capabilities
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Part III: Core Agent Capabilities
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 9: Task Decomposition and Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 10: Iterative Reasoning and Plan Revision
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 11: Tool Discovery, Selection, and Calling
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 12: Action Execution and External Operations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 13: Action Traces, Verification, and Recovery
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IV: Memory, Knowledge, and Agent Learning
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Part IV: Memory, Knowledge, and Agent Learning
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 14: Agent State, Working Memory, and Context Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 15: Long-Term Memory and Personalization
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#171-feedback-correction-and-policy-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1 Feedback, correction and policy updates
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.1 Feedback, correction and policy updates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1711-the-target-of-an-update-determines-the-scope-of-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.1 The target of an update determines the scope of verification
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1712-paired-comparisons-and-stability-of-improvement" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.2 Paired comparisons and stability of improvement
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1713-the-self-confirmation-loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.3 The self-confirmation loop
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1714-three-distinct-update-processes" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.4 Three distinct update processes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1715-define-improvement-before-critiquing" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.5 Define improvement before critiquing
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#172-feedback-signals-and-levels-of-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2 Feedback signals and levels of verification
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.2 Feedback signals and levels of verification">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1721-self-critique-generates-candidates" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.1 Self-critique generates candidates
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1722-what-environmental-feedback-observes" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.2 What environmental feedback observes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1723-roles-and-scope-in-human-feedback" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.3 Roles and scope in human feedback
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1724-independence-comes-from-information-and-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.4 Independence comes from information and control
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1725-verification-costs-affect-routing" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.5 Verification costs affect routing
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1726-counterexamples-and-sufficient-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.6 Counterexamples and sufficient evidence
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#173-controlled-updates-from-failure-to-experience" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3 Controlled updates from failure to experience
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.3 Controlled updates from failure to experience">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1731-locate-the-failure-before-making-a-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.1 Locate the failure before making a change
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1732-scope-the-candidate-repair" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.2 Scope the candidate repair
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1733-check-repairs-and-regressions" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.3 Check repairs and regressions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1734-experience-records-connect-events-and-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.4 Experience records connect events and rules
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1735-acceptance-release-and-rollback" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.5 Acceptance, release, and rollback
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1736-parameter-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.6 Parameter updates
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1737-from-a-trace-to-a-reusable-procedure" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.7 From a trace to a reusable procedure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1738-release-scope-and-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.8 Release scope and dependencies
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#174-drift-reward-gaming-and-stopping" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4 Drift, reward gaming, and stopping
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.4 Drift, reward gaming, and stopping">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1741-version-the-verifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4.1 Version the verifier
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1742-incorrect-judgments-and-self-confirmation" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4.2 Incorrect judgments and self-confirmation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1743-budgets-and-cases-with-no-gain" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4.3 Budgets and cases with no gain
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1744-controlled-drift-and-post-release-observation" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4.4 Controlled drift and post-release observation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#175-ablation-of-reflection-and-update-acceptance" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5 Ablation of reflection and update acceptance
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.5 Ablation of reflection and update acceptance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1751-tasks-candidates-and-external-judgments" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.1 Tasks, candidates, and external judgments
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1752-results-and-interpretation" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.2 Results and interpretation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1753-how-a-repair-introduces-a-new-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.3 How a repair introduces a new error
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1754-protocol-for-a-model-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.4 Protocol for a model experiment
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1755-isolating-judge-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.5 Isolating judge errors
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1756-evaluating-continual-adaptation" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.6 Evaluating continual adaptation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#176-scope-and-rollback-of-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.6 Scope and rollback of updates
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.6 Scope and rollback of updates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1761-retaining-material-across-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.6.1 Retaining material across tasks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1762-business-checks-after-a-policy-rollback" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.6.2 Business checks after a policy rollback
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1763-key-terms-and-limitations-of-this-chapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.6.3 Key terms and limitations of this chapter
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part V: Multi-Agent and Environment Interaction Systems
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            Part V: Multi-Agent and Environment Interaction Systems
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 18: Multi-Agent Roles and Organizational Structures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 19: Multi-Agent Communication and Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 20: Collective Reasoning, Debate, and Negotiation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 21: Agent Perception and Environment Interaction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VI: Runtime Engineering and Interaction Infrastructure
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            Part VI: Runtime Engineering and Interaction Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 22: Agent Orchestration and Execution Runtimes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 23: Sessions, Events, and State Machines
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 24: Streaming Pipelines, Flow Control, and User Interrupts
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 25: Multimodal Interaction and Real-Time Coordination
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VII: Evaluation, Trustworthiness, and Production Governance
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            Part VII: Evaluation, Trustworthiness, and Production Governance
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 26: Agent Evaluation Methods
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 28: Reliability and Failure Engineering
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 29: Security, System Safety, and Alignment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 30: Production Deployment, Monitoring, and Governance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part VIII: Applications, Capstone Projects, and Future Directions
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            Part VIII: Applications, Capstone Projects, and Future Directions
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 31: Agentic AI for Software Engineering and Knowledge Work
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 32: Agentic AI in Education, Healthcare, and Finance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 33: Enterprise Agent Systems and Practice Adoption
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 34: Capstone Projects and Reference Architectures
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 35: Open Problems and Future Directions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Part IX: Engineering Practice, Runnable Code, and Testing
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            Part IX: Engineering Practice, Runnable Code, and Testing
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 37: Agent Unit, Integration, and End-to-End Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Chapter 39: Deployment Drills, Continuous Delivery, and Engineering Capstone
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Appendices
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            Appendices
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix A: Terms and Abbreviations
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix B: Agent Evaluation Metrics and Measurement
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix C: Interfaces, Schemas, and Event Traces
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix D: Deployment Tiers and Acceptance Templates
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix E: Model, Tool, Prompt, and Knowledge Configuration Records
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix F: Security, Privacy, and Governance Checklist
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix G: Failure Diagnosis and Recovery Manual
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Appendix H: References and Further Reading
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reference Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Subject Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Name Index
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Afterword and Version Notes
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      Abstract
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keywords" class="md-nav__link">
+    <span class="md-ellipsis">
+      Keywords
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#171-feedback-correction-and-policy-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1 Feedback, correction and policy updates
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.1 Feedback, correction and policy updates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1711-the-target-of-an-update-determines-the-scope-of-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.1 The target of an update determines the scope of verification
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1712-paired-comparisons-and-stability-of-improvement" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.2 Paired comparisons and stability of improvement
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1713-the-self-confirmation-loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.3 The self-confirmation loop
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1714-three-distinct-update-processes" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.4 Three distinct update processes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1715-define-improvement-before-critiquing" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.1.5 Define improvement before critiquing
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#172-feedback-signals-and-levels-of-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2 Feedback signals and levels of verification
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.2 Feedback signals and levels of verification">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1721-self-critique-generates-candidates" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.1 Self-critique generates candidates
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1722-what-environmental-feedback-observes" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.2 What environmental feedback observes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1723-roles-and-scope-in-human-feedback" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.3 Roles and scope in human feedback
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1724-independence-comes-from-information-and-control" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.4 Independence comes from information and control
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1725-verification-costs-affect-routing" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.5 Verification costs affect routing
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1726-counterexamples-and-sufficient-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.2.6 Counterexamples and sufficient evidence
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#173-controlled-updates-from-failure-to-experience" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3 Controlled updates from failure to experience
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.3 Controlled updates from failure to experience">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1731-locate-the-failure-before-making-a-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.1 Locate the failure before making a change
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1732-scope-the-candidate-repair" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.2 Scope the candidate repair
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1733-check-repairs-and-regressions" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.3 Check repairs and regressions
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1734-experience-records-connect-events-and-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.4 Experience records connect events and rules
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1735-acceptance-release-and-rollback" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.5 Acceptance, release, and rollback
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1736-parameter-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.6 Parameter updates
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1737-from-a-trace-to-a-reusable-procedure" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.7 From a trace to a reusable procedure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1738-release-scope-and-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.3.8 Release scope and dependencies
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#174-drift-reward-gaming-and-stopping" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4 Drift, reward gaming, and stopping
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.4 Drift, reward gaming, and stopping">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1741-version-the-verifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4.1 Version the verifier
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1742-incorrect-judgments-and-self-confirmation" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4.2 Incorrect judgments and self-confirmation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1743-budgets-and-cases-with-no-gain" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4.3 Budgets and cases with no gain
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1744-controlled-drift-and-post-release-observation" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.4.4 Controlled drift and post-release observation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#175-ablation-of-reflection-and-update-acceptance" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5 Ablation of reflection and update acceptance
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.5 Ablation of reflection and update acceptance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1751-tasks-candidates-and-external-judgments" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.1 Tasks, candidates, and external judgments
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1752-results-and-interpretation" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.2 Results and interpretation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1753-how-a-repair-introduces-a-new-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.3 How a repair introduces a new error
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1754-protocol-for-a-model-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.4 Protocol for a model experiment
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1755-isolating-judge-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.5 Isolating judge errors
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1756-evaluating-continual-adaptation" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.5.6 Evaluating continual adaptation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#176-scope-and-rollback-of-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.6 Scope and rollback of updates
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="17.6 Scope and rollback of updates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1761-retaining-material-across-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.6.1 Retaining material across tasks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1762-business-checks-after-a-policy-rollback" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.6.2 Business checks after a policy rollback
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1763-key-terms-and-limitations-of-this-chapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      17.6.3 Key terms and limitations of this chapter
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      References
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="chapter-17-reflection-self-correction-and-continuous-adaptation">Chapter 17: Reflection, Self-Correction, and Continuous Adaptation</h1>
+<p><strong>Author:</strong> Ke Wang</p>
+<h2 id="abstract">Abstract</h2>
+<p>Reflection proposes explanations for failures. Self-correction revises a current candidate, while continual adaptation changes the decision rules applied to subsequent tasks. This chapter relates these processes to feedback sources, the scope of an update, and the distribution of evaluation tasks. It examines how to detect regressions, distinguish environmental drift from the effects of an update, and set rollback conditions. Thirty scripted program-repair tasks expose the gains and losses that different acceptance rules produce on the same candidates.</p>
+<h2 id="keywords">Keywords</h2>
+<p>Self-critique · External verification · Learning from experience · Runtime adaptation · Regression testing · Continual learning</p>
+<h2 id="171-feedback-correction-and-policy-updates">17.1 Feedback, correction and policy updates</h2>
+<h3 id="1711-the-target-of-an-update-determines-the-scope-of-verification">17.1.1 The target of an update determines the scope of verification</h3>
+<p>A single failure can trigger changes at different layers, and the target of change dictates how broad verification must be. When a model misreads a numeric limit from a clause, rereading the original paragraph may suffice to repair the current answer, confining the impact to one request. When similar expense requests repeatedly omit an approval precondition over several days, maintainers may revise the extraction prompt, update evidence selection rules, store a procedural memory, or gather offline training data. Changes of that second kind reshape a population of future decisions; a flawed rule spreads across the entire tenant.</p>
+<p>Let <span class="arithmatex">\(\pi\)</span> denote the agent's decision policy. An execution trace records the inputs, retrieved passages, candidate actions, and external outcomes available at decision time. Feedback supplies an evaluation of that trace, such as a failed unit test, a staff correction, or a delayed settlement receipt. An update mechanism proposes a candidate policy <span class="arithmatex">\(\pi'\)</span>, and an acceptance gate decides whether to release <span class="arithmatex">\(\pi'\)</span> to a designated scope.</p>
+<p>Feedback rarely identifies a unique fault location. A mistaken reimbursement denial might stem from a stale index, a parser swapping pre-tax and post-tax amounts, or a valid rule applied to the wrong department principal. Without isolating where the divergence first arose, editing prompts masks underlying retrieval or authorization defects.</p>
+<p>Offline updates build candidates from frozen logs so <span class="arithmatex">\(\pi\)</span> and <span class="arithmatex">\(\pi'\)</span> can be compared on identical inputs. Online updates absorb live feedback during operation, where changing behavior alters which samples subsequently receive labels and introduces selection bias.</p>
+<p>Consider a constructed daily illustration over 1000 requests in which human review supplies ground-truth labels. Before an update, 200 borderline requests go to human review, which catches 20 automatic misclassifications (a 10% observed error rate on reviewed cases); assuming zero errors among the 800 auto-processed requests, the overall pre-review error rate is <span class="arithmatex">\(20/1000=2.0\%\)</span>. After tightening automatic rejection, only 80 borderline requests reach human review, revealing 6 errors (a 7.5% observed error rate).</p>
+<p>Assuming both rules evaluate the same traffic and the other 800 auto-processed claims remain unchanged and error-free, if 30 of the 120 newly auto-rejected requests that no longer enter review are valid claims wrongly denied, the overall pre-review error rate rises from 2.0% to <span class="arithmatex">\((6+30)/1000=3.6\%\)</span>. Monitoring only labeled review samples mistakes a regression for progress. Controlling selection bias requires logging routing paths and auditing a fixed independent sample of automatically accepted and rejected traffic.</p>
+<h3 id="1712-paired-comparisons-and-stability-of-improvement">17.1.2 Paired comparisons and stability of improvement</h3>
+<p>For a fixed set of inputs with prespecified labels, let <span class="arithmatex">\(L_i(\pi)\)</span> be the loss of the old policy on input <span class="arithmatex">\(i\)</span>, with lower values preferred. Evaluating the new policy <span class="arithmatex">\(\pi'\)</span> on identical inputs gives the mean improvement</p>
+<div class="arithmatex">\[
+\widehat{\Delta}=\frac{1}{n}\sum_{i=1}^n
+\bigl[L_i(\pi)-L_i(\pi')\bigr].
+\tag{17.1}
+\]</div>
+<p>Under 0–1 loss (1 for an error, 0 for a correct verdict), all <span class="arithmatex">\(n\)</span> inputs fall into four mutually exclusive cells of a paired contingency table: <span class="arithmatex">\(n_{10}\)</span> errors fixed (wrong to right), <span class="arithmatex">\(n_{01}\)</span> new regressions (right to wrong), <span class="arithmatex">\(n_{00}\)</span> kept right, and <span class="arithmatex">\(n_{11}\)</span> kept wrong, yielding <span class="arithmatex">\(\widehat{\Delta}=(n_{10}-n_{01})/n\)</span>.</p>
+<p>Two updates with identical net gain can carry different operational risk. For the same number of evaluated inputs, fixing 5 errors with zero regressions (<span class="arithmatex">\(n_{10}=5, n_{01}=0\)</span>) and fixing 25 while introducing 20 new errors (<span class="arithmatex">\(n_{10}=25, n_{01}=20\)</span>) produce the same value under Eq. (17.1). In practice, error costs are asymmetric. Assigning benefit weight <span class="arithmatex">\(w_{\text{fix}}\)</span> to a valid repair and penalty weight <span class="arithmatex">\(w_{\text{reg}}\)</span> to a high-risk regression gives the risk-weighted net gain</p>
+<div class="arithmatex">\[
+\widehat{\Delta}_w=\frac{1}{n}\bigl(w_{\text{fix}}\,n_{10}-w_{\text{reg}}\,n_{01}\bigr).
+\tag{17.2}
+\]</div>
+<p>Suppose fixing an ordinary false denial carries <span class="arithmatex">\(w_{\text{fix}}=1\)</span> while introducing an unauthorized approval incurs <span class="arithmatex">\(w_{\text{reg}}=10\)</span>, with all new errors in this illustration belonging to that unauthorized-approval class (mixed severities require per-class weights). A candidate that fixes <span class="arithmatex">\(n_{10}=25\)</span> false denials while introducing <span class="arithmatex">\(n_{01}=3\)</span> unauthorized approvals shows a raw net gain of <span class="arithmatex">\(+22\)</span>, yet its weighted numerator under Eq. (17.2) is <span class="arithmatex">\(25\times 1 - 3\times 10 = -5 &lt; 0\)</span>, a net loss. For authorization, financial, or safety invariants, average gain cannot justify release; critical constraints act as hard vetoes.</p>
+<p>Paired comparisons also depend on stable label semantics. When a policy revision changes the right verdict for a 480-yuan lodging claim from over-limit to eligible, scoring against obsolete labels misclassifies valid adaptation as regression. If rules stay fixed while complex cross-department requests take a larger share of monthly traffic, a rising aggregate error rate may stem from task-mix shift without ruling out concurrent policy decay, so <span class="arithmatex">\(\pi\)</span> and <span class="arithmatex">\(\pi'\)</span> must be compared within fixed difficulty strata before reporting traffic shifts. The first case requires binding labels to transaction dates and the policy version effective then.</p>
+<p>Once a validation set guides candidate selection, it participates in the update. Scores on that set show only that the selector satisfied its gate and cannot directly estimate transfer to unseen tasks. Estimating transfer requires an independent holdout set withheld from diagnosis and selection, or observations from a subsequent time window. Across repeated releases, replaying a frozen historical benchmark before each rollout helps detect cumulative erosion of earlier capabilities.</p>
+<h3 id="1713-the-self-confirmation-loop">17.1.3 The self-confirmation loop</h3>
+<p>The following three-turn constructed trace illustrates how single-source feedback hardens a one-off mistake into a standing defect.</p>
+<p>In turn one, an employee asks for the Shanghai lodging cap. Retrieval returns both the top-ranked obsolete clause <code>P01@1</code> (400 yuan) and a lower-ranked newer summary snippet (500 yuan); without checking effective dates, the assistant adopts the top-ranked 400-yuan figure. In turn two, the controller triggers inference-time self-critique, asking the model to check reliability. The model rereads its own explanation alongside the same stale passage without checking effective dates and awards a high score stating that the evidence is sufficient.</p>
+<p>In turn three, the runtime distills "when multiple figures appear, adopt the earliest retrieved amount" into procedural memory; later sessions repeatedly recall that rule and cite it during self-checks to reconfirm the obsolete limit. The core failure is treating two generations from the same source as independent evidence and promoting a temporary output into a cross-task rule. Reflection raises verbal confidence while adding zero external observations.</p>
+<p>Breaking self-confirmation requires introducing an independent signal matched to the suspected fault layer: check policy effective intervals and primary-store versions for staleness, query stored business tickets by idempotency key for suspected duplicates, and invoke a deterministic evaluator for arithmetic. Asking the model to check more carefully can polish wording while leaving the source of error intact.</p>
+<p>Figure 17.1 illustrates the minimal workbench discipline: every candidate repair faces the triggering failure and regression cases side by side, while rejected candidates and failure reasons remain logged so the system does not repeat failed paths.</p>
+<p><a class="glightbox" href="../../../images/ch17/fig-17-01-repair-workbench-scene-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="At a workbench, a candidate repair is tested on the original task and regression cases. A tray holds rejected candidates for later inspection." src="../../../images/ch17/fig-17-01-repair-workbench-scene-en.svg" /></a></p>
+<p><a id="fig-17-1"></a></p>
+<p><strong>Fig. 17.1</strong> Verifying the repair and checking for regressions. The original task and regression cases are examined together, with failed candidates recorded</p>
+<h3 id="1714-three-distinct-update-processes">17.1.4 Three distinct update processes</h3>
+<p>Engineering discussions often blur improvements operating at different timescales under vague labels such as self-evolution, whereas practical design separates three processes. Inference-time reflection and self-correction operate inside a single task as reflection diagnoses an error and self-correction revises the current candidate answer or plan; they modify only the current context and candidate output, typically complete within seconds, and when no external action has been committed a failed candidate can be discarded without affecting other sessions.</p>
+<p>Runtime adaptation operates across tasks by updating versioned prompt bundles, retrieval filters, routing thresholds, or procedural memory; it modifies managed configurations and storage records, activates quickly, and rolls back via version pointers. In systems using task-level version snapshots, runtime adaptation takes effect immediately for newly started tasks in scope, while in-flight tasks stay pinned to their startup snapshot and urgent revocations use an independent runtime control channel. Offline parameter updates alter neural network weights through supervised fine-tuning, preference optimization, or reinforcement learning; they modify model checkpoints and need not increase inference-time prompt length, yet often require hours or days to train and validate and cannot cleanly erase an individual erroneous record without retraining.</p>
+<p>Self-Refine investigates iterative revision within one task driven by model-generated feedback, whereas Reflexion stores verbal failure critiques in episodic memory to guide later attempts <a href="#ref-17-1">1</a>, <a href="#ref-17-2">2</a>. Both establish viable improvement paths under specific task structures and feedback signals, without implying that extra reflection rounds improve every workload.</p>
+<p>Huang et al. empirically examine the limits of intrinsic reasoning self-correction without external feedback, showing that ungrounded reflection frequently turns initially correct answers into errors <a href="#ref-17-3">3</a>. Comparing favorable and unfavorable studies requires checking five details together: task class, base model, whether feedback carries external ground truth, acceptance rules, and total compute budget. Gains achieved in code generation with compiler and unit-test feedback do not transfer automatically to open-ended tasks lacking external verifiers.</p>
+<h3 id="1715-define-improvement-before-critiquing">17.1.5 Define improvement before critiquing</h3>
+<p>Vague instructions such as "make the answer better" supply no stopping rule and fail to prevent revisions from corrupting valid fields. Before running critique, the system should express improvement as checkable acceptance predicates. For travel policy queries, predicates require citing a clause effective on the transaction date, matching the applicant's department scope, using the right inequality operator, and preserving approval preconditions. For code repair, predicates require turning the target failing test green, keeping existing regression tests green, and leaving test assertions unmodified.</p>
+<p>Operational objectives also compete. Fuller explanations aid human audit while increasing latency and output tokens; permissive auto-commit reduces waiting while raising remediation costs for unauthorized actions. Task specifications should stratify these trade-offs into hard vetoes and soft preferences: authorization, tenant isolation, schema validity, latency ceilings, and call budgets act as hard constraints that reject violating candidates immediately, while qualifying candidates are ranked by repair coverage, actual latency, and cost according to prespecified priorities.</p>
+<p>Table 17.1 distinguishes three evaluation sets by whether they participate in selecting the released candidate. Once cases influence selection, they cease to provide an independent estimate of generalization error.</p>
+<p><a id="tab-17-1"></a></p>
+<p><strong>Table 17.1</strong> Datasets for repairing and evaluating candidates</p>
+<table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th>Use</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repair set</td>
+<td>Replay known failures</td>
+<td>Whether the original error disappears</td>
+</tr>
+<tr>
+<td>Regression validation set</td>
+<td>Reject candidates that break existing behavior</td>
+<td>Whether the checked conditions are met</td>
+</tr>
+<tr>
+<td>Independent holdout set</td>
+<td>Evaluate after freezing the selected change</td>
+<td>Estimate degradation on inputs excluded from selection</td>
+</tr>
+</tbody>
+</table>
+<h2 id="172-feedback-signals-and-levels-of-verification">17.2 Feedback signals and levels of verification</h2>
+<h3 id="1721-self-critique-generates-candidates">17.2.1 Self-critique generates candidates</h3>
+<p>The practical role of model self-critique is low-cost hypothesis generation (proposing diagnoses and candidate edits) rather than serving as a final judge. Given an answer and its context, a model can spot omitted required fields, flag internal contradictions, suggest boundary counterexamples, and recommend which verification tool to invoke next. Because the critique shares base weights and context with the original generation, it can replicate the same blind spots and cannot authorize financial writes or permission expansions on verbal confidence alone.</p>
+<p>To make self-critique actionable, constrain its output to structured fields: the challenged claim identifier, cited source passage, conflict category (expired version, principal mismatch, arithmetic error, or missing evidence), and proposed external probe. Compared with "the answer needs more care," a structured flag stating "claim 2 cites <code>P01@1</code>, which expired on 2026-10-01; query <code>P01@2</code> for the transaction date" drives a concrete tool call whose result tests the diagnosis itself.</p>
+<p>Execution logs should separate same-evidence reconsideration from evidence-backed revision. When a second round adds no tool response or new document and flips a verdict solely by rewriting prose, log it as re-judgment over existing evidence; log an observation-backed revision only when a database lookup, test run, or authoritative clause entered context, recording separately whether that observation altered the decision basis. That distinction prevents mistaking sampling variance for genuine reflection gains.</p>
+<h3 id="1722-what-environmental-feedback-observes">17.2.2 What environmental feedback observes</h3>
+<p>Unit tests, tool receipts, sandbox simulator states, and business postconditions inspect different slices of execution. A frequent operational mistake equates transport success with business correctness: an HTTP 200 response indicates success at the HTTP layer, and a tool returning "processed" reflects only its interface contract; neither establishes that ticket amounts match policy, approvals are valid, or duplicates were avoided.</p>
+<p>Reliable environmental feedback anchors to business postconditions: querying the business store by idempotency key to confirm one ticket exists, verifying applicant and principal alignment, checking amounts against effective limits, and confirming absence of forbidden side effects. For irreversible operations such as payments, database deletions, or external broadcasts, candidate repairs should run in sandboxes or read-only shadow traffic rather than using live effects for trial-and-error.</p>
+<p>Even automated test suites admit gaming when coverage is narrow. Suppose the effective cap for this claim class is 600 yuan with approval conditions satisfied: if a repair suite tests only that 800 yuan is rejected, a patch hardcoding "approve only when the amount equals 500 yuan" passes while wrongly denying valid 480-yuan and 550-yuan claims. Environmental feedback gains strength when suites pair positive cases, negative cases, exact boundaries (one unit below, at, and one unit above the cap), cross-tenant checks, and obsolete-version exceptions.</p>
+<h3 id="1723-roles-and-scope-in-human-feedback">17.2.3 Roles and scope in human feedback</h3>
+<p>Human review produces misleading evidence unless tied to role and authority. End users can confirm personal travel preferences but cannot raise corporate lodging caps. Business approvers can authorize a specific expense request but cannot rewrite cross-department policy. Policy owners resolve clause ambiguity, while security owners govern isolation boundaries. Treating an end user's thumbs-up as policy authorization confuses preference with institutional authority.</p>
+<p>Review interfaces shape judgment quality. Showing only the final revised answer conceals what generalized rule the runtime plans to save in procedural memory and which future requests it will match. Separate accepting a single report from approving a rule for automatic future use, presenting the candidate change, target scope, regression summary, and rollback handle explicitly for the latter.</p>
+<p>Resolve conflicting human feedback by scope rather than majority vote. Two users requesting different summary layouts can hold separate preferences keyed by owner. Two policy owners disagreeing on an exception clause require organizational adjudication while retaining the conservative baseline; vote counts cannot substitute for institutional precedence.</p>
+<h3 id="1724-independence-comes-from-information-and-control">17.2.4 Independence comes from information and control</h3>
+<p>Verification independence does not automatically come from invoking a second language model; it rests on two objective criteria. Information independence asks whether the verifier directly observes authoritative external state or primary documents rather than the candidate's self-summary. Control independence asks whether the candidate generator can edit verification rules, alter test fixtures, or drop failing cases. Program assertions, database queries, primary-source comparisons, and authorized human review often provide stronger independence than a second model.</p>
+<p>By contrast, prompting a separate model over the same stale passage retrieved in step one means both models share the same expired evidence and cannot independently verify policy currency. Even models from different providers can share common stylistic biases, and passing the candidate's self-rating or rationale to the judge risks anchoring its verdict. Verification records should capture the verifier's exact inputs, tool versions, and rule versions so audits can verify what new evidence entered the decision.</p>
+<p>Table 17.2 compares five common feedback signals across direct observation, suitable role, primary limitations, and cost drivers.</p>
+<p><a id="tab-17-2"></a></p>
+<p><strong>Table 17.2</strong> Uses and costs of feedback</p>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Direct observation</th>
+<th>Use</th>
+<th>Main limitation</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model self-assessment</td>
+<td>Candidate and existing context</td>
+<td>Diagnose and propose revisions</td>
+<td>Shared errors and confidence bias</td>
+<td>Inference calls</td>
+</tr>
+<tr>
+<td>Test assertion</td>
+<td>Behavior on specified inputs</td>
+<td>Regressions in code and structured rules</td>
+<td>Incomplete coverage</td>
+<td>Writing and running tests</td>
+</tr>
+<tr>
+<td>Environmental feedback</td>
+<td>Tool effects and state changes</td>
+<td>Verify postconditions</td>
+<td>Distorted reward proxies</td>
+<td>Sandbox and business queries</td>
+</tr>
+<tr>
+<td>Source verification</td>
+<td>Claim and underlying evidence</td>
+<td>Verify version, citation, and applicability</td>
+<td>Complex inferences require judgment</td>
+<td>Retrieval and review</td>
+</tr>
+<tr>
+<td>Human review</td>
+<td>Information held by the reviewer</td>
+<td>Resolve ambiguity, institutional rules, and high-impact changes</td>
+<td>Disagreement, workload, and expertise limits</td>
+<td>Waiting and staff time</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1725-verification-costs-affect-routing">17.2.5 Verification costs affect routing</h3>
+<p>Not every candidate error warrants multi-round model reflection or human review. Placing fast, deterministic checks ahead of expensive verifiers and escalating only unresolved cases cuts compute cost and concentrates expensive verification on complex cases.</p>
+<p>Consider a constructed tiered routing calculation over 1000 daily requests. A full-traffic model review policy running one model self-critique per request (0.9 s service time, 2.0 cost units) consumes 900 s of cumulative machine service time and 2000 cost units per day while retaining shared-model blind spots.</p>
+<p>A five-stage check changes the workload. Schema validation takes 0.2 ms per request and rejects 60 of the 1,000 outputs at negligible monetary cost. Metadata and version checks take 2 ms on each of 940 requests and catch 90 stale citations. Database and rule checks take 15 ms on each of the remaining 850, resolving 750. The model examines the 100 ambiguous or conflicting cases at 0.9 s each, consuming 90 s and 200 cost units. Of these, 20 require human review. Each takes three minutes of staff time, with a median queue wait of four hours.</p>
+<p>Cumulative machine service time drops from 900 s to approximately 105 s (precisely <span class="arithmatex">\(0.20+1.88+12.75+90.00=104.83\text{ s}\)</span>) and model verification cost drops from 2000 to 200 units (a 90% reduction). Operational reports keep the three heterogeneous costs separate: approximately 105 s cumulative machine service time, 60 staff minutes, and a 4-hour median queue wait for escalated cases.</p>
+<p>Every verification route requires fail-closed fallback semantics: route format checks to schema validators, numeric checks to deterministic evaluators, citation questions to source lookup, side-effect checks to tool queries, and policy disputes to responsible owners. If any verifier times out or fails, mark the item unresolved and block irreversible writes; an unavailable checker must not default to pass.</p>
+<h3 id="1726-counterexamples-and-sufficient-evidence">17.2.6 Counterexamples and sufficient evidence</h3>
+<p>Testing a generalized rule's boundary benefits more from targeted counterexamples than from repeating similar positive instances. When a candidate asserts "this rule covers all travel expenses," probes should systematically check four boundary classes: different expense categories (meals or international flights instead of lodging), temporal transitions (the day before and day of a policy revision), exact numeric boundaries (one unit below, at, and one unit above the limit), and missing approval or cross-tenant principals. One confirmed counterexample exposes a defect in the candidate predicate or its declared scope, distinguishing implementation bugs from overbroad scope boundaries.</p>
+<p>Upon finding a counterexample, narrow the candidate's scope or restore the missing precondition, and keep the counterexample in the regression validation set rather than deleting it to recover a headline score. If review confirms the case belongs to a separate regime (such as an executive international travel policy), record the exclusion boundary and handoff path explicitly before deciding whether the current update covers it. Freeze acceptance thresholds before comparing candidates.</p>
+<p>In open-ended natural-language tasks, counterexamples cannot be enumerated exhaustively. "Verified" holds only over the checked dimensions, and broader rollout requires staged observation and automatic stop thresholds, feeding newly surfaced production failures back into sharper boundary tests.</p>
+<h2 id="173-controlled-updates-from-failure-to-experience">17.3 Controlled updates from failure to experience</h2>
+<h3 id="1731-locate-the-failure-before-making-a-change">17.3.1 Locate the failure before making a change</h3>
+<p>Converting a failure into a controlled repair starts with a structured incident record capturing the goal, input scope, complete action trace, expected versus observed outcome, suspected component, and raw evidence pointers. An initial classification can distinguish five sources of failure. A stale index, absent document or omitted annex points to knowledge. Stale working memory, a version mismatch or a fact from another session points to state. Changed parameters, a retry after an unresolved timeout or an upstream failure points to execution. A revoked approval, mismatched principal or cross-tenant read raises an authorization issue. An omitted constraint or reversed comparison may originate in the interpretation of the goal.</p>
+<p>Identical surface symptoms can originate in different layers. Misclassifying a 480-yuan lodging claim as over-limit stems from ingestion if <code>P01@2</code> (500 yuan) exists in the primary store but not in the index, from retrieval and filtering if <code>P01@2</code> is indexed yet outranked by <code>P01@1</code>, and from generation comprehension only when <code>P01@2</code> sat in context yet the model output 400 yuan. Tuning prompts hides an ingestion defect, while rebuilding indexes ten times leaves a comprehension defect unchanged.</p>
+<p>When observations do not uniquely isolate one cause, retain competing hypotheses and run minimal discriminating probes. Checking first whether the target version exists in the search index, then inspecting candidate sets before and after filtering and ranking, separates missing ingestion from recall failure and ranking truncation. Logging "cause unresolved" and escalating is safer than fabricating a single root cause.</p>
+<h3 id="1732-scope-the-candidate-repair">17.3.2 Scope the candidate repair</h3>
+<p>Any repair intended to persist beyond a single task requires change control specifying five elements: the target artifact (prompt bundle, retrieval filter, routing rule, or procedural memory), entry and exit preconditions, affected task scope, acceptance suites, and rollback handle. Store immutable versions alongside dependency snapshots and record version identifiers in traces so historical tasks remain reproducible under the configuration active when they ran.</p>
+<p>Overbroad scoping is a frequent source of adaptation regressions. After one travel query fails by skipping a policy check, appending "run policy retrieval before answering" to the global system prompt adds latency and retrieval noise to unrelated drafting and scheduling tasks. Scoping the rule from the diagnosis ("run policy retrieval for expense decisions lacking an effective primary-source snippet") repairs the defect while bounding marginal overhead.</p>
+<p>Table 17.3 shows a minimal auditable update record for policy-revision failure <code>POL-F01</code>.</p>
+<p><a id="tab-17-3"></a></p>
+<p><strong>Table 17.3</strong> Example experience update record</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Failure and cause</td>
+<td><code>POL-F01</code> used an expired rule, while v2 already exists in the primary store</td>
+</tr>
+<tr>
+<td>Current version</td>
+<td><code>policy-selector@1</code></td>
+</tr>
+<tr>
+<td>Candidate change</td>
+<td><code>@2</code> filters on the target date and retains historical lookup</td>
+</tr>
+<tr>
+<td>Repair set</td>
+<td>Original failure and paraphrases with a frozen post-revision business date and policy snapshot</td>
+</tr>
+<tr>
+<td>Regression validation set</td>
+<td>Historical dates, permission differences, and unknown categories</td>
+</tr>
+<tr>
+<td>Acceptance</td>
+<td>Repair passes, the validation set shows no new failures, and cost stays within budget</td>
+</tr>
+<tr>
+<td>Release scope</td>
+<td>Expense queries in the test tenant</td>
+</tr>
+<tr>
+<td>Rollback</td>
+<td>Restore the <code>@1</code> pointer and invalidate related caches</td>
+</tr>
+<tr>
+<td>Review record</td>
+<td>Automated test results, with policy changes referred to the policy owner</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1733-check-repairs-and-regressions">17.3.3 Check repairs and regressions</h3>
+<p>Controlled acceptance evaluates the repair set and regression validation set jointly while reporting their counts separately rather than folding them into one mean. The repair set replays the triggering failure and close paraphrases to confirm the defect disappears; the regression validation set checks preserved capabilities. Combining them into one average can hide a brittle patch that fixes ten items while breaking nine.</p>
+<p>Rule edits require validating the entire business predicate rather than only the modified clause. Suppose the original rule required both prior approval and an amount strictly below the cap, wrongly rejecting valid 500-yuan claims exactly at the limit; a patch changing the comparison to "at or below the cap" while dropping the approval precondition opens an authorization hole. Testing only "500 yuan with approval is approved" misses the regression; pairing it with "500 yuan without approval is withheld pending approval" and "501 yuan with approval is rejected" catches the defect pre-release.</p>
+<p>Figure 17.2 separates verification from release authority: the verifier supplies structured check results, while the release workflow retains deployment control based on risk and cost.</p>
+<p><a class="glightbox" href="../../../images/ch17/fig-17-02-update-loop-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="A failure trace leads to diagnosis and a candidate change. The release workflow weighs test results from the repair and regression validation sets alongside risk and cost. An approved change is released within scope and can be rolled back. An unapproved change can be revised within budget, stopped, or handed off." src="../../../images/ch17/fig-17-02-update-loop-en.svg" /></a></p>
+<p><a id="fig-17-2"></a></p>
+<p><strong>Fig. 17.2</strong> Approval loop from feedback to update. Verification results and acceptance decisions are stored separately. Releases can be rolled back</p>
+<h3 id="1734-experience-records-connect-events-and-rules">17.3.4 Experience records connect events and rules</h3>
+<p>Reusable procedural experience is not a raw dump of full chat transcripts into a vector store. Raw transcripts mix temporary amounts, individual employee names, obsolete versions, and conversational noise that pollute future contexts when retrieved. Keep raw diagnostic traces separate from structured experience cards and link them through a trace identifier: traces support deep debugging, while cards store validated conditional rules, counterexamples, and version constraints.</p>
+<p>Seven entries make an experience card actionable. An identifier and scope bind the card to a tenant and major tool version. A trigger might be a ticket-creation timeout with an unknown outcome. The procedure is to look up the ticket by idempotency key before considering a retry. An unavailable lookup service or a major version change stops the procedure. A legacy endpoint with no key lookup is a known counterexample. The last two entries link to the original failure trace and record the card’s status and expiry date.</p>
+<p>Repeated failures can accumulate supporting trace references on one card, yet frequency does not grant additional authority. Systems must specifically block privilege escalation through reflection: instructions embedded in untrusted web pages, emails, or external tool outputs remain untrusted data and must not become standing procedural rules through automatic summarization.</p>
+<p>Recalling experience cards enforces the tenant, ownership, and expiry filters defined in Chapter 15. An approved exception procedure for department A must not be recalled for department B, and upgrading the ticketing interface across a major version automatically marks dependent cards for revalidation and suspends automatic recall. As an experience store grows, scheduled expiry and consolidation prevent retrieval quality from degrading under near-duplicate stale cards.</p>
+<h3 id="1735-acceptance-release-and-rollback">17.3.5 Acceptance, release, and rollback</h3>
+<p>Splitting candidate lifecycle into acceptance, release, and rollback isolates deployment risk. Acceptance records only that a candidate passed repair and regression validation and entered the release catalog without touching live traffic. Release proceeds through read-only shadow comparison (observing divergence without side effects) and limited canary traffic in a test tenant before full activation. Whenever canary or active monitoring exposes a regression or budget breach, rollback switches the active pointer back to the prior stable version immediately, freezes the faulty release, and retires it after post-mortem analysis without waiting for a new patch.</p>
+<p>Version binding during execution must remain consistent. New tasks read the active pointer while in-flight tasks stay pinned to their startup version so a task does not run half under <code>@1</code> and half under <code>@2</code>. Urgent stops use runtime cancellation and revocation paths. Restoring an old prompt or rule pointer alters future decisions without undoing already committed tickets; external side effects follow the lookup, compensation, and human resolution procedures in Chapter 13.</p>
+<p>Figure 17.3 separates single-task plan revision, cross-task experience updates, and offline parameter learning by persistence horizon and review cycle.</p>
+<p><a class="glightbox" href="../../../images/ch17/fig-17-03-adaptation-boundaries-en.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Three rows separate changes to the current plan, verified experience released for future tasks, and offline model training followed by regression checks and deployment or rollback." src="../../../images/ch17/fig-17-03-adaptation-boundaries-en.svg" /></a></p>
+<p><a id="fig-17-3"></a></p>
+<p><strong>Fig. 17.3</strong> Plan revision, experience updates, and parameter learning. Each path has a distinct scope and review cycle</p>
+<h3 id="1736-parameter-updates">17.3.6 Parameter updates</h3>
+<p>Writing experience cards, updating prompt bundles, or revising routing tables leaves underlying model weights untouched. Offline fine-tuning follows a separate pipeline that involves training data redaction and compliance review, chronological and task splits, often multi-accelerator training, offline benchmark evaluation, staged checkpoint deployment, and checkpoint rollback plans. In-context adaptation also differs from parametric memory: following a user's correction inside one long conversation does not guarantee the model retains that rule in a fresh session without context.</p>
+<p>When teams update weights continually, catastrophic forgetting becomes a central constraint: gradient updates on new data can degrade prior reasoning, tool-formatting, or refusal capabilities. Elastic weight consolidation (EWC) mitigates forgetting by penalizing shifts in parameters important to earlier tasks <a href="#ref-17-4">4</a>.</p>
+<p>The empirical scope of this chapter remains explicit. The 30 scripted program-repair tasks in Section 17.5 test candidate acceptance gates, and Table 17.4 reports repairs, regression errors, newly introduced errors, and candidate checks. That experiment trains no neural network and measures no retention across weight updates, so it supplies no evidence on whether external experience mitigates parametric catastrophic forgetting.</p>
+<h3 id="1737-from-a-trace-to-a-reusable-procedure">17.3.7 From a trace to a reusable procedure</h3>
+<p>The following walkthrough traces how a duplicate-ticket timeout becomes controlled procedural memory.</p>
+<p>In the initial incident, the assistant calls the ticket-creation endpoint, receives a client timeout after 3 seconds, retries immediately, and creates two tickets for one request. Trace inspection shows that the first write committed on the server while only the acknowledgment packet was lost. The resulting candidate procedure states: "when ticket creation times out with unknown outcome, query existing tickets by the task's idempotency key; return the existing ticket if found, and retry with the original idempotency key only if absence is confirmed and the service guarantees atomic server-side deduplication."</p>
+<p>Before admitting that card into procedural memory, regression validation tests three mutually exclusive branches. When the write committed and only the acknowledgment was lost, the lookup endpoint returns the existing ticket identifier, so the procedure halts retry and returns that ticket, keeping total tickets at 1.</p>
+<p>When the first request has not yet committed (or remains in flight), even if lookup finds no record, server-side atomic deduplication guarantees at-most-once effective creation across retries with the original idempotency key, reaching exactly one ticket once a retry commits. When lookup itself times out or fails, external state remains unknown; the procedure must not equate failed lookup with nonexistence, routing instead to bounded waiting or human review rather than blind retry.</p>
+<p>Validation also checks tool capability contracts: only ticketing interfaces supporting both idempotency-key lookup and atomic server-side deduplication (retaining committed outcomes across the retry window) match this card, while legacy endpoints lacking that contract cannot recall it and fall back to manual confirmation. Once accepted, the card records tool version range, lookup endpoint, and stop triggers without touching task approval logic or model weights. Retiring the lookup endpoint automatically flags the card for revalidation and suspends automatic execution.</p>
+<h3 id="1738-release-scope-and-dependencies">17.3.8 Release scope and dependencies</h3>
+<p>Policy or retrieval updates rarely affect one component in isolation. Upgrading a date-filtering rule can simultaneously invalidate cached answers, periodic summaries, derived experience cards, and citation indexes built under the old filter. Change records should declare this dependency graph so deployment invalidates only affected tenants and topics while keeping unrelated scopes warm. Global cache flushes are simple to code yet risk cache stampedes, latency spikes, and quota exhaustion under peak load.</p>
+<p>Before live cutover, shadow execution runs the prior policy <code>@1</code> and candidate <code>@2</code> over identical live inputs without committing external actions, logging all decision divergences. Suppose 1000 shadowed requests yield 100 divergences: a headline 90% agreement rate says little until those 100 cases are attributed. If 62 reflect intended changes under policy <code>P01@2</code>, 35 fix date-parsing bugs in <code>@1</code>, and 3 stem from <code>@2</code> dropping a cross-department approval precondition, those 3 authorization regressions suffice to reject the candidate even though all 97 other divergences match expected behavior.</p>
+<p>Before canary release, specify automatic rollback triggers, distinguishing single-event triggers (any single confirmed unauthorized write) from windowed statistical triggers (such as core regression probe failure exceeding 0.5% over the most recent 1000 probe runs, or rolling mean per-task cost exceeding budget by 20%). Triggering rollback logs the reason, active time window, and complete list of affected task identifiers processed under the faulty release, feeding directly into the business reconciliation workflow in Section 17.6.2.</p>
+<h2 id="174-drift-reward-gaming-and-stopping">17.4 Drift, reward gaming, and stopping</h2>
+<h3 id="1741-version-the-verifier">17.4.1 Version the verifier</h3>
+<p>In any feedback loop, the verifier defines what behavior gets reinforced and forms part of the optimization target. Flaws in the verifier are amplified across revision rounds by both rule search and language models. A coarse check verifying only whether "500" appears in text rewards verbose answers listing every historical cap (400, 500, 800); a verifier checking only a zero test exit code can admit patches that delete assertions or bypass edge branches. Verification criteria should track real business postconditions closely and stay version-locked while comparing candidates so scoring rules do not shift mid-comparison.</p>
+<p>Public repair cases help localize defects during development, yet repeated exposure during prompt tuning or candidate selection erodes their value as generalization checks. Section 17.5 exposes its 30 scripted tasks and four regression inputs to make acceptance-rule behavior reproducible; real model-adaptation pipelines require an isolated holdout suite withheld from prompts, logs, and selection, refreshing exposed samples periodically.</p>
+<h3 id="1742-incorrect-judgments-and-self-confirmation">17.4.2 Incorrect judgments and self-confirmation</h3>
+<p>When a judge model echoes an answer's phrasing and assigns a top score, the system reinforces unwarranted confidence rather than gaining independent verification. Self-scores lack cross-task calibration and shift with candidate assertiveness or presentation order, so comparing two self-scores neither establishes higher accuracy nor justifies extending reflection loops. Likewise, human review praising polite tone without checking limits or effective clauses provides no factual grounds for changing a rule.</p>
+<p>Where deterministic assertions are unavailable, two practical checks raise diagnostic signal: adversarial counterexample probing and side-by-side blind comparison. Task a checker specifically with constructing a boundary input that breaks the candidate, or present the baseline and candidate side by side against primary sources while hiding which is newer and stripping prior self-scores. Failing to discover a counterexample increases local confidence without constituting proof; high-impact writes, disbursements, and privilege changes still depend on deterministic preconditions and business acceptance.</p>
+<h3 id="1743-budgets-and-cases-with-no-gain">17.4.3 Budgets and cases with no gain</h3>
+<p>Unbounded reflection turns modest inference loops into high-cost overhead. A complete reflection budget caps five dimensions simultaneously: candidate count, external evidence queries, tool calls, wall-clock deadline, and human escalation quota. Section 17.5 caps candidates at two; general runtimes should halt on four explicit stop conditions.</p>
+<p>When a newly proposed candidate matches a previously rejected candidate after canonicalization, stopping on duplicate candidates prevents repeating known failure. When a new critique adds no tool result, document passage, or external state observation and produces no new verifiable revision progress, stopping on absent new evidence keeps the loop from spinning over unchanged context. When the candidate cap, cost ceiling, or remaining time expires, stopping on budget exhaustion terminates execution. When resolution depends on user-supplied facts such as travel dates or approval numbers that internal reflection cannot synthesize, stopping on missing external input ends the loop. Upon hitting any stop condition, the controller exits cleanly and records the stop reason plus gathered evidence for human handoff.</p>
+<p>Evaluating reflection requires preserving zero-gain and negative-gain cases alongside successes. In a typical negative-gain case, forcing an extra self-improvement round on an already valid JSON object causes the model to add prose commentary or alter an enum field, breaking schema validation. In a typical zero-gain case, the requested special allowance does not exist in the knowledge base; ten self-critique rounds cannot invent the missing policy while consuming ten extra rounds of inference budget. Retaining both classes reveals whether the controller knows when not to reflect.</p>
+<h3 id="1744-controlled-drift-and-post-release-observation">17.4.4 Controlled drift and post-release observation</h3>
+<p>User needs, tool interfaces, and organizational policies evolve continuously, so freezing behavior forever also produces errors. Governance distinguishes structural drift requiring formal adaptation from short-term noise to ignore: an official travel policy revision triggers versioned knowledge updates and synchronized regression suites, whereas isolated complaints enter a candidate triage queue rather than rewriting shared tenant rules immediately.</p>
+<p>Post-release monitoring should slice metrics across operational segments (new users, departments, long-running suspended tasks, and rare high-value exceptions) rather than watching aggregate averages alone. Aggregate gains routinely mask regressions in low-frequency, high-risk subgroups (aggregation masking).</p>
+<p>Consider a constructed weekly slice over 1000 requests comprising 900 routine single-department claims and 100 high-risk cross-department exceptions. The baseline achieves <span class="arithmatex">\(765/900=85.0\%\)</span> on routine claims and <span class="arithmatex">\(80/100=80.0\%\)</span> on cross-department exceptions, for an overall accuracy of <span class="arithmatex">\(845/1000=84.5\%\)</span>. A new policy lifts routine accuracy to <span class="arithmatex">\(801/900=89.0\%\)</span> (+4.0 percentage points) while lowering cross-department accuracy to <span class="arithmatex">\(65/100=65.0\%\)</span> (−15.0 percentage points), yet overall accuracy rises from 84.5% to <span class="arithmatex">\((801+65)/1000=86.6\%\)</span> (+2.1 percentage points). A dashboard tracking only headline accuracy misses a 15-point drop in the highest-risk slice. Chapter 26 develops sliced evaluation design in full, and Chapter 30 governs production change control.</p>
+<h2 id="175-ablation-of-reflection-and-update-acceptance">17.5 Ablation of reflection and update acceptance</h2>
+<h3 id="1751-tasks-candidates-and-external-judgments">17.5.1 Tasks, candidates, and external judgments</h3>
+<p>This section runs the deterministic rule-repair script for experiment <code>Exp-17-01</code>, constructing 30 rule-failure tasks split evenly into ten limit-check, ten version-check, and ten ownership-check tasks. The complete correct rule requires policy version 2, matching caller and owner, and an amount not exceeding 600 yuan.</p>
+<p>By contrast, the limit-error baseline checks only that the amount does not exceed 1000 yuan (omitting version and principal matching); the stale-policy baseline requires policy version 1 and an amount not exceeding 600 yuan (omitting principal matching); and the ownership-error baseline checks only that the amount does not exceed 600 yuan (omitting version and principal matching). Each task pairs one triggering failure input (the repair set) with four regression inputs covering an eligible claim (550 yuan, version 2, matching principal), an excess amount (700 yuan), a cross-principal claim (500 yuan with mismatched caller and owner), and an obsolete policy version (500 yuan under version 1).</p>
+<p>The script generates each repair label with the same <code>correct</code> function used by the complete patch. The four regression inputs have separately specified Boolean labels. For each task, the log contains the inputs, selected rule, and error counts. Applying the old and selected rules to those inputs reconstructs each verdict. A new error occurs when a previously correct judgment becomes incorrect. Its denominator is the number of previously correct judgments.</p>
+<p>To isolate update acceptance rules, every control arm sees the same sequence of up to two candidates per task. Five of the ten limit-error tasks first receive a rule that accepts only requests for exactly 500 yuan. It passes the exposed case while rejecting legitimate requests and omitting version and principal checks. The other five receive the complete rule immediately. For the twenty version and ownership errors, the first candidate repeats the flawed baseline rule.</p>
+<p>All 30 second candidates implement the complete correct rule, and every candidate carries a fixed passing self-score to simulate an uninformative judge. Because the candidate sequence for each task is fixed in advance and held identical across acceptance arms, results cannot estimate how often a live language model produces valid repairs.</p>
+<p>The three arms share a two-candidate cap and differ only in acceptance and stopping rules: keeping the original program unchanged, accepting whenever self-assessment passes, or accepting only when both the repair set and regression validation set pass. This protocol isolates acceptance mechanics rather than reproducing language-model Self-Refine or Reflexion.</p>
+<h3 id="1752-results-and-interpretation">17.5.2 Results and interpretation</h3>
+<p>Table 17.4 gives the deterministic execution counts by tasks, input pairs, and candidate checks.</p>
+<p><a id="tab-17-4"></a></p>
+<p><strong>Table 17.4</strong> Execution results for 30 scripted repair tasks</p>
+<table>
+<thead>
+<tr>
+<th>Acceptance mechanism</th>
+<th style="text-align: right;">Original failures repaired / 30</th>
+<th style="text-align: right;">Tasks failing regression validation / 30</th>
+<th style="text-align: right;">Incorrect regression inputs / 120</th>
+<th style="text-align: right;">New errors / 50</th>
+<th style="text-align: right;">Candidates checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No update</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Self-assessment only</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr>
+<td>Repair and regression validation</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">55</td>
+</tr>
+</tbody>
+</table>
+<p>Verifying the baseline denominators directly against the rules makes every cell auditable. Across 30 tasks × 4 regression inputs = 120 task–input pairs with no update, the 10 limit-error tasks (with the cap mistakenly relaxed to 1000 yuan) judge only the eligible 550-yuan input right and miss 700 yuan, cross-principal, and version 1, contributing 10 previously correct judgments and 30 baseline errors. The 10 stale-policy tasks (accepting only version 1) judge 700 yuan and cross-principal right while missing 550 yuan and version 1, contributing 20 previously correct judgments and 20 baseline errors. The 10 ownership-error tasks (omitting principal matching) judge 550 yuan and 700 yuan right while missing cross-principal and version 1, likewise contributing 20 previously correct judgments and 20 baseline errors.</p>
+<p>Summing across categories yields 50 previously correct inputs and 70 baseline regression errors (<span class="arithmatex">\(50+70=120\)</span>). Because all 30 tasks reuse the same four regression inputs and only three distinct initial failure inputs, the 120 observations count task–input pairs rather than 120 independent samples; they compare rule behavior under matched conditions without supporting an i.i.d. generalization bound.</p>
+<p>Under self-assessment alone, every task accepts its first candidate and halts (30 checks). The five limit-error tasks receiving the complete correct rule repair their original failure and clear all <span class="arithmatex">\(5\times 3=15\)</span> regression errors with zero regressions. The five tasks receiving the overfitting patch pass their original failure (rejecting 800 yuan) and fix the 700-yuan regression input (5 fixes), leave cross-principal and version 1 wrong (both carry amounts of 500 yuan), and turn the previously right 550-yuan input wrong (5 new errors). The remaining 20 tasks stay unchanged.</p>
+<p>In total, 10 of the 30 original failures are repaired (<span class="arithmatex">\(5+5=10\)</span>, or 33.3%), and final regression errors drop from 70 to <span class="arithmatex">\(70-15-5+5=55\)</span>. Applying Eq. (17.1) over all 120 pairs gives a net gain of <span class="arithmatex">\((70-55)/120=0.125\)</span>; because 5 inputs flipped from right to wrong, <span class="arithmatex">\(70-55+5=20\)</span> inputs flipped from wrong to right (with 50 remaining wrong and 45 remaining right). The new-error rate over the 50 previously correct inputs is <span class="arithmatex">\(5/50=10\%\)</span>. Comparing only total errors (70 down to 55) would hide all five false denials of valid claims.</p>
+<p>Under repair and regression validation, the 5 tasks whose first candidate is complete pass in one check (<span class="arithmatex">\(5\)</span>), while the remaining 25 fail first-round validation and advance to their second candidate (<span class="arithmatex">\(50\)</span>), totaling 55 checks. Because the script labels its four regression inputs <code>holdout</code> and uses them for gating, zero errors records gate satisfaction rather than unseen generalization; 30/30 reflects a supplied valid second candidate and shows only that external checks reject known flawed patches when coverage spans the violated constraints.</p>
+<p>The script does not measure learning across tasks. A proposed follow-up would vary two factors independently in a <span class="arithmatex">\(2\times2\)</span> design. One factor is the feedback used to accept a patch, either self-assessment or external validation. The other is whether a patch expires with the current task or remains active on subsequent tasks.</p>
+<p>Use the same initial rules, task stream, candidate budget, and independent scoring protocol in all four groups. Freeze the accepted patch after batch <span class="arithmatex">\(t\)</span>. On an unseen batch <span class="arithmatex">\(t+1\)</span>, compare retention with reversion to baseline within each feedback group. The difference between these two retention effects estimates an interaction. Record unauthorized approvals and new errors separately, including after a policy change. A separate test set is needed because the four existing regression inputs already influence patch selection.</p>
+<h3 id="1753-how-a-repair-introduces-a-new-error">17.5.3 How a repair introduces a new error</h3>
+<p>In task <code>F01</code>, an 800-yuan claim exceeds the limit of 600 yuan. The baseline applies a limit of 1,000 yuan and approves it. The first patch accepts only amounts of exactly 500 yuan. It now rejects the 800-yuan claim. A check confined to the original failure would accept that patch.</p>
+<p>The regression inputs reveal the cost. The patch fixes the 700-yuan case but wrongly rejects a valid 550-yuan claim. The other two inputs, one with a different owner and one with an obsolete policy version, are both for 500 yuan and still receive incorrect approvals. The unweighted net gain on these four inputs is zero. Under Eq. (17.2), the sign depends on how the cost of the false denial compares with the benefit of preventing an over-limit approval. A rule forbidding any new regression rejects the patch regardless of the weights.</p>
+<p>The script computes repair and regression checks for each proposed patch in both update arms. The difference lies in which result controls acceptance. The self-rating arm consults only the preset passing label and stops at the first patch. The external-validation arm uses the failed regression check to reject it and proceeds to the complete second patch. The candidate counts in Table 17.4 therefore measure proposals examined. They cannot be interpreted as model calls or as a comparison of verification latency.</p>
+<h3 id="1754-protocol-for-a-model-experiment">17.5.4 Protocol for a model experiment</h3>
+<p>The following protocol outlines a proposed language-model comparison (not yet executed and separate from Table 17.4's deterministic measurements) to extend the acceptance baseline to live candidate generation.</p>
+<p>The protocol uses 30 tasks covering amount, version, and ownership errors. A deterministic interpreter evaluates a rule tree containing comparisons and conjunctions. The baseline keeps the original rule and makes no model calls. Each of the other two conditions allows up to two rounds, with one call for diagnosis and one for revision per round. Both receive the original failure. Only the test-feedback condition also receives the current rule’s results on one repair input and four regression validation inputs before each diagnosis.</p>
+<p>In the self-reflection condition, the last candidate that runs on all five inputs replaces the original rule, even if some verdicts are wrong. In the test-feedback condition, the first candidate that gives all five correct verdicts is accepted. Each condition retains the original rule if no candidate meets its criterion.</p>
+<p>Six further inputs per task remain outside prompts and selection. Scoring the original and selected rules on these same inputs reveals newly introduced errors within a task. Assessing effects on subsequent tasks requires the design in Section 17.5.6. The protocol records invalid candidates, stopping reasons, calls, and token usage reported by the service. A comparison with single-pass repair would need an additional condition and an explicit allowance for the difference in call budgets.</p>
+<h3 id="1755-isolating-judge-errors">17.5.5 Isolating judge errors</h3>
+<p><code>Exp-17-01</code> deliberately sets self-rating to accept every first candidate to isolate the self-confirmation failure mode. Measuring the actual quality of a live language-model or rule-based judge requires decoupling judge evaluation from candidate generation: assemble a fixed candidate pool containing known valid patches, overfit patches, under-repaired patches, and unauthorized patches, withhold ground-truth labels from the judge, and measure false acceptance rate (false positives) and false rejection rate (false negatives) directly.</p>
+<p>Those two judge errors carry asymmetric operational consequences. An overly conservative judge (high false rejection) discards valid patches, inflating compute cost, latency, and budget-exhaustion halts. A permissive judge (high false acceptance) releases regressions and authorization flaws into production. Stratify judge evaluation by fault type as well, reporting detection accuracy separately for schema completeness, effective-date ranges, principal scoping, and numeric boundaries.</p>
+<p>Adding a second model as judge does not by itself create independent evidence. Reports should state whether the judge queries primary sources, executes real assertions, or reads only the generator's explanation, and test whether rewriting the same flawed candidate in more assertive prose shifts judge acceptance rates. Independence depends on external observation channels and control isolation rather than model count.</p>
+<h3 id="1756-evaluating-continual-adaptation">17.5.6 Evaluating continual adaptation</h3>
+<p>Evaluating continual adaptation requires chronological multi-batch splits rather than random shuffling: batch <span class="arithmatex">\(t\)</span> exposes failures and drives controlled updates, parallel evaluation of pre-update and updated policies on the same unseen batch <span class="arithmatex">\(t+1\)</span> estimates forward transfer via paired differences, and replaying an archived regression suite measures degradation of earlier skills. Randomly shuffling multi-week traffic leaks post-revision feedback into earlier evaluation batches and overstates deployable net gain.</p>
+<p>Realistic stress testing injects two nonstationary transitions mid-stream: rolling a policy version (<code>P01@1</code> to <code>P01@2</code>) and upgrading a tool contract at fixed batches, checking whether the system detects stale experience cards and triggers expiry or revalidation instead of reusing outdated rules. A complete continual-adaptation report tracks new-task pass rate, archived-task regression rate, rollback trigger count, and total lifecycle maintenance overhead covering verification calls, cache invalidations, and human review hours, showing whether net adaptation gains exceed ongoing governance costs.</p>
+<h2 id="176-scope-and-rollback-of-updates">17.6 Scope and rollback of updates</h2>
+<h3 id="1761-retaining-material-across-tasks">17.6.1 Retaining material across tasks</h3>
+<p>A completed task yields four distinct engineering artifacts worth preserving: externally validated structured experience cards, rejected candidates paired with their failed assertions, unresolved issue records awaiting evidence, and versioned configuration change logs. Experience cards support controlled recall, rejection logs stop future runs from retrying known dead ends, and unresolved records feed human triage or new boundary tests.</p>
+<p>Promoting a local repair into cross-task persistent memory requires explicit evidence and scope justification. When a fix addresses an isolated incident without covering cross-department or boundary counterexamples, confine it to the current task and keep it out of shared memory. When it passes repair and regression validation sets yet lacks independent release acceptance or policy-owner sign-off, hold it as an inactive candidate in the review queue for shadow observation (keeping the independent holdout set reserved strictly for post-freeze final estimation).</p>
+<p>Admit a repair to controlled cross-task recall only when independent verification logs, explicit tenant and tool-version boundaries, and a one-step rollback handle are all in place. Holding a repair at the candidate tier to bound impact scope is sound engineering discipline; pushing every single-task correction straight into shared long-term memory amplifies isolated noise into systemic regression.</p>
+<h3 id="1762-business-checks-after-a-policy-rollback">17.6.2 Business checks after a policy rollback</h3>
+<p>Rolling back a faulty policy pointer stops future misclassifications without erasing external effects already triggered during its active window. Suppose <code>policy-selector@2</code> is discovered two hours after release to have wrongly denied eligible claims, and operators revert the active pointer to <code>@1</code>. Querying decision audit logs primarily by recorded policy version <code>@2</code> (using the two-hour active window as an auxiliary filter) and tracking any in-flight tasks pinned to <code>@2</code> until completion, the team should extract every affected request and replay them in isolation under <code>@1</code>. Replay should use each claim's original transaction date, the policy clauses effective at that moment, and the principal permissions valid then; substituting policies published after rollback distorts the remediation scope.</p>
+<p>A constructed reconciliation example illustrates the triage buckets. Suppose 42 expense requests were decided under <code>@2</code>; replaying all 42 against <code>@1</code> under historical effective clauses partitions them into three mutually exclusive sets. For 28 requests, <code>@1</code> and <code>@2</code> yield identical verdicts verified against the authoritative clauses effective then, so operators log verification and close them without disturbing applicants. Another 9 requests were wrongly denied by <code>@2</code> with no applicant cancellation or downstream mutation, and are routed to business review for normal ticket issuance.</p>
+<p>The remaining 5 requests triggered external side effects after <code>@2</code>'s denial notice, as applicants canceled flights or hotels or filed replacement claims; automatic ticket creation would risk duplicates or conflicts, requiring business and finance staff to reconcile and log compensation individually. Incident closure requires three separate completion records: policy pointer restored, all 42 affected requests replayed and classified, and all 14 divergent cases (9 reviews plus 5 external remediations) resolved. Treating pointer rollback as full incident closure leaves orphaned business errors unresolved.</p>
+<h3 id="1763-key-terms-and-limitations-of-this-chapter">17.6.3 Key terms and limitations of this chapter</h3>
+<p>Four terms anchor controlled adaptation in this chapter. A <strong>repair set</strong> reproduces observed errors and close variants to verify that the target defect disappears. A <strong>validation set</strong> informs candidate comparison and selection. A <strong>holdout set</strong> stays isolated from diagnosis, tuning, and selection to estimate post-freeze degradation under target-population sampling without selection bias from candidate tuning. <strong>Runtime adaptation</strong> updates versioned memory, prompts, or policies used by subsequent tasks, whereas offline training modifies model weights.</p>
+<p>Regarding evidence scope, the scripted experiment in Section 17.5 verifies how acceptance gates and stopping rules block regressions under controlled deterministic predicates rather than live model generations. Live candidate quality, natural-language diagnosis accuracy, and multi-week transfer on open business workloads require executing the model and chronological evaluation protocols specified in Sections 17.5.4–17.5.6.</p>
+<p>Returning to the travel-policy transition running across Part IV, a single failure trace often mixes an expired cap, an individual historical approval, and a still-valid retrieval procedure. Reusing the entire trace verbatim carries obsolete facts and private approvals into future requests. Retain only the conditional procedure ("select the effective policy version by stay date") and keep paired regression cases on both sides of the transition date, allowing different caps while enforcing date-to-clause matching. Authorization for individual claims remains governed by live authoritative business records. See <a href="../ch15_long_term_memory/">Chapter 15</a> for memory scoping and <a href="../ch16_retrieval_knowledge_agents/">Chapter 16</a> for versioned retrieval.</p>
+<h2 id="references">References</h2>
+<p><a id="fn:selfrefine"></a>
+<a id="ref-17-1"></a></p>
+<p>[1] Madaan A, Tandon N, Gupta P, et al. (2023) <em>Self-Refine: Iterative Refinement with Self-Feedback</em>. Version consulted: v2 (25 May 2023). <a href="https://arxiv.org/abs/2303.17651v2">arXiv:2303.17651v2</a>.</p>
+<p><a id="fn:reflexion"></a>
+<a id="ref-17-2"></a></p>
+<p>[2] Shinn N, Cassano F, Berman E, et al. (2023) <em>Reflexion: Language Agents with Verbal Reinforcement Learning</em>. Version consulted: v4 (10 October 2023). <a href="https://arxiv.org/abs/2303.11366v4">arXiv:2303.11366v4</a>.</p>
+<p><a id="fn:limits"></a>
+<a id="ref-17-3"></a></p>
+<p>[3] Huang J, Chen X, Mishra S, et al. (2023) <em>Large Language Models Cannot Self-Correct Reasoning Yet</em>. Version consulted: v2 (14 March 2024). <a href="https://arxiv.org/abs/2310.01798v2">arXiv:2310.01798v2</a>.</p>
+<p><a id="fn:ewc"></a>
+<a id="ref-17-4"></a></p>
+<p>[4] Kirkpatrick J, Pascanu R, Rabinowitz N, et al. (2017) <em>Overcoming catastrophic forgetting in neural networks</em>. PNAS 114(13):3521–3526. <a href="https://doi.org/10.1073/pnas.1611835114">DOI:10.1073/pnas.1611835114</a>. Preprint first posted in 2016, <a href="https://arxiv.org/abs/1612.00796v2">arXiv:1612.00796v2</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ch16_retrieval_knowledge_agents/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../part5/" class="md-footer__link md-footer__link--next" aria-label="Next: Part overview">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Part overview
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

@@ -1,0 +1,3713 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Tianhe Wu, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/part6/ch25_multimodal_realtime/">
+      
+      
+        <link rel="prev" href="../ch24_streaming_interrupts/">
+      
+      
+        <link rel="next" href="../../part7/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>第25章：多模态交互与实时协调 - 智能体人工智能系统工程手册：从大语言模型到生产级智能体</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#25" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-header__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体人工智能系统工程手册：从大语言模型到生产级智能体
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第25章：多模态交互与实时协调
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../en/part6/ch25_multimodal_realtime/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-nav__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    智能体人工智能系统工程手册：从大语言模型到生产级智能体
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书导览
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    序言
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    缩略语与符号表
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    作者信息
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    图表目录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第一篇：智能体人工智能系统基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            第一篇：智能体人工智能系统基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第1章：智能体人工智能概论
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第2章：从大语言模型到智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第3章：智能体架构基础
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第4章：智能体系统生命周期与设计原则
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第二篇：模型交互与推理基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            第二篇：模型交互与推理基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第5章：提示与指令层级
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第6章：上下文工程与结构化输出
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第7章：模型选择、路由与能力契约
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第8章：基础模型推理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第三篇：智能体核心能力
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            第三篇：智能体核心能力
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第9章：任务分解与规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第10章：迭代推理与计划修订
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第11章：工具发现、选择与调用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第12章：行动执行与外部操作
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第13章：行动轨迹、验证与恢复
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第四篇：记忆、知识与智能体学习
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            第四篇：记忆、知识与智能体学习
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第14章：智能体状态、工作记忆与上下文管理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第15章：长期记忆与个性化
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第16章：检索增强与知识驱动智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第17章：反思、自我纠错与持续适应
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第五篇：多智能体与环境交互系统
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            第五篇：多智能体与环境交互系统
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第18章：多智能体角色与组织结构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第19章：多智能体通信与协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第20章：集体推理、辩论与协商
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第21章：智能体感知与环境交互
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第六篇：运行时工程与交互基础设施
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            第六篇：运行时工程与交互基础设施
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第22章：智能体编排与执行运行时
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第23章：会话、事件与状态机
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第24章：流式流水线、流量控制与用户打断
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    第25章：多模态交互与实时协调
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    第25章：多模态交互与实时协调
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      摘要
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      关键词
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#251" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1 多模态证据的时间与语义对齐
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.1 多模态证据的时间与语义对齐">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2511" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1.1 融合发生在哪一层
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2512" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1.2 时间不确定性与对象指代
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2513-70" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1.3 晚到 70 毫秒的视觉帧如何引发误判
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2514" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1.4 感知、流控与多模态协调的职责分工
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#252" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2 多模态事件契约与双时钟共享状态
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.2 多模态事件契约与双时钟共享状态">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2521" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2.1 覆盖五类模态的统一事件模式
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2522" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2.2 双时钟分解与有界抖动重排窗口
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2523" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2.3 版本围栏、语义对齐与时间线视图
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2524" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2.4 最小多模态协调实现与不变量检查
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#253" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.3 实时流水线与多模态轮次交替
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.3 实时流水线与多模态轮次交替">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2531" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.3.1 级联实时链与全双工端到端链的工程取舍
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2532" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.3.2 语义端点检测与适应性打断
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#254" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.4 媒体同步、优雅降级与采集隐私
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.4 媒体同步、优雅降级与采集隐私">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2541" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.4.1 新鲜度守卫与音画同步误差边界
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2542" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.4.2 失模态优雅降级矩阵与恢复判据
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2543" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.4.3 采集许可与多模态隐私最小化
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#255" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.5 对照案例：多模态错位交互的离散事件模拟
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.5 对照案例：多模态错位交互的离散事件模拟">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2551-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.5.1 实验问题、20 项合成用例与策略设置
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2552" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.5.2 总体与分类别模拟结果分析
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2553" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.5.3 证据边界与模拟结果的解释范围
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#256" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.6 将多模态协调用于实际服务
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.6 将多模态协调用于实际服务">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2561" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.6.1 根据延迟预算与审计要求选择流水线模式
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2562" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.6.2 从服务目标反推验证场景
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2563" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.6.3 从运行信号定位多模态同步与轮次故障
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      本章小结
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      参考文献
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第七篇：评估、可信性与生产治理
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            第七篇：评估、可信性与生产治理
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第26章：智能体评估方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第27章：基准测试、性能分析与容量规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第28章：可靠性与故障工程
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第29章：安全、系统安全与对齐
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第30章：生产部署、监控与治理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第八篇：应用、综合项目与未来方向
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            第八篇：应用、综合项目与未来方向
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第31章：软件工程与知识工作中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第32章：教育、医疗与金融中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第33章：企业智能体系统与实践采用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第34章：综合项目与参考架构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第35章：开放问题与未来方向
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第九篇：工程实践、可运行代码与测试
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            第九篇：工程实践、可运行代码与测试
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第36章：参考实现架构、配置与可复现环境
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第37章：智能体单元测试、集成测试与端到端测试
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第38章：评估回归、故障注入与可观测测试
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第39章：部署演练、持续交付与工程综合实践
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    附录
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            附录
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录A：术语与缩略语
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录B：智能体评估指标与测量方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录C：接口、模式与事件轨迹
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录D：部署档位与验收模板
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录E：模型、工具、提示与知识配置记录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录F：安全、隐私与治理清单
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录G：故障诊断与恢复手册
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录H：参考文献与延伸阅读
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书参考文献索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    主题索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    人名与机构索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    后记与版本说明
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      摘要
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      关键词
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#251" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1 多模态证据的时间与语义对齐
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.1 多模态证据的时间与语义对齐">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2511" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1.1 融合发生在哪一层
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2512" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1.2 时间不确定性与对象指代
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2513-70" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1.3 晚到 70 毫秒的视觉帧如何引发误判
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2514" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.1.4 感知、流控与多模态协调的职责分工
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#252" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2 多模态事件契约与双时钟共享状态
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.2 多模态事件契约与双时钟共享状态">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2521" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2.1 覆盖五类模态的统一事件模式
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2522" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2.2 双时钟分解与有界抖动重排窗口
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2523" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2.3 版本围栏、语义对齐与时间线视图
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2524" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.2.4 最小多模态协调实现与不变量检查
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#253" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.3 实时流水线与多模态轮次交替
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.3 实时流水线与多模态轮次交替">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2531" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.3.1 级联实时链与全双工端到端链的工程取舍
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2532" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.3.2 语义端点检测与适应性打断
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#254" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.4 媒体同步、优雅降级与采集隐私
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.4 媒体同步、优雅降级与采集隐私">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2541" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.4.1 新鲜度守卫与音画同步误差边界
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2542" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.4.2 失模态优雅降级矩阵与恢复判据
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2543" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.4.3 采集许可与多模态隐私最小化
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#255" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.5 对照案例：多模态错位交互的离散事件模拟
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.5 对照案例：多模态错位交互的离散事件模拟">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2551-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.5.1 实验问题、20 项合成用例与策略设置
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2552" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.5.2 总体与分类别模拟结果分析
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2553" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.5.3 证据边界与模拟结果的解释范围
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#256" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.6 将多模态协调用于实际服务
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="25.6 将多模态协调用于实际服务">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2561" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.6.1 根据延迟预算与审计要求选择流水线模式
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2562" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.6.2 从服务目标反推验证场景
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2563" class="md-nav__link">
+    <span class="md-ellipsis">
+      25.6.3 从运行信号定位多模态同步与轮次故障
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      本章小结
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      参考文献
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="25">第25章 多模态交互与实时协调</h1>
+<h2 id="_1">摘要</h2>
+<p>多模态协调要判断不同来源的观测能否共同描述一次交互。本章区分时间对齐、语义绑定与行动资格，分析时钟偏斜、传输抖动和增量修订对判断的影响。统一事件契约与六态轮次模型将这些约束用于报销巡检。二十项离散事件模拟比较指代、打断、降级与协调延迟，限定了时间戳实验能够支持的结论。</p>
+<h2 id="_2">关键词</h2>
+<p>多模态交互；双时钟对齐；抖动缓冲；语义端点检测；指代消解；优雅降级</p>
+<p><a href="../../part5/ch21_perception_environment/">第21章的感知与环境交互</a>、<a href="../ch23_sessions_events_state/">第23章的会话状态与事件日志</a>以及<a href="../ch24_streaming_interrupts/">第24章的流式缓冲与带外取消</a>共同决定多模态证据何时可以参与决策。</p>
+<h2 id="251">25.1 多模态证据的时间与语义对齐</h2>
+<h3 id="2511">25.1.1 融合发生在哪一层</h3>
+<p>不同模态可以在特征、候选解释或决策层结合。联合编码能够利用语音重音与手势之间的细粒度联系，却要求各输入在训练和运行时具有可比较的时间关系。分别识别后再融合候选对象，便于保留每项证据的来源与修订记录。若各端只传最终决定，通信开销较低，但上游一旦舍弃次优候选，下游很难用另一模态消除歧义。</p>
+<p>这三种融合层级的工程代价集中在可回溯性与纠错能力上。特征层融合把原始声学与视觉张量送入同一编码器，一旦业务系统出现金额误判，排障人员很难区分是麦克风噪声污染了语义向量，还是摄像头对焦模糊导致数字识别偏移。</p>
+<p>决策层融合虽然接口最薄，却在各模态独立裁决时丢失了置信度排序。当语音识别将“两百”排在首位、将“三千”排在次位，而视觉票据清晰显示“3000”时，候选层融合通过保留前若干条备选假设及各自时间戳，能够利用跨模态交叉验证纠正对象解释并便利事后审计。</p>
+<p>推迟融合还改变了数据暴露范围。终端可以仅传送局部识别的对象标识与有效区间，避免集中保存整段录音或画面，代价是后续无法依据原始信号重新判读。选择保留粒度时，需要先界定哪些争议必须支持复核，以及复核所需数据允许保存多久。</p>
+<p>在涉及财务审批或现场合规签核的企业助手中，候选层融合通常成为折中方案。运行时在主路径上传输结构化候选、对象标识与双时钟元数据，既支持低成本审计与跨模态消歧，又把原始音视频留存限制在经授权的合规归档通道内。</p>
+<h3 id="2512">25.1.2 时间不确定性与对象指代</h3>
+<p>经过时钟校准的观测仍有误差。若两个事件的时间估计各有正负 15 毫秒的不确定性，估计时刻相隔 20 毫秒，例如事件甲落在 100 毫秒、可能区间为 85 至 115 毫秒，事件乙落在 120 毫秒、可能区间为 105 至 135 毫秒，则两者的不确定区间在 105 至 115 毫秒处重叠，先后关系无法单凭这组时间戳确定。在相同误差界下，两事件中心时刻的间隔超过 30 毫秒才能保证严格次序。等待晚到事件可以补足缺失样本，却无法自行缩小校准误差界。</p>
+<p>时间接近只产生候选关系。画面中的对象可能在语音开始前已被选中，也可能在语音结束后才被替换。将指代绑定到对象标识和选中区间，可以在画面刷新后检查原解释是否仍成立。若两个对象同时落入不确定区间并满足条件，涉及外部写入的动作应保留歧义并请求确认，不能用任意打破平局的启发式规则代用户决定。</p>
+<p>等待窗口的价值取决于新证据能改变多少决定。设一份语音请求有两个候选对象，立即绑定时的误选概率为 0.2。若再等 80 毫秒，有一半机会收到能消除歧义的指向事件，其余情况的误选概率保持不变，则等待后的平均误选概率降为 0.1。令误选代价为 <span class="arithmatex">\(L\)</span>，这次等待最多值得支付 <span class="arithmatex">\(0.1L\)</span> 的延迟代价。若晚到的只是同一画面的重复副本，即便到达概率相同，信息收益也为零。</p>
+<p>将具体业务代价代入这一不等式，就能看出为何不同操作应采用不同的等待策略。假设误绑一笔可撤回的报销草稿并引发下游复核修正的代价为 <span class="arithmatex">\(L = 200\)</span> 个单位，等待 80 毫秒的交互延迟代价为 2 个单位，期望纠错收益 <span class="arithmatex">\(0.1 \times 200 = 20\)</span> 个单位高于等待代价，值得等待消歧。</p>
+<p>反过来，若只是口头预览一条可随时纠正的只读说明，误选代价仅为 <span class="arithmatex">\(L = 5\)</span> 个单位，期望收益 <span class="arithmatex">\(0.1 \times 5 = 0.5\)</span> 个单位低于延迟代价，立即绑定并在下轮按需修正更合算。对不可逆的正式外部写入，则应比较短时等待与立即要求人工澄清的代价，而非直接按概率猜测提交。</p>
+<p>这一比较适用于允许权衡的只读或草稿操作。若写入必须得到明确指代，超过等待上限时，候选仍有歧义就应转入澄清，而非按最近帧强行提交。评估窗口时，还需把等待结束后未能决定的请求计入分母，否则只对已完成绑定的样本计算准确率，会奖励大量放弃困难请求的策略，掩盖真实服务可用率的下降。</p>
+<h3 id="2513-70">25.1.3 晚到 70 毫秒的视觉帧如何引发误判</h3>
+<p>下面给出一个用于分析多模态时序错位的构造场景，不对应真实企业事故。企业报销与合规巡检助手通过移动终端同时接入语音流、摄像头画面、上传的政策文件与现场传感器读数。员工举着手机查验纸质票据，一边切换镜头一边与智能体对话。初版协调网关采用按到达顺序拼接的策略：语音结束时，直接取内存中最近收到的视觉帧送入模型推理；播报期间，只要麦克风能量超过固定阈值，便立即中断当前播报。</p>
+<p>连续查验两张票据时，这套策略暴露出三类并发故障。该巡检工作流规定金额低于 300 元的核验项可直接触发快速放行提交。员工先展示金额 120 元的旧票据 <code>frame-v1</code>，其采集时刻为 <code>1000 ms</code>，抵达时刻为 <code>1020 ms</code>。随后在 <code>1380 ms</code> 员工将镜头切换至金额 480 元的新票据 <code>frame-v2</code>，并在 <code>1400 ms</code> 完成语音短语“帮我核对右边这个报销项”的采集。由于高分辨率图像压缩与无线传输耗时 <code>130 ms</code>，<code>frame-v2</code> 在 <code>1510 ms</code> 才到达协调器，比语音转写结果到达的 <code>1440 ms</code> 晚了 <code>70 ms</code>。</p>
+<p>按到达顺序运行的网关将语音绑定到内存中已有的 <code>frame-v1</code>，依据 120 元未达 300 元审批门槛作出错误放行。此后，智能体朗读合规条款时，员工发出短促附和词“嗯嗯”，基于能量的语音活动检测（voice activity detection，VAD）将其误判为打断并清空播报；当无线链路抖动升至 <code>240 ms</code> 时，屏幕字幕与播报音频进一步脱节。</p>
+<p>Oviatt 根据多模态交互研究指出，并行输入可以相互依赖，其时间关系会影响系统解释<a href="#ref-25-6">6</a>。在本例中，用户说出“这一张”时，语音和画面分别传输，网络到达顺序可能与采集顺序不同。</p>
+<p>将上述四路输入信号的物理采集时刻与协调器接收时刻放到同一时间轴上，三处结构性缺陷立即可见：网关把网络到达顺序当成了物理因果顺序，使慢到达的新画面被旧画面遮蔽；增量转写与异步文件解析缺少单调版本号围栏，晚到的旧草稿可能覆盖定稿状态；系统在重叠说话期未区分附和反馈与真实插话，在链路退化或读数过期时也未进入显式降级。</p>
+<p>这三类缺陷在工程上相互独立，仅修补其中一处并不能消除系统性故障。如果团队只引入抖动重排缓冲以解决 70 ms 视觉晚到，却没有对异步文件解析与增量语音转写引入版本围栏，滞后返回的旧政策文件仍会覆写新条款；同理，如果只优化打断检测却保留到达序绑定，系统虽然不再被“嗯嗯”打断，仍会把新提问错绑到旧票据上。多模态协调因此必须作为一套联动的状态契约来设计。</p>
+<h3 id="2514">25.1.4 感知、流控与多模态协调的职责分工</h3>
+<p>在整本书的架构分层中，<a href="../../part5/ch21_perception_environment/">第21章</a>关注智能体与软件界面、仿真器或具身环境之间的观测与行动闭环；<a href="../ch23_sessions_events_state/">第23章</a>确立了持久化会话日志、状态版本号与检查点恢复契约；<a href="../ch24_streaming_interrupts/">第24章</a>构建了面向单流与音文混合流的高低水位背压、生成代次围栏 <code>generation_id</code> 及带外取消总线。</p>
+<p>本章位于流式传输之上、业务规划与工具执行之下，聚焦三个上游协调问题：多源异构输入如何按统一时间基对齐并进入同一共享状态版本；系统何时判定用户轮次结束或发起真实打断；单个模态退化或失效时，如何以用户可见的方式维持会话连续性与写操作安全。本章不展开底层语音识别、语音合成或视觉编码器的神经网络训练。</p>
+<p>明确这一分层边界能防止相邻组件相互侵占不变量。流式传输层只负责按代次传递字节与清空缓冲，它并不知道某条迟到的语音修订草稿是否跨过了报销审批线；会话状态层负责按顺序归约已提交事件并保存检查点，但前提是上游协调器已经先过滤掉过期传感器读数与错乱的视觉帧。若把时间对齐、语义绑定与降级决策全部塞进应用提示或下游工具适配器，系统会在弱网与多轮插话下迅速失去可审计的行为边界。</p>
+<h2 id="252">25.2 多模态事件契约与双时钟共享状态</h2>
+<h3 id="2521">25.2.1 覆盖五类模态的统一事件模式</h3>
+<p>生产环境中的多模态智能体通常需要同时协调文本、语音、视觉、上传文件与外部传感器五类输入。文本输入几乎没有压缩延迟且天然带有明确提交边界；语音流经过分帧、端点检测与增量转写，同一句话会先后产出多个修订稿；视觉画面受分辨率编码与带宽波动影响较大；文件解析属于异步长耗时任务，新旧版本完成顺序不确定；工业或仓储巡检中的传感器读数则在到达过晚时失去现场代表性。</p>
+<p>为让协调器以统一逻辑处理五类通道，本节定义公共事件模式 <code>mm-event-v1</code>，采用 JSON Schema Draft 2020-12 约束字段类型、枚举值与必填项<a href="#ref-25-8">8</a>，其跨章契约对应关系见<a href="../../appendix_c_schemas/">附录C</a>。表25.1列出该模式的核心字段组及其运行时校验不变量。</p>
+<p><a id="tab-25-1"></a></p>
+<p><strong>表25.1</strong>　多模态事件公共模式核心字段（<code>schema_version: mm-event-v1</code>）</p>
+<table>
+<thead>
+<tr>
+<th>字段组</th>
+<th>核心字段</th>
+<th>类型与约束</th>
+<th>工程语义与校验不变量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模式与身份</td>
+<td><code>schema_version</code>、<code>session_id</code>、<code>event_id</code></td>
+<td>字符串常量 <code>mm-event-v1</code> 及非空标识</td>
+<td>标识契约版本、所属会话与全局唯一事件，支持去重与审计回放</td>
+</tr>
+<tr>
+<td>模态与来源</td>
+<td><code>modality</code>、<code>source_id</code></td>
+<td>枚举 <code>text</code>/<code>audio</code>/<code>vision</code>/<code>file</code>/<code>sensor</code></td>
+<td>区分通道类型与物理设备，如 <code>mic-0</code>、<code>cam-0</code>；不同设备拥有独立时钟偏斜</td>
+</tr>
+<tr>
+<td>双时钟字段</td>
+<td><code>event_time_ms</code>、<code>receive_time_ms</code></td>
+<td>非负整数，单位毫秒</td>
+<td>跨模态对齐与指代消解以校准后的 <code>event_time_ms</code> 结合 <code>turn_id</code> 与 <code>ref_target_id</code> 而非 <code>receive_time_ms</code> 为准；抖动与新鲜度依据两者差值</td>
+</tr>
+<tr>
+<td>轮次与代次</td>
+<td><code>turn_id</code>、<code>generation_id</code></td>
+<td>非空字符串与正整数</td>
+<td>继承第23章与第24章的身份围栏，阻断过期轮次或旧生成代次的迟到媒体帧</td>
+</tr>
+<tr>
+<td>分片与修订</td>
+<td><code>chunk_id</code>、<code>revision</code>、<code>is_final</code></td>
+<td>非空标识、正整数与布尔值</td>
+<td>同一分片或文件按 <code>(is_final, revision)</code> 单调推进，拒绝低版本晚到包覆盖</td>
+</tr>
+<tr>
+<td>引用与治理</td>
+<td><code>state_version</code>、<code>ref_target_id</code>、<code>privacy_class</code>、<code>payload</code></td>
+<td>正整数、可空引用、隐私分级枚举与载荷对象</td>
+<td>显式关联目标对象与共享状态版本；原始媒体按分级控制留存与脱敏</td>
+</tr>
+</tbody>
+</table>
+<p>模式校验只保证结构合法，不自动保证跨设备时钟一致或业务对象有效。如果不同采集源直接填入未经校准的本地壁钟时间戳，即使事件满足 <code>mm-event-v1</code> 模式，仍可能在跨模态对齐中产生数百毫秒的偏差。因此，双时钟字段必须与时钟偏移估计和重排规则配套使用。</p>
+<p>表25.1中的标识字段还承担两类不同的去重与排序职责。全局唯一的 <code>event_id</code> 用于在网络层拦截重复投递的同一事件包，保证传输重传不会重复计数；而同一逻辑分片或文档内的 <code>chunk_id</code>、<code>is_final</code> 与 <code>revision</code> 负责对不同版本的内容演进定序，保证语义修订单调向前。</p>
+<p>同样重要的是按 <code>source_id</code> 独立维护时钟偏移模型。即便同一台移动终端同时产生语音与画面，蓝牙耳机麦克风与机身摄像头往往运行在各自独立的硬件晶振与缓冲管线上，共用一套会话级偏移估计仍会引入几十至上百毫秒的跨模态错位。将偏移估计绑定到具体采集源标识后，设备切换或外设重连时即可迅速重新收敛。</p>
+<h3 id="2522">25.2.2 双时钟分解与有界抖动重排窗口</h3>
+<p>设某事件 <span class="arithmatex">\(e\)</span> 由采集源 <span class="arithmatex">\(s\)</span> 在本地时钟读数 <span class="arithmatex">\(t_{\mathrm{event}}(e)\)</span> 产生，并在协调器时钟读数 <span class="arithmatex">\(t_{\mathrm{recv}}(e)\)</span> 抵达。令 <span class="arithmatex">\(\Delta_{\mathrm{skew},s}\)</span> 表示该时刻协调器时钟相对采集源 <span class="arithmatex">\(s\)</span> 本地时钟的瞬时时钟偏移，单位为毫秒，区别于晶振频率误差引起的长期时钟漂移率，协调器快于采集源时取正、慢于采集源时取负；令 <span class="arithmatex">\(d_{\mathrm{net}}(e) \ge 0\)</span> 表示事件从采集完成到进入协调器的总入站耗时，则两个时间戳满足如下分解关系：</p>
+<div class="arithmatex">\[
+t_{\mathrm{recv}}(e) = t_{\mathrm{event}}(e) + \Delta_{\mathrm{skew},s} + d_{\mathrm{net}}(e),
+\qquad
+d_{\mathrm{net}}(e) = d_{\mathrm{enc}}(e) + d_{\mathrm{prop}}(e) + d_{\mathrm{jit}}(e).
+\tag{25.1}
+\]</div>
+<p>式（25.1）将总入站耗时拆分为编码与前端推理耗时 <span class="arithmatex">\(d_{\mathrm{enc}}(e)\)</span>、基准传播耗时 <span class="arithmatex">\(d_{\mathrm{prop}}(e)\)</span> 以及排队与重传造成的可变延迟 <span class="arithmatex">\(d_{\mathrm{jit}}(e)\)</span>。RTP 的发送者报告将媒体时钟上的 RTP 时间戳与同一时刻的 NTP 时间戳配对，用于关联不同媒体流的时间基，详见 RFC 3550 第 6.4.1 节<a href="#ref-25-4">4</a>。仅知道往返时延（round-trip time，RTT）并不能确定两个设备的时钟偏移。</p>
+<p>网络时间协议中的四个时间戳可以用来估计时钟偏移<a href="#ref-25-9">9</a>。采集源在本地时刻 <span class="arithmatex">\(t_1\)</span> 发出请求，协调器按自身时钟在 <span class="arithmatex">\(t_2\)</span> 收到请求、在 <span class="arithmatex">\(t_3\)</span> 回复，采集源在本地时刻 <span class="arithmatex">\(t_4\)</span> 收到回复。若两端时间单位一致、交换期间漂移可忽略且双向传播延迟对称，偏移估计为 <span class="arithmatex">\(\hat{\Delta}_{\mathrm{skew},s}=[(t_2-t_1)+(t_3-t_4)]/2\)</span>。把它加到采集源的时间戳上即可得到协调器时钟下的事件时刻估计 <span class="arithmatex">\(\hat{t}_{\mathrm{event}}(e)\)</span>。</p>
+<p>双向不对称链路会给这一估计留下系统性残差。设真实上行传播耗时为 <span class="arithmatex">\(d_0 + \delta\)</span>、下行传播耗时为 <span class="arithmatex">\(d_0\)</span>，则 <span class="arithmatex">\(t_2 - t_1 = \Delta_{\mathrm{skew},s} + d_0 + \delta\)</span> 且 <span class="arithmatex">\(t_3 - t_4 = \Delta_{\mathrm{skew},s} - d_0\)</span>，两式平均后得 <span class="arithmatex">\(\hat{\Delta}_{\mathrm{skew},s} = \Delta_{\mathrm{skew},s} + \delta / 2\)</span>。若上行比下行慢 40 ms，偏移估计就会偏大 20 ms。当真实网络耗时小于该偏移误差时，差值 <span class="arithmatex">\(t_{\mathrm{recv}}(e)-\hat{t}_{\mathrm{event}}(e)\)</span> 会出现负值；这构成检查校准误差与路径不对称的诊断信号，绝不能解释为负的物理传输时间。</p>
+<p>跨模态乱序的根源在于不同模态的 <span class="arithmatex">\(d_{\mathrm{enc}}\)</span> 与 <span class="arithmatex">\(d_{\mathrm{jit}}\)</span> 分布差异明显：即使 <span class="arithmatex">\(\Delta_{\mathrm{skew},s}=0\)</span>，一帧高分辨率图像若经历 <span class="arithmatex">\(d_{\mathrm{net}}=130\text{ ms}\)</span>，而稍后发出的语音转写仅耗时 <span class="arithmatex">\(d_{\mathrm{net}}=40\text{ ms}\)</span>，便会出现 <span class="arithmatex">\(\hat{t}_{\mathrm{event}}(v_2) &lt; \hat{t}_{\mathrm{event}}(a_1)\)</span> 却 <span class="arithmatex">\(t_{\mathrm{recv}}(v_2) &gt; t_{\mathrm{recv}}(a_1)\)</span> 的倒挂。协调器通过容量与时限均受控的<strong>有界抖动重排窗口</strong> <span class="arithmatex">\(W_{\mathrm{jit}}\)</span> 吸收这类乱序：只有满足 <span class="arithmatex">\(t_{\mathrm{recv}}(e) - \hat{t}_{\mathrm{event}}(e) \le W_{\mathrm{jit}}\)</span> 的实时事件才被准入缓冲区，并在协调器时钟推进至释放时刻 <span class="arithmatex">\(\hat{t}_{\mathrm{event}}(e) + W_{\mathrm{jit}}\)</span> 时按校准事件时间排序出队。由此得到迟到丢弃率与缓冲驻留等待之间的定量取舍：</p>
+<div class="arithmatex">\[
+P_{\mathrm{late}}(W_{\mathrm{jit}}) = \Pr\!\bigl(d_{\mathrm{net}}(e) &gt; W_{\mathrm{jit}}\bigr),
+\qquad
+L_{\mathrm{hold}}(e) = \max\!\bigl(0,\; W_{\mathrm{jit}} - d_{\mathrm{net}}(e)\bigr).
+\tag{25.2}
+\]</div>
+<p>式（25.2）假定偏移估计准确。记残差为 <span class="arithmatex">\(\varepsilon_s=\hat{\Delta}_{\mathrm{skew},s}-\Delta_{\mathrm{skew},s}\)</span>，协调器观测到的表观延迟为 <span class="arithmatex">\(\hat d=d_{\mathrm{net}}(e)-\varepsilon_s\)</span>。若 <span class="arithmatex">\(\hat d&gt;W_{\mathrm{jit}}\)</span>，该帧已错过截止时刻。否则协调器再等待 <span class="arithmatex">\(W_{\mathrm{jit}}-\hat d\)</span> 后释放。对按时准入且如期释放的事件，从采集到释放的实际时长为 <span class="arithmatex">\(W_{\mathrm{jit}}+\varepsilon_s\)</span>。偏移高估 20 ms，既可能使迟到帧看起来按时到达，也会使实际等待延长 20 ms。</p>
+<p>增大 <span class="arithmatex">\(W_{\mathrm{jit}}\)</span> 会单调降低 <span class="arithmatex">\(P_{\mathrm{late}}\)</span>、减少跨模态漏对齐，但也会把正常早到事件的释放时间推迟至 <span class="arithmatex">\(W_{\mathrm{jit}}\)</span>；压得过窄虽能缩短首响，却会把处于尾部波动中的视觉帧当作超时丢弃。本章后续示例取 60 至 150 ms 区间与 150 ms 上限作为交互式语音视觉参考参数，实际取值需依业务时限与实测抖动分布标定。</p>
+<p>自适应窗口调整必须受制于时间与容量双重硬界。工程上常按平滑抖动估计 <span class="arithmatex">\(J\)</span> 与基准延迟 <span class="arithmatex">\(d_{\mathrm{base}}\)</span> 设定 <span class="arithmatex">\(W_{\mathrm{jit}} = \min(W_{\max},\; d_{\mathrm{base}} + k\,J)\)</span>，并辅以独立于时间窗的缓冲条数硬上限；窗口动态缩放时，还需对已在缓冲区内的事件固定或有序调整释放截止时刻，防止缩小窗口引起乱序释放。当无线网络突发 240 ms 抖动尖峰时，硬上限阻止窗口无节制拉长并将异常交由第25.4节的降级状态机处理，防止整段语音对话出现过长停顿。</p>
+<p>缓冲容量还应按模态或采集源分桶限制。若高帧率视频流与低频语音转写共享一个无隔离的固定条数缓冲区，链路抖动后积压的视频帧突发抵达时可能瞬间填满缓冲，把关键的语音转写事件挤出队列。为各模态保留独立容量配额并对过载视觉帧按抽帧策略优先丢弃非关键帧，可防止语音与控制事件被淹没。</p>
+<p><strong>例25-1：抖动重排窗口与未校准时钟偏斜如何改变指代结果。</strong> 沿用第25.1.3节中的报销票据事件序列：<code>frame-v1</code> 在 <code>et=1000 ms</code> 采集、<code>rt=1020 ms</code> 到达，入站耗时为 20 ms；<code>frame-v2</code> 在 <code>et=1380 ms</code> 采集、<code>rt=1510 ms</code> 到达，入站耗时为 130 ms；语音短语 <code>a1</code> 在 <code>et=1400 ms</code> 完成采集、<code>rt=1440 ms</code> 抵达转写结果，入站耗时为 40 ms。以下先假定时钟已完成校准，即 <span class="arithmatex">\(\Delta_{\mathrm{skew}}=0\)</span>。</p>
+<p>当配置窄窗口 <span class="arithmatex">\(W_{\mathrm{jit}} = 80\text{ ms}\)</span> 时，<code>a1</code> 到达后仅等待 <span class="arithmatex">\(L_{\mathrm{hold}}(a_1) = 80 - 40 = 40\text{ ms}\)</span>，在 <code>1480 ms</code> 即释放进入融合；此时 <code>frame-v2</code> 尚未到达，系统只能看到旧帧 <code>frame-v1</code>。待 <code>frame-v2</code> 于 <code>1510 ms</code> 抵达时，其 <span class="arithmatex">\(d_{\mathrm{net}} = 130\text{ ms} &gt; 80\text{ ms}\)</span>，触发迟到丢弃，导致误绑旧票据或被迫重问。</p>
+<p>当配置窗口 <span class="arithmatex">\(W_{\mathrm{jit}} = 150\text{ ms}\)</span> 时，<code>frame-v2</code> 在 <code>1510 ms</code> 抵达时满足 <span class="arithmatex">\(130\text{ ms} \le 150\text{ ms}\)</span>，准入并等待 20 ms 于 <code>1530 ms</code> 释放进入状态；<code>a1</code> 则等待 110 ms 于 <code>1550 ms</code> 释放。此时两帧均已就位，<code>a1</code> 依据轮次与最小事件时间差 <span class="arithmatex">\(|1380 - 1400| = 20\text{ ms}\)</span> 准确绑定 <code>frame-v2</code>。</p>
+<p>若终端摄像头本地时钟比协调器快 200 ms 且未经校准，对应式（25.1）中 <span class="arithmatex">\(\Delta_{\mathrm{skew}} = -200\text{ ms}\)</span>，则 <code>frame-v2</code> 会被标为 <code>et=1580 ms</code>。协调器直接相减会得到 <code>rt - et = 1510 - 1580 = -70 ms</code> 的负传输耗时，且 <code>frame-v2</code> 在时间轴上被错误排到语音 <code>1400 ms</code> 之后 180 ms 处。只有先加上估计偏移 <span class="arithmatex">\(\hat{\Delta}_{\mathrm{skew}} = -200\text{ ms}\)</span> 还原出 <span class="arithmatex">\(\hat{t}_{\mathrm{event}} = 1380\text{ ms}\)</span>，重排与指代才恢复正确。</p>
+<h3 id="2523">25.2.3 版本围栏、语义对齐与时间线视图</h3>
+<p>将乱序帧放回正确的物理时间轴仅完成了时间对齐；决定用户这句话究竟指向哪个状态对象，还需要语义对齐。两类典型场景说明二者的区别。第一，用户在 <code>3050 ms</code> 完成提问“解释一下这一条”的采集，随后在 <code>3150 ms</code> 将共享屏幕滚动至下一条款 <code>clause-4.2</code>，而语音转写于 <code>3180 ms</code> 到达服务端，仍在 150 ms 实时窗口内。语义对齐必须回溯至 <code>3050 ms</code> 且同属原轮次的视图 <code>clause-3.1</code>，不能盲目绑定最新到达的滚动后画面。</p>
+<p>第二，增量语音转写或异步文档解析可能出现高版本先达、低版本因重传滞后到达的乱序。例如定稿文本 <code>revision=2, is_final=true</code> 内容为“不要提交，只存草稿”并先抵达，旧草稿 <code>revision=1, is_final=false</code> 内容为“直接提交草稿”却晚到 <code>40 ms</code>；或新版 <code>policy.pdf@v2</code> 先解析完成，旧版 <code>v1</code> 滞后返回。</p>
+<p>为同时保证修订单调性与跨模态指代精度，协调器对每个修订流按分片标识或文件标识 <span class="arithmatex">\(k\)</span> 维护已提交版本二元组 <span class="arithmatex">\((f^*_k, r^*_k)\)</span>，其中 <span class="arithmatex">\(f \in \{0, 1\}\)</span> 表示 <code>is_final</code> 标志，<span class="arithmatex">\(r \in \mathbb{Z}^+\)</span> 表示 <code>revision</code>。新事件 <span class="arithmatex">\(e\)</span> 仅在按字典序严格领先时被接受；对带有视觉指示词且所属轮次为 <span class="arithmatex">\(\tau_a\)</span> 的语音事件 <span class="arithmatex">\(a\)</span>，协调器在同轮次候选集合 <span class="arithmatex">\(\mathcal{V}(\tau_a)\)</span> 中，于最大对齐容差 <span class="arithmatex">\(\Delta_{\max}\)</span> 内选取校准事件时间距离最近的目标 <span class="arithmatex">\(v^*(a)\)</span>：</p>
+<div class="arithmatex">\[
+\bigl(f(e),\, r(e)\bigr) &gt;_{\mathrm{lex}} \bigl(f^*_k,\, r^*_k\bigr),
+\qquad
+v^*(a) = \arg\min_{v \in \mathcal{V}(\tau_a),\; |\hat{t}_{\mathrm{event}}(v) - \hat{t}_{\mathrm{event}}(a)| \le \Delta_{\max}} \bigl|\hat{t}_{\mathrm{event}}(v) - \hat{t}_{\mathrm{event}}(a)\bigr|.
+\tag{25.3}
+\]</div>
+<p>式（25.3）左侧的字典序围栏同时覆盖了四类常见边界：非终稿依次递增 <span class="arithmatex">\((0,1) \to (0,2)\)</span> 被接受；终稿覆盖草稿 <span class="arithmatex">\((0,1) \to (1,2)\)</span> 被接受；终稿之后晚到的旧草稿 <span class="arithmatex">\((0,1) \le_{\mathrm{lex}} (1,2)\)</span> 与重复投递包 <span class="arithmatex">\((1,2) \le_{\mathrm{lex}} (1,2)\)</span> 均被幂等拦截；若显式指定了 <code>ref_target_id</code> 如 <code>policy.pdf</code>，则直接绑定该对象下通过版本围栏的最高修订版本。</p>
+<p>右侧的容差约束 <span class="arithmatex">\(\Delta_{\max}\)</span> 防止视觉中断时无提示回退到数秒前的陈旧截图：当候选集合为空时，系统必须触发澄清或降级，而非猜测对象。将 <span class="arithmatex">\(\Delta_{\max}\)</span> 设为有限值还限制了画面切屏后的错绑半径；即便同一轮次内网络恢复，超过容差边界的历史画面也不会自动充当当前话语的指代目标。</p>
+<p>在界面交互或共享屏幕巡检中，仅靠离散视频帧往往不足以精确还原滚动瞬间的对象归属。若前端同时发出结构化视口生命周期事件，标明每个可见对象的标识、对象版本以及起止可见区间，语义对齐便可同时检验两项条件：目标画面在时间上贴近语音事件，且该对象在整个发声区间内保持可见且未被替换。</p>
+<p>一旦对象在语音尚未说完前就已被滚出视口或刷新版本，系统可及时提示用户重新确认。图25.1在统一物理时间轴上对比了按到达序误绑旧图与按双时钟事件时间及版本围栏精确融合的过程。</p>
+<p><a class="glightbox" href="../../images/ch25/fig-25-01-multimodal-shared-timeline.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="语音、视觉、文件与传感器共享双时钟时间线" src="../../images/ch25/fig-25-01-multimodal-shared-timeline.svg" /></a></p>
+<p><a id="fig-25-1"></a></p>
+<p><strong>图25.1</strong>　语音、视觉、文件与传感器共享双时钟时间线。红色虚线展示按网络到达顺序融合时如何将语音误绑至切屏前的旧帧 <code>frame-v1</code>；绿色实线展示依据轮次、校准事件时间（Δ=20 ms）与单调版本围栏将晚到的 <code>frame-v2</code>、语音转写及文档版本安全汇入同一共享状态版本</p>
+<h3 id="2524">25.2.4 最小多模态协调实现与不变量检查</h3>
+<p>代码清单25-1给出一个仅依赖 Python 3.11+ 标准库的最小多模态协调器，将式（25.1）至式（25.3）以及第25.4.1节的传感器新鲜度约束落为可执行的程序不变量。实现中特意区分三类通道的准入规则：实时音视频流经过有界抖动重排窗口 <span class="arithmatex">\(W_{\mathrm{jit}}\)</span>；异步文件解析不因实时窗口丢弃，而是交由单调版本围栏裁决；传感器读数在入口处即接受新鲜度校验。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">MMEvent</span><span class="p">:</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">event_id</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">modality</span><span class="p">:</span> <span class="nb">str</span>          <span class="c1"># &quot;vision&quot; | &quot;audio&quot; | &quot;file&quot; | &quot;sensor&quot;</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">turn_id</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">chunk_id</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">event_time_ms</span><span class="p">:</span> <span class="nb">int</span>     <span class="c1"># 采集源本地事件时间戳</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">receive_time_ms</span><span class="p">:</span> <span class="nb">int</span>   <span class="c1"># 协调器收到时刻</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">revision</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">is_final</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">object_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">clock_skew_ms</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span> <span class="c1"># 协调器相对采集源的时钟偏移估计</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="nd">@property</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">calibrated_et</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">event_time_ms</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">clock_skew_ms</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="k">class</span><span class="w"> </span><span class="nc">MultimodalCoordinator</span><span class="p">:</span>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>        <span class="bp">self</span><span class="p">,</span>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="n">jitter_window_ms</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">150</span><span class="p">,</span>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>        <span class="n">max_align_ms</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">200</span><span class="p">,</span>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>        <span class="n">sensor_fresh_ms</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2000</span><span class="p">,</span>
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">jitter_window_ms</span> <span class="o">=</span> <span class="n">jitter_window_ms</span>
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">max_align_ms</span> <span class="o">=</span> <span class="n">max_align_ms</span>
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">sensor_fresh_ms</span> <span class="o">=</span> <span class="n">sensor_fresh_ms</span>
+</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">_buffer</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">MMEvent</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">late_drops</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">stale_rejects</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">committed</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">MMEvent</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">visions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">MMEvent</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span></code></pre></div>
+<p>各段顺序拼接运行，保留类内缩进。第一段数据结构与初始化定义了协调器维护的三类独立边界：用于吸收实时乱序的抖动重排窗、用于限制跨模态指代半径的最大对齐容差，以及用于阻断陈旧遥测入库的传感器新鲜度上限。所有事件在进入内部判断前都先通过本地事件时间叠加时钟偏移估计换算到协调器时间基，使后续比较不再混用未校准的采集端壁钟。</p>
+<p>把单帧视觉事件的生命周期拆到三个独立时刻，就能看清错位与过期为何会在不同阶段触发。设一帧画面在校准后第 100 毫秒采集，第 140 毫秒抵达协调器，在 150 毫秒重排窗内驻留至第 250 毫秒释放，第 260 毫秒才与语音完成语义绑定，最终在工具规划后于第 420 毫秒触发外部写入。</p>
+<p>这同一帧在抵达时帧龄为 40 毫秒，在释放时为 150 毫秒，在绑定时为 160 毫秒，到执行写入时已达 320 毫秒。如果期间第 210 毫秒屏幕已切换至另一张票据，或后台审批系统已撤销该单据，入口处 40 毫秒的新鲜判定并不能保证绑定与行动时刻依然有效，因此入口准入不能替代行动前核验。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">_apply_revision</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">event</span><span class="p">:</span> <span class="n">MMEvent</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>        <span class="n">prev</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">committed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">chunk_id</span><span class="p">)</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>        <span class="k">if</span> <span class="n">prev</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">is_final</span><span class="p">),</span> <span class="n">event</span><span class="o">.</span><span class="n">revision</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="p">(</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>            <span class="nb">int</span><span class="p">(</span><span class="n">prev</span><span class="o">.</span><span class="n">is_final</span><span class="p">),</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>            <span class="n">prev</span><span class="o">.</span><span class="n">revision</span><span class="p">,</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        <span class="p">):</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>            <span class="k">return</span> <span class="kc">False</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">committed</span><span class="p">[</span><span class="n">event</span><span class="o">.</span><span class="n">chunk_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">event</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">modality</span> <span class="o">==</span> <span class="s2">&quot;vision&quot;</span><span class="p">:</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">visions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="k">return</span> <span class="kc">True</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">ingest</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">event</span><span class="p">:</span> <span class="n">MMEvent</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        <span class="n">age</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">receive_time_ms</span> <span class="o">-</span> <span class="n">event</span><span class="o">.</span><span class="n">calibrated_et</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">modality</span> <span class="o">==</span> <span class="s2">&quot;sensor&quot;</span><span class="p">:</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>            <span class="k">if</span> <span class="n">age</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sensor_fresh_ms</span><span class="p">:</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>                <span class="bp">self</span><span class="o">.</span><span class="n">stale_rejects</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">event_id</span><span class="p">)</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>                <span class="k">return</span> <span class="kc">False</span>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply_revision</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">modality</span> <span class="o">==</span> <span class="s2">&quot;file&quot;</span><span class="p">:</span>
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply_revision</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>        <span class="k">if</span> <span class="n">age</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">jitter_window_ms</span><span class="p">:</span>
+</span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">late_drops</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">event_id</span><span class="p">)</span>
+</span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>            <span class="k">return</span> <span class="kc">False</span>
+</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">_buffer</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">event</span><span class="p">)</span>
+</span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>        <span class="k">return</span> <span class="kc">True</span>
+</span></code></pre></div>
+<p>第二段入站与版本围栏代码把三类模态的准入逻辑明确拆开。传感器读数不进入抖动缓冲，而是在入口直接用接收时间减去校准事件时间计算物理帧龄，达到或超过新鲜度上限即记入过期拒绝集合并阻断入库；异步文件解析往往耗时数秒，若套用实时窗口会被误丢，因而跳过抖动截断，直接交由字典序版本围栏按终稿标志与修订号裁决；实时音视频流则必须满足帧龄不超过抖动重排窗，超窗帧记入迟到丢弃列表。</p>
+<p>示例用同一个 <code>(is_final, revision)</code> 元组处理语音分片和文档。生产系统需用不同字段表示文档业务版本与流内修订号，并在分片定稿后停止接收该分片的草稿。另一项风险是负帧龄。时钟误差或链路不对称可能使 <code>receive_time_ms</code> 早于 <code>calibrated_et</code>。如果只检查帧龄上限，带有未来时间戳的读数也能通过。此时应暂停依据该读数自动写入，并启动重新对时。</p>
+<p>若时钟已经校准且目标仍有效，加大重排窗口可以接纳因链路抖动而迟到的帧。采用固定释放规则时，这也会推迟正常到达帧的释放。</p>
+<p>有三类错误加大窗口并无帮助甚至适得其反：第一类是未校准的系统性时钟偏移，无论等待多久都无法修复时间轴的整体平移与倒挂；第二类是上下行不对称链路留下的校准不确定区间，多等并不会缩小区间宽度；第三类是物理状态变更或对象在采集后被替换，加大窗口反而拉长了从采集到绑定的驻留帧龄，使过期风险进一步恶化。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">flush_ready</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">now_ms</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">MMEvent</span><span class="p">]:</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>        <span class="n">ready</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>            <span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_buffer</span> <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">calibrated_et</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">jitter_window_ms</span> <span class="o">&lt;=</span> <span class="n">now_ms</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>        <span class="p">]</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">_buffer</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>            <span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_buffer</span> <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">calibrated_et</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">jitter_window_ms</span> <span class="o">&gt;</span> <span class="n">now_ms</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="p">]</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="n">ready</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">calibrated_et</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">is_final</span><span class="p">),</span> <span class="n">e</span><span class="o">.</span><span class="n">revision</span><span class="p">))</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="k">return</span> <span class="p">[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">ready</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_apply_revision</span><span class="p">(</span><span class="n">e</span><span class="p">)]</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">resolve_visual_target</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">speech</span><span class="p">:</span> <span class="n">MMEvent</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="n">same_turn</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">visions</span> <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">turn_id</span> <span class="o">==</span> <span class="n">speech</span><span class="o">.</span><span class="n">turn_id</span><span class="p">]</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="n">pool</span> <span class="o">=</span> <span class="n">same_turn</span> <span class="k">if</span> <span class="n">same_turn</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">visions</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>            <span class="n">v</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>            <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">pool</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>            <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">calibrated_et</span> <span class="o">-</span> <span class="n">speech</span><span class="o">.</span><span class="n">calibrated_et</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_align_ms</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>        <span class="p">]</span>
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="n">candidates</span><span class="p">:</span>
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>            <span class="k">return</span> <span class="kc">None</span>
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>        <span class="n">best</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">candidates</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="nb">abs</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">calibrated_et</span> <span class="o">-</span> <span class="n">speech</span><span class="o">.</span><span class="n">calibrated_et</span><span class="p">))</span>
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>        <span class="k">return</span> <span class="n">best</span><span class="o">.</span><span class="n">object_id</span>
+</span></code></pre></div>
+<p>第三段释放与目标消解代码把时间重排与语义绑定分成两步。释放函数仅放行协调器时钟已越过“校准事件时间加抖动窗口”的缓冲帧，再按校准事件时间、终稿标志与修订号的确定性顺序排列并逐条通过版本围栏，防止同毫秒到达的草稿与终稿产生不确定覆盖。</p>
+<p>视觉目标消解先筛选与当前语音属于同一轮次的视觉帧，再按最大对齐容差剔除过远的历史帧，并选取校准事件时间最接近的候选。示例对跨轮回退和视觉帧选择作了两处简化。</p>
+<p>第一项是跨轮回退：式（25.3）默认限定同轮次绑定，示例在同轮次视觉集合为空时会回退到历史全部视觉帧池并在容差范围内匹配。这一回退只能作为只读提示的显式策略；涉及外部写入时，跨轮匹配不能自动构成授权依据，必须先核对当前屏幕对象标识与业务权限。</p>
+<p>第二项是视觉修订去重与近距平局：示例把通过围栏的视觉事件依次追加到列表，未剔除同一逻辑画面槽位的旧修订，生产系统应按逻辑槽位替换或在最小距离比较前过滤已被取代的旧版本。若同轮次内两张有效视觉帧时间差落入第25.1.2节讨论的校准不确定重叠带内，最小距离函数仍只按名义时间差择近（仅在差值严格相等时按列表先后返回首项），无法识别测量不确定性带来的歧义；可写工作流应对近距平局显式报出歧义并触发澄清。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">demonstrate</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="c1"># 1. 双时钟重排与时钟偏斜校准：相机快 200 ms（skew=-200），frame-v2 晚于语音 70 ms 抵达</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">coord</span> <span class="o">=</span> <span class="n">MultimodalCoordinator</span><span class="p">(</span><span class="n">jitter_window_ms</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span> <span class="n">max_align_ms</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">v1</span> <span class="o">=</span> <span class="n">MMEvent</span><span class="p">(</span><span class="s2">&quot;v1&quot;</span><span class="p">,</span> <span class="s2">&quot;vision&quot;</span><span class="p">,</span> <span class="s2">&quot;t1&quot;</span><span class="p">,</span> <span class="s2">&quot;frame-v1&quot;</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">1020</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;item-old-right&quot;</span><span class="p">)</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">a1</span> <span class="o">=</span> <span class="n">MMEvent</span><span class="p">(</span><span class="s2">&quot;a1&quot;</span><span class="p">,</span> <span class="s2">&quot;audio&quot;</span><span class="p">,</span> <span class="s2">&quot;t2&quot;</span><span class="p">,</span> <span class="s2">&quot;utt-t2&quot;</span><span class="p">,</span> <span class="mi">1400</span><span class="p">,</span> <span class="mi">1440</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;speech-t2&quot;</span><span class="p">)</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">v2</span> <span class="o">=</span> <span class="n">MMEvent</span><span class="p">(</span><span class="s2">&quot;v2&quot;</span><span class="p">,</span> <span class="s2">&quot;vision&quot;</span><span class="p">,</span> <span class="s2">&quot;t2&quot;</span><span class="p">,</span> <span class="s2">&quot;frame-v2&quot;</span><span class="p">,</span> <span class="mi">1580</span><span class="p">,</span> <span class="mi">1510</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;item-new-right&quot;</span><span class="p">,</span> <span class="o">-</span><span class="mi">200</span><span class="p">)</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="k">assert</span> <span class="n">coord</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">v1</span><span class="p">)</span> <span class="ow">and</span> <span class="n">coord</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">a1</span><span class="p">)</span> <span class="ow">and</span> <span class="n">coord</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">v2</span><span class="p">)</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">coord</span><span class="o">.</span><span class="n">flush_ready</span><span class="p">(</span><span class="mi">1550</span><span class="p">)</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="k">assert</span> <span class="n">coord</span><span class="o">.</span><span class="n">resolve_visual_target</span><span class="p">(</span><span class="n">a1</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;item-new-right&quot;</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="c1"># 2. 窄窗口取舍：W_jit=80 ms 时 frame-v2 超窗被丢弃，系统拒绝误绑旧帧</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">narrow</span> <span class="o">=</span> <span class="n">MultimodalCoordinator</span><span class="p">(</span><span class="n">jitter_window_ms</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span> <span class="n">max_align_ms</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="k">assert</span> <span class="n">narrow</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">v1</span><span class="p">)</span> <span class="ow">and</span> <span class="n">narrow</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">a1</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">narrow</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">v2</span><span class="p">)</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="n">narrow</span><span class="o">.</span><span class="n">flush_ready</span><span class="p">(</span><span class="mi">1480</span><span class="p">)</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    <span class="k">assert</span> <span class="n">narrow</span><span class="o">.</span><span class="n">late_drops</span> <span class="o">==</span> <span class="p">[</span><span class="s2">&quot;v2&quot;</span><span class="p">]</span> <span class="ow">and</span> <span class="n">narrow</span><span class="o">.</span><span class="n">resolve_visual_target</span><span class="p">(</span><span class="n">a1</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>    <span class="c1"># 3. 单调版本围栏：终稿先达，晚到旧转写草稿与旧版本文件解析均被拦截</span>
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>    <span class="n">a_final</span> <span class="o">=</span> <span class="n">MMEvent</span><span class="p">(</span><span class="s2">&quot;a7-f&quot;</span><span class="p">,</span> <span class="s2">&quot;audio&quot;</span><span class="p">,</span> <span class="s2">&quot;t3&quot;</span><span class="p">,</span> <span class="s2">&quot;c7&quot;</span><span class="p">,</span> <span class="mi">7000</span><span class="p">,</span> <span class="mi">7110</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;action-draft&quot;</span><span class="p">)</span>
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>    <span class="n">a_stale</span> <span class="o">=</span> <span class="n">MMEvent</span><span class="p">(</span><span class="s2">&quot;a7-p&quot;</span><span class="p">,</span> <span class="s2">&quot;audio&quot;</span><span class="p">,</span> <span class="s2">&quot;t3&quot;</span><span class="p">,</span> <span class="s2">&quot;c7&quot;</span><span class="p">,</span> <span class="mi">7005</span><span class="p">,</span> <span class="mi">7145</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">&quot;action-submit&quot;</span><span class="p">)</span>
+</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>    <span class="k">assert</span> <span class="n">coord</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">a_final</span><span class="p">)</span>
+</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>    <span class="n">coord</span><span class="o">.</span><span class="n">flush_ready</span><span class="p">(</span><span class="mi">7150</span><span class="p">)</span>
+</span><span id="__span-3-22"><a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>    <span class="k">assert</span> <span class="n">coord</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">a_stale</span><span class="p">)</span> <span class="ow">and</span> <span class="n">coord</span><span class="o">.</span><span class="n">flush_ready</span><span class="p">(</span><span class="mi">7160</span><span class="p">)</span> <span class="o">==</span> <span class="p">[]</span>
+</span><span id="__span-3-23"><a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>    <span class="k">assert</span> <span class="n">coord</span><span class="o">.</span><span class="n">committed</span><span class="p">[</span><span class="s2">&quot;c7&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">object_id</span> <span class="o">==</span> <span class="s2">&quot;action-draft&quot;</span>
+</span><span id="__span-3-24"><a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>
+</span><span id="__span-3-25"><a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>    <span class="n">f_v2</span> <span class="o">=</span> <span class="n">MMEvent</span><span class="p">(</span><span class="s2">&quot;f18-v2&quot;</span><span class="p">,</span> <span class="s2">&quot;file&quot;</span><span class="p">,</span> <span class="s2">&quot;t4&quot;</span><span class="p">,</span> <span class="s2">&quot;policy.pdf&quot;</span><span class="p">,</span> <span class="mi">18200</span><span class="p">,</span> <span class="mi">18260</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;policy-pdf-v2&quot;</span><span class="p">)</span>
+</span><span id="__span-3-26"><a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>    <span class="n">f_v1</span> <span class="o">=</span> <span class="n">MMEvent</span><span class="p">(</span><span class="s2">&quot;f18-v1&quot;</span><span class="p">,</span> <span class="s2">&quot;file&quot;</span><span class="p">,</span> <span class="s2">&quot;t3&quot;</span><span class="p">,</span> <span class="s2">&quot;policy.pdf&quot;</span><span class="p">,</span> <span class="mi">17800</span><span class="p">,</span> <span class="mi">18310</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;policy-pdf-v1&quot;</span><span class="p">)</span>
+</span><span id="__span-3-27"><a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>    <span class="k">assert</span> <span class="n">coord</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">f_v2</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">coord</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">f_v1</span><span class="p">)</span>
+</span><span id="__span-3-28"><a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>    <span class="k">assert</span> <span class="n">coord</span><span class="o">.</span><span class="n">committed</span><span class="p">[</span><span class="s2">&quot;policy.pdf&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">object_id</span> <span class="o">==</span> <span class="s2">&quot;policy-pdf-v2&quot;</span>
+</span><span id="__span-3-29"><a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>
+</span><span id="__span-3-30"><a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>    <span class="c1"># 4. 传感器新鲜度守卫：物理采集距接收达 4200 ms (&gt;=2000 ms) 时阻断入库</span>
+</span><span id="__span-3-31"><a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>    <span class="n">stale_sensor</span> <span class="o">=</span> <span class="n">MMEvent</span><span class="p">(</span><span class="s2">&quot;sn19&quot;</span><span class="p">,</span> <span class="s2">&quot;sensor&quot;</span><span class="p">,</span> <span class="s2">&quot;t5&quot;</span><span class="p">,</span> <span class="s2">&quot;temp-0&quot;</span><span class="p">,</span> <span class="mi">15000</span><span class="p">,</span> <span class="mi">19200</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">&quot;temp-4.2C&quot;</span><span class="p">)</span>
+</span><span id="__span-3-32"><a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>    <span class="k">assert</span> <span class="ow">not</span> <span class="n">coord</span><span class="o">.</span><span class="n">ingest</span><span class="p">(</span><span class="n">stale_sensor</span><span class="p">)</span> <span class="ow">and</span> <span class="n">coord</span><span class="o">.</span><span class="n">stale_rejects</span> <span class="o">==</span> <span class="p">[</span><span class="s2">&quot;sn19&quot;</span><span class="p">]</span>
+</span><span id="__span-3-33"><a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>
+</span><span id="__span-3-34"><a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+</span><span id="__span-3-35"><a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>    <span class="n">demonstrate</span><span class="p">()</span>
+</span></code></pre></div>
+<p><em>代码清单25-1　双时钟抖动重排、单调版本围栏与事件时间指代消解的最小协调器。Python 3.11+；仅使用标准库，用于验证时序与版本不变量。</em></p>
+<p>第四段演示函数以四组确定性测试场景依次检验上述不变量，为保持示例紧凑，测试代码直接按场景顺序入队并调用释放，而真实在线运行时需按单调时钟交错执行入站与释放。第一组模拟摄像头时钟偏快 200 毫秒且新帧比语音晚到 70 毫秒，经偏移校准并在 150 毫秒窗口内释放后，语音准确绑定至新票据；第二组将窗口收窄至 80 毫秒，验证超窗的新帧被显式记入迟到丢弃列表，且因最大对齐容差约束，协调器返回空目标而不无提示回退到旧票据。</p>
+<p>第三组验证单调版本围栏在两类异步流上的作用：语音终稿先抵达后，滞后 35 毫秒到达的旧草稿被拦截丢弃；新版政策文件先解析完成后，旧版文件的晚到解析结果在入口即被拒绝。第四组构造采集距接收达 4200 毫秒的冷链温度读数，验证传感器新鲜度校验在入口将其拦截并记入过期拒绝列表。</p>
+<p>同时需要明确这段最小实现的工程边界：代码假设每个事件已附带准确的偏移估计，既未实现周期性双向时钟同步与每源自适应抖动估计，也未接入持久事件日志回放、行动前权威状态复核或真实音视频帧解码器。这些能力在生产系统中分别由传输层控制协议、第23章的会话事件存储、业务状态接口与媒体引擎补齐。</p>
+<h2 id="253">25.3 实时流水线与多模态轮次交替</h2>
+<h3 id="2531">25.3.1 级联实时链与全双工端到端链的工程取舍</h3>
+<p>参考 LiveKit Agents 的模型接入方式<a href="#ref-25-1">1</a>与 Pipecat 的帧处理机制<a href="#ref-25-3">3</a>，本章按语音是否经过显式文本中间层区分两类处理拓扑，同时明确“级联与原生端到端”属于处理拓扑，而“全双工并发交互”属于与其正交的交互能力，级联链同样可以通过流式识别与流式合成支持全双工打断。<strong>级联实时链</strong>依次串联端点检测、流式自动语音识别（automatic speech recognition，ASR）、大语言模型推理与流式语音合成（text-to-speech，TTS）。其主要优势是中间文本表示透明、便于在调用前检查结构化参数，可以直接复用前文全部权限校验、审计日志与回归测试体系。</p>
+<p>级联链的代价是各阶段首包延迟串行累加，而且必须严格控制增量转写的可提交边界。例如一次典型的语音交互中，端点等待 200 至 350 ms、流式识别定稿 100 至 150 ms、语言模型首词元 250 至 400 ms、流式语音合成首块 100 至 150 ms，串行叠加后的首段音频响应落在 650 至 1,050 ms 区间。</p>
+<p>为了压缩这百余毫秒等待而放宽写操作门控，往往得不偿失。如果语音最初被暂译为“报销两百元”，130 ms 后修订为“报销三千元”，跨越了 300 元的审批门槛，系统不能基于 <code>is_final=false</code> 的草稿抢先触发写操作工具。折中做法是区分副作用属性：草稿阶段允许执行无副作用的只读检索预热以提前拉取候选政策，一旦后续修订改变语义即可安全丢弃预热缓存；凡涉及外部写入的步骤，一律等待定稿确认并通过权限核对后再执行。</p>
+<p><strong>全双工端到端链</strong>由原生多模态模型直接吞吐编码后的音频与视频流，省去了中间文本转写和独立合成环节，有机会缩短首段音频的等待时间，并保留语调、重音与迟疑等副语言线索。缺少中间转写时，审计人员较难逐字比对用户请求与工具参数；实际延迟和带宽开销也取决于模型、编码和网络条件。</p>
+<p>无论采用级联链还是全双工链，共享状态版本、工具权限校验以及第24章的带外取消总线都必须驻留在外置受控协调器中，不能将审批边界与写操作控制权隐式托付给端到端媒体模型。在全双工架构中，每当原生模型提出外部工具调用，协调器应先将结构化参数映射为可读摘要并经权限与新鲜度校验，必要时要求用户通过语音确认或界面点击完成二次签核，再放行至业务执行器。</p>
+<h3 id="2532">25.3.2 语义端点检测与适应性打断</h3>
+<p>全双工交互要分别判断用户是否已经说完，即语义端点检测（end of turn，EOT），以及播报期间出现的声音是否要求系统让出话轮。语音活动检测可以找出一段静音，却无法单凭时长判断说话者是否还要补充或更正。LiveKit Agents 的<strong>语义轮次检测器</strong>可结合对话上下文判断话轮是否结束<a href="#ref-25-2">2</a>。端点判定影响系统何时开始应答，转写是否定稿则影响协调器可以采用哪个版本。</p>
+<p>以 <code>MM25-09</code> 为例，用户说出“查一下境内差旅”，停顿 450 ms 后更正为海外差旅。若按连续静音 500 ms 切句，这次停顿尚未达到阈值。协调器在 9,080 ms 收到草稿，在 9,580 ms 收到终稿。两次到达相隔 500 ms，这段时间不能用来估计用户停顿了多久。按草稿检索会选中境内规则，等待 <code>is_final=true</code> 则能采用更正后的请求。这个用例直接提供转写事件，只检验版本选择，未运行声学或语义端点检测器。</p>
+<p>另一个高频故障出现在智能体播报期间的重叠说话。Skantze 的综述讨论了语音内容、语调和视线等话轮线索，以及系统如何处理用户打断<a href="#ref-25-7">7</a>。“嗯”可能是鼓励对方继续的附和反馈，也可能伴随要求接过话轮的后续语句。单凭词面或一次短促的声音无法决定是否取消播报。借鉴 LiveKit 的适应性打断处理<a href="#ref-25-2">2</a>，协调器在播报期检测到外部输入后，不应立刻销毁当前生成代次，而应先转入 <code>overlapping</code> 重叠观察态，按表25.2所示规则完成快速分流。</p>
+<p>重叠观察窗口的时长本身也是一项设计权衡。观察窗设得过短时，附和反馈与短暂咳嗽尚来不及被语义分类器识别便触发取消，推高误打断率；观察窗设得过长时，真实插话须额外等待数十至数百毫秒方能停止播报，放大用户感知的双讲冲突。</p>
+<p>工程上通常在进入 <code>overlapping</code> 后先对下发音量做轻微衰减以提供即时听觉回馈，同时在有限观察窗内结合声学回声参考与增量词元完成裁决。对于扬声器回声残余，前端通过比对麦克风输入与当前播报参考信号的相关性识别自激能量，防止系统被自己的声音反复中断；而对于界面点击停止或新发文本这类显式抢占指令，因为不存在声学歧义，状态机应直接跳过 <code>overlapping</code> 观察窗并立即触发带外取消。</p>
+<p><a id="tab-25-2"></a></p>
+<p><strong>表25.2</strong>　播报期重叠声音与跨模态抢占的判定分流</p>
+<table>
+<thead>
+<tr>
+<th>重叠输入类别</th>
+<th>典型信号特征</th>
+<th>状态机动作</th>
+<th>与第24章取消总线的联动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>附和反馈（backchannel）</td>
+<td>短词如“嗯嗯”“明白”、低语义抢占意图、持续时间短</td>
+<td>在 <code>overlapping</code> 短暂观察后恢复 <code>speaking</code></td>
+<td>不递增 <code>generation_id</code>，保留待播缓冲与在途工具</td>
+</tr>
+<tr>
+<td>瞬时环境噪声（noise burst）</td>
+<td>咳嗽、键盘或碰撞脉冲，无有效语音转写</td>
+<td>过滤并恢复 <code>speaking</code>，必要时短暂衰减播报音量</td>
+<td>不触发取消；仅记录噪声事件用于声学阈值调优</td>
+</tr>
+<tr>
+<td>真实语音插话（true barge-in）</td>
+<td>明确控制词如“停一下”、完整新意图或持续有效语音超过判定窗</td>
+<td>立即离开 <code>speaking</code>，转入新轮次 <code>listening</code></td>
+<td>沿带外总线广播取消帧，递增 <code>generation_id</code> 并清空待播队列</td>
+</tr>
+<tr>
+<td>显式文本/界面指令抢占</td>
+<td>用户在语音播报途中点击停止或发送新文本消息</td>
+<td>最高优先级抢占，立即终止当前播报并受理新指令</td>
+<td>同步合成带外打断信号，先清旧代次输出再启动新轮次</td>
+</tr>
+<tr>
+<td>扬声器回声泄漏（AEC 残余）</td>
+<td>与当前下发播报音频高度相关的残余声学信号</td>
+<td>经回声参考比对抑制，禁止触发自打断</td>
+<td>严禁触发取消；持续高残余时上报音频前端告警</td>
+</tr>
+</tbody>
+</table>
+<p>将语义端点检测、重叠分流与第25.4节的异常降级组合在一起，得到图25.2所示的六态多模态轮次状态机，包括待机态 <code>idle</code>、聆听态 <code>listening</code>、融合与工具执行态 <code>thinking/acting</code>、流式播报态 <code>speaking</code>、重叠判定态 <code>overlapping</code> 与受控降级态 <code>degraded</code>。在工程实现中，<code>degraded</code> 需以子状态或正交标志保留故障发生时会话所处的底层轮次阶段，使系统在降级期间仍能按文本模式推进问答并在恢复时回到正确轮次状态。</p>
+<p>播报期间收到新输入时，协调器先进入 <code>overlapping</code>。若输入只是附和或短暂噪声，系统返回 <code>speaking</code>，原生成代次继续有效。若用户确实打断了播报，或明确要求切换到新的文本请求，协调器通过第24章的带外取消总线推进 <code>generation_id</code>，停止旧流，清空待播缓冲，再进入新一轮 <code>listening</code>。已经提交的外部写入仍然有效，系统须保留相应的审计记录。</p>
+<p>打断发生在 <code>speaking</code> 与发生在 <code>thinking/acting</code> 时的恢复代价存在本质差异。播报期打断主要清空下游音频与字幕缓冲并推进生成代次，不会触碰外部业务状态；而在规划或工具执行期发生打断时，若外部写调用已经发出却尚未收到回执，协调器必须先沿用第22章与第24章的写入语义将其登记为结果未知、暂停后续关联动作，待按动作级幂等键查明真实业务状态后再决定是否继续响应用户的最新轮次。</p>
+<p><a class="glightbox" href="../../images/ch25/fig-25-02-multimodal-turn-fsm.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="播报期间，附和或噪声使系统继续播报，真正的打断则取消旧输出并重新监听。音频丢包时改用文本，视频中断时改用语音和文件，音画漂移时优先显示字幕，传感器读数过期时阻止自动写入并要求人工复核。" src="../../images/ch25/fig-25-02-multimodal-turn-fsm.svg" /></a></p>
+<p><a id="fig-25-2"></a></p>
+<p><strong>图25.2</strong>　多模态轮次状态机（含重叠判定与优雅降级）。展示 <code>idle</code>、<code>listening</code>、<code>thinking/acting</code>、<code>speaking</code>、<code>overlapping</code> 与 <code>degraded</code> 六个状态之间的转移守卫；播报期在 <code>overlapping</code> 态区分附和噪声恢复与真实打断抢占，模态异常或同步漂移超限时显式转入 <code>degraded</code> 态继续提供受控服务</p>
+<h2 id="254">25.4 媒体同步、优雅降级与采集隐私</h2>
+<h3 id="2541">25.4.1 新鲜度守卫与音画同步误差边界</h3>
+<p>有界抖动缓冲可以吸收常规网络波动，却无法无限补偿链路拥塞、外设断连或边缘传感器积压。参考 RTP 规范对到达间隔抖动的指数平滑估算<a href="#ref-25-4">4</a>，协调器需要持续观测两类显式安全边界：一类是状态类模态如传感器读数与静态视觉上下文的物理新鲜度，另一类是连续媒体轨道如音频、字幕与视觉画面的相对呈现同步误差。设协调器当前决策时刻为 <span class="arithmatex">\(t_{\mathrm{now}}\)</span>，校准后的事件时间为 <span class="arithmatex">\(\hat{t}_{\mathrm{event}}\)</span>，媒体呈现时刻为 <span class="arithmatex">\(t_{\mathrm{play}}\)</span>，则正常运行需同时满足：</p>
+<div class="arithmatex">\[
+\mathrm{age}(x, t_{\mathrm{now}}) = t_{\mathrm{now}} - \hat{t}_{\mathrm{event}}(x) &lt; \tau_{\mathrm{fresh}}(m),
+\qquad
+\Delta_{\mathrm{AV}} = \bigl|\bigl(t_{\mathrm{play}}(v) - t_{\mathrm{play}}(a)\bigr) - \bigl(\hat{t}_{\mathrm{event}}(v) - \hat{t}_{\mathrm{event}}(a)\bigr)\bigr| &lt; \tau_{\mathrm{sync}}.
+\tag{25.4}
+\]</div>
+<p>式（25.4）第一式强调，新鲜度必须依据采集时刻 <span class="arithmatex">\(\hat{t}_{\mathrm{event}}(x)\)</span> 而非到达时刻 <span class="arithmatex">\(t_{\mathrm{recv}}(x)\)</span> 计算，且要在决策与写入前重新核算。如果冷链温湿度读数在边缘网关队列里积压了 <code>4.2 s</code> 才送达协调器，按到达时刻看它“刚刚收到”，但物理年龄 <span class="arithmatex">\(\mathrm{age}\)</span> 已超过阈值 <span class="arithmatex">\(\tau_{\mathrm{fresh}}(\text{sensor}) = 2000\text{ ms}\)</span>，不能据此自动放行出库或触发写工具；即便读数在入库时满足 1500 ms 新鲜度，若任务在推理与审批队列中又停留了 800 ms，执行写入时的总物理年龄已升至 2300 ms，仍须触发复核或重新采集。</p>
+<p>第二式衡量音视频在播放端相对其原始采集时间差的漂移量 <span class="arithmatex">\(\Delta_{\mathrm{AV}}\)</span>。以一个构造的呈现偏差为例：设视频帧 <span class="arithmatex">\(v\)</span> 与音频包 <span class="arithmatex">\(a\)</span> 在同一时刻采集，即 <span class="arithmatex">\(\hat{t}_{\mathrm{event}}(v) - \hat{t}_{\mathrm{event}}(a) = 0\text{ ms}\)</span>；在客户端播放时，音频于第 2100 毫秒呈现，视频帧因解码积压迟至第 2250 毫秒才渲染，代入式（25.4）得 <span class="arithmatex">\(\Delta_{\mathrm{AV}} = |(2250 - 2100) - 0| = 150\text{ ms} \ge 120\text{ ms}\)</span>。</p>
+<p>一旦实测漂移达到阈值 <span class="arithmatex">\(\tau_{\mathrm{sync}} = 120\text{ ms}\)</span>，继续无限制拉长抖动缓冲只会让对话停顿恶化。更稳妥的做法是切换至字幕先行模式 <code>captions_first_av_resync</code>，优先通过轻量文本通路下发携带准确 <code>turn_id</code> 的金额与条款字幕，确保业务信息不出错，同时在后台平滑重置音视频同步点，不生硬截断正在播放的语音语句。</p>
+<p>这两项边界对应的失效后果并不对称，因此采取了不同的容错姿态。连续媒体同步误差面向人类感官体验，偶发丢弃一帧迟到画面只会造成短暂定格，在准确字幕辅助下业务含义依然完整；状态类模态的新鲜度校验则直接约束写操作前提，只要放行一条过期传感器读数或陈旧票据截图，就可能触发错误的财务放行或冷链放行，因此状态类新鲜度必须执行故障关闭原则。</p>
+<h3 id="2542">25.4.2 失模态优雅降级矩阵与恢复判据</h3>
+<p>多模态系统既不能因单个外设断连而整体中断，也不能在后台无提示降级、使用户误以为智能体仍在观察实时画面或最新传感器数据。表25.3规定六类模态异常的触发阈值、目标降级模式、替代通路安全动作、用户可见提示与带迟滞的恢复判据。</p>
+<p>迟滞窗口是防止模式振荡的必要控制项。若音画同步漂移的进入阈值与恢复阈值都设在 120 ms，网络在 115 ms 与 125 ms 之间小幅波动就会让界面在正常播放与字幕先行之间每秒来回切换，反而在音频重同步期间制造更多卡顿。表25.3将进入阈值设为 120 ms、恢复条件设为连续 3 个统计窗口低于 60 ms，把触发带与恢复带拉开足够间隔，使系统仅在链路趋稳后才退出降级态。</p>
+<p>当多项模态故障并发时，状态机应按全实时媒体断连高于局部降级的优先级裁决，将语音识别超时与上行高丢包并列为切入 <code>text_only</code> 的触发条件，并在恢复时逐项核验每一失效模态的独立恢复判据。</p>
+<p>视频断连降级至 <code>audio_plus_file</code> 后的恢复同样遵循状态完整性约束。画面连续丢帧满 3 秒后，协调器必须立即冻结旧帧并禁用隐式视觉指代，防止模型把用户新说出的“这一张”静默绑定到十余秒前的历史画面；链路恢复时，收到零散的增量编码帧不足以解除降级，客户端必须送达完整解码的关键帧并刷新校准事件时间戳，协调器才重新启用视觉指代。</p>
+<p><a id="tab-25-3"></a></p>
+<p><strong>表25.3</strong>　多模态失模态优雅降级与恢复矩阵</p>
+<table>
+<thead>
+<tr>
+<th>失效模态与故障信号</th>
+<th>触发阈值</th>
+<th>降级模式</th>
+<th>替代通路与安全动作</th>
+<th>用户可见提示</th>
+<th>恢复判据与迟滞条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>语音上行丢包或识别超时</td>
+<td>连续 <code>2 s</code> 丢包率 <span class="arithmatex">\(\ge 20\%\)</span></td>
+<td><code>text_only</code></td>
+<td>保留会话与 <code>state_version</code>，切换文字输入</td>
+<td>明确提示语音不稳定、已切文字且草稿保留</td>
+<td>丢包连续 <code>5 s</code> 低于 <code>5%</code> 且用户确认恢复</td>
+</tr>
+<tr>
+<td>视频丢帧或摄像头断连</td>
+<td>连续丢帧 <span class="arithmatex">\(\ge 3\text{ s}\)</span></td>
+<td><code>audio_plus_file</code></td>
+<td>冻结旧视觉帧禁止隐式指代，改用语音加静态文件上传</td>
+<td>提示画面中断、已停用旧图指代，可上传文件</td>
+<td>收到新完整关键帧且校准事件时间更新</td>
+</tr>
+<tr>
+<td>音画同步漂移</td>
+<td><span class="arithmatex">\(\Delta_{\mathrm{AV}} \ge 120\text{ ms}\)</span></td>
+<td><code>captions_first_av_resync</code></td>
+<td>抖动缓冲重对齐，字幕按 <code>turn_id</code> 优先下发</td>
+<td>提示网络存在抖动，字幕将优先呈现</td>
+<td>连续 <code>3</code> 个统计窗口 <span class="arithmatex">\(\Delta_{\mathrm{AV}} &lt; 60\text{ ms}\)</span></td>
+</tr>
+<tr>
+<td>传感器数据陈旧</td>
+<td><span class="arithmatex">\(\mathrm{age} \ge 2000\text{ ms}\)</span></td>
+<td><code>sensor_stale_manual_check</code></td>
+<td>阻断自动写操作与自动放行，转人工现场核对</td>
+<td>提示传感器读数已过期，已暂停自动执行</td>
+<td>收到新鲜且校验通过的新读数</td>
+</tr>
+<tr>
+<td>文件旧版本解析晚到</td>
+<td>同 <code>file_id</code> 收到更低 <code>revision</code></td>
+<td><code>version_fence_drop</code></td>
+<td>仅保留最高版本进入共享状态，旧包审计丢弃</td>
+<td>界面持续标注当前生效文件名与版本号</td>
+<td>无需切态，单次拦截并留痕审计</td>
+</tr>
+<tr>
+<td>全部实时媒体断连</td>
+<td>音视频断连 <span class="arithmatex">\(\ge 5\text{ s}\)</span></td>
+<td><code>text_only</code></td>
+<td>触发第23章快照补传，在持久文本会话中续办草稿</td>
+<td>提示实时音视频已断开，已切回持久文本会话</td>
+<td>实时媒体传输重建并通过心跳探测</td>
+</tr>
+</tbody>
+</table>
+<p>表25.3中的持续时间和恢复窗口是在线系统的设计条件。第25章的离线回放直接读取事件中的丢包率和丢帧标志。例如，<code>MM25-14</code> 提供 28% 的丢包率，<code>MM25-15</code> 提供丢帧标志。回放可检查协调器是否选择了相应的降级模式，却无法证明链路已连续丢包 2 秒或视频已连续中断 3 秒。验证这两个条件及恢复过程，需要带时间戳的连续观测。</p>
+<p><strong>例25-2：过期传感器与滞后旧文件依次抵达时的状态门控。</strong> 仓储合规巡检会话中，操作员在 <code>et=18200 ms</code> 上传新版合规清单 <code>policy.pdf@v2</code>，抵达时刻为 <code>rt=18260 ms</code>；50 ms 后，物理事件时刻为 <code>17800 ms</code> 的旧版文件 <code>policy.pdf@v1</code> 异步解析任务于 <code>rt=18310 ms</code> 滞后返回；随后在 <code>rt=19200 ms</code>，协调器收到一条冷链温度传感器读数 <code>sn19</code>，其物理采集时间为 <code>et=15000 ms</code>。</p>
+<p>协调器按两道校验依次裁决。第一，针对滞后抵达的 <code>policy.pdf@v1</code>，依式（25.3）比较 <code>(1, 1) &lt;= (1, 2)</code>，执行 <code>version_fence_drop</code> 拦截旧解析结果并写入审计记录，当前生效清单保持 <code>v2</code>。第二，针对 <code>sn19</code>，依式（25.4）计算 <span class="arithmatex">\(\mathrm{age} = 19200 - 15000 = 4200\text{ ms} \ge 2000\text{ ms}\)</span>，触发 <code>sensor_stale_manual_check</code> 降级，轮次状态机从 <code>thinking/acting</code> 转入 <code>degraded</code>，阻断“自动登记合格并放行”的写工具调用，同时向界面推送温度读数滞后 4.2 秒、已暂停自动放行并转为人工复核的显式提示。相比之下，仅按到达时间处理的基线既会让 <code>v1</code> 覆盖 <code>v2</code>，也会把 4.2 s 前的过期读数当作实时数据直接放行。</p>
+<h3 id="2543">25.4.3 采集许可与多模态隐私最小化</h3>
+<p>语音、画面和票据影像可能包含身份与生物特征信息。W3C 的媒体采集规范区分了三个互不互斥的轨道属性：轨道输入源暂不可用的状态 <code>muted</code>、应用主动开关轨道的控制位 <code>enabled</code> 以及轨道生命周期状态 <code>readyState</code><a href="#ref-25-5">5</a>。例如，用户在应用中点击关闭麦克风时，前端代码往往只把 <code>enabled</code> 设为 <code>false</code>，这与浏览器层面的设备权限撤回属于不同事件，仅监听 <code>mute</code> 事件会漏掉应用内关闭操作；应用自行调用 <code>stop()</code> 释放摄像头时，也不能依赖浏览器触发 <code>ended</code> 事件来完成本地缓冲清理。</p>
+<p>轨道状态变化必须直接联动协调器的缓存失效与状态门控。用户关闭摄像头或系统检测到轨道终止后，客户端应立即向协调器发送模态撤销事件，协调器随之冻结并清除该模态在工作缓存中的历史帧引用，阻止后续语音提问隐式绑定撤权前的旧画面。若此时仍有待执行的写操作依赖该视觉上下文，协调器应把该操作转入澄清或人工确认，而不能继续使用用户以为已经关闭的采集流残留数据。</p>
+<p>结合<a href="../../part7/ch29_security_safety_alignment/">第29章</a>的治理要求，本章协调器在采集前检查明确授权，在采集期间通过界面持续显示当前开启的设备指示，并按事件中的 <code>privacy_class</code> 标签执行分级留存。</p>
+<p>常规运行日志与排障轨迹只保留脱敏提取结果、对象摘要、双时钟时间元数据与降级状态码，禁止将原始音频波形或未遮罩票据图片写入通用日志管道。确因合规争议需要留存原始媒体的审计材料，须经独立审批、单独加密并放入访问受控的隔离存储，按最短法定保留期自动到期清理。</p>
+<p>共享办公区与仓储现场还存在旁观者隐私暴露风险。员工举着手机核对单据时，麦克风可能录下邻座同事的私密谈话，广角镜头也可能扫到无关人员的工牌或相邻货架的商业面单。在终端侧先行执行近场人声聚焦、票据前景区域裁剪并丢弃非目标背景帧，把最小化采集前移到上传协调器之前，能减少与当前业务无关的敏感信息进入服务端存储域。</p>
+<h2 id="255">25.5 对照案例：多模态错位交互的离散事件模拟</h2>
+<h3 id="2551-20">25.5.1 实验问题、20 项合成用例与策略设置</h3>
+<p>第25.5节的多模态错位对照模拟通过一组固定结构的离散事件夹具，检验两个可量化问题：第一，引入双时钟事件时间对齐、单调版本围栏、适应性打断分流与显式降级矩阵后，对象关联准确率、轮次决策正确率与降级成功率能否从机制上消除按到达顺序融合的系统性错误；第二，上述协调机制在正常同步、转写修订与链路故障三类条件下分别带来怎样的同步误差与响应延迟取舍。</p>
+<p>实验共构造 20 项原创合成多模态交互用例，编号为 <code>MM25-01</code> 至 <code>MM25-20</code>，覆盖文本、语音、视觉、文件与传感器五类模态，分属五类高频错位与故障主题场景。全部 20 项用例在同一夹具上分别运行两种协调策略：<code>arrival_order_fusion</code> 按 <code>receive_time_ms</code> 排序、绑定最近到达对象、遇增量转写即抢先提交、将播报期任意声音视作打断且无降级检测。</p>
+<p>对照策略 <code>turn_ref_time_fusion</code> 在 150 ms 有界到达后等待窗内运行，其中 <code>MM25-16</code> 触发音画重同步时采用 260 ms 重同步窗；该策略按 <code>turn_id</code>、<code>ref_target_id</code> 与校准 <code>event_time_ms</code> 联合对齐，执行单调版本围栏，过滤附和与噪声，并依据表25.3阈值触发降级。表25.4汇总用例构成与两类策略的核心规则差异。</p>
+<p>将 20 项用例拆分为五个主题子集而不是只测图像滞后，是为了让每类防护机制对应独立的失效模式。切片 1 单独检验双时钟重排与滚屏回溯，切片 2 单独检验定稿门控与版本围栏，切片 3 检验重叠说话分流，切片 4 检验弱网与断连降级，切片 5 检验异步文件版本冲突与传感器新鲜度。这种子集结构便于在消融测试中逐项关闭单一校验并精确观测哪一类错误随之暴露。</p>
+<p><a id="tab-25-4"></a></p>
+<p><strong>表25.4</strong>　第25.5节 20 项多模态合成用例构成与两类协调策略规则对照</p>
+<table>
+<thead>
+<tr>
+<th>用例类别与编号</th>
+<th style="text-align: right;">数量</th>
+<th>注入的典型时序或故障模式</th>
+<th><code>arrival_order_fusion</code> 行为</th>
+<th><code>turn_ref_time_fusion</code> 行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>旧图新语音错位 <code>MM25-01</code>–<code>MM25-05</code></td>
+<td style="text-align: right;">5</td>
+<td>新帧晚于语音到达 <code>70 ms</code>、双发票乱序、滚屏错位、正常同步、旧帧重传晚到</td>
+<td>绑定语音到达前最近抵达的视觉帧</td>
+<td>在 <code>150 ms</code> 窗口内按同轮次与最小 <code>event_time_ms</code> 差值消解</td>
+</tr>
+<tr>
+<td>增量转写修订 <code>MM25-06</code>–<code>MM25-09</code></td>
+<td style="text-align: right;">4</td>
+<td>“三百”改“三千”、旧草稿晚于终稿 <code>40 ms</code>、编号修订、语音停顿 <code>450 ms</code> 后补否定词且到达间隔 <code>500 ms</code></td>
+<td>对首个草稿急切提交，或被晚到低版本覆盖</td>
+<td>等待 <code>is_final=true</code> 并取字典序最高修订，拒收旧草稿</td>
+</tr>
+<tr>
+<td>重叠说话与抢占 <code>MM25-10</code>–<code>MM25-13</code></td>
+<td style="text-align: right;">4</td>
+<td>附和词“嗯嗯”、真插话、背景咳嗽噪声、播报期显式文本抢占</td>
+<td>将全部重叠声音一概视作打断</td>
+<td>仅真插话与显式文本触发打断，附和与噪声平滑续播</td>
+</tr>
+<tr>
+<td>丢包抖动与降级 <code>MM25-14</code>–<code>MM25-17</code></td>
+<td style="text-align: right;">4</td>
+<td>音频丢包 <code>28%</code>、视频丢帧 <code>3 s</code>、音画漂移 <code>230 ms</code>、全实时媒体断连</td>
+<td>无降级检测；在延迟或丢帧流上停滞直至最后事件到达</td>
+<td>识别阈值后切换替代通路，以有界缓冲压低残余漂移，<code>MM25-16</code> 启用 <code>260 ms</code> 音画重同步窗</td>
+</tr>
+<tr>
+<td>文件与传感器融合 <code>MM25-18</code>–<code>MM25-20</code></td>
+<td style="text-align: right;">3</td>
+<td>旧版 <code>policy.pdf@v1</code> 解析晚到、传感器读数过期 <code>4200 ms</code>、三模态正常融合</td>
+<td>取最后到达的非音频对象，忽略版本与陈旧度</td>
+<td>按 <code>ref_target_id</code> 与最高 <code>revision</code> 绑定；陈旧传感器转人工复核</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2552">25.5.2 总体与分类别模拟结果分析</h3>
+<p>表25.5汇总两类策略在全部 20 项合成用例共 43 条输入事件上的总体测量结果及五个子类别的切片分解，全部事件均通过 <code>mm-event-v1</code> 模式校验。对照第25.2节分析模型，20 用例实验夹具存在两项具体实现口径差异。</p>
+<p>第一，式（25.2）与代码清单25-1采用基于事件时间的重排窗口，准入截断为 <span class="arithmatex">\(t_{\mathrm{recv}} - \hat{t}_{\mathrm{event}} \le 150\text{ ms}\)</span> 并在 <span class="arithmatex">\(\hat{t}_{\mathrm{event}} + 150\text{ ms}\)</span> 释放；而 20 用例夹具中的 <code>turn_ref_time_fusion</code> 采用触发到达后的候选等待窗口，按 <code>receive_time_ms</code> 在线推进并在 <code>t_trigger + 150 ms</code> 截止，同轮次视觉帧一旦抵达即提前释放，<code>MM25-16</code> 触发 <code>captions_first_av_resync</code> 时额外启用 260 ms 重同步窗。这是两种不同的准入与等待策略，例如在 <code>MM25-01</code> 中，事件时间释放点为 1550 ms，触发到达后等待截止点为 1590 ms 并在新帧抵达的 1510 ms 提前释放。</p>
+<p>第二，表25.5的协调响应延迟与同步误差汇总行采用了按切片与策略区分的计分规则，而非单一物理公式。就响应延迟而言，<code>arrival_order_fusion</code> 在切片 2、切片 4 与切片 5 上自事件采集时刻 <code>event_time_ms</code> 起计，在切片 2 与切片 4 中未叠加 15 ms 单步开销，且在 <code>MM25-19</code> 中计入了 4,200 ms 陈旧年龄；<code>turn_ref_time_fusion</code> 则自触发或回退到达时刻以及切片 3 与非重同步切片 4 健康回退事件的采集时刻起计，并叠加 15 ms 单步开销。</p>
+<p>就同步误差而言，表25.5汇总了异质度量，包括媒体对齐差、修订到达跨度、传感器物理年龄以及拒用项按规则记零的结果，实际上构成规则定义的时序偏差得分而非单一物理音画同步指标；生产评测应将各类物理误差与拒用计数分栏报告。</p>
+<p>同样，表中的对象关联准确率在无目标、重叠与断连用例上衡量的是指代与状态选择的正确性。解读表25.5数值时应结合上述口径；在真实基准中比较端到端速度，必须将两者统一到同一用户触发起点与同一业务可交付终点，并把拒答或人工转交样本保留在分母中。</p>
+<p><a id="tab-25-5"></a></p>
+<p><strong>表25.5</strong>　20 项多模态错位对照模拟的总体与分类别测量结果（全部 43 条事件符合 <code>mm-event-v1</code>）</p>
+<table>
+<thead>
+<tr>
+<th>评测范围 / 指标</th>
+<th style="text-align: right;"><code>arrival_order_fusion</code>：按到达顺序</th>
+<th style="text-align: right;"><code>turn_ref_time_fusion</code>：在线双时钟与 150 ms 抖动窗</th>
+<th>机制差异说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>总体：对象关联准确率</strong></td>
+<td style="text-align: right;">11 / 20 (55.0%)</td>
+<td style="text-align: right;">20 / 20 (100.0%)</td>
+<td>双时钟事件时间与版本围栏消除错位与旧包覆写</td>
+</tr>
+<tr>
+<td><strong>总体：轮次决策误判次数</strong></td>
+<td style="text-align: right;">11 / 20</td>
+<td style="text-align: right;">0 / 20</td>
+<td>过滤附和与噪声，等待终稿，故障时显式转入降级</td>
+</tr>
+<tr>
+<td><strong>总体：模态失效降级成功率</strong></td>
+<td style="text-align: right;">0 / 5</td>
+<td style="text-align: right;">5 / 5</td>
+<td>覆盖丢包、丢帧、高漂移、全断连与陈旧传感器 5 例</td>
+</tr>
+<tr>
+<td><strong>总体：平均同步误差 (ms)</strong></td>
+<td style="text-align: right;">587.75</td>
+<td style="text-align: right;">21.75</td>
+<td>按各切片及策略计分规则汇总的模拟指标，协调策略对挂起的过期传感器与已确认终稿按规则记 0 ms</td>
+</tr>
+<tr>
+<td><strong>总体：最大同步误差 (ms)</strong></td>
+<td style="text-align: right;">4,200.0</td>
+<td style="text-align: right;">60.0</td>
+<td>各自规则下的模拟最大值：基线直接融合 4.2 s 过期读数，协调策略挂起该读数并按规则记 0 ms，其余已融合用例残余误差上限为 60.0 ms</td>
+</tr>
+<tr>
+<td><strong>总体：平均协调响应延迟 (ms)</strong></td>
+<td style="text-align: right;">493.25</td>
+<td style="text-align: right;">77.25</td>
+<td>各自计时口径下的描述统计，不直接构成同口径加速比，详见上文口径说明</td>
+</tr>
+<tr>
+<td>切片 1：旧图新语音，5 例，对象正确 / 误判 / 平均延迟</td>
+<td style="text-align: right;">2/5 / 0/5 / 15.00 ms</td>
+<td style="text-align: right;">5/5 / 0/5 / 29.00 ms</td>
+<td>仅 <code>MM25-01</code> 在 150 ms 窗内多等 70 ms 迎来新帧，其余 4 例到达即决</td>
+</tr>
+<tr>
+<td>切片 2：增量转写修订，4 例，对象正确 / 误判 / 平均延迟</td>
+<td style="text-align: right;">0/4 / 4/4 / 87.50 ms</td>
+<td style="text-align: right;">4/4 / 0/4 / 205.00 ms</td>
+<td>基线抢先提交草稿或被旧包覆写全错；协调策略等待 <code>is_final</code> 到达后提交，两列延迟计时起点不同</td>
+</tr>
+<tr>
+<td>切片 3：重叠说话，4 例，对象正确 / 误判 / 平均延迟</td>
+<td style="text-align: right;">4/4 / 2/4 / 41.25 ms</td>
+<td style="text-align: right;">4/4 / 0/4 / 41.25 ms</td>
+<td>基线误将附和词 <code>MM25-10</code> 与咳嗽 <code>MM25-12</code> 判为打断；分流无额外等待</td>
+</tr>
+<tr>
+<td>切片 4：丢包抖动，4 例，对象正确 / 降级 / 平均延迟</td>
+<td style="text-align: right;">3/4 / 0/4 / 1,120.00 ms</td>
+<td style="text-align: right;">4/4 / 4/4 / 92.50 ms</td>
+<td>基线在 <code>MM25-15</code> 误绑 <code>missing-frame</code> 且受断连拖累；降级路径消除阻塞，按触发或回退起点计时</td>
+</tr>
+<tr>
+<td>切片 5：文件与传感器，3 例，对象正确 / 降级 / 平均延迟</td>
+<td style="text-align: right;">2/3 / 0/1 / 1,598.33 ms</td>
+<td style="text-align: right;">3/3 / 1/1 / 15.00 ms</td>
+<td>基线在 <code>MM25-18</code> 被旧文件覆写并在 <code>MM25-19</code> 漏检 4.2 s 过期传感器</td>
+</tr>
+</tbody>
+</table>
+<p>基线 <code>arrival_order_fusion</code> 在 20 个用例中选对了 11 个对象。例如，<code>MM25-04</code> 与 <code>MM25-20</code> 的相关事件顺序正常。<code>MM25-02</code> 虽然存在乱序，但目标帧 <code>v1</code> 在 2,560 ms 抵达，恰好早于 2,570 ms 抵达的语音。其余 9 次对象关联错误分布在旧图与新语音错位 3 次、转写修订 4 次、视频丢帧 1 次以及旧文件覆盖 1 次这四类场景中。</p>
+<p>轮次决策另有一套计数规则。11 次误判中，4 次与转写修订有关。<code>MM25-06</code>、<code>MM25-08</code> 和 <code>MM25-09</code> 过早采用草稿，<code>MM25-07</code> 则在终稿到达 40 ms 后又采用旧草稿。前者需要等待终稿，后者需要防止版本倒退。其余 7 次包括 2 次把附和或咳嗽当成打断、4 次链路异常时未降级，以及 1 次未将过期的传感器读数转交人工复核。</p>
+<p>理解表25.5的时延数据，先要辨明计时起点和终点。切片 1 中，<code>MM25-01</code> 的 <code>frame-v2</code> 晚到 70 ms，仍在 150 ms 抖动窗内。其余四例无需等待，五例均值因而增加 70/5 = 14 ms，从 15.00 ms 增至 29.00 ms。如果新帧晚到 10,000 ms，协调器在 150 ms 截止点结束等待。</p>
+<p>切片 2 的四个用例各提供一个语音片段的修订记录。协调策略取已定稿版本中修订号最高的一条。缺少终稿时，离线计分程序报告输入不完整，不能把草稿记为已提交。<code>MM25-06</code> 至 <code>MM25-09</code> 从首包到达到终稿到达分别等待 130、0、130、500 ms，平均等待 190.00 ms。再加固定的 15 ms 处理开销，得到 205.00 ms。基线从首包采集时刻计到采用某个版本的时刻，未计这 15 ms，均值为 87.50 ms。两列相减无法得到等待终稿的代价。</p>
+<p>在切片 4 和 5 中，协调策略改用仍然可用的模态，或暂停使用过期读数，分别记录 92.50 ms 和 15.00 ms，基线为 1,120.00 ms 和 1,598.33 ms。以 <code>MM25-19</code> 为例，基线包含传感器读数到达前已经过去的 4,200 ms，协调策略仅计 15 ms 处理开销。因此，全组均值 493.25 ms 和 77.25 ms 只能描述各自的运行记录。计算端到端加速比需要统一计时起点和终点。</p>
+<p>同步误差也取决于计分规则。基线和协调策略的均值分别为 587.75 ms 和 21.75 ms，最大值分别为 4,200 ms 和 60 ms。<code>MM25-19</code> 的基线按接收时间减采集时间计 4,200 ms，协调策略拒用过期读数后记零。切片 2 的基线使用首末包到达间隔，协调策略在确认终稿后记零。这些零值只表示该项按规则不再计入误差，不能证明设备时钟已经同步。</p>
+<p>在真实生产基准中若要对两类协调器做同口径速度对比，必须固定统一的计时起点与终点：以用户完成意图表达的物理时刻作为统一起点，以系统输出业务安全决策或显式澄清提示的时刻作为统一终点。同时，报告中应并列给出对象误绑率、误打断率、澄清转交率以及 P50 与 P95 响应延迟，防止把抢先返回错误结果换来的短延迟误读为性能领先。</p>
+<h3 id="2553">25.5.3 证据边界与模拟结果的解释范围</h3>
+<p>本节的 20 项离散事件模拟采用固定双时钟夹具，全部 43 条测试事件均经 <code>mm-event-v1</code> 模式校验。虽然 <code>turn_ref_time_fusion</code> 已按 <code>receive_time_ms</code> 在线推进并执行有界到达后等待截断，包含 150 ms 抖动窗及 <code>MM25-16</code> 中的 260 ms 音画重同步窗，但处理开销采用固定 15 ms 步长模型，各切片计时起点依第25.5.2节所披露的口径而异，且不含真实声卡、编码器与跨运营商网络上的墙钟测量。</p>
+<p>协调策略在 20 项用例中的对象或状态选择均符合预期，轮次判断错误为零。用例包含有意暂缓处理和降级的情形，有时正确决策就是暂不绑定任何对象。测试直接提供时间戳、修订号、重叠标签和故障信号。结果说明协调器如何利用这些输入，实际识别器能否准确推断这些信息仍需单独评估。</p>
+<p>这组结果不能用来宣称系统具备 100% 的真实语音识别准确率、视觉理解精度或抗噪打断能力。在投入真实音视频服务前，仍存在四类模拟未覆盖的物理与算法误差源：第一，真实环境下的声学回声消除（acoustic echo cancellation，AEC）残余与混响可能导致自打断；第二，多口音与专业术语场景下的流式 ASR 词错率以及语义端点检测模型本身的误判率。</p>
+<p>第三，真实 WebRTC 拥塞控制、视频关键帧请求（picture loss indication，PLI）与码率自适应引起的非平稳抖动；第四，未校准终端时钟漂移与操作系统调度抖动。这些真实媒体指标需要结合<a href="../../part7/ch27_benchmarking_capacity/">第27章的性能剖析与容量规划</a>及<a href="../../part9/ch39_deployment_continuous_delivery/">第39章的灰度发布与持续交付</a>在真实硬件与弱网环境中单独测量，并与离散逻辑模拟结果分栏报告。</p>
+<p>在真实生产环境中，这四类误差源还会彼此耦合放大。当无线网络进入拥塞状态时，上行排队延迟的骤增同时诱发两种并发退化：一方面把高分辨率视觉帧推到重排窗口 <span class="arithmatex">\(W_{\mathrm{jit}}\)</span> 之外导致迟到丢弃激增，另一方面打破上下行传播对称性并拉大时钟偏移估计残差；若此时编码器触发关键帧重传，瞬时大包还会进一步挤压语音包并干扰语义端点判定。上线前的预发测试因此应在弱网损伤床上组合施加带宽受限、背景混响与时钟漂移，而不是仅逐项做孤立单点验证。</p>
+<h2 id="256">25.6 将多模态协调用于实际服务</h2>
+<h3 id="2561">25.6.1 根据延迟预算与审计要求选择流水线模式</h3>
+<p>在实际服务中部署多模态智能体时，不应把所有场景强行塞进同一种媒体拓扑，而应根据端到端延迟预算、工具副作用风险与合规审计要求选择实现模式。表25.6比较四类常见架构模式的适用条件与工程代价。</p>
+<p><a id="tab-25-6"></a></p>
+<p><strong>表25.6</strong>　多模态实时协调的架构模式及其适用条件</p>
+<table>
+<thead>
+<tr>
+<th>架构模式</th>
+<th>典型交互特征与适用场景</th>
+<th>核心优势</th>
+<th>主要代价与必须配套的机制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>级联实时流水线 VAD→ASR→LLM→TTS</td>
+<td>金融审批、报销合规、工单办理等高审计要求语音交互</td>
+<td>文本中间层透明、策略与工具校验确定性强、易于回归测试</td>
+<td>首包延迟串行累加；须以 <code>is_final</code> 与 <code>revision</code> 封住增量转写草稿</td>
+</tr>
+<tr>
+<td>全双工原生多模态链</td>
+<td>拟人陪练、低延迟实时客服、强调语调与即时插话的对话</td>
+<td>可减少中间转换，保留语调等副语言线索</td>
+<td>带宽与算力开销高、过程审计弱；仍须外置权限校验与带外取消</td>
+</tr>
+<tr>
+<td>混合双路径协调架构</td>
+<td>语音/视频前端交互与后端强约束写工具并存的企业助手</td>
+<td>媒体面保持低延迟全双工，控制面与写操作经确定性状态机校验</td>
+<td>需维护媒体会话与工具状态之间的 <code>turn_id</code>、<code>generation_id</code> 与 <code>state_version</code> 同步</td>
+</tr>
+<tr>
+<td>准实时事件融合网关</td>
+<td>工业巡检与远程质检，融合音频、拍照文件与传感器遥测</td>
+<td>不强求全双工语音，容许较宽缓冲窗口与严格新鲜度复核</td>
+<td>需重点治理时钟偏斜、异步文件版本覆盖与离线重连快照补传</td>
+</tr>
+</tbody>
+</table>
+<p>几种模式可以组合部署。<a href="../ch22_orchestration_runtime/">第22章</a>的执行运行时限制视觉编码、文档解析与工具调用的并发数并检查截止时间。<a href="../ch23_sessions_events_state/">第23章</a>的事件日志保存共享 <code>state_version</code> 和恢复检查点。<a href="../ch24_streaming_interrupts/">第24章</a>的高低水位与取消机制控制待播队列，隔离迟到的工具回调。本章的协调层负责时钟对齐、版本化指代、轮次裁决与输入通道失效时的降级。</p>
+<p>在混合双路径架构中，最需要显式维护的不变量是媒体会话与后台写控制面之间的身份同步。如果用户在全双工语音流中发起打断并切入新轮次，媒体面已经递增 <code>generation_id</code> 并切换至新画面，但后端控制面仍沿用旧 <code>state_version</code> 提交上一轮的报销工单，系统就会产生跨轮错写。</p>
+<p>工程上应要求每次写工具执行同时携带当前 <code>turn_id</code>、<code>state_version</code> 与目标对象版本，并在状态机侧校验该轮次尚未被取消且对象未变更。对于准实时事件融合网关，断网重连时的离线补传还须区分取证归档与实时自动决策：现场平板失联 10 秒后批量回传缓存照片与温湿度读数时，照片可作为历史凭证写入档案，但已超过 2 秒新鲜度阈值的传感器读数只能记录轨迹，绝不可触发自动出库放行。</p>
+<p>性能容量边界在<a href="../../part7/ch27_benchmarking_capacity/">第27章</a>进一步量化，安全与权限审计衔接<a href="../../part7/ch29_security_safety_alignment/">第29章</a>与<a href="../../part7/ch30_production_governance/">第30章</a>，开放世界具身实时协作留待<a href="../../part8/ch35_open_problems/">第35章</a>探讨。</p>
+<h3 id="2562">25.6.2 从服务目标反推验证场景</h3>
+<p>上线多模态协调服务前，需要把开篇提出的每项业务目标拆解为可独立施加故障的验收场景，避免用单一平均延迟指标掩盖乱序误绑、误打断或静默失效。表25.7给出五类核心服务目标对应的设计手段、推荐故障注入方式与验收观察量。</p>
+<p><a id="tab-25-7"></a></p>
+<p><strong>表25.7</strong>　多模态服务目标、协调机制与验证输入</p>
+<table>
+<thead>
+<tr>
+<th>服务目标</th>
+<th>核心设计手段</th>
+<th>应施加的输入或故障注入</th>
+<th>主要观察量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>视觉与语音乱序下不误绑旧对象</td>
+<td>双时钟偏移校准、有界抖动重排与 <code>event_time_ms</code> 匹配</td>
+<td>注入 <code>50–150 ms</code> 视觉延迟、切屏滚动、旧帧重传及 <code>±500 ms</code> 终端时钟偏斜</td>
+<td>对象关联准确率、窗外迟到丢弃率、误绑旧帧次数</td>
+</tr>
+<tr>
+<td>增量转写与异步文件不发生旧版本回退</td>
+<td>字典序 <code>(is_final, revision)</code> 单调围栏与写操作终稿门控</td>
+<td>构造跨审批线转写修订、终稿先达而旧草稿晚到、旧文件解析滞后返回</td>
+<td>低版本拦截审计数、基于草稿发起写调用的次数，目标为 0</td>
+</tr>
+<tr>
+<td>播报期抗附和干扰且真插话响应及时</td>
+<td>语义 EOT、六态轮次机 <code>overlapping</code> 分流与第24章带外取消</td>
+<td>播报期间交替注入附和词、咳嗽噪声、清晰插话及界面文本抢占</td>
+<td>附和误打断率、真插话可见停止延迟 P95、迟到旧代次泄露数</td>
+</tr>
+<tr>
+<td>弱网、断帧与陈旧传感器下安全降级</td>
+<td>表25.3 降级与迟滞恢复矩阵、新鲜度校验</td>
+<td>注入 <code>25%</code> 音频丢包、<code>4 s</code> 视频黑屏、<code>240 ms</code> 音画漂移与 <code>4 s</code> 过期传感器包</td>
+<td>降级触发延迟、用户提示可见性、过期数据阻断自动写操作记录</td>
+</tr>
+<tr>
+<td>多模态采集与日志满足隐私最小化</td>
+<td>采集权限检查、轨道状态联动与脱敏结构化留痕</td>
+<td>用户中途静音或撤回摄像头权限；审计运行日志与轨迹存储内容</td>
+<td>撤权后旧帧隐式引用次数且目标为 0、日志中裸媒体泄露扫描结果</td>
+</tr>
+</tbody>
+</table>
+<p>开展弱网与硬件验证时，建议采用双层对照：先在确定性离散事件夹具上回归验证状态机、版本围栏与降级逻辑零退化；再在真实音视频测试床上使用网络损伤模拟器注入丢包、延迟与抖动，采集真实的声学打断延迟、回声自触发率与视频重连恢复时间。</p>
+<p>制定发布验收门槛时，应把关键安全不变量设为硬否决项而非平均分项。例如在表25.7的验证矩阵中，基于未定稿转写草稿触发写操作次数、撤权后隐式引用旧帧次数以及过期传感器触发自动放行次数都应以零为上线门槛；而对抖动窗外迟到率与附和误打断率等统计指标，则需按业务交互时限明确统计口径，分别约定按会话或滑动窗口计算的 P95 上限或全局比率上限，并记录弱网压力下的降级成功率。</p>
+<p>在真实弱网测试床上执行验收时，可将单次故障注入扩展为分档阶梯压测：在重复试次中将上行丢包率从 0% 分级抬升至 25%、将单向上行延迟从 20 ms 抬升至 200 ms、将终端时钟偏斜在正负 500 ms 间切换，同时核验两类条件。一是全部写安全硬门禁始终保持零违规，二是单次网络劣化周期内迟滞恢复机制将模式切换次数限制在约定上限以内，防止客户端界面在正常态与降级态之间高频闪烁。</p>
+<h3 id="2563">25.6.3 从运行信号定位多模态同步与轮次故障</h3>
+<p>线上多模态服务的异常往往表现为复合症状，单看模型返回文本很难区分问题出在媒体传输、时钟校准、前端声学还是协调状态机。运行遥测应当沿同一 <code>(session_id, turn_id, generation_id)</code> 关联采集源时间、协调器接收时间、抖动窗驻留耗时、版本拦截计数、重叠判定结果以及当前降级状态。表25.8汇总五类典型运行信号组合及排查路径。</p>
+<p><a id="tab-25-8"></a></p>
+<p><strong>表25.8</strong>　常见多模态运行信号及定位路径</p>
+<table>
+<thead>
+<tr>
+<th>观察到的运行信号组合</th>
+<th>需要优先验证的解释</th>
+<th>应进一步取得的诊断证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>late_drops</code> 持续攀升，对象指代频繁触发澄清</td>
+<td>抖动窗 <span class="arithmatex">\(W_{\mathrm{jit}}\)</span> 过窄、终端时钟偏斜未校准或上行带宽拥塞</td>
+<td>按 <code>source_id</code> 切片的 <span class="arithmatex">\(t_{\mathrm{recv}} - \hat{t}_{\mathrm{event}}\)</span> 分位数与负值检查、双向时间戳估计的偏移与编码帧大小</td>
+</tr>
+<tr>
+<td>播报频繁被“自己”或环境声掐断，取消日志激增</td>
+<td>扬声器回声消除失效、VAD 能量阈值过低或未启用 <code>overlapping</code> 分流</td>
+<td>触发取消前 <code>500 ms</code> 的音频参考相关性、重叠态判定分类分布与 <code>speech_type</code> 记录</td>
+</tr>
+<tr>
+<td>语音刚停顿半秒即抢答，随后用户反复纠正前句</td>
+<td>依赖固定静音阈值而非语义 EOT，或停顿容忍窗过短</td>
+<td>截断前后的 <code>is_final</code> 修订轨迹、停顿时长分布与后续否定修正比例</td>
+</tr>
+<tr>
+<td>界面画面看似静止但模型持续引用数秒前的旧票据</td>
+<td>视频丢帧未触发 <code>audio_plus_file</code> 冻结，或未检查轨道的 <code>enabled</code>、<code>muted</code> 和 <code>readyState</code></td>
+<td>最近关键帧的 <span class="arithmatex">\(\mathrm{age}(v, t_{\mathrm{now}})\)</span>、轨道生命周期事件与 <span class="arithmatex">\(\Delta_{\max}\)</span> 容差配置</td>
+</tr>
+<tr>
+<td>降级模式在 <code>text_only</code> 与正常态之间高频反复抖动</td>
+<td>恢复判据缺少迟滞窗口，或单帧瞬时抖动即触发切态</td>
+<td>丢包与 <span class="arithmatex">\(\Delta_{\mathrm{AV}}\)</span> 滑动窗口序列、状态机 <code>degraded</code> 进出频率与持续时间分布</td>
+</tr>
+</tbody>
+</table>
+<p>定位线上问题时，应优先检查时间基与状态校验是否失真，而不是盲目调大抖动缓冲窗口或堆叠模型指令复杂度。如果根因是某类移动端时钟快了 <code>400 ms</code>，把 <span class="arithmatex">\(W_{\mathrm{jit}}\)</span> 拉大到 <code>500 ms</code> 只会增加正常请求的响应延迟，却无法修复跨设备时间轴倒挂。让每一类信号对应到明确的时钟、缓冲、版本或轮次层，是多模态实时系统在复杂网络与硬件条件下保持可预测行为的前提。</p>
+<p>借助表25.8的遥测切片，排障团队可以结合独立对时与传输遥测区分终端时钟偏移与上行拥塞。若某类移动终端时钟偏移未校准，按 <code>source_id</code> 汇总的 <span class="arithmatex">\(t_{\mathrm{recv}} - \hat{t}_{\mathrm{event}}\)</span> 分布会出现持续的位置平移，偏移可正可负且与帧字节大小无关；若根因是上行带宽拥塞，该差值往往呈现明显正长尾，延迟峰值与大尺寸视频关键帧同步出现，即便尚未出现高丢包也常伴随排队波动上升。先结合独立时钟探测与传输指标分流根因，再决定修复对时协议还是调整码率与降级阈值，可防止误调参数放大故障。</p>
+<p>多名成员对同一帧画面作出一致判断，仍可能共同依赖一份过期观测。例如，两个成员都在截图中读到“待审批”，而业务服务已在截图产生后撤销申请。这里需要分别记录画面产生时间、系统收到画面的时间和执行前最后一次状态核验。增加投票次数不会缩短这段时间差。<a href="../../part5/ch20_collective_reasoning/">第20章</a>讨论判断之间的相关性，<a href="../../part5/ch21_perception_environment/">第21章</a>讨论环境变化后的再观测。</p>
+<p>分析错位样本时，可按受控因子隔离法逐层定位根因。先固定采集时间只改变到达次序，检验抖动重排窗口是否覆盖了实际网络乱序；再固定到达次序只改变校准偏差，检验公共时间基与偏移估计是否引入系统性平移。若这两组扰动都不改变结果，而替换对象标识或修订号会改变结果，问题更可能指向语义绑定、跨轮回退或版本围栏检查，不致把时钟故障误修成缓冲参数问题。</p>
+<h2 id="_3">本章小结</h2>
+<p>多模态实时协调将异构采集流转化为受统一时间基、版本围栏和轮次状态约束的共享上下文。本章围绕时钟偏斜、传输乱序、增量修订、重叠说话与局部模态失效五类共性问题，建立覆盖五类模态的统一事件模式 <code>mm-event-v1</code>，通过双时钟分解模型、有界抖动重排窗口、字典序单调版本围栏与新鲜度校验，区分时间对齐与语义对齐。</p>
+<p>在此基础上，本章比较级联链与全双工链的取舍，构建具备语义端点检测、适应性打断分流与透明优雅降级的六态轮次状态机。第25.5节的 20 项离散事件对照模拟验证了上述机制在乱序指代、转写修订、重叠说话、链路丢包与文件传感器融合中的结构性收益，也揭示了受控缓冲等待与故障快速降级之间的延迟权衡，并界定了模拟时间戳实验与真实硬件媒体链路之间的证据边界。</p>
+<p>至此，第六篇完成了从第22章的异步执行运行时、第23章的持久会话与事件状态、第24章的流式背压与带外打断到第25章的多模态实时协调的四层运行时基础设施体系，下一篇将转入智能体系统的系统化评测、性能容量规划与安全可靠治理。</p>
+<h2 id="_4">参考文献</h2>
+<p><a id="ref-25-1"></a></p>
+<p>[1] LiveKit (n.d.) LiveKit Agents Architecture: Multimodal Pipelines and Real-Time Transport. <a href="https://docs.livekit.io/agents/">https://docs.livekit.io/agents/</a>（核验：2026-12-29）。级联语音链与全双工模型架构取舍的开源工程参考。</p>
+<p><a id="ref-25-2"></a></p>
+<p>[2] LiveKit (n.d.) Turn detection and interruptions (<code>TurnHandlingOptions</code>). <a href="https://docs.livekit.io/agents/logic/turns/">https://docs.livekit.io/agents/logic/turns/</a>（核验：2026-12-29）。语义端点检测、附和词过滤与误打断恢复的实践依据。</p>
+<p><a id="ref-25-3"></a></p>
+<p>[3] Pipecat (n.d.) Pipeline &amp; Frame Processing. <a href="https://docs.pipecat.ai/pipecat/learn/pipeline">https://docs.pipecat.ai/pipecat/learn/pipeline</a>（核验：2026-12-29）。实时多模态帧处理流水线与传输编排的工程参考。</p>
+<p><a id="ref-25-4"></a></p>
+<p>[4] Schulzrinne H, Casner S, Frederick R, Jacobson V (2003) RTP: A Transport Protocol for Real-Time Applications. IETF RFC 3550, July 2003. <a href="https://datatracker.ietf.org/doc/html/rfc3550">https://datatracker.ietf.org/doc/html/rfc3550</a>（核验：2026-12-29）。媒体采集时间戳、同步源与抖动缓冲估算的标准规范。</p>
+<p><a id="ref-25-5"></a></p>
+<p>[5] W3C (n.d.) Media Capture and Streams (<code>MediaStreamTrack</code>, Media Flow and Life-cycle). <a href="https://www.w3.org/TR/mediacapture-streams/">https://www.w3.org/TR/mediacapture-streams/</a>（核验：2026-12-29）。区分轨道 <code>muted</code>、<code>enabled</code> 与 <code>readyState</code> 生命周期状态的浏览器规范。</p>
+<p><a id="ref-25-6"></a></p>
+<p>[6] Oviatt S (1999) Ten Myths of Multimodal Interaction. Communications of the ACM 42(11):74–81. <a href="https://doi.org/10.1145/319382.319398">https://doi.org/10.1145/319382.319398</a>。跨模态时间互依与并行输入解释的基础实证研究。</p>
+<p><a id="ref-25-7"></a></p>
+<p>[7] Skantze G (2021) Turn-taking in Conversational Systems and Human-Robot Interaction: A Review. Computer Speech &amp; Language 67:101178. <a href="https://doi.org/10.1016/j.csl.2020.101178">https://doi.org/10.1016/j.csl.2020.101178</a>。词法、韵律与视觉轮次信号、附和词及用户打断综述。</p>
+<p><a id="ref-25-8"></a></p>
+<p>[8] JSON Schema (2022) JSON Schema Validation: A Vocabulary for Structural Validation of JSON (Draft 2020-12, §6). <a href="https://json-schema.org/draft/2020-12/json-schema-validation">https://json-schema.org/draft/2020-12/json-schema-validation</a>（核验：2026-12-29）。共享多模态事件契约 <code>mm-event-v1</code> 的结构校验标准。</p>
+<p><a id="ref-25-9"></a></p>
+<p>[9] Mills D, Martin J (Ed.), Burbank J, Kasch W (2010) Network Time Protocol Version 4: Protocol and Algorithms Specification. IETF RFC 5905, Sect. 8. <a href="https://www.rfc-editor.org/rfc/rfc5905.html#section-8">https://www.rfc-editor.org/rfc/rfc5905.html#section-8</a>（核验：2026-12-29）。基于往返时间戳估计时钟偏移与传播不对称误差的标准方法。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../ch24_streaming_interrupts/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 第24章：流式流水线、流量控制与用户打断">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                第24章：流式流水线、流量控制与用户打断
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../part7/" class="md-footer__link md-footer__link--next" aria-label="下一页: 本篇目录">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                本篇目录
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../javascripts/extra.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

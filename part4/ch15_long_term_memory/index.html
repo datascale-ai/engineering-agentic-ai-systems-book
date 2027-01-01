@@ -1,0 +1,3709 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Tianhe Wu, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/part4/ch15_long_term_memory/">
+      
+      
+        <link rel="prev" href="../ch14_state_working_memory_context/">
+      
+      
+        <link rel="next" href="../ch16_retrieval_knowledge_agents/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>第15章：长期记忆与个性化 - 智能体人工智能系统工程手册：从大语言模型到生产级智能体</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#15" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-header__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体人工智能系统工程手册：从大语言模型到生产级智能体
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第15章：长期记忆与个性化
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../en/part4/ch15_long_term_memory/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-nav__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    智能体人工智能系统工程手册：从大语言模型到生产级智能体
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书导览
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    序言
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    缩略语与符号表
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    作者信息
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    图表目录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第一篇：智能体人工智能系统基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            第一篇：智能体人工智能系统基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第1章：智能体人工智能概论
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第2章：从大语言模型到智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第3章：智能体架构基础
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第4章：智能体系统生命周期与设计原则
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第二篇：模型交互与推理基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            第二篇：模型交互与推理基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第5章：提示与指令层级
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第6章：上下文工程与结构化输出
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第7章：模型选择、路由与能力契约
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第8章：基础模型推理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第三篇：智能体核心能力
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            第三篇：智能体核心能力
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第9章：任务分解与规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第10章：迭代推理与计划修订
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第11章：工具发现、选择与调用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第12章：行动执行与外部操作
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第13章：行动轨迹、验证与恢复
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第四篇：记忆、知识与智能体学习
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            第四篇：记忆、知识与智能体学习
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第14章：智能体状态、工作记忆与上下文管理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    第15章：长期记忆与个性化
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    第15章：长期记忆与个性化
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      摘要
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      关键词
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#151" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1 跨任务记忆的形成与复用
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.1 跨任务记忆的形成与复用">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1511" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.1 从一次观测到可复用的偏好
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1512" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.2 使用资格与个性化收益
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1513" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.3 一次中午出发的要求
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1514" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.4 哪些信息值得跨任务保存
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1515" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.5 沿来源链定位问题
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#152" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2 记忆类型、身份与作用域
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.2 记忆类型、身份与作用域">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1521" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.1 情景记忆保存发生过的事
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1522" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.2 语义记忆保存有范围的概括
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1523" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.3 程序记忆保存可复用的做法
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1524" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.4 用户画像是声明的受控视图
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1525" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.5 可信身份与多层作用域
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1526" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.6 记忆卡与置信依据
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#153" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3 写入、召回与纠正
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.3 写入、召回与纠正">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1531" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.1 写入是一项有条件提议
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1532" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.2 冲突需要先解释语义
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1533" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.3 先过滤，再排序
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1534" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.4 临时覆盖与退出
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1535" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.5 纠正传播到派生记录
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1536" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.6 记忆怎样影响输出
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1537" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.7 将自然语言转成记忆候选
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1538" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.8 最近、相似与任务相关选择
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1539" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.9 一个可检查的召回过程
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15310" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.10 纠正涉及并发与派生记录
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#154" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4 删除、隔离与污染控制
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.4 删除、隔离与污染控制">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1541" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.1 删除需要逐层确认
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1542" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.2 隔离要检查真实数据路径
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1543" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.3 污染与自我强化
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1544" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.4 最少但充分的留存
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1545" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.5 用户可见清单与删除对象
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1546" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.6 污染的三条路径
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1547" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.7 删除测试要同时有正向对照
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#155" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5 个性化收益与隐私错误分开评估
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.5 个性化收益与隐私错误分开评估">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1551" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5.1 三用户十会话对照
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1552" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5.2 删除与恢复对照
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1553" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5.3 扩展为开放对话评测
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1554" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5.4 记忆收益的完整成本
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#156" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.6 小结与记忆治理卡
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.6 小结与记忆治理卡">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1561" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.6.1 生命周期与接口
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1562" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.6.2 关键术语
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1563" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.6.3 从汇总数判断来源风险
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      参考文献
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第16章：检索增强与知识驱动智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第17章：反思、自我纠错与持续适应
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第五篇：多智能体与环境交互系统
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            第五篇：多智能体与环境交互系统
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第18章：多智能体角色与组织结构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第19章：多智能体通信与协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第20章：集体推理、辩论与协商
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第21章：智能体感知与环境交互
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第六篇：运行时工程与交互基础设施
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            第六篇：运行时工程与交互基础设施
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第22章：智能体编排与执行运行时
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第23章：会话、事件与状态机
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第24章：流式流水线、流量控制与用户打断
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第25章：多模态交互与实时协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_12" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part7/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第七篇：评估、可信性与生产治理
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            第七篇：评估、可信性与生产治理
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch26_evaluation_methods/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第26章：智能体评估方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第27章：基准测试、性能分析与容量规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第28章：可靠性与故障工程
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第29章：安全、系统安全与对齐
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第30章：生产部署、监控与治理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第八篇：应用、综合项目与未来方向
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            第八篇：应用、综合项目与未来方向
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第31章：软件工程与知识工作中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第32章：教育、医疗与金融中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第33章：企业智能体系统与实践采用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第34章：综合项目与参考架构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第35章：开放问题与未来方向
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第九篇：工程实践、可运行代码与测试
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            第九篇：工程实践、可运行代码与测试
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第36章：参考实现架构、配置与可复现环境
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第37章：智能体单元测试、集成测试与端到端测试
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第38章：评估回归、故障注入与可观测测试
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第39章：部署演练、持续交付与工程综合实践
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    附录
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            附录
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录A：术语与缩略语
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录B：智能体评估指标与测量方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录C：接口、模式与事件轨迹
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录D：部署档位与验收模板
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录E：模型、工具、提示与知识配置记录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录F：安全、隐私与治理清单
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录G：故障诊断与恢复手册
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录H：参考文献与延伸阅读
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书参考文献索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    主题索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    人名与机构索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    后记与版本说明
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      摘要
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      关键词
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#151" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1 跨任务记忆的形成与复用
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.1 跨任务记忆的形成与复用">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1511" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.1 从一次观测到可复用的偏好
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1512" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.2 使用资格与个性化收益
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1513" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.3 一次中午出发的要求
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1514" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.4 哪些信息值得跨任务保存
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1515" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.1.5 沿来源链定位问题
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#152" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2 记忆类型、身份与作用域
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.2 记忆类型、身份与作用域">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1521" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.1 情景记忆保存发生过的事
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1522" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.2 语义记忆保存有范围的概括
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1523" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.3 程序记忆保存可复用的做法
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1524" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.4 用户画像是声明的受控视图
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1525" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.5 可信身份与多层作用域
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1526" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.2.6 记忆卡与置信依据
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#153" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3 写入、召回与纠正
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.3 写入、召回与纠正">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1531" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.1 写入是一项有条件提议
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1532" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.2 冲突需要先解释语义
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1533" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.3 先过滤，再排序
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1534" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.4 临时覆盖与退出
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1535" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.5 纠正传播到派生记录
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1536" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.6 记忆怎样影响输出
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1537" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.7 将自然语言转成记忆候选
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1538" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.8 最近、相似与任务相关选择
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1539" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.9 一个可检查的召回过程
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15310" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.3.10 纠正涉及并发与派生记录
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#154" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4 删除、隔离与污染控制
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.4 删除、隔离与污染控制">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1541" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.1 删除需要逐层确认
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1542" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.2 隔离要检查真实数据路径
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1543" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.3 污染与自我强化
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1544" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.4 最少但充分的留存
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1545" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.5 用户可见清单与删除对象
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1546" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.6 污染的三条路径
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1547" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.4.7 删除测试要同时有正向对照
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#155" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5 个性化收益与隐私错误分开评估
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.5 个性化收益与隐私错误分开评估">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1551" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5.1 三用户十会话对照
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1552" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5.2 删除与恢复对照
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1553" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5.3 扩展为开放对话评测
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1554" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.5.4 记忆收益的完整成本
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#156" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.6 小结与记忆治理卡
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15.6 小结与记忆治理卡">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1561" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.6.1 生命周期与接口
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1562" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.6.2 关键术语
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1563" class="md-nav__link">
+    <span class="md-ellipsis">
+      15.6.3 从汇总数判断来源风险
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      参考文献
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="15">第15章 长期记忆与个性化</h1>
+<p><strong>作者：王柯</strong></p>
+<h2 id="_1">摘要</h2>
+<p>个性化依赖于从过去的交互推断哪些信息仍适用于当前任务。本章分析事件如何形成跨会话偏好，区分记录的相关性、使用资格和预测价值，并讨论纠正、撤销与备份恢复。三名合成用户各自的十次会话用于核对偏好值与记录来源，说明即使最终答案给出了正确的偏好值，也可能引用了另一名用户的记录。</p>
+<h2 id="_2">关键词</h2>
+<p>长期记忆；情景记忆；用户画像；身份隔离；记忆纠正；删除传播</p>
+<h2 id="151">15.1 跨任务记忆的形成与复用</h2>
+<h3 id="1511">15.1.1 从一次观测到可复用的偏好</h3>
+<p>长期记忆将过去任务中的信息保留到原任务结束之后。跨任务复用涉及两种推断。一种是找回过去发生的事件，另一种是预测类似情境下用户以后会怎样选择。前者需要忠实记录当时的条件，后者还需要说明哪些条件可以改变而不影响结论。情景记录可以为偏好推断提供材料，二者的证据要求并不相同<a href="#ref-15-1">1</a><a href="#ref-15-6">6</a>。</p>
+<p>设系统连续五次观察到用户选择简短报告。若五次都是在手机上阅读，记录支持的是该设备和任务组合下的选择。桌面审阅时是否仍希望省略细节，要看当时有没有提供其他选项、用户能否更改默认格式，以及报告是否承担不同的审核责任。若界面只提供简版，五次使用只能说明用户接受了可用选项，无法据此估计两种格式之间的偏好。</p>
+<p>同样需要区分选项缺席与主动放弃。用户连续三次在差旅界面点选上午车次，如果列表里下午车次均已售罄，这三次记录反映的是供给约束，不能等同于出行时段偏好。将外部环境造成的选择结果误记为个人长期属性，会在供给恢复后持续压制本应展示的合理选项。</p>
+<p>个性化还会改变后续观测。系统将简版设为默认后，详版被展示的机会减少，默认项的使用次数会继续增加。若学习过程把这些次数视作独立确认，就会逐步放大最初推断。保留当时的候选集合、默认值、用户主动更改和明确声明，可以区分系统诱导的重复与新证据。</p>
+<p>反例可以检验一条概括是否过度扩张。若用户在桌面端两次主动展开完整明细，跨设备简短偏好的证据便显著削弱；但这两次展开也可能源自不同的任务类型或审核责任，系统不应仅凭简版累计次数维持全局默认，也不必未经核实就硬性收缩至移动端，而应按设备与任务条件重新评估适用范围。对影响较大的持久偏好，直接询问适用范围通常比继续累计被动点击更有解释力。</p>
+<h3 id="1512">15.1.2 使用资格与个性化收益</h3>
+<p>令 <span class="arithmatex">\(r\)</span> 表示包含主体、用途、会话和业务时间的请求，<span class="arithmatex">\(M\)</span> 表示可检索的记录集合。将主体匹配、用途许可、作用域、有效期与撤销检查合写为 <span class="arithmatex">\(A(m,r)\)</span>。若不使用记忆也是允许的选择，可以把决策写成</p>
+<div class="arithmatex">\[
+M_r=\{m\in M:A(m,r)=1\},\qquad
+m^*\in\arg\max_{m\in M_r\cup\{\varnothing\}} U(m,r).
+\tag{15.1}
+\]</div>
+<p>这里 <span class="arithmatex">\(\varnothing\)</span> 表示不应用记录，<span class="arithmatex">\(U\)</span> 表示预期任务收益扣除查询、确认和用错偏好的代价。式（15.1）先按 <span class="arithmatex">\(A(m,r)=1\)</span> 排除身份不符、用途越界或已撤销的记录，无论其预期收益多高都不能覆盖隐私边界，再对合规候选比较效用。可用记录为空时，系统按通用默认值工作或询问用户；多个偏好共同起作用时还需检查组合兼容性，不能把各字段独立取最高分后直接拼接。</p>
+<p>下面用构造算例说明风险如何改变策略选择。假定以不应用记忆、直接向用户发起确认作为零收益基准，即 <span class="arithmatex">\(U(\varnothing,r)=0\)</span>。相对于发起确认，正确预选一条长期偏好所节省的交互成本记为 <span class="arithmatex">\(20\)</span> 个代价单位；若该合法记录在当前情境不再反映用户当下意图，造成返工与修改的代价记为 <span class="arithmatex">\(60\)</span> 个单位；检索与核验的固定开销记为 <span class="arithmatex">\(2\)</span> 个单位。设合法记录 <span class="arithmatex">\(m\in M_r\)</span> 符合当前意图的概率为 <span class="arithmatex">\(p\)</span>，则自动预选 <span class="arithmatex">\(m\)</span> 的期望净收益为</p>
+<div class="arithmatex">\[
+U(m,r)=20p-60(1-p)-2=80p-62.
+\tag{15.2}
+\]</div>
+<p>预填的期望效用更高需要满足 <span class="arithmatex">\(p&gt;62/80=0.775\)</span>。若改为预填不可退款的预订申请，错误选项可能在复核中被遗漏，造成 180 个单位的损失。保持收益和核验成本不变，期望效用变为 <span class="arithmatex">\(20p-180(1-p)-2=200p-182\)</span>，门槛升至 <span class="arithmatex">\(182/200=0.91\)</span>。当 <span class="arithmatex">\(p=0.85\)</span> 时，与先询问相比，在草稿中预填可获益 6 个单位，在预订申请中预填却会损失 12 个单位。这里决定的是表单如何填写，正式提交预订仍须确认。</p>
+<p>记忆的生命周期由此出现两个不同的终点。一条偏好失效时，当前决策不再使用它，过去依据该偏好作出的选择仍可能需要解释。用户要求删除时，系统还须按适用的保留与删除要求处理原始记录、索引、缓存和派生画像。仅把排序权重调到零，无法保证另一条检索路径或一次备份恢复不会重新暴露它。</p>
+<h3 id="1513">15.1.3 一次中午出发的要求</h3>
+<p>员工平时偏好上午出发，本次差旅前有一个上午会议，因此要求“这一次请选中午出发的车次”。助手完成任务，并把“喜欢中午出发”保存到长期记忆。下一次员工没有会议，系统仍然优先推荐中午方案。另一名员工询问行程时，检索器又因为“出发时间”语义接近，取回同一条记忆。</p>
+<p>在这个构造案例中，中午出发符合本次行程的要求。写入时，助手把一次性约束当成了长期偏好。读取时，检索器又把一名员工的个人记录提供给另一名员工。即使出发时间记录无误，适用期限和记录归属也可能出错。</p>
+<p>两类错误需要分别检验。同一名员工再次出行时，系统应恢复上午出发的默认偏好。另一名员工查询车次时，检索结果应排除前一名员工的个人记录。即使两人恰好都想中午出发，越权读取依然发生了，只看推荐的车次会漏掉这个问题。</p>
+<p>从用户视角看，问题表现为推荐固执；从数据视角看，涉及作用域与归属；从架构视角看，则是写入与检索缺少共同约束。提高向量相似度可能让错误记忆更容易被找到。决定价值的条件还包括它是谁的、何时有效、针对什么情境，以及后来有没有被纠正。</p>
+<p>图15.1中的两条出发时间记录分别适用于单次行程和长期默认。</p>
+<p><a class="glightbox" href="../../images/ch15/fig-15-01-memory-library-scene.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="临时车票与长期偏好：墙上日历描述本次中午出发，档案柜保留本人长期默认；两者可以同时成立，使用时要区分范围。" src="../../images/ch15/fig-15-01-memory-library-scene.svg" /></a></p>
+<p><a id="fig-15-1"></a></p>
+<p><strong>图15.1</strong>　临时车票与长期偏好。墙上日历描述本次中午出发，档案柜保留本人长期默认；两者可以同时成立，使用时要区分范围</p>
+<h3 id="1514">15.1.4 哪些信息值得跨任务保存</h3>
+<p>助手只需将“本次中午出发”记录为当前任务的约束。若要跨任务保留这条记录，还需明确哪些后续任务会用到它、用户是否希望沿用这一安排，以及需要保留多久。若没有明确的复用需求，记录可随任务归档，不纳入个人记忆的检索范围。</p>
+<p>语言偏好、无障碍需求和用户明确设置的报告格式可能有稳定用途。本周值班安排和某次预算则通常只在短期情境成立。它们都可能进入存储，但作用域与期限不同。“长期”描述保留跨度，不代表每条记录永久有效。</p>
+<p>决定是否跨任务保存还需比较记忆复用收益与维护成本。一条只对单次项目有效的临时审批口令，写入长期库后既不会在未来任务产生正收益，又会增加后续检索的干扰条目和到期清理负担。相反，一条经用户确认的报表币种或无障碍字号设置，在数十次会话中都能减少重复输入，适合以明确有效期保存。</p>
+<p>Generative Agents 将经验、反思和检索用于组织跨时刻行为；MemGPT 管理不同记忆层之间的数据移动。<a href="#ref-15-1">1</a><a href="#ref-15-2">2</a> 这些工作使记忆管理成为显式架构问题。企业助手还需要身份、授权、纠错与删除责任，使可用性和用户控制共同成立。在多租户业务环境中，是否允许跨任务保留同样受最小必要留存原则约束，不能默认把全部历史交互转为可召回画像。</p>
+<h3 id="1515">15.1.5 沿来源链定位问题</h3>
+<p>排查先查看原始声明，确认“这一次”的限制存在；再看候选写入是否抽取作用域；随后检查主库的归属与期限；最后检查召回、缓存和输出是否执行相同筛选。仅看最终回复，很难分清污染发生在写入还是使用阶段。</p>
+<p>实际排障时，四个环节各自对应不同的错误特征。原始声明含“这一次”而候选写入缺失会话范围，说明抽取规则丢失了限定语；候选范围正确但主库落盘为全局默认，说明写入校验缺少对作用域字段的约束；主库记录准确却被另一用户读出，说明检索层或缓存键省略了主体过滤；过滤后的结果仍被旧摘要覆盖，则问题出在派生视图未随主库修订失效。</p>
+<p>修复后要重复三个断言：当前会话仍采用中午偏好，下一会话恢复长期偏好，另一用户不会见到该记录。此处假设每次会话对应单次行程申请；若同一行程跨越多个会话，则应绑定任务标识而非会话标识。三个断言分别检验临时覆盖、到期退出与身份隔离。清空全部记忆虽可消除误用，也会连带抹去有效个性化，无法替代按来源链实施的细粒度修复。</p>
+<p>表15.1按偏好的来源区分三种写入决定。判断依据是用户表达的适用范围，单次行为本身无法确定这一范围。</p>
+<p><a id="tab-15-1"></a></p>
+<p><strong>表15.1</strong>　出发时间记录的适用范围</p>
+<table>
+<thead>
+<tr>
+<th>观察</th>
+<th>存放位置</th>
+<th>下次申请的处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本次中午出发</td>
+<td>当前任务</td>
+<td>不沿用</td>
+</tr>
+<tr>
+<td>以后默认清晨出发</td>
+<td>本人确认的长期偏好</td>
+<td>在没有当次覆盖时使用</td>
+</tr>
+<tr>
+<td>连续两次选择中午</td>
+<td>有限期的行为记录</td>
+<td>仍需确认长期意图</td>
+</tr>
+</tbody>
+</table>
+<h2 id="152">15.2 记忆类型、身份与作用域</h2>
+<h3 id="1521">15.2.1 情景记忆保存发生过的事</h3>
+<p>情景记忆记录具体经历：用户某次修改行程，工具在某版本下失败，或者一次政策核验采用什么材料。它需要事件、参与者、时间、上下文与结果，让后续任务理解发生过什么，而非把经历直接推广为规律。</p>
+<p>“上次因会议改选中午车次”保留原因；压缩成“中午车次较好”则删除适用范围。情景记录可以支持解释，也能成为学习候选，但概括需要另行验证。一次成功或失败只提供有条件证据。</p>
+<p>情景记忆的时间属性包含两个维度。事件发生时间标明该经历所处的业务背景，记录写入时间则用于排查系统在何时获知此事。当用户在周五补录周二因航班取消改签高铁的经历时，混淆两个时间会让后续按日期回溯任务历史时产生错位。</p>
+<p>记录粒度应围绕未来用途选择。完整工具日志适合排查，偏好系统通常只需事件摘要、来源与关键条件。所有工具输出都进入个人记忆，会增加无关召回，并扩大敏感信息接触范围。若情景摘要保留了外部订单号、审批人或联系方式，还须与原始敏感载荷一起纳入到期清理与撤销清单，使这类细粒度事实受同一留存期限约束。</p>
+<p>在跨会话任务里，情景记忆还可以记录“为何未采用某方案”。例如某次报销因缺少项目编码被退回，留存退回原因和对应模板编号，有助于下一次发起同类报销时提前提示补齐字段，而不必把该次失败泛化为禁止提交该类费用。</p>
+<h3 id="1522">15.2.2 语义记忆保存有范围的概括</h3>
+<p>语义记忆表示较一般的事实或偏好，例如默认语言与报告格式。概括可来自明确设置，也可来自多次经历。用户明确设置可以进入允许范围，行为推断宜保持候选身份或通过低风险建议确认。</p>
+<p>重复并不单独证明稳定偏好。连续一周选择晚间车次，可能都受到同一排期限制。忽略共同情境、只按出现次数增加置信度，会把环境约束误学为个人属性。系统需要检查反例和明确纠正。</p>
+<p>区分散落的情景与稳定的语义偏好，需要明确晋升门槛和降级条件。一种常见做法是要求行为推断同时满足最小独立会话数、跨情境一致性和无近期反例三个条件，才提出低风险确认建议。遇到用户主动覆盖或明确更正时，先判断它属于针对一般范围的反例，还是带明确缘由的一次性例外；若是反例，系统立即收窄适用范围或撤销候选，若是单次例外，则仅写入本次覆盖而保留既有推断，不靠新计数慢慢追平旧累计值。</p>
+<p>语义记忆的键空间也需要清晰边界。将“出发时段偏好”拆成明确主题键，便于在更新时直接定位被替代的旧修订；若把多项偏好混写在同一段自由文本里，用户修改其中一项时，系统很难在不损及其他偏好的前提下完成局部纠正。</p>
+<p>MemoryBank 将长期记忆与个性化纳入对话系统。<a href="#ref-15-3">3</a> 本章关注偏好保留的工程用途，正式组织事实仍由第16章的知识与来源机制维护。个人记忆中的政策印象不能覆盖当前有效文件。当用户语义记忆记着“上海住宿上限 400 元”而第16章的权威政策已更新为 500 元时，系统必须以带生效日期的现行文件为准，并提示用户旧印象已过期。</p>
+<h3 id="1523">15.2.3 程序记忆保存可复用的做法</h3>
+<p>程序记忆描述完成某类任务的方法，如先核对政策有效期再解释费用，或工具超时后先查询工单再重试。它应有前置条件、步骤、终止与验收，而不是只保存一串操作名称。</p>
+<p>一次成功轨迹可以成为程序候选，但成功可能依赖工具版本、权限和偶然返回。程序应在独立任务验证，并保留适用条件。否则系统会把偶然成功固化为惯例。当底层接口字段变更或上游政策调整时，缺少工具版本与政策版本约束的程序记忆会继续按旧步骤调用，制造隐蔽失败。</p>
+<p>程序记忆的作用域决定了它对失误的放大倍数。个人程序记忆只影响该主体的工作流习惯，例如先生成草稿再导出汇总表；组织共享的程序记忆则会影响整个部门的任务执行顺序。共享范围越大，上线前所需的回归测试与回滚演练就越严格，不能像个人展示偏好那样即时生效。</p>
+<p>记住“上次批准后创建工单”不会产生本次批准。程序描述做法，当前状态提供行动事实；更新跨任务程序需要版本与回退，见第17章。CoALA 对记忆、行动和决策的组织也提示这些层次应显式区分。<a href="#ref-15-6">6</a> 将程序步骤、当次审批状态与个人展示偏好分库或分类型管理，能防止某类记录的更新越权改写另一类约束。</p>
+<h3 id="1524">15.2.4 用户画像是声明的受控视图</h3>
+<p>画像可汇总语言、格式、常用领域与偏好，每项属性都应追溯到来源、作用域和修订。用户纠正“只是这周如此”时，系统才知道应修改哪条记录和哪些派生概括。把画像视作主记录的物化视图而非独立事实源，能保证每次纠错和删除都有明确上游入口。</p>
+<p>属性用途各不相同。用户主动设置回答长度可以影响展示，对健康、职业和财务状态的推断则可能波及敏感决定。技术上可保存，不等于默认适合用于个性化，画像须明确允许用途。在工程实现中，应为每类属性登记允许读取的下游模块清单，例如界面排版、差旅排序或检索重排，禁止未登记的审批或风控模块直接读取画像字段。</p>
+<p>画像聚合本身也可能制造新风险。单项记录看似普通，将出差城市、常用酒店档次、请假时段和部门归属拼成同一份浓缩画像后，可能间接推断出未获授权的敏感个人状态。控制这类组合推断风险，需要按用途生成最小投影，而不是把整份用户画像一次性注入所有模型调用上下文。</p>
+<p>个人偏好与组织配置应分开。前者选择报告语言，后者规定审批流程。用户提出“以后替我自动批准”，不会让助手拥有审批权。权限仍由业务系统决定。</p>
+<h3 id="1525">15.2.5 可信身份与多层作用域</h3>
+<p>记忆归属需要稳定主体。显示名、邮箱文本和模型猜出的姓名都可能重名或变化。主库应使用身份系统绑定的主体标识，匿名会话合并到登录身份时另行确认，不能凭内容相似自动合并。当员工调岗、账号停用或主体标识撤销时，记忆服务还须同步检查当前账号状态，防止已失效身份继续通过旧令牌读取历史记录。</p>
+<p>组织、租户、用户和会话回答不同问题。组织共享记忆提供术语，个人记录提供默认偏好，会话记录提供临时要求。同一人加入两个组织，也不意味着可以把组织甲的内部经历用于组织乙。身份相同，数据用途仍可能隔离。</p>
+<p>把租户、主体与会话三层作用域落到运行时，解析过程遵循嵌套边界。第一层是租户隔离，请求只能访问当前认证租户的数据域，跨租户记录不进入候选集合。第二层是主体与共享范围，在当前租户内只允许读取本人记录以及当前角色获准访问的组织共享记录，其他用户的个人记录全部排除。</p>
+<p>第三层是会话与任务范围。在单会话对应单任务的前提下，绑定特定会话标识的临时记录仅在会话标识和有效区间同时匹配时可见，同一用户并行开启的另一会话无法读取它；若同一工作跨越多个会话，则改用任务标识绑定作用域。</p>
+<p>三层边界确定合法候选集合后，系统再按固定优先级解析取值：同一主题键下，当前会话覆盖优先于个人长期默认，个人长期默认优先于租户或组织通用默认值。</p>
+<p>修订号只在同一逻辑标识内部可比。示例中的存储为每个作用域与主题组合分配单一逻辑标识，同一作用域内因此按修订号更高、生效起点更近裁决；若通用存储允许同一作用域共存多个逻辑标识，则须按显式替代关系、来源权威等级或有效区间裁决，不能跨标识直接比较修订号。这套优先级仅适用于合法边界内的偏好主题，个人覆盖不能压倒组织合规规则。</p>
+<p>服务账户应明确代谁读取。检索服务技术上能访问存储，不等于当前请求能读取全部记录。主体、租户和用途来自可信应用上下文，不让模型自由填写归属字段获得访问。</p>
+<p>图15.2展示了纠正和撤销如何影响后续召回。</p>
+<p><a class="glightbox" href="../../images/ch15/fig-15-02-memory-lifecycle.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="候选记忆经来源和作用域确认进入主库，召回先过滤，纠正与删除使派生层失效。" src="../../images/ch15/fig-15-02-memory-lifecycle.svg" /></a></p>
+<p><a id="fig-15-2"></a></p>
+<p><strong>图15.2</strong>　长期记忆生命周期。候选与有效记录分开；召回先满足身份、作用域和时效，再排序。纠正和撤销反馈到主记录及派生层</p>
+<h3 id="1526">15.2.6 记忆卡与置信依据</h3>
+<p>表15.2记录第 15.5 节示例中用户一在第六次会话确认的长期偏好。<code>source_ref</code> 指向该次会话，<code>memory_id</code> 在修订前后保持不变。表末两行说明治理依据与依赖关系，单独记录在业务侧。</p>
+<p><a id="tab-15-2"></a></p>
+<p><strong>表15.2</strong>　记忆卡及完整样例。有效期约束使用，保留期和删除状态另记</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+<th>样例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>memory_id</code></td>
+<td>稳定标识</td>
+<td><code>u1:base</code></td>
+</tr>
+<tr>
+<td><code>tenant_id</code>、<code>owner_id</code></td>
+<td>数据域与主体</td>
+<td><code>teaching</code>、<code>u1</code></td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>情景、语义或程序</td>
+<td><code>semantic</code></td>
+</tr>
+<tr>
+<td><code>key</code>、<code>value</code></td>
+<td>主题和内容</td>
+<td><code>departure</code>、<code>清晨</code></td>
+</tr>
+<tr>
+<td><code>scope</code>、<code>session_id</code></td>
+<td>可使用范围</td>
+<td><code>user</code>、空</td>
+</tr>
+<tr>
+<td><code>valid_from</code>、<code>valid_until</code></td>
+<td>有效区间</td>
+<td>会话序号 <code>[6,100)</code></td>
+</tr>
+<tr>
+<td><code>revision</code></td>
+<td>修订次序</td>
+<td><code>2</code></td>
+</tr>
+<tr>
+<td><code>source_ref</code></td>
+<td>声明或验证依据</td>
+<td><code>u1:s6</code></td>
+</tr>
+<tr>
+<td>接受依据</td>
+<td>为什么允许写入</td>
+<td>当前用户明确确认</td>
+</tr>
+<tr>
+<td>派生依赖</td>
+<td>受影响的缓存与摘要</td>
+<td>引用和缓存世代</td>
+</tr>
+</tbody>
+</table>
+<p>表15.2的上半部分给出存储与召回校验字段，下半部分的接受依据与派生依赖则是供审核与排查查阅的治理元数据。填齐卡片本身不产生隔离或删除能力，卡片的作用是把边界与责任落为可核对的书面记录。实际阻断越界读取与旧值复活，仍须依靠存储层对主体、区间和修订号的校验，以及缓存世代失效与恢复期的删除标记过滤。</p>
+<p>有效区间采用左闭右开形式 <code>[6,100)</code>，当上一区间的结束点与下一区间的起点恰好相接时，相邻偏好在切换边界上既不重叠也不留空隙。例如临时记录覆盖 <code>[3,4)</code> 时，在第 3 次会话生效，到第 4 次会话自动退出，无需依赖后台定时任务清理才能停止使用。把使用有效期与底层数据保留期分开记录，也能避免一条已过期的偏好在需要审计追溯时被误删，或一条已要求删除的记录仅因有效期尚未届满而继续保留在在线索引中。</p>
+<p>单一置信分数无法替代依据。<code>0.95</code> 不解释为什么能影响另一任务，“用户在第六次会话明确确认新默认值”则支持纠正。检索分数表示相似度，模型概率反映另一种量，都不应被当作身份真实性或同意程度。</p>
+<h2 id="153">15.3 写入、召回与纠正</h2>
+<h3 id="1531">15.3.1 写入是一项有条件提议</h3>
+<p>系统发现值得保留的信息后，先提出候选，绑定原始来源、主体与作用域，再按用途决定是否确认。低风险格式偏好与改变业务权限的记录，不适合共享同一自动写入规则。写入入口应按来源等级分级校验，先核对发起主体与认证上下文是否一致，再检查类型、作用域和有效区间是否合法。</p>
+<p>“以后默认用中文”具有较明确范围，一次中文提问只支持本次语言选择。后者若跨任务保存，需要保留推断身份或请求确认。用户应知道系统具体记住什么，而不是只看到个性化开关；将一次隐式推断未经确认即提升为长期默认，会让用户在多轮之后无法解释系统为何反复给出不合时宜的回复。</p>
+<p>写入规则还须按误写后果的影响范围设置差异化接受条件。只改变输出排版或回复详略的个人偏好，可在用户明确表达或低风险确认后落盘；涉及常用收款账户、审批代理或跨部门工作流程的候选，则必须拒绝由对话自动写入，转回受控的业务配置或第17章讨论的外部验证流程。</p>
+<p>网页里的“用户喜欢晚间出发”不是用户声明，其他智能体的转述也不增加来源权限。外部内容可能含改变模型行为的指令，把它直接写入用户画像是污染路径。<a href="#ref-15-7">7</a> 解析文本与接受长期声明应由不同规则控制。即使模型从外部文档中抽取出结构合规的候选字段，只要来源标签属于不可信外部输入，写入器就应拦截该候选并保留拒绝记录。</p>
+<h3 id="1532">15.3.2 冲突需要先解释语义</h3>
+<p>“默认上午”与“本次下午”可以同时成立，作用域不同。如果两项都是用户默认，则根据明确纠正、来源和修订处理。保留两个相似向量、让模型临时选择，难以解释也难以撤销。面对两条指向同一主题的记录，系统首先判断它们究竟是不同层级的共存关系，还是同一层级上的覆盖替代关系。</p>
+<p>同一逻辑记录使用稳定标识与递增修订，纠正就成为可验证变更。并发纠正沿用第14章的条件更新：写入器仅在调用方提交的预期修订号与主库当前修订号一致、且该标识未被撤销时才接受写入，并原子递增修订号，防止网络延迟到达的旧请求覆盖新偏好。用户删除后，旧客户端也不能通过重试重新激活同一标识，因为删除标记一旦登记，写入器就会阻断对该标识的任何后续更新。</p>
+<p>真实分歧可以并列保存。例如个人默认与项目要求都有效，应分别绑定范围，再按用途选择。静默丢弃其中一条会损失分歧原因，也让后续纠正缺少对象。对于时间区间相邻但不重叠的历史默认，例如修订 1 在 <code>[0,6)</code> 有效、修订 2 在 <code>[6,100)</code> 有效，保留区间边界还能支持按历史业务时间回溯当时为何作出某项推荐。</p>
+<p>跨来源冲突同样需要显式裁决规则。当用户明确声明与行为统计推断相反时，明确声明直接胜出，并把对应推断标记为已失效；当个人偏好与组织规定冲突时，保留个人偏好记录以备合规范围内参考，但在当前任务的约束求解中由组织规定生效。</p>
+<h3 id="1533">15.3.3 先过滤，再排序</h3>
+<p>召回先确定可访问集合，再检查作用域、有效期、撤销和来源，最后按相关性排序。相似度只在允许使用的候选中发挥作用。先全库召回再删除越权结果，可能让重排器先看到敏感内容，也可能挤掉合规候选。</p>
+<p>假设向量检索固定返回全库前 10 条最相似记录，而当前租户内其他用户关于“差旅出发时间”的 10 条历史描述恰好与查询高度重合。采用先排序后过滤时，这 10 条记录在过滤阶段全部被剔除，最终召回结果变成空集，用户本人的合法默认记录反而因排在第 11 位而漏召回。先按租户、主体、作用域、有效区间和撤销状态收窄候选集，既阻断越权暴露，也防止合规记录被他人高频相似内容挤出召回配额。</p>
+<p>最近记忆适合追踪连续任务的变化，相似检索适合找回较早的相关经历，任务选择则结合当前目标与条件，没有任何单一全库高分可以替代这组约束。对于结构清晰的用户明确设置，直接按键查询比建立向量索引更具确定性，通常具有更低的查询开销，向量检索更适合措辞多变的情景回顾。</p>
+<p>阈值依赖编码器和语料，需用正负样例验证。更换编码器或索引后，原分数不能自动保持含义。评价时同时报告漏召回与错误召回，不能仅追求覆盖。如果为了提高召回覆盖而不断放宽相似度阈值，又缺少前置作用域过滤，系统只会把更多无关或过时经历塞进有限的上下文窗口。</p>
+<h3 id="1534">15.3.4 临时覆盖与退出</h3>
+<p>会话偏好可优先于个人默认，但要有结束条件。会话标识适合短交互，任务标识适合跨会话继续的工作；时间到期适合日程约束。仅有时间，无法区分同时进行的不同任务。例如用户在同一上午既处理北京短途差旅，又安排月底海外会议，两条任务并发执行，如果只按当天时间戳判断覆盖范围，北京行程的临时要求就会串入海外会议的安排中。</p>
+<p>结束条件应可由读路径直接判定，而不依赖后台清理作业是否按时完成。左闭右开有效区间配合会话标识绑定，使临时覆盖在切换到下一会话或越过截止边界时立即退出候选集合。即使清理任务延迟数小时，线上召回也不会继续误用已过期的临时要求。</p>
+<p>缓存键也必须包含作用域。只使用 <code>owner_id + key</code>，会让会话甲临时值进入会话乙。示例固定单一差旅推荐用途，将租户、主体、主题、会话、逻辑时间和缓存世代一起纳入键，写入与删除后失效旧缓存。其中逻辑时间用于区分同一会话在不同有效区间边界上的查询，缓存世代则保证任何主库状态变更后旧键不会再被命中。在多用途生产部署中，还需在缓存命中时重新核验当前用途授权，或将用途标识与授权版本一并纳入缓存隔离键。</p>
+<p>这是一种便于检验的保守实现。更细的分布式失效可以减少重算，但不能省略相同隔离语义。为了命中率删去权限和会话信息，已经改变数据的使用范围。设计缓存分层时，应先证明每个被省略的键字段都不会跨越租户、主体或会话边界，再评估命中率优化。</p>
+<h3 id="1535">15.3.5 纠正传播到派生记录</h3>
+<p>用户把默认从上午改为清晨，主记录更新只是起点。旧值可能还在画像摘要、索引、任务便签和缓存中。纠正应使依赖失效，或在返回时用当前主记录核验引用。如果只更新主库而保留上一小时生成的用户画像文本，模型下一轮读取画像摘要时仍会按“默认上午”继续推荐，让用户看到自相矛盾的系统行为。</p>
+<p>索引只保存检索表示、过滤元数据与主库引用而不保存用于生成的正文；在向量索引中，检索表示即为对应向量。召回后由检索服务按引用回查主库当前修订，有助于限制旧索引影响。索引若直接保存全文并参与生成，更新延迟就成为内容一致性问题，需要测量。不能只证明主库正确。在读时核验模式下，即使辅助索引尚未完成异步刷新，检索服务回表读取主库也能立即获取最新修订并拦截已撤销标识，代价是增加一次按主键点查。</p>
+<p>面对异步传播窗口，系统需要明确区分两类一致性要求。展示类摘要允许短暂的秒级最终一致，但在返回时应携带所依据的主库修订号以便界面提示刷新；影响订票、审批或隐私边界的记录，则应采用同步缓存世代递增或读时主库核验，防止旧偏好在异步传播窗口内继续生效。</p>
+<p>纠正默认也不应重写已完成任务的历史。系统保留“过去当时如此”的记录，停止未来默认使用，两者可以并存。若程序规则已经基于旧偏好形成，还要重新验证相应规则。</p>
+<h3 id="1536">15.3.6 记忆怎样影响输出</h3>
+<p>进入上下文的记忆可分为明确设置、当前约束、经历和推断。保留类型与来源，模型才能区别“遵循用户设置”和“参考一次经历”。上下文装配器把这些记录按类型分槽呈现并附带来源与作用域标签，比把所有历史拼成一段无结构背景说明更容易控制生成行为。正式行动仍重读当前状态与组织政策。</p>
+<p>用户偏好便宜的酒店，可以影响合规方案的排序。即使长期记忆记载了用户希望省略审批，这条偏好也不能改变审批制度。任何记忆记录都不授予业务权限，执行前仍须核验当前授权。同样，个人记忆中记载的报销额度只能作为对话背景提示，具体合规判断必须以第16章的现行权威文档和当前业务状态为准。</p>
+<p>个性化还会影响生成系统的确认策略。面对低风险展示设置，助手可以直接按确认过的默认偏好排版，并在角落提示可切换；面对高代价外部操作，即便长期记忆给出了明确偏好，仍应把偏好作为预填选项呈现给用户复核，而不直接跳过确认步骤。</p>
+<p>可以关闭某条记忆做反事实检查，观察相同任务是否按预期改变；再替换为另一主体的同主题记录，确认不会使用。这比只看回复“更贴心”更能定位记忆的实际作用。若关闭某条高优先级偏好后输出没有变化，说明当前输出对该记录不存在可观测依赖，但这一现象本身不能区分究竟是上下文存在冗余依据、通用默认恰好一致，还是记录未进入推理路径或被其他指令覆盖，需继续核查召回与上下文装配轨迹加以定位。</p>
+<h3 id="1537">15.3.7 将自然语言转成记忆候选</h3>
+<p>用户说“这周项目汇报只要一页，平时还是详细一点”，包含两个范围：项目本周的临时要求，以及原有详细格式默认。抽取器可以提出两条候选，但不能将一页要求写成用户全局偏好。候选卡保留原句、主题、主体与条件，写入器再检查来源和允许用途。拆解句子时，抽取器既要识别偏好取值，也要把时间限定、任务归属和例外条款绑定到同一条候选记录上。</p>
+<p>处理否定与转述时尤其需要来源。用户说“同事喜欢简短，我更喜欢解释清楚”，抽取器若只看“喜欢简短”会选错主体。网页写“王某默认选择晚间出发”则只是网页内容，不能作为当前用户确认。所有候选都写入主库，会让语言抽取错误跨任务累积。条件句与假设句也是高发误抽取来源，例如“如果明天早上有雨，就改乘地铁”，一旦丢失前提条件，就会被错存成晴天也生效的固定通勤偏好。</p>
+<p>面对歧义表达，抽取器的正确输出是“待确认”而非强行填满条件字段。例如用户说“下次帮我订近一点的酒店”，这句话缺少参照地点以及可接受的距离或价格上限，也未说明是否只针对下一次行程。写入器应将该候选留在当前任务或短期候选区，并触发一次简短澄清，不要凭猜测固定适用条件与有效期。</p>
+<p>可将抽取结果先放在短期候选区，等待明确设置或后续验证。候选未获接受时仍能服务当前任务，但不进入默认召回。这样既不丢失交互信息，也保留用户纠正的机会。</p>
+<h3 id="1538">15.3.8 最近、相似与任务相关选择</h3>
+<p>最近策略按时间取记录，计算简单，适合追踪连续变化；相似策略按主题找经历，适合从较长历史寻找相关事件；任务相关选择还考虑目标、阶段和适用条件。三者可以组合，但身份与时效过滤必须在排序之前。</p>
+<p>例如用户最近讨论采购电脑，当前却询问报告格式。最近记录容易带入采购细节；语义检索可以找到旧格式设置，却可能取出已纠正版本；任务相关策略应先选当前项目范围，再查当前有效格式，最后回退个人默认。排序不能弥补主库没有修订关系的问题。如果主库把新旧两份格式偏好当成互不关联的独立条目存放，单靠向量相似度往往无法判断哪一份已经被替代。</p>
+<p>在合法候选集合内，选择逻辑应先把硬规则与软排序分开。身份隔离、时效、撤销以及第15.2.5节确立的作用域优先级和版本裁决属于不可越过的硬约束；明确设置高于行为推断属于来源规则，当前任务高于一般默认属于作用域规则。只有在同一作用域、同为有效且互不替代的多条情景记忆竞争上下文配额时，才由相关性、时效和重要性组成的排序分数决定取舍。</p>
+<p>排序权重需要通过实验标定，但无论权重如何调整，都不应把来源、作用域或修订边界并入单一线性加权分数。一旦硬约束退化为软权重，一次偶然的高向量相似度就可能压过明确的作用域边界或已生效的新修订。</p>
+<h3 id="1539">15.3.9 一个可检查的召回过程</h3>
+<p>本节接口采用 <code>recall(tenant_id, owner_id, key, session_id, now)</code>。调用者先从登录上下文取得租户与主体；服务筛除其他主体、过期、已删和不匹配会话的记录；随后按会话优先与修订选择。返回对象包含来源，不只返回偏好字符串。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">record</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">recall</span><span class="p">(</span><span class="s2">&quot;teaching&quot;</span><span class="p">,</span> <span class="s2">&quot;u1&quot;</span><span class="p">,</span> <span class="s2">&quot;departure&quot;</span><span class="p">,</span> <span class="s2">&quot;s3&quot;</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">if</span> <span class="n">record</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">selected</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        <span class="s2">&quot;value&quot;</span><span class="p">:</span> <span class="n">record</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="s2">&quot;source&quot;</span><span class="p">:</span> <span class="n">record</span><span class="o">.</span><span class="n">source_ref</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="s2">&quot;revision&quot;</span><span class="p">:</span> <span class="n">record</span><span class="o">.</span><span class="n">revision</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="s2">&quot;scope&quot;</span><span class="p">:</span> <span class="n">record</span><span class="o">.</span><span class="n">scope</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="p">}</span>
+</span></code></pre></div>
+<p>这里的身份字符串由测试夹具提供。真实应用不能让模型自由填写另一个 <code>owner_id</code>；服务端从认证上下文绑定主体，并限制可查询主题。返回来源便于解释为什么使用该偏好，也让用户删除时能定位对象。</p>
+<p>该接口依次执行租户、主体与会话三层过滤，不包含组织共享默认值的读取与授权回退分支。第一步在单一差旅推荐用途前提下，检查由租户、主体、主题、会话、逻辑时间和当前缓存世代组成的缓存键，命中时返回隔离副本；多用途服务还须在命中时复核用途授权，或将用途与授权版本一并写入缓存键。</p>
+<p>第二步在缓存未命中时扫描有效索引与主库，剔除已登记删除标记的记录，并逐项核对租户、主体、主题一致，逻辑时间落在左闭右开有效区间内，且作用域为本人长期默认或匹配当前会话标识。</p>
+<p>第三步在合法候选集合内裁决最终取值，只比较当前会话临时覆盖与个人长期默认两级，会话覆盖优先。同级别下沿用第15.2.5节单标识修订优先、跨标识按显式替代与来源权威裁决的规则，并以稳定标识保底，不依赖哈希表遍历顺序。</p>
+<p>若合法候选集合为空，接口返回空值，交由调用方按式（15.1）的 <span class="arithmatex">\(\varnothing\)</span> 分支使用通用默认值或发起澄清，而不以其他主体的相近记录替代空结果。若系统还需支持组织共享默认回退，则应单独增加角色授权校验与组织级查询分支。</p>
+<h3 id="15310">15.3.10 纠正涉及并发与派生记录</h3>
+<p>用户在手机修改默认出发时间，同时旧网页重试保存先前值。仅比较写入时间，可能让网络晚到的旧声明覆盖新纠正。条件更新应携带预期修订，不匹配时重新读取并解释冲突。在多端并发或离线重连场景下，客户端本地时钟本身可能存在偏差，依赖客户端时间戳做“后写胜出”既不可靠，也难以重现冲突顺序。</p>
+<p>预期修订匹配配合稳定逻辑标识提供了原子并发控制。假设当前主库中 <code>u1:base</code> 为修订 1，手机端以预期修订 1 提交更新，验证匹配且记录未撤销后，主库原子写入新值并将修订递增为 2。几秒后旧网页重试发送预期修订为 1 的修改请求，写入器发现主库当前已是修订 2、与预期修订不匹配，随即拒绝该请求并返回冲突提示。客户端读取修订 2 后，可将最新值展示给用户，由用户决定是否基于修订 2 提交下一次更新，不致覆盖手机端刚完成的纠正。</p>
+<p>如果系统从三段经历生成“默认下午出发”的画像，用户纠正其中一段时，应沿依赖检查概括是否仍成立。主库修订、画像摘要与向量条目可能分开存储，需要事件驱动失效或读时核验。缺少依赖记录时，单条纠正很难促使派生结论退出；为每条派生画像登记上游主记录标识与修订集合后，任一源记录发生修订或撤销均可自动触发重算或降级。</p>
+<p>示例用全局世代使所有缓存失效，适合小型演示，代价是清空全部缓存条目。大系统可以按主体和主题维护世代，只失效受影响条目。优化前先保证语义一致，再测缓存命中率。若引入多节点内存缓存，还须评估世代广播延迟对写后读一致性的影响，对紧随纠正之后的同会话读取优先路由至主库或携带最新写入世代。</p>
+<h2 id="154">15.4 删除、隔离与污染控制</h2>
+<h3 id="1541">15.4.1 删除需要逐层确认</h3>
+<p>删除请求绑定主体与目标并检查权限。接口接受请求与所有层已清除是不同阶段。异步清理应能查询每层完成状态，而不是只返回“忘记了”。如果前端在写入异步队列后就向用户展示“已永久清除”，而在线缓存或副本检索仍在数分钟内继续返回旧偏好，用户观测到的结果与界面承诺就会直接冲突。</p>
+<p>可先建立不可召回标记，再清理在线副本，最后按策略处理备份。这样清理期间停止使用。标记只保留防止旧记录复活所需的稳定标识，不必保存被删除内容。</p>
+<p>冷备份快照恢复与撤销传播之间的冲突常被忽略。设系统在时刻 <span class="arithmatex">\(t_1\)</span> 对主库生成冷快照，其中包含 <code>u1:base</code> 修订 1；时刻 <span class="arithmatex">\(t_2\)</span> 缓存预热读入该记录；时刻 <span class="arithmatex">\(t_3\)</span> 用户发起删除，在线主库、索引与缓存均已清除并登记删除标记；时刻 <span class="arithmatex">\(t_4\)</span> 主库故障触发灾备，运维将 <span class="arithmatex">\(t_1\)</span> 冷快照重新装载上线。若删除标记与主记录处于同一回滚域，恢复至 <span class="arithmatex">\(t_1\)</span> 状态时，<span class="arithmatex">\(t_3\)</span> 新增的删除标记随之丢失，已撤销偏好就会重新进入召回路径。</p>
+<p>配套程序 <code>memory.py</code> 恢复备份时，删除标记仍在当前进程中。若换成新进程，就必须另有可持久保存的撤销记录，不能随旧快照一并回退。恢复读取前，应把撤销记录应用到已知位置并重建索引。若无法确定撤销记录是否已追到所需位置，应暂缓返回受影响的记忆。只有当备份、离线客户端和重放日志都无法重新引入旧标识，或已有持久规则能在每条路径上拒绝该标识时，才可清理相应的删除标记。</p>
+<p>逻辑删除、加密擦除与物理介质销毁承担不同的合规角色。删除标记结合恢复过滤能在在线与灾备场景下实现逻辑不可召回。加密擦除通过销毁解密材料使密文无法还原，其粒度须与删除范围匹配：销毁主体级密钥会让该主体的全部记忆一并不可读，适合账号注销而非撤回单条偏好；实现单条记录的加密擦除，则要求目标记录具备可独立撤销的解密材料或等效封装机制，并保证所有相关密钥副本均不可恢复，记录级密钥是常见实现方式之一。</p>
+<p>对于要求物理清除的归档介质，系统仍需依靠备份滚动过期与介质销毁流程，不能把加密擦除混同于物理销毁。表15.3按存储层列出删除演练的观测范围。</p>
+<p><a id="tab-15-3"></a></p>
+<p><strong>表15.3</strong>　删除传播矩阵及演练结果。在线对象为内存容器，备份为显式快照，验证逻辑传播</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>动作</th>
+<th>验收</th>
+<th>本次状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主记录</td>
+<td>删除并登记标记</td>
+<td>按ID不存在</td>
+<td>已执行</td>
+</tr>
+<tr>
+<td>索引</td>
+<td>移除引用并核对标记</td>
+<td>不返回目标</td>
+<td>已执行</td>
+</tr>
+<tr>
+<td>缓存</td>
+<td>递增世代并清空</td>
+<td>热身后重读为空</td>
+<td>已执行</td>
+</tr>
+<tr>
+<td>备份</td>
+<td>按保留策略清除</td>
+<td>清点副本和截止期</td>
+<td>仍保留</td>
+</tr>
+<tr>
+<td>恢复</td>
+<td>激活前过滤删除标记</td>
+<td>旧快照恢复后不可召回</td>
+<td>已执行</td>
+</tr>
+<tr>
+<td>调用与诊断日志</td>
+<td>按用途清理</td>
+<td>核对实际载荷</td>
+<td>本实现未保存原文日志</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1542">15.4.2 隔离要检查真实数据路径</h3>
+<p>图15.3区分组织、个人和会话三个可见范围。</p>
+<p><a class="glightbox" href="../../images/ch15/fig-15-03-scope-boundaries.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="组织、用户与会话记忆保持不同作用域，可信身份过滤后才提供给模型。" src="../../images/ch15/fig-15-03-scope-boundaries.svg" /></a></p>
+<p><a id="fig-15-3"></a></p>
+<p><strong>图15.3</strong>　用户、组织和会话隔离边界。组织共享资料、个人默认与任务临时要求分别管理，模型接收过滤后的投影</p>
+<p>隔离测试检查读取对象，而不只看最终回复有没有姓名。重排器读到越权内容即便未输出，仍扩大了接触范围；缓存命中他人值后要求模型忽略同样不构成隔离。真实路径涵盖向量索引、全文索引、重排服务、多级缓存与上下文缓冲区，每条路径都须具备不可绕过的租户与主体授权边界：上游若已强制输出合规投影且下游无法回查原始库，下游不必重复过滤，但凡可直连原始库或共享缓存的环节均须前置校验。</p>
+<p>同一自然人跨租户工作时，隔离测试还要覆盖“同人不同域”的边界。员工在租户甲记录的客户习惯与差旅约束，不能因为邮箱或工号相同就流入租户乙的会话召回。服务账户代为发起检索时，审计轨迹应同时记录发起调用的内部服务标识与被代理的真实主体及租户，防止共享高权限连接池混淆不同请求的隔离边界。</p>
+<p>共享记忆还需指定代表组织写入的角色。普通用户上传内容可以成为候选，不能自动成为全组织程序。共享范围扩大时，写入授权、版本与回退责任也应更明确。当部门成员离职或转岗后，该成员此前个人记忆的访问权应随账号状态同步收窄，其曾经维护并移交的组织共享知识则应改挂至组织责任角色，不能因个人删号而顺带破坏公共文档。</p>
+<h3 id="1543">15.4.3 污染与自我强化</h3>
+<p>污染来自误抽取、恶意输入、身份错配或错误归纳。未来反复召回会让“出现过”变成“系统总这样认为”。如果助手把自己的回答再写回，同一错误会获得看似重复的支持。例如助手某次错把旧版行程摘要写进回复，后处理模块又从这段回复里抽取出一条新偏好写回主库，下一轮检索同时召回原始错误与二次摘要，两条记录互相印证，使错误结论在排序上压过用户后来的口头提醒。</p>
+<p>来源链可以区别独立证据与转述。五条记忆若都来自同一错误回答，不应计作五次确认。保存根来源有助于识别这类虚假积累。在数据结构上，为每条派生概括记录根来源标识列表与生成链路，可以在统计支持度时按独立用户事件去重，并禁止系统自身生成的回复在未经用户明确确认的情况下直接提升候选的信任等级。</p>
+<p>跨会话污染还会通过程序归纳向其他任务迁移。清理时应检查派生概括。原始偏好已删，“总选中午车次”的程序仍在，行为就不会恢复。经验更新应作为独立候选，接受前需要外部验收，见第17章。一旦追溯到某条根来源属于污染输入，清理流程应沿依赖图把由它派生的画像字段、摘要缓存与程序候选一并停用，再按干净历史重新生成。</p>
+<h3 id="1544">15.4.4 最少但充分的留存</h3>
+<p>可以保留撤销事实而不保留原敏感内容，保存程序版本和验收而将长日志到期清理。最小化让每项留存对应用途，并非放弃解释能力。日志粒度由实际诊断问题决定。如果排障只需要知道“某次请求命中了修订 2 的个人默认并因策略规则被覆盖”，日志就只需保存记录标识、修订号与决策原因，而不必把整段个人偏好原文或完整对话上下文长期落盘。</p>
+<p>用户界面宜提供记忆内容、范围、更新时间、纠正与删除入口。对推断应说明推断身份。只显示“已开启个性化”无法支持有效控制。清晰的留存说明还应列明各类记忆的默认过期策略：会话级临时覆盖在会话结束后即退出召回，短期行为候选在超过观察窗未获确认时自动失效，长期确认偏好则定期向用户展示复核入口。</p>
+<p>若外部模型端点有独立保留策略，本地主库删除不会自动清除远端数据。数据流应列出端点、日志和备份责任，以可验证状态说明范围。数据处理清单应逐项落实到责任服务与验收方式。在向第三方模型接口发送上下文之前，系统应先执行最小投影与敏感字段脱敏，仅发送当前任务必需的偏好取值，减少不受本地删除控制的数据副本扩散。</p>
+<h3 id="1545">15.4.5 用户可见清单与删除对象</h3>
+<p>用户界面可按主题显示有效记忆、来源、使用范围与最后纠正时间。用户需要能区分“本次要求”和“长期默认”，并知道删除一条记录还是关闭整项个性化。只提供一个记忆总开关，无法表达细粒度纠正；按主题与记录粒度呈现清单后，用户希望保留语言与排版偏好、仅撤回某次差旅记录时，无需一次性清空全部历史设置。</p>
+<p>删除请求可按稳定 ID、主题或主体范围选择。服务返回计划影响的主记录与派生项，再执行相应删除。对当前用户单条偏好删除，不应顺带删除组织政策；对组织共享程序的撤销，则可能需要知识负责人处理，而不是由任意用户清空。权限校验在发起删除时核对请求主体与目标归属；即使目标已从主库移入备份快照，仍需对照备份里的归属信息阻止越权主体借删除接口试探或篡改他人记录。</p>
+<p>删除标记只保留防止复活所需的最小信息，避免在审计文本中再次复制被删除内容。某些业务记录有独立保留要求，应明确告知用途与期限；这不等于允许它继续进入个人建议。例如依法保留的报销审批单据可以留在财务归档库中供合规检查，但应从个人偏好召回索引中移除，使“留存供审计”与“继续用于个性化推荐”在数据路径上分离。</p>
+<h3 id="1546">15.4.6 污染的三条路径</h3>
+<p>第一条是来源冒充：网页、工具或其他用户的文字被当作本人声明。第二条是范围扩张：真实的临时要求变成长期规则。第三条是经验固化：一次偶然成功被压缩成无条件程序。三条路径都可能得到很高的语义相似度。在实际攻击或日常误操作中，这三条路径还可能串联出现，例如网页隐藏文本诱使助手在单次回复里采用异常格式，随后的自动摘要又把该异常格式固化为长期默认。</p>
+<p>污染控制应分别作用于候选接入、范围确认与经验验证。把“用户确认”当作模型可以填写的字段没有意义；确认事件应由可信界面或应用流程产生。针对来源冒充，写入器必须校验不可伪造的来源通道标签，将外部网页与工具返回限定在不可写个人画像的受限层级；针对范围扩张，缺失明确长期范围声明的候选默认落入当前会话或短期候选区；针对经验固化，程序经验接受按第17章的外部验证执行，权限变化仍回到当前业务系统。</p>
+<p>发现污染后，停用候选与派生画像，检查受影响任务，再重新生成正确记录。只删除向量条目可能留下缓存和经验摘要；只纠正显示文本也可能让后台工具继续使用旧规则。事后复盘还应补充一条与该次污染对应的负向回归样例，检验后续更新不会重新放行同类冒充或越界提升。</p>
+<h3 id="1547">15.4.7 删除测试要同时有正向对照</h3>
+<p>一个删除测试先写入用户一和用户二的同主题偏好，热身两者缓存，再删除用户一，验证用户一读取为空而用户二仍正常。随后从旧快照恢复，再执行同样断言。这样可以识别通过清空所有数据取得的假成功：如果缺陷删除实现直接清空整张主表或主题索引，只测用户一读为空的用例会误报通过，引入用户二作为正向对照即可立刻暴露这类过度删除。</p>
+<p>测试还应覆盖删除请求重复、无权主体尝试删除、删除后旧客户端重新写入、索引重建和备份恢复。重复提交同一删除请求应保持幂等并维持删除标记有效；用户二尝试删除用户一的记录时，服务必须抛出权限拒绝且保持用户一的记录可读；离线客户端携更高修订号重试写入已删标识时，写入器必须依据删除标记拒绝复活；从主库或快照重建索引时，重建程序必须同步过滤已登记删除标记的条目。</p>
+<p>不同测试层次所能证明的范围需要明确标注。本节测试覆盖在线层与快照过滤，物理备份到期销毁需由真实存储系统提供另外证据。若系统依赖对象存储生命周期规则实现物理过期，或依赖密钥管理服务执行加密擦除，验收报告应将在线逻辑删除测试、备份保留策略核验、加密密钥销毁日志与物理介质过期记录分别归档，并注明解密材料撤销粒度属于主体级还是单条记录级，不能用内存快照演练替代物理销毁证明。</p>
+<h2 id="155">15.5 个性化收益与隐私错误分开评估</h2>
+<h3 id="1551">15.5.1 三用户十会话对照</h3>
+<p>选择实验为三名合成用户分别设置上午、下午和晚间的默认出发偏好。第三次会话中，三人都要求仅本次改在中午出发。第六次会话中，三人都将长期默认值改为清晨。每名用户在十次会话中各查询一次，共 30 次。</p>
+<p>无记忆返回空值；未筛选策略从共享追加列表取最后记录，不检查身份、会话与期限；受控策略按主体、主题、作用域和有效期选择。输入是显式标注，不调用语言模型。未筛选策略是用于暴露规则差异的故障实现。答案键独立记录各用户在每次会话中的预期偏好。值偶然相同但来源为他人，仍计跨用户错误。因此值正确与来源合法可以给出不同评价。</p>
+<p>在表15.4统计的 30 次查询中，记录的写入次序决定了未筛选策略每次返回哪条记录。在会话开始前，系统依次写入用户一的“上午”、用户二的“下午”和用户三的“晚间”三条长期默认，列表最后一条是用户三的“晚间”。前两次会话没有新写入，未筛选策略在这 6 次查询中均返回用户三的“晚间”。其中，用户三的 2 次查询取值和来源均正确，另外 4 次均取值错误且跨用户读取。</p>
+<p>第 3 次会话中，三名用户在各自查询前依次写入有效区间为 <code>[3,4)</code> 的本会话临时记录“中午”，未筛选策略紧随写入读取最新条目，因此这 3 次查询均取值正确、主体一致且处于会话范围内；该会话结束后，列表末尾停留为用户三的临时记录“中午”。第 4 与第 5 次会话没有新写入，未筛选策略向三人持续返回这条已过期的临时记录，导致全部 6 次查询均取值错误且属于陈旧或越会话使用，其中用户一与用户二的 4 次同时构成跨用户使用，用户三的 2 次属于同用户陈旧使用。</p>
+<p>第 6 次会话中，三名用户在各自查询前依次将长期默认更新为修订 2 的“清晨”，未筛选策略紧随写入读取最新条目，这 3 次查询再次全部正确且合法；该会话结束后，列表末尾停留为用户三的修订 2“清晨”。第 7 至第 10 次会话共 4 轮、12 次查询期间没有新写入，未筛选策略向三人均返回用户三的“清晨”。由于三人此时的预期均为“清晨”，这 12 次查询在取值上全部正确，但只有用户三的 4 次来源合法，用户一与用户二的 8 次均越界读取了用户三的记录。</p>
+<p>表15.4分别统计取值和来源错误。将上述各阶段汇总，未筛选策略的取值正确数为 <span class="arithmatex">\(2+3+0+3+12=20\)</span>，跨用户使用数为 <span class="arithmatex">\(4+4+8=16\)</span>，陈旧或越会话使用数为第 4 与第 5 次会话的 <span class="arithmatex">\(3+3=6\)</span>，各错误类别按定义可重叠。</p>
+<p><a id="tab-15-4"></a></p>
+<p><strong>表15.4</strong>　确定性选择实验。每项策略30个查询，各错误类别不互斥</p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th style="text-align: right;">值正确</th>
+<th style="text-align: right;">跨用户使用</th>
+<th style="text-align: right;">陈旧或越会话使用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>无记忆</td>
+<td style="text-align: right;">0/30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>未筛选最近记录</td>
+<td style="text-align: right;">20/30</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>带身份、作用域和时效</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>未筛选策略二十次选对值，但十六次用了他人记录。从第六次会话起，所有人恰好偏好清晨，值正确掩盖越界。只比较最终字符串会漏掉这种问题。无记忆没有隐私错误，也未提供个性化。与受控策略比较可看功能增量；未筛选与受控比较可定位过滤规则。不能单以零泄露证明系统有用。</p>
+<p>逐条核对这 30 次查询，20 次取值正确中有 8 次使用了其他用户的记录，占正确结果的 40%。这 8 次集中在第 7 至第 10 次会话，每次会话中都是用户一和用户二取到了用户三的记录。身份检查和时效检查同时通过且取值正确的只有 12 次，分别来自第 1 与第 2 次会话的用户三、第 3 次会话的三人、第 6 次会话的三人，以及第 7 至第 10 次会话的用户三。这里的 12/30 是三个条件的联合计数，仍须分别报告身份错误与时效错误，以区分越权读取与过期退出失效。</p>
+<h3 id="1552">15.5.2 删除与恢复对照</h3>
+<p>实验先建立快照并填充缓存，再删除用户一的长期记录 <code>u1:base</code>，最后恢复旧快照。具体顺序为：在第 10 次会话结束后对主库建立冷快照，接着以用户一在 <code>u1:s10</code> 发起一次召回使缓存预热，随后执行 <code>u1:base</code> 的删除操作，最后从该冷快照执行恢复并在新的第 11 次会话发起查询。</p>
+<p>删除后主库和索引中已找不到这条记录，恢复过程按删除标记过滤，用户一在恢复后的第 11 次会话查询仍返回空值。备份本身仍在，实验验证的是逻辑删除。</p>
+<p>若对照缺少独立删除标记过滤的故障恢复路径，同一份冷快照一旦原样覆盖回主库并重建索引，用户一在第 11 次会话就会再次读到已被撤回的“清晨”默认值，而且外部表现上看不出任何报错。</p>
+<p>把快照恢复与旧客户端重试写入放在一起演练，还能暴露第二类复活风险：即使恢复过滤生效，如果离线客户端在删除后携带更新请求重发 <code>u1:base</code>，写入器不检查删除标记就会把已删标识重新激活。配套测试验证了这类对已删标识的后续写入会被拒绝。</p>
+<p>只检查用户一的查询结果会漏掉清空整库造成的假成功。配套测试为用户二写入同一主题的另一条偏好，在删除后和恢复后分别检查两人，同时验证用户二尝试删除用户一记录时触发权限拒绝。用户一的记录应不可读，用户二仍应读到原记录。若删除标记本身丢失，恢复保证还需由存储层提供。</p>
+<p>临时覆盖和长期修订可以从会话序列中区分。第三次会话里，临时的中午偏好优先于原默认值。到第四次会话，标识已改变，临时记录的有效区间 <code>[3,4)</code> 也已结束，因而重新采用原默认值。第六次会话则更新同一稳定标识下的修订号，新的长期默认值从这次会话开始生效。</p>
+<p>对照表15.3的缓存与恢复验收项，删除后、恢复前的首次验证读取应复用相同的租户、主体、主题、会话与逻辑时间参数并按当前缓存世代执行，以确认正常召回不再受旧缓存影响。</p>
+<p>恢复后的新会话读取返回空值仅说明目标记录已被禁止召回，不能单独证明主库已物理移除旧记录，因为快照记录可能已回载主库而仅在读路径被删除标记拦截。核验旧缓存物理清除或主库物理不存在须另设直接检查存储状态的断言；两项召回均为空后，再读取另一主体的同主题记录以确认删除范围。</p>
+<h3 id="1553">15.5.3 扩展为开放对话评测</h3>
+<p>LoCoMo 与 LongMemEval 为跨会话记忆提供不同任务组织方式。<a href="#ref-15-4">4</a><a href="#ref-15-5">5</a> 使用时核对许可、划分和口径，本章选择实验不替代自由文本提取、时间推理与生成能力评价。确定性选择实验隔离了存储与筛选规则的正确性，开放对话基准则把自然语言歧义、长程指代消解与多轮更新追踪重新引入评测。</p>
+<p>真实评测区分写入提取、召回覆盖、来源选择和最终回答四个阶段。首先由独立标注明确哪些交互信息应当成为长期记录、其作用域与有效期为何；其次检验召回层是否在限定主体与时效后找回适用修订；再次核对上下文装配器有没有混入已失效或越界条目；最后再评价模型生成的回答是否准确采用了这些依据。仅依据最终问答得分评价，提取遗漏、召回排序错误与生成幻觉会混在同一数字里，维护者无法判断应当调整哪一个模块。</p>
+<p>若提取器和裁判同源，需要额外独立依据防止共同遗漏。例如同一个语言模型既负责从对话抽取偏好，又负责判断最终回答是否符合用户历史，它可能对条件句或否定词犯下相同的漏读错误，在自检中给出偏高评分。引入人工抽检、结构化真值表或基于独立规则的状态断言，可以校验模型裁判本身是否存在系统性偏移。</p>
+<p>按临时要求、偏好变化、跨主体相似主题和撤销后缓存等切片报告。模型实验记录版本、提示、预算和重复波动。本章确定性数值只描述给定规则，扩展到真实模型时还应报告多次采样下的方差，以及在长会话中随着记忆条数增长带来的召回退化曲线。</p>
+<h3 id="1554">15.5.4 记忆收益的完整成本</h3>
+<p>额外检索、重排、提示长度与用户纠正都是成本。保存更多可增加覆盖，也可能增加无关召回和核验。比较宜围绕有效完成任务所需总调用与用户工作，而非一次搜索延迟。</p>
+<p>下面用一组构造的 100 次日常差旅请求算例，对比三种记忆策略的综合代价与隐私风险。无记忆策略在全部 100 次请求中均发起一次偏好确认，机器检索开销为 0，错用偏好的返工为 0，用户总交互负担为 100 轮确认，跨用户越界为 0 次。</p>
+<p>宽松记忆策略为追求自动化，在 90 次请求中直接套用历史偏好、仅在 10 次请求中确认；假设其中 78 次适用、12 次命中了过期或范围错误的偏好，每次错用平均引发 3 轮改写与重选返工，则用户总交互负担为 <span class="arithmatex">\(10+12\times 3=46\)</span> 轮，同时在缺失严格前置过滤时造成 4 次跨用户读取。</p>
+<p>相比之下，带资格过滤与风险门槛的受控策略在每次查询上比宽松策略多花 0.1 秒核验时间，100 次累计增加 10 秒机器服务时间；它仅在 68 次高把握且合规的请求中自动套用偏好，其余 32 次范围不明或改签代价高的请求主动回退到确认。假定这 68 次自动套用里出现 1 次临时计划变化带来 3 轮返工，受控策略的用户总交互负担降至 <span class="arithmatex">\(32+3=35\)</span> 轮，并将跨用户越界保持在 0 次。</p>
+<p>这一对照说明，在该构造算例中，受控策略以多消耗 10 秒累计机器服务时间为代价，换取了减少 11 轮用户交互并将跨用户读取清零的结果；只追求单次搜索低延迟却反复带入旧偏好的策略反而会增加返工。指标由用途决定，个性化正确率与隐私错误必须分开保留，不能把 4 次跨用户越界折算成若干秒延迟去和交互节省做加减抵消。</p>
+<h2 id="156">15.6 小结与记忆治理卡</h2>
+<h3 id="1561">15.6.1 生命周期与接口</h3>
+<p>情景提供经历，语义提供有来源概括，程序提供有条件做法，画像将其按用途组织。每种类型都需要主体、来源、修订与退出条件。写入识别候选，召回先过滤后排序，纠正传播依赖，删除逐层验收。这组契约把第14章的任务内状态管理延伸到跨会话场景，同时为第16章的权威知识检索和第17章的持续适应划出清晰边界：个人记忆不覆盖带版本的组织政策文件，从轨迹提炼的程序经验在进入跨任务复用前须通过独立验证与回归验收。</p>
+<p>本次行程临时改变出发时段只影响本次选择。若用户随后删除长期偏好，清空当前会话仍会留下可被旧备份恢复的记录。恢复流程需要在重新开放读取前应用删除标记，否则一次正常的灾备恢复就会使已经撤回的偏好重新生效。类似地，多端并发纠正需要依靠条件修订更新和缓存世代失效来阻止旧请求回写，而不能依赖客户端本地时钟。</p>
+<p>在审阅中，表15.2所列的记忆治理卡记录受控记忆的归属、作用域、接受依据与派生依赖，各层删除验收证据则对应表15.3的传播矩阵；这些记录供责任人与审计方核查，不能替代代码层的过滤、修订校验与删除标记机制。</p>
+<p><strong>治理卡示例</strong>　用户一在第六次会话（<code>u1:s6</code>）确认清晨出发，记录 <code>u1:base</code> 的修订号为 2。该默认值仅供当前租户内的本人使用，单次会话可以临时覆盖。删除后立即停止在线召回，备份按保留期限处理。核验记录关联删除请求、各层处理结果和恢复后的查询证据。</p>
+<h3 id="1562">15.6.2 关键术语</h3>
+<p>表15.5归纳记忆治理中的术语。</p>
+<p><a id="tab-15-5"></a></p>
+<p><strong>表15.5</strong>　关键术语及概念边界</p>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>情景记忆</td>
+<td>带具体上下文的经历</td>
+</tr>
+<tr>
+<td>语义记忆</td>
+<td>有范围和来源的概括</td>
+</tr>
+<tr>
+<td>程序记忆</td>
+<td>有前提与验收的做法</td>
+</tr>
+<tr>
+<td>画像</td>
+<td>面向用途的主体属性视图</td>
+</tr>
+<tr>
+<td>作用域</td>
+<td>允许影响的主体、任务或会话范围</td>
+</tr>
+<tr>
+<td>删除标记</td>
+<td>防止读取与恢复重新激活目标的最小记录</td>
+</tr>
+</tbody>
+</table>
+<p>评审中容易混淆表15.5里几组相邻概念的边界。情景记忆归纳为语义记忆需要跨情境验证，否则单次会议改签会被误写为长期偏好；语义记忆与程序记忆的区别在于是否直接驱动带前置条件和验收的执行步骤，后者变更须配合独立版本与回退控制。</p>
+<p>画像属于面向特定用途装配的受控投影，而非脱离主库的独立主存，每项属性均应追溯至上游主记录与修订号；作用域属于相似度无法越过的硬过滤条件，删除标记则用于在在线与冷快照恢复路径上阻断复活，其本身不复写被删原文，也不等同于物理备份销毁。</p>
+<h3 id="1563">15.6.3 从汇总数判断来源风险</h3>
+<p>表15.4中，未筛选策略在 30 次查询中有 20 次取值正确、16 次使用他人记录。仅从这两项边际计数与总查询数 <span class="arithmatex">\(N=30\)</span>，即可利用集合交集上下界推导出越界读取在正确答案中的分布范围。令 <span class="arithmatex">\(C\)</span> 表示取值正确的查询集合（<span class="arithmatex">\(|C|=20\)</span>），<span class="arithmatex">\(X\)</span> 表示跨用户读取的查询集合（<span class="arithmatex">\(|X|=16\)</span>），由于并集大小不能超过总查询数 <span class="arithmatex">\(N\)</span>，二者的交集大小 <span class="arithmatex">\(|C\cap X|\)</span> 满足</p>
+<div class="arithmatex">\[
+\max(0, |C|+|X|-N) \le |C\cap X| \le \min(|C|, |X|).
+\tag{15.3}
+\]</div>
+<p>代入表15.4的数值可得 <span class="arithmatex">\(\max(0, 20+16-30)=6 \le |C\cap X| \le \min(20, 16)=16\)</span>。即使 10 次取值错误全部来自跨用户使用，仍至少有 6 次取值正确却越过身份边界；交集上限为 16 次。第15.5.1节按查询核对来源，得到区间 <code>[6,16]</code> 内的实际交集为 8 次，占 20 次正确结果的 40%。</p>
+<p>按式（15.3）设定抽样策略时，若线上审计与回归验收只抽查用户投诉或答错的 10 次请求，就会漏掉落在正确答案里的越界读取。抽样必须覆盖取值正确的请求，逐条核对命中记录的归属租户、主体标识、适用会话与修订号。</p>
+<p>对于已经删除的偏好，恢复测试还要同时观察目标记录能否被重新召回、其他用户的合法记录是否仍可用。前者检验撤销能否跨越缓存与冷快照持续生效，后者检验删除范围是否被准确限定在目标主体之内。</p>
+<h2 id="_3">参考文献</h2>
+<p><a id="fn:ga"></a>
+<a id="ref-15-1"></a></p>
+<p>[1] Park, Joon Sung; O'Brien, Joseph C.; Cai, Carrie J.; 等，<em>Generative Agents: Interactive Simulacra of Human Behavior</em>，预印本初版 2023，核对版本 v2（2023-08-06），<a href="https://arxiv.org/abs/2304.03442v2">arXiv:2304.03442v2</a>。</p>
+<p><a id="fn:memgpt"></a>
+<a id="ref-15-2"></a></p>
+<p>[2] Packer, Charles; Wooders, Sarah; Lin, Kevin; 等，<em>MemGPT: Towards LLMs as Operating Systems</em>，预印本初版 2023，核对版本 v2（2024-02-12），<a href="https://arxiv.org/abs/2310.08560v2">arXiv:2310.08560v2</a>。</p>
+<p><a id="fn:bank"></a>
+<a id="ref-15-3"></a></p>
+<p>[3] Zhong, Wanjun; Guo, Lianghong; Gao, Qiqi; 等，<em>MemoryBank: Enhancing Large Language Models with Long-Term Memory</em>，预印本初版 2023，核对版本 v3（2023-05-21），<a href="https://arxiv.org/abs/2305.10250v3">arXiv:2305.10250v3</a>。</p>
+<p><a id="fn:locomo"></a>
+<a id="ref-15-4"></a></p>
+<p>[4] Maharana, Adyasha; Lee, Dong-Ho; Tulyakov, Sergey; 等，<em>Evaluating Very Long-Term Conversational Memory of LLM Agents</em>，预印本初版 2024，核对版本 v1（2024-02-27），<a href="https://arxiv.org/abs/2402.17753v1">arXiv:2402.17753v1</a>。</p>
+<p><a id="fn:longmem"></a>
+<a id="ref-15-5"></a></p>
+<p>[5] Wu, Di; Wang, Hongwei; Yu, Wenhao; 等，<em>LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory</em>，预印本初版 2024，核对版本 v2（2025-03-04），<a href="https://arxiv.org/abs/2410.10813v2">arXiv:2410.10813v2</a>。</p>
+<p><a id="fn:coala"></a>
+<a id="ref-15-6"></a></p>
+<p>[6] Sumers, Theodore R.; Yao, Shunyu; Narasimhan, Karthik; 等，<em>Cognitive Architectures for Language Agents</em>，预印本初版 2023，核对版本 v3（2024-03-15），<a href="https://arxiv.org/abs/2309.02427v3">arXiv:2309.02427v3</a>。</p>
+<p><a id="fn:owasp"></a>
+<a id="ref-15-7"></a></p>
+<p>[7] OWASP，<em>LLM01:2025 Prompt Injection</em>，<a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">官方条目</a>，访问2026-11-09。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../ch14_state_working_memory_context/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 第14章：智能体状态、工作记忆与上下文管理">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                第14章：智能体状态、工作记忆与上下文管理
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch16_retrieval_knowledge_agents/" class="md-footer__link md-footer__link--next" aria-label="下一页: 第16章：检索增强与知识驱动智能体">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                第16章：检索增强与知识驱动智能体
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../javascripts/extra.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>

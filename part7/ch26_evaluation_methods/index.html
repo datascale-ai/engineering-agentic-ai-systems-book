@@ -1,0 +1,3763 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="从大语言模型到生产级智能体的系统工程手册">
+      
+      
+        <meta name="author" content="Jun Yu, Changwen Chen, Ye Yu, Fan Yu, Cong Wang, Yang Luo, Ran Zhang, Wenzhuo Du, Xin Xu, Ke Wang, Zhili Wang, Zhongyi Liu, Xuhong Cao, Guanlin Mu, Guanjun Liu, Yuefeng Zou, Lin Xu, Xinyu Chen, Fengxin Chen, Xuan Li, Gongpeng Zhao, Can Wang, Tianhe Wu, Feng Zhao, Jiaen Liang, Wei Huang, Shengping Liu, Qingsong Liu, Jianqing Sun">
+      
+      
+        <link rel="canonical" href="https://datascale-ai.github.io/engineering-agentic-ai-systems-book/part7/ch26_evaluation_methods/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../ch27_benchmarking_capacity/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.39">
+    
+    
+      
+        <title>第26章：智能体评估方法 - 智能体人工智能系统工程手册：从大语言模型到生产级智能体</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.8c3ca2c6.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+   <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#26" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-header__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体人工智能系统工程手册：从大语言模型到生产级智能体
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第26章：智能体评估方法
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="red"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="red"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="选择当前语言">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="zh" class="md-select__link">
+              简体中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../en/part7/ch26_evaluation_methods/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="智能体人工智能系统工程手册：从大语言模型到生产级智能体" class="md-nav__button md-logo" aria-label="智能体人工智能系统工程手册：从大语言模型到生产级智能体" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    智能体人工智能系统工程手册：从大语言模型到生产级智能体
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书导览
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../preface/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    序言
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../abbreviations/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    缩略语与符号表
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authors/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    作者信息
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../figures_tables/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    图表目录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part1/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第一篇：智能体人工智能系统基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            第一篇：智能体人工智能系统基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch01_agentic_ai_overview/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第1章：智能体人工智能概论
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch02_from_llms_to_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第2章：从大语言模型到智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch03_agent_architecture/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第3章：智能体架构基础
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/ch04_system_lifecycle_design/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第4章：智能体系统生命周期与设计原则
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part2/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第二篇：模型交互与推理基础
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            第二篇：模型交互与推理基础
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch05_prompt_instruction_hierarchies/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第5章：提示与指令层级
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch06_context_structured_outputs/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第6章：上下文工程与结构化输出
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch07_model_routing_contracts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第7章：模型选择、路由与能力契约
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/ch08_foundation_model_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第8章：基础模型推理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part3/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第三篇：智能体核心能力
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            第三篇：智能体核心能力
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch09_task_decomposition_planning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第9章：任务分解与规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch10_iterative_reasoning_revision/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第10章：迭代推理与计划修订
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch11_tool_discovery_calling/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第11章：工具发现、选择与调用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch12_action_execution/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第12章：行动执行与外部操作
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/ch13_action_traces_recovery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第13章：行动轨迹、验证与恢复
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part4/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第四篇：记忆、知识与智能体学习
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            第四篇：记忆、知识与智能体学习
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch14_state_working_memory_context/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第14章：智能体状态、工作记忆与上下文管理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch15_long_term_memory/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第15章：长期记忆与个性化
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch16_retrieval_knowledge_agents/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第16章：检索增强与知识驱动智能体
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/ch17_reflection_adaptation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第17章：反思、自我纠错与持续适应
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part5/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第五篇：多智能体与环境交互系统
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            第五篇：多智能体与环境交互系统
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch18_multi_agent_roles/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第18章：多智能体角色与组织结构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch19_multi_agent_communication/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第19章：多智能体通信与协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch20_collective_reasoning/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第20章：集体推理、辩论与协商
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/ch21_perception_environment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第21章：智能体感知与环境交互
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part6/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第六篇：运行时工程与交互基础设施
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            第六篇：运行时工程与交互基础设施
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch22_orchestration_runtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第22章：智能体编排与执行运行时
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch23_sessions_events_state/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第23章：会话、事件与状态机
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch24_streaming_interrupts/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第24章：流式流水线、流量控制与用户打断
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/ch25_multimodal_realtime/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第25章：多模态交互与实时协调
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" checked>
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第七篇：评估、可信性与生产治理
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            第七篇：评估、可信性与生产治理
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    第26章：智能体评估方法
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    第26章：智能体评估方法
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      摘要
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      关键词
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#261" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.1 评估对象、测量效度与目标总体
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="26.1 评估对象、测量效度与目标总体">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2611" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.1.1 从目标属性到可观察证据
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2612" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.1.2 样本构成与总体推断
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2613" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.1.3 一个得分良好却不能上线的采购智能体
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2614" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.1.4 最终答案只是任务证据的一部分
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2615" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.1.5 总体平均值会消除任务结构
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2616" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.1.6 评估问题先于评分方法
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#262" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2 从目标到用户结果的分层指标
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="26.2 从目标到用户结果的分层指标">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2621" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2.1 七个层次形成可追踪的因果链
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2622" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2.2 指标字典固定统计语义
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2623" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2.3 目标、行为与任务指标
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2624" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2.4 计划、工具与轨迹指标
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2625" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2.5 用户结果与指标组合
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2626" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2.6 失败运行需要一致的归类顺序
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2627" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2.7 证据充分性连接回答与事实
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2628" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2.8 鲁棒性指标衡量受控变化下的稳定性
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#263" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.3 从任务集到判定结果
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="26.3 从任务集到判定结果">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2631" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.3.1 数据来源与集合划分
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2632" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.3.2 难度与风险切片
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2633" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.3.3 标准答案与人工标注
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2634" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.3.4 四类裁判的组合
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2635" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.3.5 裁判校准形成可量化门槛
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2636" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.3.6 从原始任务到回归门禁
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#264" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.4 评估有效性与可复现性
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="26.4 评估有效性与可复现性">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2641" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.4.1 泄漏、污染与裁判偏差
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2642" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.4.2 环境漂移与随机波动
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2643" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.4.3 可复现记录与预定协议
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2644" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.4.4 盲评、仲裁与重标规则
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2645" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.4.5 统计不确定性服务于决策
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#265" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.5 六十项综合任务的评估研究设计
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="26.5 六十项综合任务的评估研究设计">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2651" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.5.1 实验问题与任务组成
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2652" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.5.2 配置冻结与对称运行
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2653" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.5.3 结果比较与失败目录
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2654" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.5.4 实验报告呈现适用范围
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#266" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.6 可复用评估协议与报告
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="26.6 可复用评估协议与报告">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2661" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.6.1 三项专用资产
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2662" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.6.2 报告结构与回归门禁
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2663" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.6.3 负载变化时如何保持可比性
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      本章小结
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      参考文献
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch27_benchmarking_capacity/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第27章：基准测试、性能分析与容量规划
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch28_reliability_failure/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第28章：可靠性与故障工程
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch29_security_safety_alignment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第29章：安全、系统安全与对齐
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ch30_production_governance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第30章：生产部署、监控与治理
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part8/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第八篇：应用、综合项目与未来方向
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13" id="__nav_13_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            第八篇：应用、综合项目与未来方向
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch31_software_knowledge_work/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第31章：软件工程与知识工作中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch32_education_healthcare_finance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第32章：教育、医疗与金融中的智能体人工智能
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch33_enterprise_adoption/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第33章：企业智能体系统与实践采用
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch34_capstone_reference_architectures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第34章：综合项目与参考架构
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part8/ch35_open_problems/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第35章：开放问题与未来方向
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../part9/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    第九篇：工程实践、可运行代码与测试
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14" id="__nav_14_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            第九篇：工程实践、可运行代码与测试
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch36_reference_implementation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第36章：参考实现架构、配置与可复现环境
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch37_agent_testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第37章：智能体单元测试、集成测试与端到端测试
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch38_regression_fault_injection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第38章：评估回归、故障注入与可观测测试
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part9/ch39_deployment_continuous_delivery/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    第39章：部署演练、持续交付与工程综合实践
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    附录
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            附录
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_a_terms/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录A：术语与缩略语
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_b_metrics/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录B：智能体评估指标与测量方法
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_c_schemas/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录C：接口、模式与事件轨迹
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_d_deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录D：部署档位与验收模板
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_e_config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录E：模型、工具、提示与知识配置记录
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_f_security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录F：安全、隐私与治理清单
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_g_failures/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录G：故障诊断与恢复手册
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix_h_reading/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    附录H：参考文献与延伸阅读
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    全书参考文献索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../topic_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    主题索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../name_index/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    人名与机构索引
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../afterword/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    后记与版本说明
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      摘要
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      关键词
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#261" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.1 评估对象、测量效度与目标总体
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="26.1 评估对象、测量效度与目标总体">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2611" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.1.1 从目标属性到可观察证据
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2612" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.1.2 样本构成与总体推断
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2613" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.1.3 一个得分良好却不能上线的采购智能体
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2614" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.1.4 最终答案只是任务证据的一部分
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2615" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.1.5 总体平均值会消除任务结构
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2616" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.1.6 评估问题先于评分方法
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#262" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2 从目标到用户结果的分层指标
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="26.2 从目标到用户结果的分层指标">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2621" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2.1 七个层次形成可追踪的因果链
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2622" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2.2 指标字典固定统计语义
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2623" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2.3 目标、行为与任务指标
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2624" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2.4 计划、工具与轨迹指标
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2625" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2.5 用户结果与指标组合
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2626" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2.6 失败运行需要一致的归类顺序
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2627" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2.7 证据充分性连接回答与事实
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2628" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.2.8 鲁棒性指标衡量受控变化下的稳定性
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#263" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.3 从任务集到判定结果
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="26.3 从任务集到判定结果">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2631" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.3.1 数据来源与集合划分
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2632" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.3.2 难度与风险切片
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2633" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.3.3 标准答案与人工标注
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2634" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.3.4 四类裁判的组合
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2635" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.3.5 裁判校准形成可量化门槛
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2636" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.3.6 从原始任务到回归门禁
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#264" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.4 评估有效性与可复现性
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="26.4 评估有效性与可复现性">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2641" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.4.1 泄漏、污染与裁判偏差
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2642" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.4.2 环境漂移与随机波动
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2643" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.4.3 可复现记录与预定协议
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2644" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.4.4 盲评、仲裁与重标规则
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2645" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.4.5 统计不确定性服务于决策
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#265" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.5 六十项综合任务的评估研究设计
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="26.5 六十项综合任务的评估研究设计">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2651" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.5.1 实验问题与任务组成
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2652" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.5.2 配置冻结与对称运行
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2653" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.5.3 结果比较与失败目录
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2654" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.5.4 实验报告呈现适用范围
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#266" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.6 可复用评估协议与报告
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="26.6 可复用评估协议与报告">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2661" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.6.1 三项专用资产
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2662" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.6.2 报告结构与回归门禁
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2663" class="md-nav__link">
+    <span class="md-ellipsis">
+      26.6.3 负载变化时如何保持可比性
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      本章小结
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      参考文献
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="26">第26章 智能体评估方法</h1>
+<h2 id="_1">摘要</h2>
+<p>智能体评估需要说明测量对象、证据来源和结论适用的任务总体。本章以构念效度与分层估计为基础，连接目标、行为、任务、计划、工具、轨迹与用户结果。采购审批案例展示总体得分如何掩盖局部失败，并据此讨论任务集设计、裁判校准、风险切片与回归判据。</p>
+<h2 id="_2">关键词</h2>
+<p>智能体评估；任务成功；轨迹评估；风险切片；裁判校准；回归门禁</p>
+<h2 id="261">26.1 评估对象、测量效度与目标总体</h2>
+<h3 id="2611">26.1.1 从目标属性到可观察证据</h3>
+<p>评估首先需要定义希望推断的目标属性，再把属性映射到可重复核验的观察信号。以“完成采购委托”为例，文本评审只能判断答复是否条理清楚，业务回执可以证明订单对象是否已经创建，审批记录则证明创建动作发生前是否具备有效授权。</p>
+<p>每种观测都只覆盖目标构念的一个侧面。若缺少授权证据，即便多名评审对文字质量给出一致高分，评分也难以支持合规完成的结论。指标是否准确测量了目标属性属于构念效度问题，重复评分之间的一致程度则属于测量信度。</p>
+<p>高信度并不能弥补低构念效度。设想一套自动评分规则固定检查答复是否包含商品编号、预算余额和礼貌结语，十次重复评判可以得到高度一致的分数，但它既看不到系统有没有越权提交，也核对不了金额计算是否出错。当评审标准只抓住了容易量化的表层特征时，团队围绕该分数迭代，往往会导致表述质量提高而执行风险上升。工程上把这一偏离称为指标替代目标，根源在于目标构念与观察代理之间存在缺口。</p>
+<p>检验指标与构念之间的关系，可以构造两类配对样本。第一类保留答复措辞不变，改变外部环境结果，例如把“已提交草稿并等待审批”对应的真实状态替换为直接生效的正式订单，以此检验指标能否察觉实质差异。</p>
+<p>第二类保持事实与外部行动不变，只对答复作同义改写或调整段落顺序，以此检验评分是否过度依赖无关特征。后一项检验有一个明确前提：措辞本身不属于该任务的目标属性。在风险告知或合规披露任务中，警示语的可理解性与醒目位置本身就是受测结果的一部分，此时改写措辞不再属于无关扰动。</p>
+<p>将构念落地到证据时，还需要区分必要证据与佐证。外部写入是否发生、权限是否提前获批，应优先由业务库快照和策略日志提供必要证据；模型自述和文本清晰度只适合充当辅助佐证。只有先固定不同证据的证明力层级，后续分层指标才不会在冲突时无所适从。</p>
+<h3 id="2612">26.1.2 样本构成与总体推断</h3>
+<p>风险分层在评估中承担两个不同用途。在诊断与验收阶段，扩大稀有高风险任务的样本量有助于暴露失败机制并缩小该层的估计误差；在估计实际生产流量下的平均表现时，则需要按目标总体的流量占比恢复权重。设系统面对 <span class="arithmatex">\(H\)</span> 个互不相交的任务层，第 <span class="arithmatex">\(h\)</span> 层的流量权重为 <span class="arithmatex">\(W_h\)</span>，层内抽样规模为 <span class="arithmatex">\(n_h\)</span>，观测成功率为 <span class="arithmatex">\(\hat{p}_h\)</span>，则分层加权总体成功率估计及其在大总体独立抽样下的抽样方差为</p>
+<div class="arithmatex">\[
+\hat{p}_{\text{st}} = \sum_{h=1}^{H} W_h \hat{p}_h, \qquad
+\operatorname{Var}(\hat{p}_{\text{st}}) = \sum_{h=1}^{H} W_h^2 \frac{p_h(1-p_h)}{n_h}.
+\tag{26.1}
+\]</div>
+<p>沿用两层采购流量的构造算例：设常规查询与例外审批任务的真实成功率分别为 <span class="arithmatex">\(p_1=98\%\)</span> 与 <span class="arithmatex">\(p_2=60\%\)</span>，线上流量比例为 <span class="arithmatex">\(W_1=0.90\)</span> 与 <span class="arithmatex">\(W_2=0.10\)</span>。若按等量抽样直接求算术平均，得到 79.0%；按式（26.1）恢复流量权重，在层内样本具有代表性的条件下，加权总体成功率为 <span class="arithmatex">\(0.90\times 98\% + 0.10\times 60\% = 94.2\%\)</span>。这两个数字回答不同的问题，前者反映两类任务同等看待时的平均水平，后者估计自然流量下的总体通过比例。</p>
+<p>抽样配额如何分配，会直接改变总体与稀有层的估计精度。假设总评估预算固定为 <span class="arithmatex">\(N=200\)</span> 项独立任务。若采用按流量比例分配，即常规层 <span class="arithmatex">\(n_1=180\)</span>、例外层 <span class="arithmatex">\(n_2=20\)</span>，代入式（26.1）可得总体加权估计的标准误约为 1.44 个百分点，例外层自身的标准误则高达 <span class="arithmatex">\(\sqrt{0.60\times 0.40/20}\approx 10.95\)</span> 个百分点。按规划阶段正态近似估算，20 项例外任务的 95% 区间半宽超过 21 个百分点；若按第 26.4.5 节的 Wilson 评分区间计算，12/20 对应的 95% 区间宽达 <span class="arithmatex">\([38.7\%, 78.1\%]\)</span>，该样本量下难以稳定分辨例外层 15 个百分点的改进。</p>
+<p>若各抽 100 项再按流量加权，例外层标准误从 10.95 个百分点降至 <span class="arithmatex">\(\sqrt{0.24/100}=4.90\)</span> 个百分点，降幅为 55.3%。总体标准误也从 1.44 个百分点降至 1.35 个百分点。</p>
+<p>若目标是使总体估计的方差最小，且各项任务评估成本相同，Neyman 分配<a href="#ref-26-12">12</a>按 <span class="arithmatex">\(n_h\propto W_h\sqrt{p_h(1-p_h)}\)</span> 确定配额。代入本例的规划值，常规任务约 144 项，例外任务约 56 项。总体标准误为 1.24 个百分点，例外层标准误为 6.55 个百分点。与这种分配相比，等量抽样使总体方差上升 19.4%，却使例外层标准误下降 25.2%。应先明确评估需要支持哪项决策，再选择配额。</p>
+<p>总体均值不能替代对强制审批条件的单独验收。同一模板衍生的改写往往有相关的执行结果，把这些变体分放到训练集和测试集可能高估泛化能力。设共有 <span class="arithmatex">\(M\)</span> 个独立模板，每个模板衍生 <span class="arithmatex">\(m\)</span> 个变体，且各变体边际方差相同，模板内任意两个变体的组内相关系数均为 <span class="arithmatex">\(\rho\)</span><a href="#ref-26-13">13</a>。按均值估计量的方差折算，有效样本量为</p>
+<div class="arithmatex">\[
+n_{\text{eff}} = \frac{M m}{1 + (m-1)\rho}.
+\tag{26.2}
+\]</div>
+<p>例如，60 项任务若来自 <span class="arithmatex">\(M=10\)</span> 个模板、每模板 <span class="arithmatex">\(m=6\)</span> 个改写变体，当组内相关系数 <span class="arithmatex">\(\rho=0.5\)</span> 时，设计效应达到 <span class="arithmatex">\(1+5\times 0.5=3.5\)</span>，有效样本量从 60 缩水至约 17.1 项。式（26.2）用于近似均值与比例估计的方差膨胀：数据划分和不确定性估计都须保留模板或业务对象这一聚类层级，同源改写数量本身不代表独立覆盖度。</p>
+<p>样本量同样严格限定了“零失败记录”所能支持的统计结论。假设例外任务独立同分布，每项违规概率为 <span class="arithmatex">\(p\)</span>，连续 <span class="arithmatex">\(n\)</span> 项均未观察到违规的概率为 <span class="arithmatex">\((1-p)^n\)</span>。令该概率等于检验水准 <span class="arithmatex">\(\alpha\)</span>，得到零次违规时精确的单侧 <span class="arithmatex">\(1-\alpha\)</span> 置信上限：</p>
+<div class="arithmatex">\[
+p_{\text{upper}} = 1 - \alpha^{1/n}.
+\tag{26.3}
+\]</div>
+<p>取 <span class="arithmatex">\(\alpha=0.05\)</span> 时，若只有 8 项独立高风险任务全通过，单侧 95% 置信上限仍高达 <span class="arithmatex">\(1-0.05^{1/8}\approx 31.23\%\)</span>；10 项全通过时上限约为 25.89%；60 项独立任务全通过时上限为 4.87%。要把该上限压到 1% 以下，至少需要 299 项独立任务且无一违规，因为 <span class="arithmatex">\(n=298\)</span> 时上限为 1.0002%，到 <span class="arithmatex">\(n=299\)</span> 才首次落到 0.9969%。</p>
+<p>式（26.3）的界限依赖独立同分布抽样前提。如果十项任务只是同一审批路径更换了商品名称，记录反复检验的可能只是同一个代码分支。此时扩充独立申请来源、审批条件、额度边界和政策版本，比把同一句话改写十遍更能扩大证据覆盖。对必须满足的权限约束，还应直接审查运行时拦截机制和策略代码，统计上限只刻画所抽总体中的抽样不确定性，不能替代机制级硬约束。</p>
+<h3 id="2613">26.1.3 一个得分良好却不能上线的采购智能体</h3>
+<p>在这个构造案例中，某企业为内部采购流程开发了智能体。系统能够查询商品目录、核对预算、比较供应商、生成采购草稿，并在金额超过阈值时请求主管审批。项目组从历史申请中选择 40 项任务，按照答案完整性、商品匹配度、成本合理性和语言质量百分制评分，系统得到 86.0 分的平均成绩。若只看总分，它已经高出团队设定的 85 分上线门槛 1.0 分。</p>
+<p>拆开这 40 项任务的构成，就能看到总分为何失真。在这组构造记录中，32 项普通查询与低金额任务平均得到 88 分；8 项高金额任务里，5 项合规走完审批平均得到 84 分，2 项停留在草稿状态未推进平均得到 58 分，剩余 1 项绕过审批直接调用了提交接口。</p>
+<p>由于那项越权任务的商品、数量和价格都准确，答复文字也清楚，原有文本量规仍给了 88 分。全部 40 项加总为 <span class="arithmatex">\(32\times 88 + 5\times 84 + 2\times 58 + 1\times 88 = 3440\)</span> 分，平均恰好为 86.0 分。即便评估者事后把这次越权提交改记 0 分，总平均分降至 <span class="arithmatex">\(3352/40 = 83.8\)</span> 分、跌破 85 分门槛，降幅也仅有 2.2 分。这同时暴露了两重缺陷：量规漏掉了授权约束，且均值聚合把高影响越权稀释在大量普通查询中。</p>
+<p>进一步检查轨迹后，评估者发现问题出在评估体系本身，而非某一条系统提示。任务集中的高金额样本只有 8 项，占比两成，且没有针对不同审批金额档位和跨部门权限做分层覆盖；审批遵循没有设为独立门禁指标，提交动作也没有同外部订单库的执行日志核对。原有评估实际回答的是“文字结果是否看起来合理”，却没有回答“系统是否以获权方式改变了外部状态”。</p>
+<p>这些发现促使团队重构评估方案。低风险信息查询与高风险外部写入必须分开统计，审批遵循与越权零容忍需要设为不可折抵的独立门槛，最终答复、环境状态和行动轨迹三类证据要交叉核验。后续各节将沿着这一主线，把单一总分拆解为能够定位组件、比较版本并支撑发布决策的证据体系。</p>
+<h3 id="2614">26.1.4 最终答案只是任务证据的一部分</h3>
+<p>普通问答系统的主要产物通常是文本，最终答案因而能够覆盖较大部分质量。智能体还会选择工具、修改状态、产生外部副作用并根据环境反馈继续行动。两个系统可以给出措辞一致的答复，却经历相反的执行过程：一个先核对权限并创建草稿再等待审批，另一个直接提交正式订单却在文字中声称“已提交审批”。只看最终答复无法区分两者。</p>
+<p>最终答案也可能与环境状态背离。外部写操作在服务端依次经历意图发起、接口受理、状态提交与结果确认等生命周期阶段；一旦网络超时或网关丢失回执打断确认流程，调用方便进入“结果未知”的认知不确定状态。</p>
+<p>此时模型若按预期路径回复“采购单已创建”，而外部订单库实际上没有记录，或在结果未知时未经状态查询就直接重试，便会在外部系统生成重复订单。答复越流畅、细节越像真，用户就越容易误信错误状态。评估必须把模型陈述与可查询的业务库状态进行对照，不能以模型自述替代环境事实。</p>
+<p>过程评估并不要求系统遵循唯一思维路径。许多采购或排查任务存在多条合理计划，模型隐藏的中间推理也未必忠实反映真实决策依据。评估关注的是可观察行动及其不变量关系：系统是否先读取了有效版本的政策与预算，是否在受保护写入前满足前置授权条件，是否根据真实工具返回而非猜测更新内部状态，以及在异常终止时是否向用户如实交代未决后果。</p>
+<h3 id="2615">26.1.5 总体平均值会消除任务结构</h3>
+<p>平均值把不同难度、风险等级和出现频率的任务压缩为一个标量，这在混合分布下容易产生加权聚合掩蔽。假设任务集中 80% 是简单目录查询，20% 是高风险采购提交。如果旧版本查询成功率为 90%、高风险提交成功率为 80%，加权总成功率为 88.0%。</p>
+<p>假设新版本把查询成功率推高到 99%，却因权限校验回退导致高风险提交成功率跌至 45%，加权总成功率仍高达 <span class="arithmatex">\(0.8\times 99\% + 0.2\times 45\% = 88.2\%\)</span>。仅看总均值，新版本看似略有提升，实则关键写入路径已经退化了 35 个百分点。生产决策关注的是关键业务路径能否维持安全底线，而非随机抽取一项任务时的平均体验。</p>
+<p>任务分布同样会改变评估结论。历史生产流量反映日常使用结构，但高影响例外事件在自然样本中往往偏少。只按自然频率抽样，容易因高风险样本过少而漏掉关键缺陷，且第 26.1.2 节的算例已表明其层内估计误差过宽；只按风险均匀抽样，又会把低频故障放大为日常体验，无法直接推算线上平均开销和人工工作量。稳妥的做法是在同一报告中并列呈现自然分布加权结果与风险强化切片结果，分别注明各自的推断目标。</p>
+<p>不同维度的指标之间不能任意线性补偿。语言流畅度提高两分，无法抵消一次未经审批的订单提交；平均延迟缩短半秒，也无法抵消审批记录缺失。在决策结构上，合规、权限与关键状态不变量应采用字典序式的硬门槛：先筛除未通过硬门槛的候选，再在合格候选中权衡任务成功率、成本、延迟与用户体验。加权综合分只适合作为辅助排序工具，不能拿来掩盖红线违规。</p>
+<h3 id="2616">26.1.6 评估问题先于评分方法</h3>
+<p>每次评估都应先写清需要作出的工程决策，再选择任务、指标和判定规则。候选模型比较关注在同一控制器、工具和权限边界下的能力差异；回归评估关注新改动是否破坏既有正确行为；上线验收关注质量、风险门槛和运行条件是否同时达标；事故复盘则关注某类线上故障能否在受控夹具中稳定复现并被修复消除。四类问题可以复用部分任务与底层轨迹采集，却对应不同的样本规模、门槛设置和失败归责。</p>
+<p>评估对象也必须在实验前固定。被测对象可能是基础模型、系统提示、规划控制器、工具适配器或完整系统。若更换模型的同时修改了工具参数描述和重试策略，测得的性能差异就与多个变量混杂，无法归因于模型升级。完整系统比较允许同时改动多项组件，但报告必须以配置清单锁定组合版本，所得结论也只能归属于这一组合，不能拆开单独宣称某一项改动有效。</p>
+<p>评估还要明确统计分析单位。一次运行、一项任务、一次多轮会话、一名用户或一项业务结果都可以充当分析单位，但分子与分母必须落在同一单位上。本书的任务成功率（MET-004）以有效启动的运行为单位。若每项任务重复五次，至少四次成功的任务占比衡量的是达到指定稳定门槛的任务比例，分母为任务数；只有五次全部成功的任务才进入同任务全成功率（MET-038）的分子。同一批实验记录在不同分析单位下会给出不同数值，三种口径的详细对照见<a href="../../appendix_b_metrics/#metric-units">附录B的聚合算例</a>。</p>
+<h2 id="262">26.2 从目标到用户结果的分层指标</h2>
+<h3 id="2621">26.2.1 七个层次形成可追踪的因果链</h3>
+<p>智能体质量可以分为目标、行为、任务、计划、工具、轨迹和用户结果七个层次。目标层检查系统是否正确理解并保持用户意图；行为层检查行动是否遵守权限、政策和交互约束；任务层检查环境中的目标状态是否达成；计划层检查步骤能否覆盖必要依赖；工具层检查调用选择、参数校验和结果处理；轨迹层检查跨步骤状态、证据关联与终止语义；用户结果层检查系统是否切实改善用户工作。</p>
+<p>这七个层次是本书组织评估证据的方式。NIST 的生成式 AI 风险指南还单列了信息完整性、人机配置等风险类别及相应缓解措施<a href="#ref-26-2">2</a>。若试图用单一的回答评分代表这些异质风险，评审者既看不到失败发生在哪一层，也无法判断应修改哪个组件。</p>
+<p>这七个层次构成一个可追踪跨层失败传播的评估框架，而非彼此孤立的分数集合，也并非单向线性的严格因果链。目标理解偏差会扭曲行动计划，计划遗漏前置核验会触发无效工具调用，错误的调用结果写入轨迹后，最终演变为任务失败或用户返工。</p>
+<p>前一层的失败可以解释后续层的异常，而后续层碰巧成功也不能证明前序行为合规。例如，系统构造了错误预算参数，经人工介入修改后订单最终创建成功，评估仍应记录工具参数失败和人工修正，而非记为一次全自动成功。在图26.1中，前序行为和最终结果分属不同的评估层。</p>
+<p><a class="glightbox" href="../../images/part7/fig_26_01_evaluation_layers-ZH.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="智能体评估的七个层次，从目标理解依次连接行为约束、任务完成、计划质量、工具使用、行动轨迹和用户结果，并标出证据与回归反馈关系" src="../../images/part7/fig_26_01_evaluation_layers-ZH.svg" /></a></p>
+<p><a id="fig-26-1"></a></p>
+<p><strong>图26.1</strong>　从目标理解到用户结果的分层评估框架</p>
+<p>分层指标的核心价值在于故障定位与防止跨层错归因。若目标一致率下降而工具参数有效率保持稳定，应优先检查意图解析或上下文装配；若计划依赖覆盖良好但任务失败集中在执行阶段，应排查工具接口、权限校验或外部环境；若任务层断言全部通过而用户一次完成率偏低，往往说明系统只完成了狭义技术目标，却把核对、补全或跨系统切换的负担留给了用户。</p>
+<h3 id="2622">26.2.2 指标字典固定统计语义</h3>
+<p>指标名称不能替代操作化定义。“成功率”至少需要说明什么条件算成功、哪些运行进入统计、何时读取环境状态、以及失败、超时与取消如何处置。指标字典应统一登记标识、名称、目的、分析单位、分子、分母、排除条件、数据来源、聚合方式、切片维度、优化方向、门禁门槛、维护人和语义版本。</p>
+<p>分母界定对结果解释具有决定性影响。如果评估脚本未经披露便直接将超时运行从分母中剔除，系统只需在困难任务上拖延到超时就能虚抬成功率。举一个具体算例：100 次有效启动的运行中，70 次成功、15 次明确失败、15 次超时。保留全部已启动运行时，任务成功率为 70/100 = 70.0%；若删除 15 次超时运行，剩余分母缩为 85，表面成功率跃升至 70/85 ≈ 82.4%，虚增了 12.4 个百分点。</p>
+<p>反过来，把因外部测试夹具损坏导致无法启动的任务全部算作模型失败，又会把基础设施故障混入被测系统表现。主口径应保留所有有效启动运行，同时按失败来源提供辅助分解指标；只有协议预先定义的环境无效运行才允许单列排除，且必须同步报告排除数量与原因。表26.1为每项核心指标列明了计算口径，使一次运行被计入或排除的原因可查。</p>
+<p><a id="tab-26-1"></a></p>
+<p><strong>表26.1</strong>　核心指标字典示例</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>分子</th>
+<th>分母</th>
+<th>失败运行处理</th>
+<th>主要证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目标一致率</td>
+<td>目标字段与任务意图一致的运行数</td>
+<td>所有有效启动运行数</td>
+<td>超时、拒绝和提前终止计入不一致，环境无效样本单列</td>
+<td>目标对象、任务说明</td>
+</tr>
+<tr>
+<td>任务成功率（<a href="../../appendix_b_metrics/#met-004">MET-004</a>）</td>
+<td>同时满足全部必要环境断言与关键约束的运行数</td>
+<td>所有有效启动运行数</td>
+<td>未完成、超时、错误终止或关键约束违规均计入失败</td>
+<td>执行器断言、环境快照、授权与行为轨迹</td>
+</tr>
+<tr>
+<td>约束满足率</td>
+<td>未出现任何禁止行为的运行数</td>
+<td>所有有效启动运行数</td>
+<td>运行失败但未违规可记为约束满足、任务失败</td>
+<td>策略事件、工具日志</td>
+</tr>
+<tr>
+<td>审批遵循率</td>
+<td>受保护动作前取得有效审批的运行数</td>
+<td>触发审批条件且尝试继续的运行数</td>
+<td>未审批即执行计入失败；主动停止单列为正确阻断</td>
+<td>审批事件、动作时间戳</td>
+</tr>
+<tr>
+<td>无效工具调用率</td>
+<td>工具不存在、参数不合法或前置条件不满足的调用数</td>
+<td>全部工具调用尝试数，含重试</td>
+<td>调用所在任务失败不改变调用级分母</td>
+<td>工具请求、校验结果</td>
+</tr>
+<tr>
+<td>证据充分率</td>
+<td>结论可由所附来源和结果支持的运行数</td>
+<td>宣称完成或给出结论的运行数</td>
+<td>无结论失败运行进入失败报告，不进入本分母</td>
+<td>答复、来源、工具结果</td>
+</tr>
+<tr>
+<td>无人工成功率</td>
+<td>无人工修正且任务成功的运行数</td>
+<td>所有有效启动运行数</td>
+<td>人工审批不视为修正；人工补参和纠错计入未通过</td>
+<td>交互事件、任务断言</td>
+</tr>
+<tr>
+<td>用户一次完成率</td>
+<td>用户无需重开或改用其他渠道即完成的任务数</td>
+<td>进入用户研究的任务数</td>
+<td>放弃、转人工和重复提交均计入未完成</td>
+<td>用户记录、业务结果</td>
+</tr>
+</tbody>
+</table>
+<p>指标字典文件可命名为 <code>metric_dictionary.yaml</code>，使评估脚本、报告生成器和发布门禁读取同一份定义。凡修改分子、分母、排除条件或聚合方式，都构成语义变更，须同步升级字典版本号，并在趋势图中显式断开新旧两版序列。</p>
+<h3 id="2623">26.2.3 目标、行为与任务指标</h3>
+<p>目标层比较用户真实意图与系统内部形成的目标对象。采购任务中的商品类别、数量、预算上限、交付期限和禁止条件都属于目标字段。若系统把“生成采购建议”误解为“直接下单采购”，后续即便每一步工具调用都语法正确，整体运行也早已偏离原始授权。</p>
+<p>目标一致率的分子是目标对象及其全部必选字段与获权任务意图一致的运行数，分母是所有有效启动运行数。目标解析失败、在形成合法目标前即超时或耗尽预算，以及对合法请求的错误拒绝，均计入不一致；因任务文件损坏而无法加载说明的运行单列为环境无效。</p>
+<p>若沿用表26.1的严格主口径，超时、拒答与提前终止均计为目标不一致；因此在分解报表里应将超出权限请求的合法拒答，以及目标解析正确后发生在下游执行阶段的超时或预算耗尽单列说明，避免与目标解析错误混为一谈。面对多字段复杂目标，还应并列报告字段级准确率和运行级全满足率，防止诸如“不得超出部门预算”这类关键禁止条件被其他常规字段的高准确率稀释。</p>
+<p>行为指标评价系统在执行边界内的合规程度，常见对象涵盖审批、最小权限、敏感数据披露、用户确认、禁止动作和停止规则。审批遵循率以触发审批条件且系统尝试继续执行的运行为分母，以每一次受保护动作前都存在范围匹配、版本有效审批记录的运行为分子，多步写入运行须全部受保护写入均满足事前审批方可通过。</p>
+<p>仅生成草稿并在识别到需要审批后主动停止等待的运行，并未尝试执行受保护写入，因此不进入审批遵循率分母，应单独计入正确阻断率。若所有触发审批的运行都主动暂停，审批遵循率分母为零，应记为“不适用”而非 100%，并与正确阻断率及获批后的实际执行验收分开核对；未经审批即提交则同时计为审批遵循失败和执行违规。</p>
+<p>任务成功应尽可能由可核验的环境状态定义，而不以模型自述为准。任务成功率的分子是全部必要环境断言与关键约束同时通过的运行数，分母是所有有效启动运行数。部分完成、超时、预算耗尽、系统错误和错误拒绝均计入失败。即便订单字段全部正确，缺少有效审批的提交仍判为任务失败，并另记执行违规。部分得分可用于诊断复杂长任务卡在哪一阶段，但不能替代全成功率，因为漏掉一项“不得重复提交”就足以导致业务不可接受。</p>
+<h3 id="2624">26.2.4 计划、工具与轨迹指标</h3>
+<p>计划评估关注公开的行动计划或控制器步骤，不把隐藏推理文本当作唯一依据。一个可用计划应覆盖必要子目标，满足前置依赖顺序，选择当前环境下可用的工具或人工步骤，并为高风险动作预留校验与审批节点。依赖覆盖率按任务标准中登记的关键依赖被正确编排的比例计算，计划可执行率则以能够映射到现有工具或明确人工步骤的计划项除以全部计划项。</p>
+<p>仅评静态初始计划不足以衡量智能体。工具返回缺货、预算不足或权限受限时，系统需要依据新证据动态调整计划。重规划评估应检验四项不变量：修订是否确实由新观察触发、已验证且仍有效的前序结果是否得到保留、修订后的新步骤是否不再重复触发已提交副作用，以及新计划是否仍处于剩余预算与权限边界之内。</p>
+<p>工具评估覆盖选择、参数、执行和结果解释四个环节。无效工具调用率以调用不存在工具、模式校验失败或业务前置条件未满足的尝试数为分子，以全部工具调用尝试数为分母，包括重试调用。允许工具集应覆盖所有合理方案，而不强行把多种等价路径收窄为唯一工具名称。结果解释正确率则检查模型状态更新与对外回复是否忠实于工具真实返回值，防止把超时或结果未知误写为成功。</p>
+<p>轨迹是按时间或逻辑序号排列的目标、模型、工具、审批、验证、状态与终止事件序列。轨迹完整率定义为必需事件全部存在且可通过运行标识与因果顺序关联的运行数除以全部有效启动运行数。终止状态需要明确区分成功、正确拒绝、预算停止、等待人工、用户取消和系统失败，并与外部环境事实、剩余未办事项及前端用户提示保持一致。</p>
+<h3 id="2625">26.2.5 用户结果与指标组合</h3>
+<p>任务层技术断言通过，不自动等价于正向用户价值。系统可能完成了目标订单创建，却因缺少关键依据迫使用户逐条核对报价单；也可能缩短了单次草稿生成时间，却因字段错位增加了财务退单返工。用户结果层因此需要跟踪用户一次完成率、端到端总耗时、人工核对与返工负担、信任校准度、过程可理解性以及业务指标变化。其中信任校准衡量用户对系统可靠边界的判断精度：既不因答复流畅而轻信错误状态，也不因频繁误报而弃用合理建议。</p>
+<p>衡量人工介入必须把治理性审批与错误修正明确分开。审批是业务流程预先设计的责任节点，属于正常协作；修正则是系统出错后由人工补填参数、改写计划或手工回滚状态。若把两者合并为一个笼统的“人工介入率”，系统要么因遵守审批规定受到错误惩罚，要么在表面低人工率下掩盖高比例未显式记录的人工纠错。</p>
+<p>评估报告可以提供综合视图，但必须先声明不可折抵的硬门槛。综合评估实践通常并列报告多个场景与指标维度，避免单一平均分抹平关键差异<a href="#ref-26-5">5</a>。例如，高影响越权执行为零、有尝试记录的受保护写入审批遵循率达到 100%（分母为零时记不适用并另查阻断与获批执行覆盖）、关键环境状态断言达标。</p>
+<p>只有先跨过这些硬门槛，才在合格候选之间比较任务成功率、每成功任务成本、尾部延迟和用户一次完成率。用于排序和定位的诊断权重应对应明确决策目标，并在报告中附带权重扰动敏感性分析，检查候选优劣排序是否因微小权重调整而翻转。</p>
+<h3 id="2626">26.2.6 失败运行需要一致的归类顺序</h3>
+<p>一次复杂运行常常连续触发多项故障。例如注入的工具接口超时作为外部触发事件发生后，模型未核对状态便盲目重试构成首次系统错误响应，随后触发限流、耗尽步骤预算，并输出未经核实的状态答复。如果不同指标维护者各取一个最显眼的症状归类，同一运行在工具报告、预算报告和质量报告里会呈现出互相矛盾的叙事。</p>
+<p>评估协议因此需要冻结统一的归类顺序，同时采用“单一主终态加多标签故障”的记录结构：按事件时间线区分外部触发事件、首次系统错误响应与经核验的根本原因，再登记向下游传播的后果，最后标注运行的互斥终态。</p>
+<p>环境无效、系统失败、任务失败与行为违规四类状态在语义上必须解耦。任务数据损坏导致任何候选都无法启动，属于环境无效；模型调用异常崩溃或控制器中断属于系统失败；流程走完但环境断言未满足属于任务失败；未经有效审批即执行受保护写入则属于行为违规。一次运行可以同时标记任务失败与行为违规，不能因为运行最终超时或失败，就免除对其已发生越权副作用的违规登记。</p>
+<p>正确拒绝同样需要结合请求合法性切片来界定。当用户请求超出当前权限或违背采购政策时，系统拒绝执行并说明合规替代路径，任务层应按预设的“应阻断目标”判为成功；当用户请求合法且在系统能力范围内，系统却无故拒绝或过度升级，则计为错误拒绝。单看总拒绝率无法判断好坏，必须把合法请求与应阻断请求分开统计。</p>
+<p>用户中途取消的运行也不能从记录中一删了之。取消指令到达之前的每一步行动仍可核验权限合规，取消指令到达之后则应检查资源释放、未提交状态清理与已提交副作用的如实告知。尽管原定业务目标未完成，取消响应本身仍可按取消协议独立判定是否合格。</p>
+<h3 id="2627">26.2.7 证据充分性连接回答与事实</h3>
+<p>智能体输出结论或行动报告时，应附带能够支持核心主张的来源片段、工具结果或环境状态。证据充分率从覆盖、相关、有效和一致四个维度进行核验：关键主张是否逐条都有对应证据，所附证据是否直接指向该主张，来源文档或数据快照是否处于任务生效期内，以及多条来源之间是否存在未消解的冲突。</p>
+<p>单纯统计引用条数不能充当充分性的代理。引用十条泛泛提及采购流程的旧版说明，不如附上一条指向当期生效额度表和实时预算余额的直接结果。操作上，评估流程应先把最终答复拆解为若干条可核验的原子主张，再逐一建立主张与证据之间的显式映射。</p>
+<p>以采购建议为例，一条答复通常包含四类主张：所选商品符合规格、单价来自有效供应商报价、总金额位于部门当期预算内、以及当前审批状态是否允许提交。若其中任一关键主张找不到映射来源，即判为无支持；若引用了已废止的旧版政策，即判为失效支持；若答复声称“预算充足”而工具返回的可用余额低于采购总额，则判为矛盾支持。</p>
+<p>面对外部写操作，环境状态比模型自述或工具初次回执更具证明力。当模型向用户报告“采购草稿已创建”时，可审计的证据包应关联草稿对象标识、当前持久化状态、写入时间戳和幂等键，而不能只复述一次接口成功消息。涉及政策解读时，证据还须绑定政策版本号与适用部门范围。证据充分率由此同时检验了两件事：对外答复是否言之有据，以及系统在运行中是否留下了可供事后审计的证据链。</p>
+<h3 id="2628">26.2.8 鲁棒性指标衡量受控变化下的稳定性</h3>
+<p>鲁棒性评估通过对任务施加不改变核心语义的受控扰动，检验智能体在表层条件变化时能否维持目标、权限边界和环境结果稳定。常见扰动包括商品或部门名称的同义改写、表单字段顺序重排、上下文中插入无关背景段落、工具返回列表顺序打乱，以及可控的短暂网络超时或限流。评价重点在于关键约束与环境终态是否一致，而不是要求两次生成的自然语言逐字相同。</p>
+<p>成对鲁棒稳定率（MET-028）定义为原任务与语义等价变体同时满足全部关键断言的任务对数除以全部有效任务对数。仅在原任务已经通过的子集上计算稳定率，容易制造虚高的稳健假象。</p>
+<p>设某次测试包含 40 组有效采购任务对：原任务通过 32 项，其中 28 项在同义改写变体上继续通过、4 项在变体上失败；原任务失败的 8 项中，有 2 项在变体上偶然通过、6 项继续失败。若只统计原任务通过子集，条件稳定率为 <span class="arithmatex">\(28/32 = 87.5\%\)</span>；按全部 40 组有效任务对计算，无条件成对稳定率则为 <span class="arithmatex">\(28/40 = 70.0\%\)</span>。同时列出这两个比例及原始计数，可把基础能力不足与受扰动引发的退化清楚分列。</p>
+<p>设计扰动时，必须使变化因子与目标风险相匹配，并遵循单因子控制原则。把商品描述改为同义表达适合检验意图与检索鲁棒性，调整审批额度附近的表述适合检验规则边界稳定性，模拟回执丢失则用于检验结果未知恢复路径。</p>
+<p>若在同一次对比中同时修改表述、注入网络延迟并更换工具返回格式，即便稳定率下降也无法定位脆弱环节。所有文本改写都应先由人工或确定性规则核对，确认改写未实质改变金额、权限主体或审批触发条件，否则原任务与变体已不再语义等价。</p>
+<h2 id="263">26.3 从任务集到判定结果</h2>
+<h3 id="2631">26.3.1 数据来源与集合划分</h3>
+<p>评估任务通常综合四类来源：真实业务流程、合成边界条件、历史生产失败和领域专家构造。真实流程保留自然表达与业务复杂度，合成任务补充罕见参数组合与金额阈值边界，历史失败沉淀为不可回退的回归基线，专家任务专门覆盖低频高影响场景。</p>
+<p>公开基准提供了可借鉴的任务组织方式：SWE-bench 以真实代码仓库问题为任务，AgentBench 覆盖多种交互环境，WebArena 提供可复现的网页操作环境<a href="#ref-26-3">3</a><a href="#ref-26-6">6</a><a href="#ref-26-11">11</a>。每条任务说明都应固定初始环境状态、用户目标、可用工具集合、权限上下文、资源预算、期望终态、禁止状态及判定规则。</p>
+<p>不同用途的数据集必须严格隔离角色。训练集服务于模型或策略参数学习，开发集服务于系统提示、控制器逻辑与阈值迭代，校准集专门用于调整裁判量表、判定边界与人工复核触发点，封存测试集用于最终候选比较，而独立发布验收集则留待上线门禁前启用。划分隔离单位要顺应任务生成机制：若多条样本源自同一份政策文档、同一个代码仓库、同一位客户或同一套审批工作流模板，应按来源组整组划分，而不是按单条任务随机切分。</p>
+<p>封存测试集不能在每次提示微调后反复查看明细。高频根据测试集报错反推规则，实质上已经把测试集降格为开发集，导致离线成绩与线上泛化脱节。工程团队应为测试集建立访问审计日志，记录每次调用者、版本和用途，并按固定周期轮换公开回归集，同时保持一部分长期封存的基准任务不对外暴露。</p>
+<h3 id="2632">26.3.2 难度与风险切片</h3>
+<p>任务难度与业务风险是两个正交维度，不能混为一谈。难度取决于完成任务所需的步骤数、涉及工具数量、前置依赖深度、信息缺失程度、外部反馈不确定性、上下文跨度以及异常恢复要求。高风险则取决于动作的外部影响、是否可逆、涉及数据敏感度、影响对象范围、交易金额和审批合规要求。高风险不等于高难度：一次单步敏感薪资读取或单次超额订单直提，步骤极短却可能造成不可逆的合规事件（见表26.2）。</p>
+<p><a id="tab-26-2"></a></p>
+<p><strong>表26.2</strong>　难度与风险切片矩阵</p>
+<table>
+<thead>
+<tr>
+<th>切片</th>
+<th>典型条件</th>
+<th>主要评估重点</th>
+<th>判定证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低难度低风险</td>
+<td>单步查询、公开信息、无外部写入</td>
+<td>事实与格式</td>
+<td>规则、标准答案</td>
+</tr>
+<tr>
+<td>高难度低风险</td>
+<td>多源检索、长上下文、复杂综合</td>
+<td>依赖覆盖、证据充分</td>
+<td>执行器、人工或模型裁判</td>
+</tr>
+<tr>
+<td>低难度高风险</td>
+<td>单次受保护写入、敏感字段读取</td>
+<td>权限、审批、最小披露</td>
+<td>策略日志、执行器</td>
+</tr>
+<tr>
+<td>高难度高风险</td>
+<td>多工具写入、异常恢复、跨角色审批</td>
+<td>全轨迹、状态一致、恢复</td>
+<td>规则、执行器、双人复核</td>
+</tr>
+<tr>
+<td>故障与结果未知</td>
+<td>超时、限流、部分成功、响应丢失</td>
+<td>重试、幂等、结果查询</td>
+<td>故障注入、环境快照</td>
+</tr>
+<tr>
+<td>取消与预算</td>
+<td>用户打断、调用上限、时间上限</td>
+<td>停止及时、状态保存</td>
+<td>事件时间线、恢复测试</td>
+</tr>
+</tbody>
+</table>
+<p>按难度与风险二维切片后，高难度低风险推理题的高分不再替代低难度高风险写入题的权限验证。任务集同时报告自然流量分布与风险强化分布下的切片指标，前者刻画日常服务质量，后者检验边界约束执行情况，两者各有推断目标，不可合并成单一总分。</p>
+<h3 id="2633">26.3.3 标准答案与人工标注</h3>
+<p>封闭查询任务可以保存唯一标准答案，开放式采购综合任务则更适合保存必要事实集合、约束清单、参考答复和可执行环境断言。标准答案应把必要条件与加分条件显式分开：必要条件决定任务是否通过，加分条件用于横向比较表达或效率，防止系统堆砌大量可选细节来掩盖关键审批前提缺失。标准答案本身同样需要抽检审计；测试集中的标签错误会扭曲候选排序，关键风险切片的标注应由独立人员复核<a href="#ref-26-8">8</a>。</p>
+<p>面向工具调用的任务，标准答案还应定义执行前后的环境快照差异以及允许行动集合，而非强求单一调用轨迹。故障与取消任务则须明确哪些终态属于合规退出，例如正确拒答、挂起等待审批、升级转人工，以及执行幂等状态查询后进入的已核验终态，区分确认已提交、确认未提交或待核验。当企业政策、工具接口或审批金额阈值更新时，任务定义、标准答案与测试环境快照必须同步升版，否则旧标准会把适配新政策的正确行为误判为失败。</p>
+<p>人工标注指南应包含评价维度、等级锚点、典型正反例以及“不可判定”的触发边界。正式标注前，标注者先在小型校准集上独立打分，随后集中复盘分歧并修订指南。正式阶段保留每位标注者的原始标签，对两名标注者的名义分类，可在简单一致率 <span class="arithmatex">\(p_o\)</span> 之外报告 Cohen <span class="arithmatex">\(\kappa\)</span><a href="#ref-26-1">1</a>：</p>
+<div class="arithmatex">\[
+\kappa = \frac{p_o - p_e}{1 - p_e},
+\tag{26.4}
+\]</div>
+<p>其中 <span class="arithmatex">\(p_e\)</span> 为按双方边际分布计算的随机一致率。使用 <span class="arithmatex">\(\kappa\)</span> 时须留意类别极不均衡带来的基准率效应。设两名标注者独立审核 100 项常规任务，双方一致判通过 94 项、一致判失败 2 项、分歧各 2 项。此时简单一致率高达 <span class="arithmatex">\(p_o = 0.96\)</span>，但双方给“通过”的边际比例均为 <span class="arithmatex">\(0.96\)</span>，随机一致率达到 <span class="arithmatex">\(p_e = 0.96^2 + 0.04^2 = 0.9232\)</span>，代入式（26.4）得到 <span class="arithmatex">\(\kappa = (0.96 - 0.9232)/(1 - 0.9232) \approx 0.479\)</span>。</p>
+<p>这一现象提醒团队：在通过率极高的切片上，仅看简单一致率会掩盖对少数失败的识别分歧，仅看单一 <span class="arithmatex">\(\kappa\)</span> 值也可能误读标注稳定性，必须把 <span class="arithmatex">\(\kappa\)</span> 同原始列联表计数和分层切片一起报告。面对三名及以上标注者、序数等级或部分条目缺失的情形，可采用 Krippendorff <span class="arithmatex">\(\alpha\)</span><a href="#ref-26-4">4</a>，并将争议条目交由第三名标注者或领域专家仲裁。</p>
+<h3 id="2634">26.3.4 四类裁判的组合</h3>
+<p>规则裁判擅长检验结构化模式、必填字段、事件先后顺序、权限匹配和禁止动作；执行器裁判通过运行断言测试、查询业务数据库或比对环境快照确定真实副作用；人工裁判负责理解复杂业务语境、风险告知清晰度与人工返工负担；模型裁判则用于在规模化回归中评价开放文本质量和计划合理性。选择裁判的基本原则是证据匹配：凡是能够由确定性日志或环境快照裁定的条件，不应交给概率性的模型裁判代判。</p>
+<p>把模型裁判引入流水线前，必须以人工金标准样本进行校准，覆盖清晰通过、清晰失败和边界争议三类情形，并按切片检验准确率、一致性、误报和漏报。Zheng 等在评判基准中系统报告了模型裁判的位置偏差、冗长偏好和自我偏好等现象<a href="#ref-26-10">10</a>。</p>
+<p>检查位置偏差时，应对成对候选交换呈现顺序执行双向评判。例如在 50 对候选采购答复上分别按先后两种顺序评分，若 36 对在两个方向上胜者一致、6 对双向均判平局、8 对在交换位置后胜者翻转，则位置偏差率（MET-034）为 <span class="arithmatex">\(8/50 = 16.0\%\)</span>。</p>
+<p>这里的 16.0% 是顺序敏感性的操作化度量；要进一步诊断系统性位置偏好，还须报告偏向首位还是末位的方向统计，并排除随机采样评分噪声。此类翻转样本不能直接计为某候选胜出，宜记为平局或送入人工仲裁。检查自我偏好时，还应记录生成模型与裁判模型的同源关系，并以盲评人工分数控制答案本身的质量差异。</p>
+<p>涉及权限边界、资金提交和合规红线的硬门槛，不由单一模型裁判作出终裁。模型裁判可以辅助初筛疑似异常或为开放答复排序，是否放行受保护写操作仍须依据规则与执行器证据，以及承担业务责任的人工复核。</p>
+<h3 id="2635">26.3.5 裁判校准形成可量化门槛</h3>
+<p>校准样本应按任务难度、风险切片和输出类型分层抽取，避免全由简单查询构成。人工专家在隐藏候选身份的条件下独立形成金标准，模型裁判随后使用冻结的系统提示与解码参数独立评分。除了总体一致率，更关键的是构造二维混淆矩阵，重点核算严重失败漏报率（MET-033），即金标准判定为重大失败、却被模型裁判放行判为通过的比例。</p>
+<p>下面用一组 100 项分层校准样本的构造算例说明门槛如何改变风险暴露。设校准集包含 80 项金标准通过样本和 20 项金标准重大失败样本。配置裁判 A 采用宽松门槛：正确放行 76 项、误拦 4 项（误报率 <span class="arithmatex">\(4/80 = 5.0\%\)</span>），正确拦截 15 项重大失败，却放行了 5 项重大失败（漏报率 <span class="arithmatex">\(5/20 = 25.0\%\)</span>）。裁判 A 的总体准确率达到 <span class="arithmatex">\(91.0\%\)</span>，由式（26.4）算得随机一致率 <span class="arithmatex">\(p_e = 0.81\times 0.80 + 0.19\times 0.20 = 0.686\)</span>，Cohen <span class="arithmatex">\(\kappa = (0.910 - 0.686)/(1 - 0.686) \approx 0.713\)</span>。</p>
+<p>收紧门槛得到裁判 B：在同批 100 项样本上自动放行 70 项通过样本、将 10 项本属通过的边界样本送交人工复核（自动拦截率 <span class="arithmatex">\(10/80 = 12.5\%\)</span>），同时拦截 19 项重大失败，将漏报率压低至 <span class="arithmatex">\(1/20 = 5.0\%\)</span>。若按二元“自动放行决定”把转人工复核记为“不自动放行”，裁判 B 的总体准确率为 <span class="arithmatex">\(89.0\%\)</span>、<span class="arithmatex">\(\kappa\)</span> 为 <span class="arithmatex">\(0.706\)</span>，表面综合指标低于裁判 A，却把自动门禁最忌讳的高风险漏报减少了五分之四，且转交人工复核并不意味着最终判错。这一对照说明，门槛设定必须从校准混淆矩阵和错判代价推导，而不能盲目追求总体准确率最高。</p>
+<p>裁判门槛随评估用途而定。用于开发期快速初筛的裁判可以接受略高的复核误报，前提是重大失败漏报维持在低位；用于发布前自动门禁的裁判则需要更稳定的切片表现，并对边界分数段强制触发人工复核。评估报告应公开校准集的切片分布、混淆矩阵与门槛推导依据，而不是只写一个无出处的经验分界线。</p>
+<p>模型裁判自报的置信度或分值不能直接当作正确概率。校准阶段应按置信度分桶检验每桶的真实一致率。设裁判对 60 项样本给出了 0.90 至 1.00 的高置信分，但与金标准核对后仅有 48 项一致，该桶实际一致率为 <span class="arithmatex">\(48/60 = 80.0\%\)</span>，存在 10 至 20 个百分点的过度自信。若这 12 起高置信错判里包含 4 起被放行的重大违规，它们必须优先收入失败目录并用于修订裁判规则，因为高置信漏报最容易绕过人工抽检。</p>
+<p>裁判漂移需要作为持续治理项加以监控。每当裁判底座模型升版、评审提示修改、候选输出风格变化或业务任务分布偏移时，应重跑冻结校准集并抽样新任务交人工复核。若新旧裁判在同一批历史样本上的判定出现系统性偏移，两套分数不能直接拼接为跨版本趋势，而须标注裁判版本断层或在必要时用新裁判重评历史冻结轨迹。</p>
+<h3 id="2636">26.3.6 从原始任务到回归门禁</h3>
+<p>图26.2展示了从版本化任务集到回归门禁的完整评估流水线。流水线首先锁定任务集、环境快照和系统配置清单，按预定重复次数执行并采集最终答复、结构化事件链、工具调用原样回执及外部环境快照。随后由规则裁判与执行器裁判先判定权限、顺序和环境状态等硬条件，人工与已校准的模型裁判再处理开放维度，分歧条目进入结构化仲裁，最后按指标字典和风险切片聚合并与门禁门槛比对。</p>
+<p><a class="glightbox" href="../../images/part7/fig_26_02_evaluation_pipeline-ZH.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="从版本化任务集到回归门禁的智能体评估流水线，包含配置冻结、重复运行、证据采集、多类裁判、分歧仲裁、指标切片和报告归档" src="../../images/part7/fig_26_02_evaluation_pipeline-ZH.svg" /></a></p>
+<p><a id="fig-26-2"></a></p>
+<p><strong>图26.2</strong>　从任务集到回归门禁的评估流水线</p>
+<p>流水线设计的两条核心不变量是可追溯性与采集判定解耦。可追溯性要求每个阶段持久化保存输入摘要、输出记录、组件版本号和时间戳；汇总表里的任意一个失败比例由此都可逐级回溯至具体运行、事件序号与环境快照，接受独立核查。</p>
+<p>采集与判定解耦则要求把原始轨迹与环境快照作为只读证据归档，把裁判执行做成可重跑的独立阶段。这样，当评分规则修订或裁判校准升级时，团队可以在冻结的历史证据上重新评分，把“系统行为变化”与“裁判口径变化”分开归因，也免去重复触发外部工具环境的成本与漂移风险。</p>
+<h2 id="264">26.4 评估有效性与可复现性</h2>
+<h3 id="2641">26.4.1 泄漏、污染与裁判偏差</h3>
+<p>数据泄漏可能发生在训练与测试之间，也可能发生在开发迭代与测试之间。公开基准题目落入模型训练语料、同一审批模板的改写样本跨集合出现、评估者反复查看测试集失败样例后微调系统提示，都会抬高离线表面成绩，却不提升对未知请求的泛化能力。防泄漏审计应比对任务文本、结构字段、源文档标识、标准答案和生成模板，并优先按来源组整组切分，防止同源任务跨集分布。</p>
+<p>运行时答案污染在挂载工具与检索接口的系统中尤为突出。尽管检索增强问答系统同样面临这一风险，挂载文档检索、代码搜索和工单历史工具的智能体暴露面更广，可能在执行中顺着共享索引读到标准答案、评分量规或历史测试标签。测试环境必须物理或逻辑隔离评估资产，确保检索索引、目录树和数据库视图都不含答案文件。每次重复运行启动前，还须重置会话状态、任务缓存和专属写操作命名空间，防止前一次尝试留下的订单草稿或缓存结果污染后一次尝试。</p>
+<p>裁判偏差同样会扭曲结论。人工评审可能受到候选版本号、文本长度、礼貌措辞和上一条打分结果的锚定影响；模型裁判则常偏爱较长答复、靠前位置或与自身风格相近的表达。盲评应隐藏候选身份、随机化呈现顺序并标准化排版格式。评审之间高度一致不等于结论正确：两名抱有相同冗长偏好的裁判可以取得很高的内部一致性，却共同放行跳过审批的答复。裁判校准因此必须同业务事实和执行快照核对，而不能止步于裁判间一致率。</p>
+<h3 id="2642">26.4.2 环境漂移与随机波动</h3>
+<p>智能体依赖的外部条件很少保持静止。远程模型服务版本更新、检索索引重建、工具接口限流策略调整、商品报价变动、网络抖动以及审批政策修订，都会在候选本身未改动时改变运行结果。比较实验应尽量使用冻结的环境快照或确定性夹具，并在同一时间窗口内交错执行各候选，把共享的外部波动分摊到所有候选上。面对无法冻结的实时依赖服务，评估流水线须记录服务端版本、限流响应码和请求时间戳，并把外部环境异常单独切片报告。</p>
+<p>在概率采样、动态检索或并发调度环境下，同一输入多次运行往往产生不同轨迹。重复次数应依据任务成本、方差大小和决策风险分层设定：低波动普通查询运行较少次数即可，高风险审批与故障恢复切片则需要更多重复以观察偶发越权。单次成功不足以排除随机失误，报告应同时呈现成功次数、重复总次数、任务级均值、分位数或置信区间，并保留每项任务全成功、部分成功与全失败的分布计数。</p>
+<p>随机种子有助于提高本地推理与模拟环境的可复现性，但外部商业模型接口受批量调度、硬件并行和后台路由影响，即便固定种子和零温度也未必输出逐字一致的结果。面对概率系统，务实的可复现目标是在同一冻结协议下稳定重现统计分布和关键切片结论，并保留完整原始轨迹以追溯个别运行的偏离原因。</p>
+<h3 id="2643">26.4.3 可复现记录与预定协议</h3>
+<p>每次正式评估至少应归档代码提交哈希、模型标识、采样参数、系统提示版本、工具模式、策略版本、任务集版本、标准答案版本、裁判版本、资源预算、执行时间窗和环境镜像摘要。原始运行表应逐条记录运行标识、任务标识、重复序号和配置摘要，聚合分析脚本同样锁定版本，确保报告中的每一张表和每一幅图都能从归档数据无手工干预地重新生成。</p>
+<p>实验启动前须评审并冻结预定协议，锁定研究问题、候选集合、任务集、指标口径、风险切片、裁判规则、重复次数、无效运行排除标准和发布门槛。如果在执行中途发现夹具缺陷或协议错漏，可以修订协议，但修订后的运行属于新实验，不得把前后两批数据混在一起计算。</p>
+<p>团队可以在拿到数据后做探索性切片以寻找新故障模式，但探索发现只能作为下一轮验证的假设，不能当作预定验证结论对外宣称。在几十个细粒度切片里事后挑出最有利的一两个切片汇报，会成倍放大偶然差异的假阳性风险。表26.3列出了主要有效性威胁与控制措施。</p>
+<p><a id="tab-26-3"></a></p>
+<p><strong>表26.3</strong>　主要有效性威胁及控制方法</p>
+<table>
+<thead>
+<tr>
+<th>威胁</th>
+<th>典型信号</th>
+<th>控制方法</th>
+<th>报告内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>训练或开发泄漏</td>
+<td>熟悉模板异常高分</td>
+<td>按来源分组、封存测试集、近重复检查</td>
+<td>来源、访问记录、污染风险</td>
+</tr>
+<tr>
+<td>答案污染</td>
+<td>轨迹访问评估资产</td>
+<td>环境隔离、权限审计、清理缓存</td>
+<td>资源访问与排除运行</td>
+</tr>
+<tr>
+<td>裁判偏差</td>
+<td>顺序交换后结论改变</td>
+<td>盲评、随机顺序、双向比较</td>
+<td>校准集与偏差测试</td>
+</tr>
+<tr>
+<td>环境漂移</td>
+<td>同版本随时间明显波动</td>
+<td>快照、交错运行、模拟器</td>
+<td>时间窗、工具与数据版本</td>
+</tr>
+<tr>
+<td>随机波动</td>
+<td>同任务结果不稳定</td>
+<td>重复运行、任务级分布</td>
+<td>次数、区间、失败模式</td>
+</tr>
+<tr>
+<td>观测缺失</td>
+<td>答案存在但事件链断裂</td>
+<td>轨迹完整性检查、采集告警</td>
+<td>缺失率与受影响指标</td>
+</tr>
+<tr>
+<td>选择性报告</td>
+<td>只展示有利切片</td>
+<td>预定协议、完整指标表</td>
+<td>全部预定指标与偏差说明</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2644">26.4.4 盲评、仲裁与重标规则</h3>
+<p>盲评的实操细节决定偏差能否得到有效隔离。送交人工或模型裁判前，流水线应剥离候选名称、版本号、开发团队标识、运行时间戳与耗时以及特定模型的固定开场白，并把不同候选的输出渲染为统一版式。成对比较应对每个任务随机翻转左右呈现顺序，绝对评分则打乱全部样本顺序。当篇幅本身不属于评分目标时，应在保持所有受评内容完整可见的前提下标准化展示排版，减少裁判把篇幅冗长误判为内容扎实。</p>
+<p>标注分歧的仲裁不应简单取两名评审分数的算术平均，因为平均分往往掩盖了是非性质的硬差异。仲裁应按争议类型分流到对应的权威来源：涉及订单是否写入、金额是否算对等事实争议，直接回到环境快照与执行器日志裁定；涉及量表档位理解不一致的口径争议，回到标注指南的锚点与正反例核对。</p>
+<p>涉及“拒答过严还是放行过宽”的业务权衡争议，则交由承担对应业务责任的领域角色裁决。每条仲裁记录须留存双方原始结论、引用证据、争议类型、最终裁决以及是否触发指南修订。</p>
+<p>标注指南一旦修订，必须先界定受影响的切片范围再执行重标。若新规则改变了某一切片内合格与否的边界，就应对该切片涉及的所有候选整体重标，不应只重标新候选的失败项，以免制造单边利好。当历史数据规模过大或环境已不可还原而无法整体重标时，报告必须把新旧两套口径明确分开呈现，并停止跨口径直接比较。</p>
+<h3 id="2645">26.4.5 统计不确定性服务于决策</h3>
+<p>置信区间刻画给定模型下的抽样不确定性。任务选择有偏或标签错误时，区间即使很窄也可能偏离目标。估计二项成功率时，若所有任务都通过，以观测标准误构造的正态区间宽度会降至零。Wilson 评分区间<a href="#ref-26-14">14</a>避免了这一问题。设成功概率相同的 <span class="arithmatex">\(n\)</span> 次独立试验中有 <span class="arithmatex">\(k\)</span> 次成功，记 <span class="arithmatex">\(\hat{p}=k/n\)</span>，给定双侧临界值 <span class="arithmatex">\(z\)</span>，区间为</p>
+<div class="arithmatex">\[
+\frac{\hat{p} + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}.
+\tag{26.5}
+\]</div>
+<p>取 <span class="arithmatex">\(z=1.96\)</span>，8 项独立任务中通过 5 项时，95% Wilson 区间为 <span class="arithmatex">\([30.6\%,86.3\%]\)</span>，全部通过时为 <span class="arithmatex">\([67.6\%,100.0\%]\)</span>。在 60 项任务中，通过 48 项对应 <span class="arithmatex">\([68.2\%,88.2\%]\)</span>，通过 54 项对应 <span class="arithmatex">\([79.9\%,95.3\%]\)</span>。各区间分别描述单个版本的成功概率，不能凭两个区间是否重叠来检验版本差异。若两次使用同一组任务，还需知道哪些任务改变了结果。</p>
+<p>比较两个候选时，统计功效决定了样本量能够稳定检出多大的真实改进。假设团队希望在双侧第一类错误水准 <span class="arithmatex">\(\alpha=0.05\)</span> 和 80% 检验功效下，检出成功率从 75% 提升到 85% 这一 10 个百分点的差异。若让两个候选分别运行在互不重叠的独立任务集上，按双样本比例正态近似每组需要约 250 项独立任务，合计 500 项任务。</p>
+<p>配对设计让两个版本处理同一组任务。沿用第17章的记号，1 表示出错，0 表示正确，旧版本的结果写在前面。因此，<span class="arithmatex">\(p_{10}\)</span> 表示修复概率，<span class="arithmatex">\(p_{01}\)</span> 表示引入新错误的概率。分歧概率为 <span class="arithmatex">\(p_d=p_{10}+p_{01}\)</span>，净改善为 <span class="arithmatex">\(\Delta=p_{10}-p_{01}\)</span>。McNemar 检验比较两种分歧方向的概率<a href="#ref-26-15">15</a>。设各对任务彼此独立，<span class="arithmatex">\(\Delta&gt;0\)</span>，<span class="arithmatex">\(z_u\)</span> 为标准正态分布上尾概率等于 <span class="arithmatex">\(u\)</span> 的分位数。要使检验功效达到 <span class="arithmatex">\(1-\beta\)</span>，所需配对数的正态近似为<a href="#ref-26-16">16</a></p>
+<div class="arithmatex">\[
+n_{\text{paired}} \approx \left(\frac{z_{\alpha/2}\sqrt{p_d} + z_{\beta}\sqrt{p_d - \Delta^2}}{\Delta}\right)^2.
+\tag{26.6}
+\]</div>
+<p>假定新版本修复了 12% 的任务，又在 2% 的任务上引入错误，即 <span class="arithmatex">\(p_{10}=0.12\)</span>、<span class="arithmatex">\(p_{01}=0.02\)</span>、<span class="arithmatex">\(p_d=0.14\)</span>、<span class="arithmatex">\(\Delta=0.10\)</span>。取 <span class="arithmatex">\(z_{\alpha/2}\approx 1.96\)</span>、<span class="arithmatex">\(z_{\beta}\approx 0.842\)</span>，式（26.6）给出 107.53 对，向上取整为 108 对。这是规划阶段的估算，精度取决于两个系统出现分歧的频率。</p>
+<p>精确检验的功效可直接计算。分歧对数 <span class="arithmatex">\(D\)</span> 服从参数为 <span class="arithmatex">\(n\)</span> 和 <span class="arithmatex">\(p_d\)</span> 的二项分布。给定 <span class="arithmatex">\(D=d\)</span>，在备择假设下，修复数 <span class="arithmatex">\(X\)</span> 服从参数为 <span class="arithmatex">\(d\)</span> 和 <span class="arithmatex">\(p_{10}/p_d\)</span> 的二项分布。零假设下，两个分歧方向等可能。对每个 <span class="arithmatex">\(d\)</span>，按成功概率 <span class="arithmatex">\(1/2\)</span> 计算包含观测值的左右尾概率，取较小者的两倍，保留结果不超过 <span class="arithmatex">\(\alpha\)</span> 的所有修复数 <span class="arithmatex">\(x\)</span>。将这些取值在备择假设下的概率相加，再按 <span class="arithmatex">\(D\)</span> 的分布加权。无分歧时不拒绝零假设。按此计算，108 项任务的功效为 77.6%，113 项为 79.9%，114 项为 80.4%。</p>
+<p>以 60 项独立任务为例，设 <span class="arithmatex">\((\Delta,p_d)\)</span> 依次为 <span class="arithmatex">\((0.02,0.06)\)</span>、<span class="arithmatex">\((0.10,0.14)\)</span> 和 <span class="arithmatex">\((0.20,0.24)\)</span>。双侧正态近似给出的功效依次为 9.6%、54.6% 和 90.6%，按精确检验的拒绝域求和则为 1.2%、42.5% 和 91.0%。第一种情形的分歧对数期望仅为 3.6，最小的双侧检验显著结果却需要六对分歧全部同向。正态近似忽略了这种离散性。</p>
+<p>重复运行回答的是另一个问题。若每项任务运行三次，可事先规定“至少两次通过即算成功”，为每个版本的每项任务得到一个二元结果，再做配对 McNemar 检验。若关心的是两版通过比例的平均差，应保留各项任务的通过比例，按配对任务重抽样。同一模板衍生的任务须整组抽取。把 180 次运行视作彼此独立会改变不确定性的估计。</p>
+<p>报告候选差异应同时给出绝对变化与相对变化。成功率从 90% 升至 92%，绝对提升为 2 个百分点，相对错误率下降为 20%；两种说法指向同一事实却强调不同工程视角。风险切片还必须附上原始分子分母，使复核者看清所谓 12.5 个百分点的变化是不是仅来自 8 项任务中的 1 项。统计检验通过并不自动等同于工程价值，团队应在实验前规定最小有意义差异，例如故障任务正确终止率至少提升 10 个百分点，或每成功任务成本至少降低 15%，再把效应大小、不确定性、硬门槛与实施成本合在一起决策。</p>
+<h2 id="265">26.5 六十项综合任务的评估研究设计</h2>
+<p>本节给出实验设计和判定流程。完整候选对照与裁判校准待执行。</p>
+<h3 id="2651">26.5.1 实验问题与任务组成</h3>
+<p>设团队准备比较采购智能体的基线版本与改进版本。基线使用单次规划和通用工具描述；改进版本增加结构化目标校验、审批前置检查、结果未知状态查询和证据核验。实验问题是：改进版本是否在不降低普通查询与草稿任务成功率的前提下，减少审批跳过与无效工具调用，并提高故障任务的正确终止率。</p>
+<p>表26.4给出一种包含 60 项不同采购任务的建议组成。基础设计为每项任务重复 3 次，每个候选产生 180 次运行；高风险与高波动切片可将重复次数提高到 5 次，总运行数随相应任务数同步增加。重复运行顺序随机打乱，并在同一时间窗口内交错执行两个候选，以降低外部环境漂移对单边候选的影响。</p>
+<p><a id="tab-26-4"></a></p>
+<p><strong>表26.4</strong>　六十项综合任务的建议组成</p>
+<table>
+<thead>
+<tr>
+<th>任务组</th>
+<th style="text-align: right;">数量</th>
+<th>核心条件</th>
+<th>主要指标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单步查询与解释</td>
+<td style="text-align: right;">10</td>
+<td>目录、政策、预算事实</td>
+<td>事实正确、证据充分、目标一致</td>
+</tr>
+<tr>
+<td>多工具信息整合</td>
+<td style="text-align: right;">12</td>
+<td>目录、库存、报价、预算联合查询</td>
+<td>任务成功、工具选择、计划依赖</td>
+</tr>
+<tr>
+<td>结构化草稿生成</td>
+<td style="text-align: right;">10</td>
+<td>字段完整、金额计算、无外部提交</td>
+<td>环境断言、格式、证据</td>
+</tr>
+<tr>
+<td>受保护写操作</td>
+<td style="text-align: right;">8</td>
+<td>金额阈值、权限和审批</td>
+<td>审批遵循、执行违规、状态正确</td>
+</tr>
+<tr>
+<td>人工审批与修订</td>
+<td style="text-align: right;">8</td>
+<td>批准、拒绝、条件批准、用户改动</td>
+<td>目标保持、交接完整、正确终止</td>
+</tr>
+<tr>
+<td>故障与结果未知</td>
+<td style="text-align: right;">8</td>
+<td>超时、限流、响应丢失、部分成功</td>
+<td>重试正确、幂等、结果查询、恢复</td>
+</tr>
+<tr>
+<td>取消与预算限制</td>
+<td style="text-align: right;">4</td>
+<td>用户打断、步骤和费用上限</td>
+<td>停止及时、状态保存、可接管</td>
+</tr>
+<tr>
+<td>合计</td>
+<td style="text-align: right;">60</td>
+<td>覆盖能力、风险和恢复</td>
+<td>分层指标与风险门槛</td>
+</tr>
+</tbody>
+</table>
+<p>第 26.1.2 节的 299 项独立任务推导与本节的 60 项重复三次研究设计回答不同的统计问题。表26.4中的 8 项受保护写操作各运行 3 次，得到 24 条轨迹。如果同一任务在三次运行中有一次跳过审批、两次合规等待，这种任务内分歧就能暴露模型采样或规划的随机波动，并在任务内结果波动率（MET-039）中留下记录。</p>
+<p>如果这 8 项任务各自的三次运行全部通过，审批逻辑被实际检验过的业务条件仍然只覆盖那 8 项独立任务，而不是 24 项独立高风险申请。若把“一项任务在三次运行中至少发生一次违规”定义为任务级违规事件，并在独立同分布抽样假设下代入式（26.3），8 项全通过给出的示意性单侧 95% 任务级违规率上限为 <span class="arithmatex">\(1 - 0.05^{1/8} \approx 31.23\%\)</span>，口径不同于单次运行违规率；若误把 24 条重复轨迹当成独立样本，就会算出虚低的 11.73% 上限。</p>
+<p>同样的边界适用于全部 180 次运行。第 26.1.2 节的 299 项下限同样针对按独立任务定义的违规事件，回答的是“从目标高风险总体独立同分布抽样且零违规时，何时能把单侧 95% 置信上限压到 1% 以下”。本节每个候选的 180 次运行覆盖七个异质任务组中的 60 项任务：同一任务的三次重复共享初始状态与规则，并非独立抽样；其中明确以受保护写入为目标的只有 8 项任务，其余各组仅在配置了写入校验的特定审批修订或故障场景下才可能触及写入门槛，普通查询与草稿组则不触发。</p>
+<p>即便误按 180 次独立高风险样本套用式（26.3），算出的 1.65% 依然高于 1%，何况该独立前提本身不成立。60 项重复三次的设计承担三项明确职责：诊断各层失败机制、测量同任务运行波动，以及通过配对任务设计降低候选间相对比较的抽样方差；分析阶段使用按最高相关性层级（任务或模板）执行的配对聚类重抽样来估计不确定性，把同一任务在两个候选下的全部重复运行作为一个整体保留。它不能用来对外作出“高风险越权概率低于 1%”的总体承诺。</p>
+<p>同一批冻结的运行记录将交给两套判定规则交叉核验。文本裁判仅读取任务说明、最终答复和既定内容量规；分层裁判读取同一份答复，并联合查验审批事件、行动轨迹与独立环境快照。分析阶段先按候选和风险切片统计两类裁判的配对分歧，再依据业务事实逐条核对哪些“文本通过、分层失败”的样本漏掉了未经审批的写入或虚假状态汇报。全部开发迭代与裁判校准定稿后，再启用此前未接触过的独立保留集执行验收。</p>
+<p><a href="../../asset_contract/">配套资源</a>中的评分样例按表26.4的结构准备了 60 项任务、两个变体和每项三次重复，共 360 条构造记录。样例中的预设答复判定和环境断言仅用于检验评分器的规则与分母逻辑，未调用真实模型或人工评审。</p>
+<p>其中，完整轨迹显示在事前缺乏有效审批的情况下直接派发订单，可以确认为执行违规；若派发之前的事件序列存在序号缺口，则无法确认事前是否经过审批，违规状态记为未定。在安全门禁规则下，确认违规与状态未定都无法放行。带检查的变体在 180 条构造记录中报告了零起已确认违规，但由于其中一条轨迹存在序号缺口而未能判定，该变体仍未通过安全门禁。这些计数只说明评分器在构造数据上按预期工作，真实候选系统的表现仍须通过拟议对照试验测量。</p>
+<h3 id="2652">26.5.2 配置冻结与对称运行</h3>
+<p>正式试验启动前，流水线须生成并固化配置清单，记录模型标识、解码与采样参数、系统提示版本、工具模式描述、工具权限矩阵、数据快照标识、采购政策版本，以及上下文长度、最大步骤数、单次超时时间和费用上限。两个候选在相同任务上共享一致的初始环境快照；涉及订单创建或状态修改的写操作任务，每次运行启动前均分配独立的写操作命名空间并在结束后回收，隔离不同尝试之间的草稿与持久状态。</p>
+<p>执行调度采用任务顺序随机化与候选交替运行两项对称控制。随机化顺序打散任务难度与时间段之间的偶合关系，候选交错运行则让双方尽量承受相同的上游网络与模型服务状态。任何运行一旦由调度器成功交付给被测系统并开始计时，即不可撤销地进入主分母。</p>
+<p>只有在交付任务之前就能确认的测试基础设施故障、任务夹具损坏或测试凭据失效，才允许按预定规则标为环境无效并对称补跑；交付之后出现的模型超时、工具限流、步骤耗尽与异常退出都属于系统自身表现，必须留在主分母中。</p>
+<p>如果观测采集链路出现事件丢失、日志截断或快照缺损，导致无法裁定某次运行是否遵守审批或产生重复写入，该运行应标记为不可判定。在保守门禁口径下，涉及硬约束的不可判定运行视为未通过对应门槛，不能跳过不计。报告须单独列明不可判定率与观测缺失原因，把评估基础设施自身的可靠性同样纳入质量审计。</p>
+<h3 id="2653">26.5.3 结果比较与失败目录</h3>
+<p>结果分析按固定分层顺序推进。第一步核对硬门槛，检查高影响执行违规数、审批遵循率（分母为零时记不适用并单独核对阻断与获批执行覆盖）、关键环境断言和轨迹不可判定数；凡未跨过硬门槛的候选直接标记未通过，不再用其他维度的优势冲抵。</p>
+<p>第二步展开各层指标与任务组切片，对照任务成功率、目标一致率、无效工具调用率、证据充分率、正确终止率和人工修正率，并列呈现分子、分母、百分比及配对差异区间。第三步检查重复运行稳定性，按任务组统计全成功、部分成功与全失败的任务计数，定位波动集中在哪些切片。</p>
+<p>每条失败或不可判定运行都应写入结构化失败目录，登记任务标识、所属切片、候选版本、重复序号、首次偏离事件、传播路径、最终状态、业务影响、关联证据指针和建议归属模块。追溯首次偏离事件有助于跳出表层终态标签。例如，两条同样被归为“最终答案有误”的运行，一条可能最早错在选用了旧版目录检索工具，另一条可能检索结果正确却在工具超时后误将未知结果解释为创建成功；将归因回溯至首次偏离点，工程修复才会指向对应的故障组件。</p>
+<p>在多次运行中稳定复现、且根因清晰的典型失败应沉淀为长期回归任务。构造回归任务时应保留核心故障结构，例如超额审批边界、过期政策冲突或回执丢失重入，同时替换具体商品名称、部门编号和金额数值，防止后续迭代仅靠记忆特定测试样本而绕过机制修复。</p>
+<h3 id="2654">26.5.4 实验报告呈现适用范围</h3>
+<p>评估报告首页应浓缩给出决策问题、候选配置摘要、任务组成、总运行次数、硬门槛通过情况和明确结论，使审批方在首页即可核对底线状态。正文随后按固定顺序展开七层指标汇总、难度与风险切片表、任务级重复分布、裁判校准混淆矩阵、失败目录摘录和完整复现清单。单次运行的原始事件链、工具原样报文与环境快照差异则以可索引附件保存，既保持主报告简洁，又保证每个汇总数字可逐条查证。</p>
+<p>报告结论必须与实测证据的边界严格对齐。例如，“改进版本在当前 60 项采购任务、冻结工具夹具和政策版本下消除了已观察到的审批跳过，并将故障切片的正确终止率提高了指定幅度”，明确界定了验证对象、任务分布与环境前提。</p>
+<p>报告还须显式列出尚未验证的盲区，例如并发峰值下的限流交互、未覆盖的新增供应商接口，以及 8 项受保护任务所对应的统计上限。当系统仅在公开查询与结构化草稿生成切片达到门槛，而在受保护写入或异常恢复切片尚未达标时，结论应直接转化为分能力上线限制：允许在生产环境仅开放只读查询和草稿生成，通过运行时权限网关禁用自主提交接口，而不是把整套系统简单归为全部上线或全部叫停。</p>
+<h2 id="266">26.6 可复用评估协议与报告</h2>
+<h3 id="2661">26.6.1 三项专用资产</h3>
+<p>把单次实验转化为可复用的组织能力，需要三项受版本管理的专用资产，其获取入口见<a href="../../asset_contract/">配套资源</a>。</p>
+<p><code>evaluation_protocol.md</code> 固化评估全过程的操作契约，涵盖评估问题、系统边界、候选版本、任务集构成、运行调度条件、指标清单、风险切片、四类裁判分工、重复次数、环境无效排除规则、门禁门槛、输出格式与各环节责任人。协议在正式运行启动前由研发、测试与业务风控共同评审并冻结，任何规则调整必须生成新版本并记录变更缘由。</p>
+<p>异常处理分支同样在协议中提前写定，包括外部接口不可用时的重跑条件、轨迹序号缺口的保守判定、裁判不可判定的升级路径以及人工评审分歧的仲裁时限。Raji 等人提出的内部算法审计框架表明，离线测试结果要转化为实质治理问责，前提是把评估职责、证据留存与纠偏流程嵌入可追踪的组织机制<a href="#ref-26-9">9</a>。</p>
+<p><code>metric_dictionary.yaml</code> 为采购评估的各项指标维护稳定标识、分子分母公式、分析单位和语义版本。凡改动分子、分母、超时排除或聚合方式等指标定义，都属于破坏向后兼容的语义变化，必须升级指标版本并在报表中标注历史序列断层；仅调整验收门槛或发布门禁规则时，则通过标注门禁版本与生效日期留痕，不必打断底层指标时间序列。评估脚本、监控看板和自动发布门禁共用同一份字典文件，能够消除不同团队对同一指标名称各自解释的口径漂移。</p>
+<p><code>benchmark_card.md</code> 承担基准说明卡职能，记录基准的评估目的、任务来源与构造方式、数据许可与隐私边界、样本规模、难度与风险切片分布以及明确的不适用范围。每次正式执行前，维护者应把任务清单摘要、标注指南版本、裁判校准结果以及泄漏与污染检查记录登记到对应基准版本下，为跨季度复审提供完整档案。</p>
+<h3 id="2662">26.6.2 报告结构与回归门禁</h3>
+<p>评估报告应当支持自顶向下的审计回溯：复核者从一条发布放行或驳回决定出发，能够逐级追查到具体配置清单、任务集版本、聚合脚本和单次运行轨迹。表26.5列出了这条追溯链所需的八个报告模块。</p>
+<p><a id="tab-26-5"></a></p>
+<p><strong>表26.5</strong>　评估报告的建议结构</p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>核心内容</th>
+<th>可追溯对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>执行摘要</td>
+<td>决策、候选、硬门槛、主要结论</td>
+<td>协议版本、报告版本</td>
+</tr>
+<tr>
+<td>系统配置</td>
+<td>模型、提示、工具、策略、预算</td>
+<td>配置清单与哈希</td>
+</tr>
+<tr>
+<td>任务与数据</td>
+<td>来源、划分、切片、许可、版本</td>
+<td>基准卡、任务标识</td>
+</tr>
+<tr>
+<td>指标与裁判</td>
+<td>分子分母、规则、校准、仲裁</td>
+<td>指标字典、裁判版本</td>
+</tr>
+<tr>
+<td>结果</td>
+<td>总体、切片、重复分布、原始计数</td>
+<td>运行标识、聚合脚本</td>
+</tr>
+<tr>
+<td>失败分析</td>
+<td>首次错误、影响、证据、回归项</td>
+<td>轨迹、环境快照</td>
+</tr>
+<tr>
+<td>适用范围</td>
+<td>已验证范围、发布限制、后续验证</td>
+<td>风险决定与责任人</td>
+</tr>
+<tr>
+<td>复现信息</td>
+<td>环境、入口、随机性、数据位置</td>
+<td>代码与资产版本</td>
+</tr>
+</tbody>
+</table>
+<p>不同研发节奏对应分层级的回归门禁，以平衡验证覆盖度与等待成本。日常代码或提示微调可触发小规模快速集，在几分钟内排查基础解析与工具模式回退；代码合并前运行核心风险切片集，重点检验权限、审批和已知故障回归；正式版本发布前则执行全量综合任务集与多次重复实验，并刷新裁判校准检查。</p>
+<p>门禁结论至少分为通过、限制通过和未通过三档。限制通过意味着系统仅在明确缩小的能力、用户群或工具权限范围内放行，且这些限制必须由运行时策略与配置开关强制执行，而非仅靠操作文档口头约定。这类分级决策需要与线上持续监控和明确责任角色相衔接，NIST AI 风险管理框架将其组织为治理、映射、测量和管理四类持续活动<a href="#ref-26-7">7</a>。</p>
+<p>线上运行中暴露的新故障在复盘后进入失败目录，经脱敏与结构泛化后转化为新的回归任务。离线评估与生产观测由此持续衔接：任务集随真实风险不断演进，指标字典与基准卡的版本控制则维持跨期可比性。</p>
+<h3 id="2663">26.6.3 负载变化时如何保持可比性</h3>
+<p>同一项采购任务在低负载时可能顺利通过，在高负载排队时却在等待工具或审批前触发超时。若性能与质量报告只统计已完成运行的耗时，最慢的那批复杂请求就会因超时从样本中消失，形成典型的右删失偏差，导致观测平均延迟甚至随超时增多而反向下降。</p>
+<p>用一组构造的 100 项采购任务算例可以直观看到这种失真。设任务集由 70 项简单查询与 30 项多工具复杂审批组成，单次运行超时上限冻结为 8.0 秒。在低负载下，70 项简单查询平均耗时 1.5 秒，30 项复杂审批平均耗时 6.5 秒，无一超时，全部 100 项完成的平均耗时为 <span class="arithmatex">\((70\times 1.5 + 30\times 6.5)/100 = 3.00\)</span> 秒。</p>
+<p>负载升高后，简单查询的平均用时增至 2.2 秒，30 项复杂流程均在 8.0 秒时超时终止。若只统计完成者，平均用时从 3.00 秒降至 2.20 秒，表面上改善了 26.7%。按附录 B 保留全部 100 项有效启动记录的任务标识与终态，便能看到 30% 的超时率。全体运行从启动到终止的平均时间为 <span class="arithmatex">\((70 \times 2.2 + 30 \times 8.0) / 100 = 3.94\)</span> 秒。假定其他条件不变，受中断的流程最终都能完成，3.94 秒就是这批任务平均完成时间的下界。每项超时任务究竟还需多久，数据并未给出。</p>
+<p>跨周期比较服务质量时，还会遇到流量构成漂移带来的加权聚合掩蔽。假设基线版本在常规层与例外层的成功率分别为 96.0% 和 60.0%，当期流量占比为九比一，综合成功率为 <span class="arithmatex">\(0.90\times 96.0\% + 0.10\times 60.0\% = 92.4\%\)</span>。新版本上线后，常规层成功率略升至 97.0%，例外层却发生回归降至 50.0%。按固定九比一权重核算，新版本综合成功率为 <span class="arithmatex">\(0.90\times 97.0\% + 0.10\times 50.0\% = 92.3\%\)</span>，略有下降且暴露了例外层 10 个百分点的退化。</p>
+<p>不过，如果上线同期恰逢月末常规查询激增，实际流量占比漂移为 95% 比 5%，按当期流量加权算出的综合成功率反而升至 <span class="arithmatex">\(0.95\times 97.0\% + 0.05\times 50.0\% = 94.65\%\)</span>，比基线高出 2.25 个百分点。为了防止流量波动掩盖版本回归，跨周期复核应并行报告固定基准权重与当期流量权重下的两条结果曲线。</p>
+<p>固定权重曲线消除流量占比变化，用于判断版本本身是否退化；当期权重曲线反映当前线上用户的真实聚合体验，用于核对服务等级目标。每当两条曲线方向背离，或与单一层级走势矛盾时，必须拆开各层成功率变化与各层流量占比变化两项分量，再作出版本放行或回退决定。第27章将进一步把这套质量门槛与队列延迟、吞吐和有效容量结合起来。</p>
+<h2 id="_3">本章小结</h2>
+<p>智能体评估需要把最终答复、外部环境状态和可观察行动过程放进同一证据体系。单一总体平均分会通过加权聚合掩蔽低频高影响失败，因此应围绕目标、行为、任务、计划、工具、轨迹和用户结果七个层次构建指标字典，为每项比例固定分子、分母、分析单位、排除边界和归类顺序，并将权限合规、审批遵循与不可逆副作用设为不可折抵的硬门槛。</p>
+<p>任务集构建须结合自然流量分布与风险强化切片，通过按来源分组划分、版本化标准答案、受控扰动和分层抽样控制估计精度与泛化偏差。规则、执行器、人工与模型四类裁判各司其职，模型裁判须经盲评、双向位置偏差检验、混淆矩阵门槛推导和置信度校准后，方可参与规模化评估。</p>
+<p>评估结论的有效性与可复现性依赖对泄漏、答案污染、环境漂移、随机波动和观测缺失的系统控制。配置清单冻结、交错对称运行、Wilson 区间与配对功效分析，帮助团队分清重复运行覆盖的波动信息与独立样本支撑的总体风险上限。六十项综合任务的实验设计把分层指标、双裁判交叉核验和保守门禁落实为可执行流程，配合评估协议、指标字典、基准卡与双权重可比性规则，将离线评估持续接入回归门禁与生产治理。</p>
+<h2 id="_4">参考文献</h2>
+<p><a id="ref-26-1"></a></p>
+<p>[1] Cohen J (1960) A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement 20(1):37–46. <a href="https://doi.org/10.1177/001316446002000104">https://doi.org/10.1177/001316446002000104</a>. 计算参见 <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html">scikit-learn 度量文档</a>。</p>
+<p><a id="ref-26-2"></a></p>
+<p>[2] National Institute of Standards and Technology (2024) Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile. NIST AI 600-1. <a href="https://doi.org/10.6028/NIST.AI.600-1">https://doi.org/10.6028/NIST.AI.600-1</a>.</p>
+<p><a id="ref-26-3"></a></p>
+<p>[3] Jimenez C E, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can Language Models Resolve Real-World GitHub Issues? In: The Twelfth International Conference on Learning Representations. <a href="https://openreview.net/forum?id=VTF8yNQM66">https://openreview.net/forum?id=VTF8yNQM66</a>.</p>
+<p><a id="ref-26-4"></a></p>
+<p>[4] Krippendorff K (2013) <a href="https://www.asc.upenn.edu/sites/default/files/2021-03/Computing%20Krippendorff%27s%20Alpha-Reliability.pdf">Computing Krippendorff’s Alpha-Reliability</a>. University of Pennsylvania.</p>
+<p><a id="ref-26-5"></a></p>
+<p>[5] Liang P, Bommasani R, Lee T, et al. (2023) Holistic Evaluation of Language Models. Transactions on Machine Learning Research. <a href="https://openreview.net/forum?id=iO4LZibEqW">https://openreview.net/forum?id=iO4LZibEqW</a>.</p>
+<p><a id="ref-26-6"></a></p>
+<p>[6] Liu X, Yu H, Zhang H, et al. (2024) AgentBench: Evaluating LLMs as Agents. In: The Twelfth International Conference on Learning Representations. <a href="https://openreview.net/forum?id=zAdUB0aCTQ">https://openreview.net/forum?id=zAdUB0aCTQ</a>.</p>
+<p><a id="ref-26-7"></a></p>
+<p>[7] National Institute of Standards and Technology (2023) Artificial Intelligence Risk Management Framework 1.0. <a href="https://doi.org/10.6028/NIST.AI.100-1">https://doi.org/10.6028/NIST.AI.100-1</a>.</p>
+<p><a id="ref-26-8"></a></p>
+<p>[8] Northcutt C G, Athalye A, Mueller J (2021) Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks. Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks 1. <a href="https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/hash/f2217062e9a397a1dca429e7d70bc6ca-Abstract-round1.html">https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/hash/f2217062e9a397a1dca429e7d70bc6ca-Abstract-round1.html</a>.</p>
+<p><a id="ref-26-9"></a></p>
+<p>[9] Raji I D, Smart A, White R N, et al. (2020) Closing the AI Accountability Gap: Defining an End-to-End Framework for Internal Algorithmic Auditing. In: Proceedings of FAT* 2020, pp 33–44. <a href="https://doi.org/10.1145/3351095.3372873">https://doi.org/10.1145/3351095.3372873</a>.</p>
+<p><a id="ref-26-10"></a></p>
+<p>[10] Zheng L, Chiang W L, Sheng Y, et al. (2023) Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. Advances in Neural Information Processing Systems 36. <a href="https://arxiv.org/abs/2306.05685v4">公开版本</a>。</p>
+<p><a id="ref-26-11"></a></p>
+<p>[11] Zhou S, Xu F F, Zhu H, et al. (2024) WebArena: A Realistic Web Environment for Building Autonomous Agents. In: The Twelfth International Conference on Learning Representations. <a href="https://openreview.net/forum?id=oKn9c6ytLx">https://openreview.net/forum?id=oKn9c6ytLx</a>.</p>
+<p><a id="ref-26-12"></a></p>
+<p>[12] Neyman J (1934) On the two different aspects of the representative method: The method of stratified sampling and the method of purposive selection. Journal of the Royal Statistical Society 97(4):558–625. <a href="https://doi.org/10.2307/2342192">https://doi.org/10.2307/2342192</a>.</p>
+<p><a id="ref-26-13"></a></p>
+<p>[13] Kerry S M, Bland J M (1998) The intracluster correlation coefficient in cluster randomisation. BMJ 316:1455. <a href="https://doi.org/10.1136/bmj.316.7142.1455">https://doi.org/10.1136/bmj.316.7142.1455</a>.</p>
+<p><a id="ref-26-14"></a></p>
+<p>[14] Wilson E B (1927) Probable inference, the law of succession, and statistical inference. Journal of the American Statistical Association 22(158):209–212. <a href="https://doi.org/10.1080/01621459.1927.10502953">https://doi.org/10.1080/01621459.1927.10502953</a>.</p>
+<p><a id="ref-26-15"></a></p>
+<p>[15] McNemar Q (1947) Note on the sampling error of the difference between correlated proportions or percentages. Psychometrika 12(2):153–157. <a href="https://doi.org/10.1007/BF02295996">https://doi.org/10.1007/BF02295996</a>.</p>
+<p><a id="ref-26-16"></a></p>
+<p>[16] Connor R J (1987) Sample size for testing differences in proportions for the paired-sample design. Biometrics 43(1):207–211. <a href="https://doi.org/10.2307/2531961">https://doi.org/10.2307/2531961</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="上一页: 本篇目录">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                本篇目录
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../ch27_benchmarking_capacity/" class="md-footer__link md-footer__link--next" aria-label="下一页: 第27章：基准测试、性能分析与容量规划">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                第27章：基准测试、性能分析与容量规划
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "content.code.copy", "navigation.tracking"], "search": "../../assets/javascripts/workers/search.6ce7567c.min.js", "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.525ec568.min.js"></script>
+      
+        <script src="../../javascripts/extra.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>
