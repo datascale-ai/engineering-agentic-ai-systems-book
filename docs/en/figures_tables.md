@@ -170,7 +170,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Fig. 12.1](part3/ch12_action_execution.md#fig-12-1) | A committed write with a lost response |
 | [Table 12.1](part3/ch12_action_execution.md#tab-12-1) | Operation risks and control gates |
 | [Table 12.2](part3/ch12_action_execution.md#tab-12-2) | Retry decisions |
-| [Fig. 12.2](part3/ch12_action_execution.md#fig-12-2) | Compensation after a reservation |
+| [Fig. 12.2](part3/ch12_action_execution.md#fig-12-2) | Checking the ticket outcome before releasing reserved quota |
 | [Table 12.3](part3/ch12_action_execution.md#tab-12-3) | Business effects by fault scenario |
 | [Table 12.4](part3/ch12_action_execution.md#tab-12-4) | Boundary cases and the limits of the evidence |
 | [Table 12.5](part3/ch12_action_execution.md#tab-12-5) | Key terms and common distinctions |
