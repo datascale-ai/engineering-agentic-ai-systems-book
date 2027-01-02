@@ -224,7 +224,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Table 16.4](part4/ch16_retrieval_knowledge_agents.md#tab-16-4) | Four hypothetical passages for the lodging query |
 | [Table 16.5](part4/ch16_retrieval_knowledge_agents.md#tab-16-5) | Evidence state and next actions for the lodging request |
 | [Fig. 16.3](part4/ch16_retrieval_knowledge_agents.md#fig-16-3) | Fixed and on-demand retrieval. The controller checks the evidence gap before deciding whether to search again or obtain facts from the user or a business service |
-| [Fig. 16.4](part4/ch16_retrieval_knowledge_agents.md#fig-16-4) | The gap between a policy taking effect and publication of the retrieval snapshot |
+| [Fig. 16.4](part4/ch16_retrieval_knowledge_agents.md#fig-16-4) | Policy validity and snapshot availability. Policy v2 takes effect on 1 October. Until snapshot S2 becomes readable at 09:00 on 2 October, a query for the current rule has no eligible passage. The cache cannot supply expired v1 |
 | [Table 16.6](part4/ch16_retrieval_knowledge_agents.md#tab-16-6) | Locating an error from its symptoms |
 | [Table 16.7](part4/ch16_retrieval_knowledge_agents.md#tab-16-7) | Retrieval and rule-based answer rendering on the fixed synthetic corpus |
 | [Table 16.8](part4/ch16_retrieval_knowledge_agents.md#tab-16-8) | Knowledge access options by task |
@@ -262,7 +262,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Fig. 19.1](part5/ch19_multi_agent_communication.md#fig-19-1) | Three stages of coordination. The authority persists the lease and then accepts the candidate durably. Final closure waits for independent verification. If an acknowledgment is lost, query the original request so its effect is applied only once |
 | [Fig. 19.2](part5/ch19_multi_agent_communication.md#fig-19-2) | Conflict resolution and reassignment state machine. Expiration applies to grants without a submitted candidate. The `submitted` state uses separate verification and closure rules. Claiming again after a return increases the assignment epoch. Cancellation and escalation require authorization and conditional updates. Old epochs cannot change current state. Original protocol diagram |
 | [Table 19.2](part5/ch19_multi_agent_communication.md#tab-19-2) | Coordination fault detection, recovery, and responsibility. Recovery remains subject to root budget, deadline, and authorization |
-| [Fig. 19.3](part5/ch19_multi_agent_communication.md#fig-19-3) | Task state, durable receipts and notification delivery with a transactional outbox |
+| [Fig. 19.3](part5/ch19_multi_agent_communication.md#fig-19-3) | A transactional outbox. The dashed box encloses the task update, receipt and notification committed together. Delivery can repeat after a crash. The verifier checks the current candidate against the authoritative task state |
 | [Table 19.3](part5/ch19_multi_agent_communication.md#tab-19-3) | Twenty-task fault comparison design. Each row describes criteria to observe |
 | [Table 19.4](part5/ch19_multi_agent_communication.md#tab-19-4) | Takeover and late submission, event by event. The root revision stays fixed and the coordinator remains accountable |
 | [Table 19.5](part5/ch19_multi_agent_communication.md#tab-19-5) | Reporting metrics for comparing protocols. Use actual observations when running the implementation |
@@ -298,13 +298,13 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | Item | Caption |
 | --- | --- |
 | [Table 22.1](part6/ch22_orchestration_runtime.md#tab-22-1) | Objects from business request through execution |
-| [Fig. 22.1](part6/ch22_orchestration_runtime.md#fig-22-1) | Runtime components and control paths. The orchestrator tracks dependencies, the scheduler allocates resources, the execution domain manages calls, and the control plane carries cancellation and administrative events. Persistence and cross-worker takeover require additional recovery design |
+| [Fig. 22.1](part6/ch22_orchestration_runtime.md#fig-22-1) | Runtime control and recovery. (a) Solid arrows show work and data flows. Dashed arrows carry cancellation signals. The local simulation records progress in memory. (b) To recover after a restart, the system must persist the write intent and operation ID before dispatch |
 | [Table 22.2](part6/ch22_orchestration_runtime.md#tab-22-2) | Responses to queue overload |
 | [Table 22.3](part6/ch22_orchestration_runtime.md#tab-22-3) | What the system knows when cancellation arrives |
-| [Fig. 22.2](part6/ch22_orchestration_runtime.md#fig-22-2) | Worker takeover and resource-side fencing in a proposed protocol |
+| [Fig. 22.2](part6/ch22_orchestration_runtime.md#fig-22-2) | Worker takeover in a proposed protocol. At T3 the resource installs generation 8. It can reject later writes from generation 7, but W2 must still query operation K. The local simulation omits cross-host leases and resource-side fencing |
 | [Table 22.4](part6/ch22_orchestration_runtime.md#tab-22-4) | Policy settings in the local asynchronous simulation |
 | [Table 22.5](part6/ch22_orchestration_runtime.md#tab-22-5) | Local asynchronous simulation measurements for 50 tasks |
-| [Fig. 22.3](part6/ch22_orchestration_runtime.md#fig-22-3) | Task outcomes and peak active steps in the local simulation |
+| [Fig. 22.3](part6/ch22_orchestration_runtime.md#fig-22-3) | Local simulation of three scheduling policies. (a) Each bar accounts for all 50 tasks, including cancellations and overload rejections. (b) The peak counts steps active at the same instant. Bounded execution peaked at 6 steps and rejected 9 tasks |
 | [Table 22.6](part6/ch22_orchestration_runtime.md#tab-22-6) | Runtime implementation patterns and their conditions |
 | [Table 22.7](part6/ch22_orchestration_runtime.md#tab-22-7) | Service objectives, mechanisms, and verification inputs |
 | [Table 22.8](part6/ch22_orchestration_runtime.md#tab-22-8) | Operational signals and diagnostic evidence |

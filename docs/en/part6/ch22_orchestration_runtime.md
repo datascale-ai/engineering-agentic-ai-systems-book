@@ -90,15 +90,15 @@ Three states follow from this distinction. Nodes with unmet dependencies are ine
 
 The executor also needs a control path that can change the lifecycle. On user cancellation, a deadline, or service shutdown, it should stop issuing new work and handle waiting and running nodes. If cancellation queues behind the five queries, heavier load delays stopping precisely when the control path is most needed. Reserve a separate queue or scheduling opportunity for the control plane, with model and tool calls on the data plane.
 
-Trace a cancellation in Fig. 22.1 while every worker is busy. The scheduler must stop dispatching queued steps, and the active workers must receive a separate signal. The queue and concurrency limits come from the bounded policy in Sect. 22.5.1. Durable storage illustrates the additional infrastructure needed for recovery.
+In Fig. 22.1a the cancellation channel reaches two recipients. The scheduler stops dispatching steps for the canceled task. The workers request cancellation of the steps already in progress. Section 22.5.1 specifies the queue and concurrency limits for the bounded policy. If a process stops after an external write but before recording the reply, the recovery path in Fig. 22.1b uses the original operation ID to query the resource.
 
-![Admission sends tasks to the orchestrator. Ready steps enter tenant queues and then workers. Cancellation bypasses those queues to stop dispatch and signal workers. Durable state supports recovery beyond the local simulation.](../../images/ch22/fig-22-01-runtime-fault-domains-sample-en.svg)
+![Cancellation bypasses the queue to stop dispatch and signal workers. The simulator logs progress in memory. A recovery design saves the write intent and ID before dispatch, then uses that ID to verify the outcome after restart.](../../images/ch22/fig-22-01-runtime-fault-domains-sample-en.svg)
 
 <a id="fig-22-1"></a>
 
-**Fig. 22.1** Runtime components and control paths. The orchestrator tracks dependencies, the scheduler allocates resources, the execution domain manages calls, and the control plane carries cancellation and administrative events. Persistence and cross-worker takeover require additional recovery design
+**Fig. 22.1** Runtime control and recovery. (a) Solid arrows show work and data flows. Dashed arrows carry cancellation signals. The local simulation records progress in memory. (b) To recover after a restart, the system must persist the write intent and operation ID before dispatch
 
-Choose the isolation shown in Fig. 22.1 according to the required fault tolerance. If both queues share an event loop, a long synchronous operation can block both; heavy document parsing, compression, or an unadapted synchronous library call can stall the loop for hundreds of milliseconds and delay polling of the out-of-band cancellation bus. To tolerate an unresponsive execution process or memory exhaustion, move supervision to an independent process that can forcibly terminate workers and query state. A component diagram assigns responsibilities. Deployment determines which common failures those components can withstand.
+The two cancellation paths in Fig. 22.1a can still share a failure mode. If work and cancellation run on the same event loop, a long synchronous parsing or compression operation can delay both. If the system must tolerate an unresponsive worker process or memory exhaustion, an independent supervisor needs a way to terminate workers and check the outcome of their operations.
 
 ### 22.2.2 Adapters and resource ownership
 
@@ -409,7 +409,7 @@ Figure 22.2 follows operation K across the handoff. At T3 the resource begins re
 
 <a id="fig-22-2"></a>
 
-**Fig. 22.2** Worker takeover and resource-side fencing in a proposed protocol
+**Fig. 22.2** Worker takeover in a proposed protocol. At T3 the resource installs generation 8. It can reject later writes from generation 7, but W2 must still query operation K. The local simulation omits cross-host leases and resource-side fencing
 
 ## 22.5 Comparison of resource bounds and task service levels
 
@@ -484,13 +484,13 @@ Eliminating that ambiguity requires logging not only dispatch-time snapshots (di
 
 Resource bounds expose overload through explicit states. Appropriate limits still depend on deadlines, rejection costs, and downstream capacity. When a limit changes, compare the full outcome distribution to see which tasks bear the cost.
 
-The two panels of Fig. 22.3 use different units. A task can release several ready steps, so a peak of six active steps does not imply six tasks in progress. In this run the bounded policy reduced the peak by 21 steps relative to unbounded concurrency. It also left nine more arrivals without a completed result. Those arrivals remain in the top panel even though they contribute no completion latency.
+One task may release several steps, so six active steps can belong to fewer than six tasks. In Fig. 22.3b the peak falls from 27 under unbounded concurrency to 6 under the bounded policy. Figure 22.3a shows how many tasks each policy completes. Both policies cancel four tasks, but the bounded policy also rejects nine for overload. Those nine remain in the task count. Only completed tasks enter the completion-time percentiles.
 
-![Of 50 tasks per policy, serial and unbounded execution each complete 46 and cancel four. Bounded execution completes 37, cancels four and rejects nine. Peak active steps are 1, 27 and 6, respectively.](../../images/ch22/fig-22-03-load-tradeoff-en.svg)
+![Each policy receives 50 tasks. Serial and unbounded execution each complete 46 and cancel 4. Bounded execution completes 37, cancels 4 and rejects 9. Their respective peaks are 1, 27 and 6 active steps.](../../images/ch22/fig-22-03-load-tradeoff-en.svg)
 
 <a id="fig-22-3"></a>
 
-**Fig. 22.3** Task outcomes and peak active steps in the local simulation
+**Fig. 22.3** Local simulation of three scheduling policies. (a) Each bar accounts for all 50 tasks, including cancellations and overload rejections. (b) The peak counts steps active at the same instant. Bounded execution peaked at 6 steps and rejected 9 tasks
 
 ### 22.5.3 Interpreting cancellation and recovery within the measured scope
 

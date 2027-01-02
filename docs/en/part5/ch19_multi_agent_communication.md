@@ -380,7 +380,7 @@ The failure boundary in Fig. 19.3 lies between the local commit and delivery to 
 
 <a id="fig-19-3"></a>
 
-**Fig. 19.3** Task state, durable receipts and notification delivery with a transactional outbox
+**Fig. 19.3** A transactional outbox. The dashed box encloses the task update, receipt and notification committed together. Delivery can repeat after a crash. The verifier checks the current candidate against the authoritative task state
 
 ### 19.4.5 Messages, task state, and business effects
 

@@ -149,18 +149,64 @@ def test_recovery_figures_match_chapter_results():
 def test_runtime_outcomes_and_peak_steps_match_archive(language):
     data = json.loads((ROOT / "examples/ch22/results/runtime_metrics.json").read_text())
     svg = figure(22, 3, language)
-    bars = [r for r in svg.findall(".//{*}rect") if r.get("height") in {"42", "30"}]
-    labels = [t.text for t in svg.findall(".//{*}text")]
-    completions, peaks = [], []
+    # Use the plotted axes as the scales. The labels and segment boundaries
+    # must agree with the archive even if the figure is resized.
+    keys = ("completed", "cancelled", "rejected_overload")
+    legend = {g.get("data-key"): g for g in svg.findall("{*}g[@data-key]")}
+    assert set(legend) == set(keys)
+    assert legend["completed"][0].get("fill") != legend["cancelled"][0].get("fill")
+    assert len(legend["rejected_overload"].findall("{*}polyline")) >= 2
+    labels = [t.text for t in svg.findall("{*}text")]
+    names = ["Serial", "Unbounded", "Bounded"] if language == "en" else ["串行", "无界并发", "有界并发"]
+    assert [name for name in labels if name in names] == names * 2
+    legend_names = ["Completed", "Canceled", "Rejected"] if language == "en" else ["完成", "取消", "拒绝"]
+    assert [name for name in labels if name in legend_names] == legend_names
+    ticks = [t for t in svg.findall("{*}text") if t.text.isdigit()]
+    assert [int(t.text) for t in ticks] == list(range(0, 51, 10)) + list(range(0, 31, 10))
+
+    def axis(ticks):
+        x0 = float(ticks[0].get("x"))
+        unit = (float(ticks[-1].get("x")) - x0) / int(ticks[-1].text)
+        assert unit > 0
+        for tick in ticks:
+            assert float(tick.get("x")) == pytest.approx(x0 + unit * int(tick.text), abs=0.001)
+        return x0, unit
+
+    start, task_width = axis(ticks[:6])
+    baseline, step_width = axis(ticks[6:])
+    groups = svg.findall("{*}g[@data-policy]")
+    previous = {}
+    expected = 0
     for policy in ("serial", "unbounded_concurrency", "bounded_concurrency"):
         row = data[policy]
-        segments = [row[k] for k in ("completed", "cancelled", "rejected_overload")]
-        assert sum(segments) == row["total_tasks"] == 50
-        completions.extend(n for n in segments if n)
-        peaks.append(row["peak_in_flight"])
-    assert [float(r.get("width")) for r in bars] == (
-        [11.5 * n for n in completions] + [19 * n for n in peaks]
-    )
-    assert [int(t) for t in labels if t.isdigit()] == (
-        completions + list(range(0, 51, 10)) + list(range(0, 31, 10)) + peaks
-    )
+        assert row["failed"] == 0
+        assert sum(row[k] for k in keys) == row["total_tasks"] == 50
+        x = start
+        for metric in (*keys, "peak_in_flight"):
+            value = row[metric]
+            if not value:
+                continue
+            expected += 1
+            group, = [
+                g for g in groups
+                if g.get("data-policy") == policy and g.get("data-metric") == metric
+            ]
+            bar = group.find("{*}rect")
+            assert group.findtext("{*}text") == str(value)
+            is_peak = metric == "peak_in_flight"
+            assert float(bar.get("x")) == pytest.approx(baseline if is_peak else x)
+            assert float(bar.get("width")) == pytest.approx(
+                value * (step_width if is_peak else task_width), abs=0.001
+            )
+            if metric == "completed" or is_peak:
+                y = float(bar.get("y"))
+                assert y > previous.get(metric, 0)
+                previous[metric] = y
+            if not is_peak:
+                assert float(bar.get("y")) == previous["completed"]
+                assert bar.get("fill") == legend[metric][0].get("fill")
+                if metric == "rejected_overload":
+                    assert len(group.findall("{*}polyline")) >= 2
+                x += float(bar.get("width"))
+        assert x == pytest.approx(start + 50 * task_width)
+    assert len(groups) == expected

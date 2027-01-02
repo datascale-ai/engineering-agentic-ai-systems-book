@@ -219,7 +219,7 @@
 | [图16.1](part4/ch16_retrieval_knowledge_agents.md#fig-16-1) | 住宿查询中的不同政策材料。旧版、现行条款与受限附件需要分别定位，找到相关文字后还要核验适用条件。构造场景示意 |
 | [图16.2](part4/ch16_retrieval_knowledge_agents.md#fig-16-2) | 权限感知检索与证据验证流水线。缓存命中也必须通过当前授权检查；业务历史时间与访问权限时间分别处理。机制示意 |
 | [图16.3](part4/ch16_retrieval_knowledge_agents.md#fig-16-3) | 固定检索与按需检索的控制差异。控制器根据证据缺口选择补检；缺口需要用户或业务服务提供时，转入相应交互 |
-| [图16.4](part4/ch16_retrieval_knowledge_agents.md#fig-16-4) | 政策生效与检索快照发布之间的空窗期 |
+| [图16.4](part4/ch16_retrieval_knowledge_agents.md#fig-16-4) | 政策生效与检索快照发布之间的空窗期。10 月 1 日政策 v2 生效，10 月 2 日 09:00 快照 S2 才可读取。其间，现行政策查询缺少适用条款，缓存中的过期版本 v1 也不可用 |
 | [表16.1](part4/ch16_retrieval_knowledge_agents.md#tab-16-1) | 文档卡与证据卡的最小字段 |
 | [表16.2](part4/ch16_retrieval_knowledge_agents.md#tab-16-2) | 同一住宿规则的三种切分方案（构造案例） |
 | [表16.3](part4/ch16_retrieval_knowledge_agents.md#tab-16-3) | 检索方案的收益、成本与失效边界 |
@@ -260,7 +260,7 @@
 | --- | --- |
 | [图19.1](part5/ch19_multi_agent_communication.md#fig-19-1) | 协调请求的三个阶段。权威服务先保存租约，再持久接受候选；最终关闭要等独立核验。回执丢失时查询原请求，避免重复生效 |
 | [图19.2](part5/ch19_multi_agent_communication.md#fig-19-2) | 冲突解决与重新分配状态机。租约过期仅使尚未提交的执行授权失效；`submitted` 使用独立核验与关闭规则。退回后重新领取产生更大分配代次，取消和升级均需授权与条件更新。旧代次消息不能改变当前状态。图为本章原创协议草案 |
-| [图19.3](part5/ch19_multi_agent_communication.md#fig-19-3) | 事务发件箱中的任务状态、持久回执与通知投递 |
+| [图19.3](part5/ch19_multi_agent_communication.md#fig-19-3) | 事务发件箱。虚线框内的任务状态、回执与待发通知在同一事务中提交。进程崩溃后，通知可能重复投递。核验器仍须按权威任务状态核查当前候选 |
 | [表19.1](part5/ch19_multi_agent_communication.md#tab-19-1) | 控制消息的字段与幂等边界。字段表示概念协议；运行字段另见正文对照 |
 | [表19.2](part5/ch19_multi_agent_communication.md#tab-19-2) | 协调故障的判定、恢复与责任。任何恢复均受根预算、任务截止和权限限制 |
 | [表19.3](part5/ch19_multi_agent_communication.md#tab-19-3) | 二十任务的故障对照设计。各行给出需要观察的条件，不是已运行结果 |
@@ -297,9 +297,9 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图22.1](part6/ch22_orchestration_runtime.md#fig-22-1) | 运行时的组件与控制路径。编排器维护依赖，调度器分配资源，执行域管理调用，控制面传递取消与管理事件。持久化与跨工作者接管属于进一步的恢复设计 |
-| [图22.2](part6/ch22_orchestration_runtime.md#fig-22-2) | 工作者接管与资源端代次校验的协议设计 |
-| [图22.3](part6/ch22_orchestration_runtime.md#fig-22-3) | 本地模拟中的任务结果与活跃步骤峰值 |
+| [图22.1](part6/ch22_orchestration_runtime.md#fig-22-1) | 运行时控制与恢复。（a）实线箭头表示工作派发、调用、进度记录与结果返回，虚线箭头表示发往调度器和工作者的取消信号。本地模拟只在内存中记录进度。（b）跨重启恢复需要在发起外部写入前持久保存写入意图和操作标识 |
+| [图22.2](part6/ch22_orchestration_runtime.md#fig-22-2) | 工作者接管协议设计。资源端在 T3 登记代次 8，此后可拒绝代次 7 的写入。W2 仍须查询操作 K 的结果。本地模拟未实现跨主机租约和资源端代次校验 |
+| [图22.3](part6/ch22_orchestration_runtime.md#fig-22-3) | 三种调度策略的本地模拟结果。（a）每组均计入全部 50 个任务，包括已取消和因过载被拒绝的任务。（b）峰值为同一时刻处于执行中的最大步骤数。有界并发下，最多有 6 个步骤同时执行，另有 9 个任务因过载被拒绝 |
 | [表22.1](part6/ch22_orchestration_runtime.md#tab-22-1) | 从业务请求到实际执行的不同对象 |
 | [表22.2](part6/ch22_orchestration_runtime.md#tab-22-2) | 队列过载时的不同处置策略 |
 | [表22.3](part6/ch22_orchestration_runtime.md#tab-22-3) | 取消时刻与业务效果的关系 |

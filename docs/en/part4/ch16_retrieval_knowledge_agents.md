@@ -430,7 +430,7 @@ In Fig. 16.4 the publication pointer determines which passages the index can ret
 
 <a id="fig-16-4"></a>
 
-**Fig. 16.4** The gap between a policy taking effect and publication of the retrieval snapshot
+**Fig. 16.4** Policy validity and snapshot availability. Policy v2 takes effect on 1 October. Until snapshot S2 becomes readable at 09:00 on 2 October, a query for the current rule has no eligible passage. The cache cannot supply expired v1
 
 ### 16.4.3 Handling missing, conflicting, and untrusted evidence
 
