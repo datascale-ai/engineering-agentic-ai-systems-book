@@ -349,13 +349,13 @@ The `MemoryServer` and `Adapter` actually exchange these messages in memory. Pro
 
 The code **demonstrates message shapes and boundaries**. It offers no actual stdio/HTTP transport, pagination, cancellation, notification processing, concurrency, OAuth, or certified SDK interoperability. Tests check connection rejection for version mismatch or absent tool capability, blocked calls before initialization, structured results for valid requests, and recognition of error results. Real services require additional network, identity, lifecycle, and error-mapping integration tests.
 
-Follow the return paths in Fig. 11.2. A local handler and a remote service can both return a well-formed result before the host knows whether the intended effect occurred. The remote path also crosses a second enforcement point at the resource service. The in-memory example exercises the message exchange and the local gate.
+The local handler and the remote service in Fig. 11.2 can both return a well-formed reply before the host knows whether the intended effect occurred. The host therefore validates the reply and checks the effect separately. Negotiating a protocol version with the remote server grants no resource permissions.
 
 <a id="fig-11-2"></a>
 
 ![Host policy checks both call paths. A remote call also crosses the MCP adapter to a resource service that must enforce access. Both results return to the host for validation.](../../images/ch11/figures/Fig-11-02-EN.svg)
 
-**Fig. 11.2** Trust boundaries for local and remote tools
+**Fig. 11.2** Trust boundaries for local and remote tools. Dashed arrows return results for verification. A remote service must independently authorize access to its resources. The in-memory example tests message exchange and host policy
 
 ### 11.4.3 Protocol Trust Boundaries
 

@@ -299,7 +299,7 @@ The two branches in Fig. 9.3 share a trusted snapshot but differ in what they ma
 
 <a id="fig-9-3"></a>
 
-**Fig. 9.3** Candidate validity and goal feasibility for the same environment snapshot
+**Fig. 9.3** Plan validation and goal feasibility in CH09-SYN-06. The submitted plan omits approval. A search in the same environment finds a sequence that obtains approval before submission. The dashed arrow carries this evidence into plan revision
 
 ### 9.3.9 Why Validation Conclusions Need Semantic Scope
 

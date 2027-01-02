@@ -438,7 +438,7 @@ Figure 13.3 separates the two reasons a verifier can withhold a pass. In trace 0
 
 <a id="fig-13-3"></a>
 
-**Fig. 13.3** Evidence sufficiency and business conditions in four simulated traces
+**Fig. 13.3** Verification of four simulated traces, identified by their last three digits. A second read resolves stale evidence in 017 without a write. Conflicting records at the same version leave 018 unresolved and require human review
 
 ### 13.5.4 Running, Inspecting, and Diagnosing the Experiment
 
