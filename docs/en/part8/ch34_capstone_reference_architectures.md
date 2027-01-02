@@ -331,7 +331,7 @@ For remote tool calls, the control plane should issue short-lived, narrowly scop
 
 <a id="fig-34-5"></a>
 
-**Fig. 34.5** The control and execution planes in PRJ-3
+**Fig. 34.5** Control and execution in PRJ-3. Dashed arrows show release and authorization decisions and the return of measurements. The local implementation fixes department and approval inputs and uses one SQLite database. Remote writes require resource-side authorization and outcome checks
 
 ### 34.4.6 Release versions and a rollback exercise
 
@@ -373,7 +373,7 @@ Both paths in Fig. 34.6 start with the same saved candidate for ticket creation.
 
 <a id="fig-34-6"></a>
 
-**Fig. 34.6** Two transaction orders for cancellation and ticket creation
+**Fig. 34.6** Commit order at the same checkpoint. (a) Cancellation advances the generation and blocks ticket creation. (b) An earlier ticket commit survives cancellation. Closing the stream alone does not request cancellation
 
 ### 34.4.9 Common faults and runtime boundaries
 

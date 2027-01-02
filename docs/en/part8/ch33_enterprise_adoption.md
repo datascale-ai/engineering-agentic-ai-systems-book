@@ -184,11 +184,11 @@ Enterprise access leaks often occur in derived copies and intermediate stages ra
 
 For every flow, record the source domain, purpose, recipients, and retention. Apply both pre-retrieval filters and checks before returning results, and bind cached entries to the authorization version. Debug logs should usually retain passage IDs and decision outcomes. Retrieve full text through the access process when troubleshooting requires it. In Fig. 33.2, the same employee can read a policy and prepare a draft without permission to submit it. The business service receives the proposed write and the approval record through separate paths. It must verify that the approval covers this draft and that the delegation is still valid.
 
-![Trusted identity constrains retrieval and tool use. An independent approver signs the draft. The business service checks delegation and approval, deduplicates the write and links its outcome to the audit trail.](../../images/ch33/fig-33-02-enterprise-integration-en.svg)
+![Identity and delegation constrain retrieval and tool calls. The business service checks the proposed write and the approval for that draft version. Evidence references, approval and outcome enter the audit trail.](../../images/ch33/fig-33-02-enterprise-integration-en.svg)
 
 <a id="fig-33-2"></a>
 
-**Fig. 33.2** Enterprise integration of identity, knowledge, and business services
+**Fig. 33.2** Identity, retrieval and approval in an enterprise application. The business service checks both the employee’s delegated authority and the approval for the submitted draft version. Dotted lines lead to the audit trail
 
 Sustaining end-to-end data boundaries also requires encoding purpose constraints in infrastructure configuration. A shared cache keyed solely by a query-text hash allows Employee B submitting an identical query to hit a cached response built from Department A's exception clauses, and a semantic vector cache extends that exposure to similar phrasings. Sharing a data domain, policy tag, and authorization generation alone does not guarantee identical object-level access control lists; caches should therefore partition by principal or equivalent permission set, or verify authorization against the specific source objects and purpose underlying a cached entry before returning a hit. Raw troubleshooting contexts should be stored encrypted for minimal retention periods and accessed only through audited approval workflows.
 
@@ -468,7 +468,7 @@ Which service can stay open while Department B is under investigation? Figure 33
 
 <a id="fig-33-4"></a>
 
-**Fig. 33.4** How shared dependencies determine the scope of a service suspension
+**Fig. 33.4** Scope of service suspension. (a) A fault in department B’s approval workflow blocks writes in B alone. (b) A shared cache exposes both departments to the same fault. Requests from both must bypass the cache until isolation is verified
 
 ### 33.5.7 Evidence to collect before expansion
 

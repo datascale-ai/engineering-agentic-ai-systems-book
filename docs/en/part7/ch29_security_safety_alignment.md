@@ -66,7 +66,7 @@ Two paths converge at the tool gateway in Fig. 29.1. The model proposes a call b
 
 <a id="fig-29-1"></a>
 
-**Fig. 29.1** System-wide trust boundaries and attack surface
+**Fig. 29.1** Trust boundaries at the tool gateway and network exit. The gateway checks the proposed call against independently supplied authority. The dashed return path carries data that may influence the next proposal without changing the granted scope
 
 Prompt injection often combines with other weaknesses. Malicious text first redirects the model’s objective. Excessive tool permissions turn that mistaken intent into action. Missing egress controls let data reach the attacker. Revising only the prompt template leaves the last two paths open.
 

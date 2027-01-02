@@ -90,7 +90,7 @@ Consider where a report remains available after the client disconnects. In Fig. 
 
 <a id="fig-30-1"></a>
 
-**Fig. 30.1** Three deployment tiers and their isolation boundaries
+**Fig. 30.1** State and isolation in three deployments. (a) A single instance keeps project state locally. (b) The gateway persists the task before queuing its ID. (c) Tenants share a scheduler and have separate namespaces. Cache access and downloads require a current authorization check
 
 Carry the tenant ID through task state, object storage, caches, retrieval indexes, approvals, and audit records. Even with correct database filters, a cache key that omits the tenant can expose one tenant’s data to another. Trace tenant isolation through the entire data flow, starting with authentication at login.
 
