@@ -90,15 +90,15 @@ Three states follow from this distinction. Nodes with unmet dependencies are ine
 
 The executor also needs a control path that can change the lifecycle. On user cancellation, a deadline, or service shutdown, it should stop issuing new work and handle waiting and running nodes. If cancellation queues behind the five queries, heavier load delays stopping precisely when the control path is most needed. Reserve a separate queue or scheduling opportunity for the control plane, with model and tool calls on the data plane.
 
-Figure 22.1 shows the responsibilities and interfaces of the orchestrator, scheduler, execution domain, and control plane.
+In Fig. 22.1a the cancellation channel reaches two recipients. The scheduler stops dispatching steps for the canceled task. The workers request cancellation of the steps already in progress. Section 22.5.1 specifies the queue and concurrency limits for the bounded policy. If a process stops after an external write but before recording the reply, the recovery path in Fig. 22.1b uses the original operation ID to query the resource.
 
-![Three-tier runtime architecture stacking Control plane (Tenant admission, Cancellation bus, Service registry), Orchestration and scheduling (DAG scheduler, Tenant queues, Worker pool), and Execution and storage (Model adapter, Tool executor, Durable state). Tasks flow from admission through the scheduler, bounded queues, and worker pool to execution, while an out-of-band cancellation path bypasses queued work straight to active workers. A bottom note clarifies that the local simulation uses an in-memory ledger and cancellation cannot reverse a committed write.](../../images/ch22/fig-22-01-runtime-fault-domains-sample-en.svg)
+![Cancellation bypasses the queue to stop dispatch and signal workers. The simulator logs progress in memory. A recovery design saves the write intent and ID before dispatch, then uses that ID to verify the outcome after restart.](../../images/ch22/fig-22-01-runtime-fault-domains-sample-en.svg)
 
 <a id="fig-22-1"></a>
 
-**Fig. 22.1** Runtime components and control paths. The orchestrator tracks dependencies, the scheduler allocates resources, the execution domain manages calls, and the control plane carries cancellation and administrative events. Persistence and cross-worker takeover require additional recovery design
+**Fig. 22.1** Runtime control and recovery. (a) Solid arrows show work and data flows. Dashed arrows carry cancellation signals. The local simulation records progress in memory. (b) To recover after a restart, the system must persist the write intent and operation ID before dispatch
 
-Choose the isolation shown in Fig. 22.1 according to the required fault tolerance. If both queues share an event loop, a long synchronous operation can block both; heavy document parsing, compression, or an unadapted synchronous library call can stall the loop for hundreds of milliseconds and delay polling of the out-of-band cancellation bus. To tolerate an unresponsive execution process or memory exhaustion, move supervision to an independent process that can forcibly terminate workers and query state. A component diagram assigns responsibilities. Deployment determines which common failures those components can withstand.
+The two cancellation paths in Fig. 22.1a can still share a failure mode. If work and cancellation run on the same event loop, a long synchronous parsing or compression operation can delay both. If the system must tolerate an unresponsive worker process or memory exhaustion, an independent supervisor needs a way to terminate workers and check the outcome of their operations.
 
 ### 22.2.2 Adapters and resource ownership
 
@@ -403,13 +403,13 @@ T4  W1 resumes and sends a write with generation 7. The resource
 
 A paused leaseholder can resume after expiry and issue a late write [2](#ref-22-2). If the external application programming interface (API) supports neither fencing nor stable idempotency keys, a local lease alone cannot prevent duplicate effects. A controlled proxy, an operation ledger, or manual reconciliation can reduce the risk. The design must state the limits of each safeguard. Raising an exception, waiting, and retrying within a single process exercises the exception handler. It cannot reproduce contention between two workers that both believe they hold the lease.
 
-Figure 22.2 places dependency scheduling for a directed acyclic graph (DAG), takeover, and cancellation on a common timeline. The takeover protocol requires the resource to reject stale generations.
+Figure 22.2 follows operation K across the handoff. At T3 the resource begins rejecting writes under generation 7. The cutoff says nothing about whether K had already committed at T1. W2 therefore needs the original operation ID as well as its new grant. A later cancellation stops further dispatch and leaves any confirmed effect to be reconciled.
 
-![Vertical five-step sequence diagram labeled t0 through t4 tracing a planned DAG lifecycle: t0 expands a ready node into five branches, t1 queues them within global and tenant limits, t2 illustrates lease expiry and worker takeover with a new fencing token and prior-effect check, t3 dispatches out-of-band cancellation outside the work queue, and t4 releases local handles while reconciling committed external writes separately. A bottom note clarifies that markers indicate order only and the local simulation omits cross-host heartbeats, lease transfer, and resource-side fencing.](../../images/ch22/fig-22-02-dag-queue-worker-timeline-sample-en.svg)
+![After W1 loses contact, W2 gains generation 8, installs it at the resource and queries operation K. The resource rejects a later write from generation 7. Cancellation stops new dispatches.](../../images/ch22/fig-22-02-dag-queue-worker-timeline-sample-en.svg)
 
 <a id="fig-22-2"></a>
 
-**Fig. 22.2** Design sequence for DAG scheduling, takeover, and cancellation. The timeline illustrates the intended protocol. Cross-worker takeover requires an authoritative lease, resource-side fencing, and outcome reconciliation. The local simulation implements neither cross-host heartbeats nor fencing
+**Fig. 22.2** Worker takeover in a proposed protocol. At T3 the resource installs generation 8. It can reject later writes from generation 7, but W2 must still query operation K. The local simulation omits cross-host leases and resource-side fencing
 
 ## 22.5 Comparison of resource bounds and task service levels
 
@@ -483,6 +483,14 @@ Trace 2 starts with 20 single-step Beta tasks ready. A greedy priority rule repe
 Eliminating that ambiguity requires logging not only dispatch-time snapshots (dispatch timestamp, ready-tenant set, selected tenant and step, and non-selection reasons such as unmet dependencies, tenant quotas, or full global slots), but also step-level ready-entry, dispatch, and queue-exit timestamps so each tenant's longest uninterrupted ready wait can be computed accurately.
 
 Resource bounds expose overload through explicit states. Appropriate limits still depend on deadlines, rejection costs, and downstream capacity. When a limit changes, compare the full outcome distribution to see which tasks bear the cost.
+
+One task may release several steps, so six active steps can belong to fewer than six tasks. In Fig. 22.3b the peak falls from 27 under unbounded concurrency to 6 under the bounded policy. Figure 22.3a shows how many tasks each policy completes. Both policies cancel four tasks, but the bounded policy also rejects nine for overload. Those nine remain in the task count. Only completed tasks enter the completion-time percentiles.
+
+![Each policy receives 50 tasks. Serial and unbounded execution each complete 46 and cancel 4. Bounded execution completes 37, cancels 4 and rejects 9. Their respective peaks are 1, 27 and 6 active steps.](../../images/ch22/fig-22-03-load-tradeoff-en.svg)
+
+<a id="fig-22-3"></a>
+
+**Fig. 22.3** Local simulation of three scheduling policies. (a) Each bar accounts for all 50 tasks, including cancellations and overload rejections. (b) The peak counts steps active at the same instant. Bounded execution peaked at 6 steps and rejected 9 tasks
 
 ### 22.5.3 Interpreting cancellation and recovery within the measured scope
 

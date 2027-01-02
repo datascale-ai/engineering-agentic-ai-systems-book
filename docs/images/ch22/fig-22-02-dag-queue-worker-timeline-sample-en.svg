@@ -1,42 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="625" viewBox="0 0 760 625" xml:space="preserve" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
-  <title id="title">Scheduling, takeover and cancellation</title>
-  <desc id="desc">The lease of worker W1 expires. W2 takes over with a new token, then stops on cancellation and checks the external outcome.</desc>
-  <rect x="0" y="0" width="760" height="625" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6"/>
-  <polyline points="45,55 45,122" stroke="#205985" stroke-width="2.4" fill="none"/>
-  <polygon points="45,122 50,111 40,111" fill="#205985"/>
-  <circle cx="45" cy="37" r="21" fill="#123654"/>
-  <text x="45" y="43" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">t0</text>
-  <text x="85" y="43" font-size="20" font-weight="700" fill="#123654" text-anchor="start">DAG scheduler  /  Node ready</text>
-  <text x="85" y="70" font-size="17" font-weight="400" fill="#152D40" text-anchor="start">The node has no outstanding dependencies. The scheduler expands the plan</text>
-  <text x="85" y="92" font-size="17" font-weight="400" fill="#152D40" text-anchor="start">into five branches.</text>
-  <polyline points="45,160 45,227" stroke="#205985" stroke-width="2.4" fill="none"/>
-  <polygon points="45,227 50,216 40,216" fill="#205985"/>
-  <circle cx="45" cy="142" r="21" fill="#123654"/>
-  <text x="45" y="148" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">t1</text>
-  <text x="85" y="148" font-size="20" font-weight="700" fill="#123654" text-anchor="start">Tenant queue  /  Fan-out</text>
-  <text x="85" y="175" font-size="17" font-weight="400" fill="#152D40" text-anchor="start">Queue branches 0 through 4 within the global and tenant limits.</text>
-  <text x="85" y="197" font-size="17" font-weight="400" fill="#152D40" text-anchor="start">Dispatch only when a worker slot is available.</text>
-  <polyline points="45,265 45,332" stroke="#205985" stroke-width="2.4" fill="none"/>
-  <polygon points="45,332 50,321 40,321" fill="#205985"/>
-  <circle cx="45" cy="247" r="21" fill="#123654"/>
-  <text x="45" y="253" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">t2</text>
-  <text x="85" y="253" font-size="20" font-weight="700" fill="#123654" text-anchor="start">Worker pool  /  Lease expires</text>
-  <text x="85" y="280" font-size="17" font-weight="400" fill="#152D40" text-anchor="start">After W1 loses its lease, issue W2 a new fencing token. The resource rejects</text>
-  <text x="85" y="302" font-size="17" font-weight="400" fill="#152D40" text-anchor="start">stale tokens. W2 checks prior effects before retrying.</text>
-  <polyline points="45,370 45,437" stroke="#205985" stroke-width="2.4" fill="none"/>
-  <polygon points="45,437 50,426 40,426" fill="#205985"/>
-  <circle cx="45" cy="352" r="21" fill="#123654"/>
-  <text x="45" y="358" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">t3</text>
-  <text x="85" y="358" font-size="20" font-weight="700" fill="#123654" text-anchor="start">Control plane  /  Cancel</text>
-  <text x="85" y="385" font-size="17" font-weight="400" fill="#152D40" text-anchor="start">Send cancellation outside the work queue. Stop dispatch, interrupt blocked</text>
-  <text x="85" y="407" font-size="17" font-weight="400" fill="#152D40" text-anchor="start">calls and signal active workers.</text>
-  <circle cx="45" cy="457" r="21" fill="#123654"/>
-  <text x="45" y="463" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">t4</text>
-  <text x="85" y="463" font-size="20" font-weight="700" fill="#123654" text-anchor="start">Worker pool  /  Release and reconcile</text>
-  <text x="85" y="490" font-size="17" font-weight="400" fill="#152D40" text-anchor="start">Release local handles. Check the external operation ID and record any</text>
-  <text x="85" y="512" font-size="17" font-weight="400" fill="#152D40" text-anchor="start">completed write separately from the local cancellation.</text>
-  <rect x="8" y="547" width="744" height="66" rx="0" fill="#FCEFE8" stroke="none" stroke-width="1.6"/>
-  <rect x="8" y="547" width="5" height="66" rx="0" fill="#963317" stroke="none" stroke-width="1.6"/>
-  <text x="26" y="574" font-size="17" font-weight="400" fill="#152D40" text-anchor="start">Time markers indicate order only. The local simulation covers retries and cleanup.</text>
-  <text x="26" y="597" font-size="17" font-weight="400" fill="#152D40" text-anchor="start">It does not implement cross-host heartbeats, lease transfer or resource-side fencing.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="644" viewBox="0 0 760 644" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Worker takeover and resource-side fencing in a proposed protocol</title>
+  <desc id="desc">After W1 loses contact, W2 gains generation 8, installs it at the resource and queries operation K. The resource rejects a later write from generation 7. Cancellation stops new dispatches.</desc>
+  <rect x="0" y="0" width="760" height="644" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.7"/>
+  <rect x="6.5" y="7" width="169" height="42" rx="0" fill="#F2F5F8" stroke="#113653" stroke-width="1.55"/>
+  <text x="91" y="33.78" font-size="17" font-weight="700" fill="#113653" text-anchor="middle">Coordinator</text>
+  <polyline points="91,49 91,626" stroke="#9AAFBF" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/>
+  <rect x="197.5" y="7" width="169" height="42" rx="0" fill="#F2F5F8" stroke="#113653" stroke-width="1.55"/>
+  <text x="282" y="33.78" font-size="17" font-weight="700" fill="#113653" text-anchor="middle">Worker W1</text>
+  <polyline points="282,49 282,626" stroke="#9AAFBF" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/>
+  <rect x="390.5" y="7" width="169" height="42" rx="0" fill="#F2F5F8" stroke="#113653" stroke-width="1.55"/>
+  <text x="475" y="33.78" font-size="17" font-weight="700" fill="#113653" text-anchor="middle">Worker W2</text>
+  <polyline points="475,49 475,626" stroke="#9AAFBF" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/>
+  <rect x="582.5" y="7" width="169" height="42" rx="0" fill="#F2F5F8" stroke="#113653" stroke-width="1.55"/>
+  <text x="667" y="33.78" font-size="17" font-weight="700" fill="#113653" text-anchor="middle">Resource</text>
+  <polyline points="667,49 667,626" stroke="#9AAFBF" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-dasharray="6 5"/>
+  <text x="186.5" y="90" font-size="17" font-weight="700" fill="#113653" text-anchor="middle">T0   Grant 7</text>
+  <polygon points="282,101 272,96.3 272,105.7" fill="#113653"/>
+  <polyline points="91,101 278,101" stroke="#113653" stroke-width="2.3" fill="none" stroke-linejoin="round"/>
+  <rect x="286" y="130" width="377" height="26" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.7"/>
+  <text x="474.5" y="150" font-size="17" font-weight="700" fill="#113653" text-anchor="middle">Send operation K under generation 7</text>
+  <polygon points="667,161 657,156.3 657,165.7" fill="#113653"/>
+  <polyline points="282,161 663,161" stroke="#113653" stroke-width="2.3" fill="none" stroke-linejoin="round"/>
+  <rect x="8" y="186" width="744" height="36" rx="0" fill="#FFF5DB" stroke="#754912" stroke-width="1.4"/>
+  <text x="21" y="209.78" font-size="17" font-weight="700" fill="#653110" text-anchor="start">T1    W1 loses contact. The outcome of K is unknown.</text>
+  <rect x="95" y="250" width="376" height="26" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.7"/>
+  <text x="283" y="270" font-size="17" font-weight="700" fill="#113653" text-anchor="middle">T2   Lease expired. Grant 8 to W2.</text>
+  <polygon points="475,281 465,276.3 465,285.7" fill="#113653"/>
+  <polyline points="91,281 471,281" stroke="#113653" stroke-width="2.3" fill="none" stroke-linejoin="round"/>
+  <text x="571" y="321" font-size="16" font-weight="700" fill="#113653" text-anchor="middle">T3   Install fence 8</text>
+  <polygon points="667,332 657,327.3 657,336.7" fill="#113653"/>
+  <polyline points="475,332 663,332" stroke="#113653" stroke-width="2.3" fill="none" stroke-linejoin="round"/>
+  <text x="571" y="370" font-size="17" font-weight="700" fill="#113653" text-anchor="middle">Query K</text>
+  <polygon points="667,381 657,376.3 657,385.7" fill="#113653"/>
+  <polyline points="475,381 663,381" stroke="#113653" stroke-width="2.3" fill="none" stroke-linejoin="round"/>
+  <text x="571" y="419" font-size="17" font-weight="700" fill="#006354" text-anchor="middle">Return status of K</text>
+  <polygon points="475,430 485,434.7 485,425.3" fill="#006354"/>
+  <polyline points="667,430 479,430" stroke="#006354" stroke-width="2.3" fill="none" stroke-linejoin="round" stroke-dasharray="7 5"/>
+  <rect x="286" y="463" width="377" height="25" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.7"/>
+  <text x="474.5" y="482" font-size="16" font-weight="700" fill="#113653" text-anchor="middle">T4   W1 resumes and sends a write under 7</text>
+  <polygon points="667,493 657,488.3 657,497.7" fill="#113653"/>
+  <polyline points="282,493 663,493" stroke="#113653" stroke-width="2.3" fill="none" stroke-linejoin="round"/>
+  <rect x="286" y="515" width="377" height="26" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.7"/>
+  <text x="474.5" y="535" font-size="17" font-weight="700" fill="#943518" text-anchor="middle">Reject the stale generation</text>
+  <polygon points="282,546 292,550.7 292,541.3" fill="#943518"/>
+  <polyline points="667,546 286,546" stroke="#943518" stroke-width="2.3" fill="none" stroke-linejoin="round" stroke-dasharray="7 5"/>
+  <rect x="95" y="578" width="376" height="25" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.7"/>
+  <text x="283" y="597" font-size="16" font-weight="700" fill="#943518" text-anchor="middle">Stop dispatch and notify W2 of cancellation</text>
+  <polygon points="475,608 465,603.3 465,612.7" fill="#943518"/>
+  <polyline points="91,608 471,608" stroke="#943518" stroke-width="2.3" fill="none" stroke-linejoin="round"/>
 </svg>

@@ -374,6 +374,14 @@ Large results often live outside the task record. A mutable file address may ret
 
 Allow state notifications, subscriptions, and caches to lag. etcd documents different guarantees for key-value operations and watchers, including the lack of a fixed upper bound on watch delivery delay. Use notifications to expedite work and read authoritative state for claim and submission decisions. An unobserved change can already have taken effect. [8](#ref-19-8)
 
+The failure boundary in Fig. 19.3 lies between the local commit and delivery to the verifier. A crash before the commit leaves none of the three records. After the commit, a replacement relay can find the pending notification. If the first relay delivered it just before failing, the verifier may receive it twice. The event and candidate identifiers let the verifier recognize that case.
+
+![One transaction saves the submitted candidate, receipt and pending notification. A relay delivers the event. The verifier deduplicates notifications and checks the current candidate against authoritative state.](../../images/ch19/fig-19-03-transactional-outbox-en.svg)
+
+<a id="fig-19-3"></a>
+
+**Fig. 19.3** A transactional outbox. The dashed box encloses the task update, receipt and notification committed together. Delivery can repeat after a crash. The verifier checks the current candidate against the authoritative task state
+
 ### 19.4.5 Messages, task state, and business effects
 
 Messaging records delivery and processing. Task state identifies the current grant and candidate. Business state reports actual effects such as ticket creation or payment. Connect the identifiers and acceptance conditions across all three layers.
