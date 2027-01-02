@@ -169,7 +169,7 @@
 | 编号 | 图题或表题 |
 | --- | --- |
 | [图12.1](part3/ch12_action_execution.md#fig-12-1) | 工单创建事务提交后响应丢失。虚线箭头表示响应，叉号标出丢失的响应。按租户和原幂等键 K 查询可确认工单 1 已创建，是否获批还须单独核验 |
-| [图12.2](part3/ch12_action_execution.md#fig-12-2) | 预留成功、创建被拒后的补偿与人工处置 |
+| [图12.2](part3/ch12_action_execution.md#fig-12-2) | 释放预留额度前的工单状态核验 |
 | [表12.1](part3/ch12_action_execution.md#tab-12-1) | 操作风险与控制门槛 |
 | [表12.2](part3/ch12_action_execution.md#tab-12-2) | 重试判定 |
 | [表12.3](part3/ch12_action_execution.md#tab-12-3) | 故障切片的业务效果 |

@@ -357,13 +357,13 @@ Interpret `Retry-After` as a relative delay in seconds or an HTTP date according
 
 The original Saga paper divides a long transaction into subtransactions that can interleave with other transactions and provides compensation for partial completion. Compensation corrects the original operation semantically. Other transactions may have observed or changed intermediate state, so the database need not return to its initial state [6](#ref-12-6). Here releasing quota reduces the allocation from 10 to 0 while retaining ledger evidence of both reservation and release.
 
-In Fig. 12.2, execution enters the reservation-release branch only after confirming that the second step did not commit.
+In Fig. 12.2, T1 has already committed. If the outcome of T2 is unknown, the client queries the original operation and keeps the reservation. Only a definitive finding that T2 did not commit allows the client to consider releasing it.
 
 <a id="fig-12-2"></a>
 
-![A confirmed failure permits an authorized release of the reservation. An unknown outcome requires a lookup before further writes.](../../images/ch12/figures/Fig-12-02-EN.svg)
+![T1 reserves 10 units. If the outcome of T2 is unknown, query the original key. Release requires confirmation that no ticket exists, authorization and sufficient budget. A failed release leaves 10 units held for manual review.](../../images/ch12/figures/Fig-12-02-EN.svg)
 
-**Fig. 12.2** Compensation after a reservation
+**Fig. 12.2** Checking the ticket outcome before releasing reserved quota
 
 Compensation is itself an action with authorization, identity, timeout, query, and retry concerns. Releasing a reservation requires a stable compensation identity linked to the original step. Repeated releases must not drive the allocation below zero. The example links the reservation through `saga_id` and changes only `reserved` to `released` under a state condition. Subsequent calls report that release has already occurred. Recovery must use current ledger state. Sending a compensation request alone cannot establish completion.
 

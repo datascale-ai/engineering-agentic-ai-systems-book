@@ -297,7 +297,7 @@ WHERE task_id = ? AND state_version = ?;
 
 图14.3给出一次事实更新先于旧摘要计算完成的时序。
 
-![可信事件经过校验与条件更新后提交状态；生成期间出现新事实的旧摘要被拒绝。](../../images/ch14/fig-14-03-state-summary-sequence.svg)
+![摘要工作者读取状态 v8 和事实修订 r4。新事实在摘要发布前提交为 v9 和 r5，状态服务拒绝旧摘要并要求重读。](../../images/ch14/fig-14-03-state-summary-sequence.svg)
 
 <a id="fig-14-3"></a>
 
