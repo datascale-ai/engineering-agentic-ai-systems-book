@@ -391,7 +391,7 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图29.1](part7/ch29_security_safety_alignment.md#fig-29-1) | 全系统信任边界与攻击面 |
+| [图29.1](part7/ch29_security_safety_alignment.md#fig-29-1) | 工具网关与网络出口的信任边界。网关依据独立取得的授权信息核验调用建议。虚线表示返回的数据，这些数据可以影响后续建议，但无权改变授权范围 |
 | [图29.2](part7/ch29_security_safety_alignment.md#fig-29-2) | 数据外发请求的策略检查和审批流 |
 | [表29.1](part7/ch29_security_safety_alignment.md#tab-29-1) | 输入与执行的信任边界 |
 | [表29.2](part7/ch29_security_safety_alignment.md#tab-29-2) | 研究助手威胁登记 |
@@ -401,7 +401,7 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图30.1](part7/ch30_production_governance.md#fig-30-1) | 三类部署档位及其隔离边界 |
+| [图30.1](part7/ch30_production_governance.md#fig-30-1) | 三种部署方式下的状态存储与隔离。（a）单实例在本地保存项目状态。（b）网关先持久保存任务，再将任务号入队。（c）多租户共用调度器，各自使用独立的命名空间。读取缓存和下载报告时均须核验当前权限 |
 | [图30.2](part7/ch30_production_governance.md#fig-30-2) | 五类配置联动发布与回滚 |
 | [表30.1](part7/ch30_production_governance.md#tab-30-1) | 部署档位与运维边界 |
 | [表30.2](part7/ch30_production_governance.md#tab-30-2) | 服务目标与告警责任 |
@@ -437,8 +437,9 @@
 | 编号 | 图题或表题 |
 | --- | --- |
 | [图33.1](part8/ch33_enterprise_adoption.md#fig-33-1) | 跨部门服务中的人机分工（场景插画） |
-| [图33.2](part8/ch33_enterprise_adoption.md#fig-33-2) | 企业身份、知识与业务服务集成 |
+| [图33.2](part8/ch33_enterprise_adoption.md#fig-33-2) | 企业应用中的身份、检索与审批。业务服务同时核验员工的委托权限与针对当前草稿版本的批准记录。点线表示写入审计记录的信息 |
 | [图33.3](part8/ch33_enterprise_adoption.md#fig-33-3) | 试点、影子运行与受控扩大 |
+| [图33.4](part8/ch33_enterprise_adoption.md#fig-33-4) | 服务暂停范围。（a）部门 B 的审批流程故障仅影响本部门的写入。（b）共享缓存隔离失效会同时影响两个部门。在隔离性得到验证前，两部门的请求都须绕过该缓存 |
 | [表33.1](part8/ch33_enterprise_adoption.md#tab-33-1) | 三类用例的集成与验收 |
 | [表33.2](part8/ch33_enterprise_adoption.md#tab-33-2) | 星河服务的人机 RACI |
 | [表33.3](part8/ch33_enterprise_adoption.md#tab-33-3) | 场景假设，单位为人民币；N=1000，时薪 120 元 |
@@ -451,7 +452,8 @@
 | [图34.2](part8/ch34_capstone_reference_architectures.md#fig-34-2) | 三项目递进架构 |
 | [图34.3](part8/ch34_capstone_reference_architectures.md#fig-34-3) | PRJ-1 的任务与证据链 |
 | [图34.4](part8/ch34_capstone_reference_architectures.md#fig-34-4) | PRJ-2 角色通信与验收时序 |
-| [图34.5](part8/ch34_capstone_reference_architectures.md#fig-34-5) | PRJ-3 控制面与执行面 |
+| [图34.5](part8/ch34_capstone_reference_architectures.md#fig-34-5) | PRJ-3 的控制面与执行面。虚线箭头表示版本与授权的下发及观测结果的回传。本地实现固定部门与批准输入，共用一个 SQLite 数据库。远端写入还需在资源端核验权限并核对执行结果 |
+| [图34.6](part8/ch34_capstone_reference_architectures.md#fig-34-6) | 同一检查点上的两种事务提交顺序。（a）取消先提交，任务世代递增，旧候选无法创建工单。（b）工单先提交，后续取消保留已创建的工单。单独关闭事件流不会发起取消请求 |
 | [表34.1](part8/ch34_capstone_reference_architectures.md#tab-34-1) | 跨项目对象与版本矩阵 |
 | [表34.2](part8/ch34_capstone_reference_architectures.md#tab-34-2) | 确定性本地路径的实际结果 |
 | [表34.3](part8/ch34_capstone_reference_architectures.md#tab-34-3) | 故障下的工单数与待核对行为 |

@@ -182,13 +182,13 @@ Data passes through retrieval, reranking, model inference, logs, and caches. Eac
 
 Enterprise access leaks often occur in derived copies and intermediate stages rather than inside the primary database. When a retrieval module feeds Department A's exception attachments alongside shared policy text into a reranker or assembles restricted passages into upstream model context, sensitive data may reach unauthorized inference services or be captured in diagnostic logs even if the final answer omits verbatim quotes. Data boundaries must therefore span the entire processing chain rather than relying on output-layer redaction.
 
-For every flow, record the source domain, purpose, recipients, and retention. Apply both pre-retrieval filters and checks before returning results, and bind cached entries to the authorization version. Debug logs should usually retain passage IDs and decision outcomes. Retrieve full text through the access process when troubleshooting requires it. In Fig. 33.2, the same identity context constrains knowledge access and business operations, while approval rests with a separate role.
+For every flow, record the source domain, purpose, recipients, and retention. Apply both pre-retrieval filters and checks before returning results, and bind cached entries to the authorization version. Debug logs should usually retain passage IDs and decision outcomes. Retrieve full text through the access process when troubleshooting requires it. In Fig. 33.2, the same employee can read a policy and prepare a draft without permission to submit it. The business service receives the proposed write and the approval record through separate paths. It must verify that the approval covers this draft and that the delegation is still valid.
 
-![An employee's identity and permissions constrain the controller's knowledge access. A separate approval workflow gates business submission, and audit records link the principal to the outcome.](../../images/ch33/fig-33-02-enterprise-integration-en.svg)
+![Identity and delegation constrain retrieval and tool calls. The business service checks the proposed write and the approval for that draft version. Evidence references, approval and outcome enter the audit trail.](../../images/ch33/fig-33-02-enterprise-integration-en.svg)
 
 <a id="fig-33-2"></a>
 
-**Fig. 33.2** Enterprise integration of identity, knowledge, and business services
+**Fig. 33.2** Identity, retrieval and approval in an enterprise application. The business service checks both the employee’s delegated authority and the approval for the submitted draft version. Dotted lines lead to the audit trail
 
 Sustaining end-to-end data boundaries also requires encoding purpose constraints in infrastructure configuration. A shared cache keyed solely by a query-text hash allows Employee B submitting an identical query to hit a cached response built from Department A's exception clauses, and a semantic vector cache extends that exposure to similar phrasings. Sharing a data domain, policy tag, and authorization generation alone does not guarantee identical object-level access control lists; caches should therefore partition by principal or equivalent permission set, or verify authorization against the specific source objects and purpose underlying a cached entry before returning a hit. Raw troubleshooting contexts should be stored encrypted for minimal retention periods and accessed only through audited approval workflows.
 
@@ -461,6 +461,14 @@ Treating cross-department rollout as a fresh bounded validation rather than rout
 Cohort-level version isolation works when faults are confined to Department B's configuration or workflow, allowing platform teams to revert Department B to advisory mode upon elevated returns or write faults without disrupting Department A. For cross-department read or cache isolation defects, however, isolating Department B alone is not automatically sufficient: if the flaw sits in a shared cache, common retrieval layer, or shared index filter, Department A may also be exposed, so isolation boundaries must match the actual affected infrastructure and exposure scope rather than assuming departmental isolation suffices.
 
 Before expansion, informal experience should become explicit artifacts: the first department's pilot administrator and business representatives review every manually resolved exception to identify recurring handoffs and policy conflicts. Workflow gaps previously bypassed through informal coordination should enter configuration, interface guidance, or training standards before reaching a second department, showing what engineering can automate and what business roles must retain.
+
+Which service can stay open while Department B is under investigation? Figure 33.4 traces the two workflows to the components they share. If only B’s approval workflow is faulty, A can continue to submit. If the same cache serves both departments without separating their records, even a read-only answer can disclose a restricted attachment. In that case the fallback must bypass the affected cache.
+
+![A faulty approval workflow in B stops only B’s writes. A cache that mixes A and B affects reads in both departments. Both channels must bypass that cache until isolation is verified.](../../images/ch33/fig-33-04-isolation-scope-en.svg)
+
+<a id="fig-33-4"></a>
+
+**Fig. 33.4** Scope of service suspension. (a) A fault in department B’s approval workflow blocks writes in B alone. (b) A shared cache exposes both departments to the same fault. Requests from both must bypass the cache until isolation is verified
 
 ### 33.5.7 Evidence to collect before expansion
 

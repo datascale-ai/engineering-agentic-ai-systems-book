@@ -84,13 +84,13 @@ Table 30.1 shows how identity, data, and network boundaries change as a deployme
 | Queue workers | Gateway, queue, and worker identities | Task and event stores | Interservice traffic and external tools | On-call coverage, capacity, cancellation, retries |
 | Multitenant platform | Tenant, platform, and administrator identities | Tenant-specific storage, caches, and indexes | Partitions, egress, and management plane | Platform SRE, security, and data owners |
 
-Fig. 30.1 shows which components require isolation and how they communicate in each deployment.
+Consider where a report remains available after the client disconnects. In Fig. 30.1a the application reads the local project store. In Fig. 30.1b the gateway returns a task ID that identifies a durable record. In Fig. 30.1c the service must also verify that the current principal may retrieve this report in the selected tenant, even when the result is cached.
 
-![Identity, network, data, and operational boundaries across a single instance, queue workers, and a multitenant platform.](../../images/part7/fig_30_01_deployment_tiers-EN.svg)
+![A single instance stores tasks locally. A gateway persists tasks before queueing their IDs for workers. A shared scheduler enforces quotas across separate tenant namespaces. Downloads recheck access.](../../images/part7/fig_30_01_deployment_tiers-EN.svg)
 
 <a id="fig-30-1"></a>
 
-**Fig. 30.1** Three deployment tiers and their isolation boundaries
+**Fig. 30.1** State and isolation in three deployments. (a) A single instance keeps project state locally. (b) The gateway persists the task before queuing its ID. (c) Tenants share a scheduler and have separate namespaces. Cache access and downloads require a current authorization check
 
 Carry the tenant ID through task state, object storage, caches, retrieval indexes, approvals, and audit records. Even with correct database filters, a cache key that omits the tenant can expose one tenant’s data to another. Trace tenant isolation through the entire data flow, starting with authentication at login.
 

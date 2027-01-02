@@ -392,7 +392,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | Item | Caption |
 | --- | --- |
 | [Table 29.1](part7/ch29_security_safety_alignment.md#tab-29-1) | Trust boundaries for inputs and execution |
-| [Fig. 29.1](part7/ch29_security_safety_alignment.md#fig-29-1) | System-wide trust boundaries and attack surface |
+| [Fig. 29.1](part7/ch29_security_safety_alignment.md#fig-29-1) | Trust boundaries at the tool gateway and network exit. The gateway checks the proposed call against independently supplied authority. The dashed return path carries data that may influence the next proposal without changing the granted scope |
 | [Table 29.2](part7/ch29_security_safety_alignment.md#tab-29-2) | Threat register for a research assistant |
 | [Fig. 29.2](part7/ch29_security_safety_alignment.md#fig-29-2) | Policy checks and approval for outbound data transfers |
 | [Table 29.3](part7/ch29_security_safety_alignment.md#tab-29-3) | CPU experiment results for four control configurations |
@@ -402,7 +402,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | Item | Caption |
 | --- | --- |
 | [Table 30.1](part7/ch30_production_governance.md#tab-30-1) | Deployment tiers and operational boundaries |
-| [Fig. 30.1](part7/ch30_production_governance.md#fig-30-1) | Three deployment tiers and their isolation boundaries |
+| [Fig. 30.1](part7/ch30_production_governance.md#fig-30-1) | State and isolation in three deployments. (a) A single instance keeps project state locally. (b) The gateway persists the task before queuing its ID. (c) Tenants share a scheduler and have separate namespaces. Cache access and downloads require a current authorization check |
 | [Table 30.2](part7/ch30_production_governance.md#tab-30-2) | Service level objectives and alert ownership |
 | [Fig. 30.2](part7/ch30_production_governance.md#fig-30-2) | Coordinated release and rollback of five configuration components |
 | [Table 30.3](part7/ch30_production_governance.md#tab-30-3) | CPU results for four rollback configurations |
@@ -438,10 +438,11 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | --- | --- |
 | [Fig. 33.1](part8/ch33_enterprise_adoption.md#fig-33-1) | Human and agent responsibilities in a cross-department service (scene illustration) |
 | [Table 33.1](part8/ch33_enterprise_adoption.md#tab-33-1) | Integration and acceptance for three use-case categories |
-| [Fig. 33.2](part8/ch33_enterprise_adoption.md#fig-33-2) | Enterprise integration of identity, knowledge, and business services |
+| [Fig. 33.2](part8/ch33_enterprise_adoption.md#fig-33-2) | Identity, retrieval and approval in an enterprise application. The business service checks both the employee’s delegated authority and the approval for the submitted draft version. Dotted lines lead to the audit trail |
 | [Table 33.2](part8/ch33_enterprise_adoption.md#tab-33-2) | Human-agent RACI at Galaxy Services |
 | [Table 33.3](part8/ch33_enterprise_adoption.md#tab-33-3) | Scenario assumptions and costs in yuan, with N=1000 and an hourly rate of 120 yuan |
 | [Fig. 33.3](part8/ch33_enterprise_adoption.md#fig-33-3) | Pilot, shadow operation, and controlled expansion |
+| [Fig. 33.4](part8/ch33_enterprise_adoption.md#fig-33-4) | Scope of service suspension. (a) A fault in department B’s approval workflow blocks writes in B alone. (b) A shared cache exposes both departments to the same fault. Requests from both must bypass the cache until isolation is verified |
 
 ## [Chapter 34: Capstone Projects and Reference Architectures](part8/ch34_capstone_reference_architectures.md)
 
@@ -452,7 +453,8 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Fig. 34.2](part8/ch34_capstone_reference_architectures.md#fig-34-2) | Architecture progression across the three projects |
 | [Fig. 34.3](part8/ch34_capstone_reference_architectures.md#fig-34-3) | Task and evidence flow in PRJ-1 |
 | [Fig. 34.4](part8/ch34_capstone_reference_architectures.md#fig-34-4) | Role communication and acceptance sequence in PRJ-2 |
-| [Fig. 34.5](part8/ch34_capstone_reference_architectures.md#fig-34-5) | The control and execution planes in PRJ-3 |
+| [Fig. 34.5](part8/ch34_capstone_reference_architectures.md#fig-34-5) | Control and execution in PRJ-3. Dashed arrows show release and authorization decisions and the return of measurements. The local implementation fixes department and approval inputs and uses one SQLite database. Remote writes require resource-side authorization and outcome checks |
+| [Fig. 34.6](part8/ch34_capstone_reference_architectures.md#fig-34-6) | Commit order at the same checkpoint. (a) Cancellation advances the generation and blocks ticket creation. (b) An earlier ticket commit survives cancellation. Closing the stream alone does not request cancellation |
 | [Table 34.2](part8/ch34_capstone_reference_architectures.md#tab-34-2) | Recorded results for the deterministic local paths |
 | [Table 34.3](part8/ch34_capstone_reference_architectures.md#tab-34-3) | Expected ticket outcomes and behavior to inspect under faults |
 
