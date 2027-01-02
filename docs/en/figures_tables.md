@@ -138,6 +138,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Fig. 9.1](part3/ch09_task_decomposition_planning.md#fig-9-1) | Two prerequisites for approval and independent verification after submission |
 | [Table 9.1](part3/ch09_task_decomposition_planning.md#tab-9-1) | Example subtask schema |
 | [Fig. 9.2](part3/ch09_task_decomposition_planning.md#fig-9-2) | Static validation, preflight review, execution, and independent verification of the outcome |
+| [Fig. 9.3](part3/ch09_task_decomposition_planning.md#fig-9-3) | Plan validation and goal feasibility in CH09-SYN-06. The submitted plan omits approval. A search in the same environment finds a sequence that obtains approval before submission. The dashed arrow carries this evidence into plan revision |
 | [Table 9.2](part3/ch09_task_decomposition_planning.md#tab-9-2) | Plan defect matrix |
 | [Table 9.3](part3/ch09_task_decomposition_planning.md#tab-9-3) | Deterministic experiment results for three plan-processing configurations |
 | [Table 9.4](part3/ch09_task_decomposition_planning.md#tab-9-4) | Key terms and common confusions |
@@ -159,7 +160,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Fig. 11.1](part3/ch11_tool_discovery_calling.md#fig-11-1) | Tool admission and result verification |
 | [Table 11.1](part3/ch11_tool_discovery_calling.md#tab-11-1) | Selected tool cards from the twelve-tool catalog |
 | [Table 11.2](part3/ch11_tool_discovery_calling.md#tab-11-2) | Error semantics and response boundaries |
-| [Fig. 11.2](part3/ch11_tool_discovery_calling.md#fig-11-2) | Trust boundaries for local and remote tools |
+| [Fig. 11.2](part3/ch11_tool_discovery_calling.md#fig-11-2) | Trust boundaries for local and remote tools. Dashed arrows return results for verification. A remote service must independently authorize access to its resources. The in-memory example tests message exchange and host policy |
 | [Table 11.3](part3/ch11_tool_discovery_calling.md#tab-11-3) | Selection results by catalog group |
 | [Table 11.4](part3/ch11_tool_discovery_calling.md#tab-11-4) | Tool interface terminology |
 
@@ -167,7 +168,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 
 | Item | Caption |
 | --- | --- |
-| [Fig. 12.1](part3/ch12_action_execution.md#fig-12-1) | A committed write with a lost response |
+| [Fig. 12.1](part3/ch12_action_execution.md#fig-12-1) | A committed write with a lost response. Dashed arrows indicate replies. The cross marks the lost reply. A lookup by tenant and key K confirms creation of ticket 1. Approval requires a separate check |
 | [Table 12.1](part3/ch12_action_execution.md#tab-12-1) | Operation risks and control gates |
 | [Table 12.2](part3/ch12_action_execution.md#tab-12-2) | Retry decisions |
 | [Fig. 12.2](part3/ch12_action_execution.md#fig-12-2) | Checking the ticket outcome before releasing reserved quota |
@@ -184,6 +185,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Table 13.2](part3/ch13_action_traces_recovery.md#tab-13-2) | Acceptance rules |
 | [Fig. 13.2](part3/ch13_action_traces_recovery.md#fig-13-2) | Recovery decisions after verification |
 | [Table 13.3](part3/ch13_action_traces_recovery.md#tab-13-3) | Initial judgments and query costs by verification method |
+| [Fig. 13.3](part3/ch13_action_traces_recovery.md#fig-13-3) | Verification of four simulated traces, identified by their last three digits. A second read resolves stale evidence in 017 without a write. Conflicting records at the same version leave 018 unresolved and require human review |
 
 ## [Chapter 14: Agent State, Working Memory, and Context Management](part4/ch14_state_working_memory_context.md)
 

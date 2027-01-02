@@ -52,4 +52,4 @@ budget limit, INVALID rejects a candidate, and UNSAT_MODEL is confined to the
 finite trusted model. No guarantee of real-world execution or optimality is
 made.
 
-The two diagrams and editable tables are under `docs/images/ch09/`.
+The three diagrams and editable tables are under `docs/images/ch09/`.

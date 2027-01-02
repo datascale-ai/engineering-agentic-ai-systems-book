@@ -137,6 +137,7 @@
 | --- | --- |
 | [图9.1](part3/ch09_task_decomposition_planning.md#fig-9-1) | 审批前的两条依赖与提交后的状态核验 |
 | [图9.2](part3/ch09_task_decomposition_planning.md#fig-9-2) | 候选计划的静态检查、执行前复核与独立验收 |
+| [图9.3](part3/ch09_task_decomposition_planning.md#fig-9-3) | CH09-SYN-06 中的计划校验与目标可行性判定。待检计划遗漏了审批步骤，在同一环境中搜索则能找到先审批后提交的可行序列。虚线箭头表示修订计划时可参考这条序列 |
 | [表9.1](part3/ch09_task_decomposition_planning.md#tab-9-1) | 子任务模式（示例） |
 | [表9.2](part3/ch09_task_decomposition_planning.md#tab-9-2) | 计划缺陷矩阵 |
 | [表9.3](part3/ch09_task_decomposition_planning.md#tab-9-3) | 三组计划处理配置的确定性实验结果 |
@@ -157,7 +158,7 @@
 | 编号 | 图题或表题 |
 | --- | --- |
 | [图11.1](part3/ch11_tool_discovery_calling.md#fig-11-1) | 工具调用前的准入检查与调用后的输出校验 |
-| [图11.2](part3/ch11_tool_discovery_calling.md#fig-11-2) | 本地工具与协议工具的授权和结果校验边界 |
+| [图11.2](part3/ch11_tool_discovery_calling.md#fig-11-2) | 本地工具与远端工具的信任边界。虚线箭头表示返回宿主核验的结果。远端服务须独立核验资源访问权限。本章的内存示例验证消息交换和宿主策略 |
 | [表11.1](part3/ch11_tool_discovery_calling.md#tab-11-1) | 工具卡（节选；完整目录在第11.5节按工具类型说明） |
 | [表11.2](part3/ch11_tool_discovery_calling.md#tab-11-2) | 错误语义与处置边界 |
 | [表11.3](part3/ch11_tool_discovery_calling.md#tab-11-3) | 工具选择与网关处理结果 |
@@ -167,7 +168,7 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图12.1](part3/ch12_action_execution.md#fig-12-1) | 工单提交后响应丢失，客户端按原幂等键查询 |
+| [图12.1](part3/ch12_action_execution.md#fig-12-1) | 工单创建事务提交后响应丢失。虚线箭头表示响应，叉号标出丢失的响应。按租户和原幂等键 K 查询可确认工单 1 已创建，是否获批还须单独核验 |
 | [图12.2](part3/ch12_action_execution.md#fig-12-2) | 释放预留额度前的工单状态核验 |
 | [表12.1](part3/ch12_action_execution.md#tab-12-1) | 操作风险与控制门槛 |
 | [表12.2](part3/ch12_action_execution.md#tab-12-2) | 重试判定 |
@@ -181,6 +182,7 @@
 | --- | --- |
 | [图13.1](part3/ch13_action_traces_recovery.md#fig-13-1) | 从用户目标到独立验收的证据链 |
 | [图13.2](part3/ch13_action_traces_recovery.md#fig-13-2) | 恢复决策树。结果未知时先补证，补偿另需授权 |
+| [图13.3](part3/ch13_action_traces_recovery.md#fig-13-3) | 四条模拟轨迹的验收结果，编号取轨迹标识的末三位。017 经再次读取即可判定通过，无须修改业务对象。018 的同版本记录仍有冲突，须交由人工复核 |
 | [表13.1](part3/ch13_action_traces_recovery.md#tab-13-1) | 行动轨迹字段（示例字段） |
 | [表13.2](part3/ch13_action_traces_recovery.md#tab-13-2) | 验收规则 |
 | [表13.3](part3/ch13_action_traces_recovery.md#tab-13-3) | 两种验收方法的首次判断与查询成本 |

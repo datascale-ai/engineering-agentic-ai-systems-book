@@ -293,6 +293,14 @@ In the report, `checked_orders` counts complete orderings covered by validation.
 
 CH09-SYN-06 illustrates a different chain of events. The candidate retains the approval precondition for submit but removes the approve node. The catalog still requires approval for submit. The validator can report `APPROVAL_DEPENDENCY_MISSING` before simulating any ordering. A separate feasibility search can still find a solution using the approve tool available in the environment. Rejecting this candidate is consistent with the goal remaining feasible.
 
+The two branches in Fig. 9.3 share a trusted snapshot but differ in what they may change. The validator must accept or reject the plan it receives. The search can introduce an action that the planner omitted. Its witness guides a revision, and the revised plan still has to pass validation.
+
+![The validator rejects a candidate that omits approval. A separate search can use the approval tool and find a feasible plan. The revised candidate must be checked again.](../../images/ch09/figures/Fig-09-03-EN.svg)
+
+<a id="fig-9-3"></a>
+
+**Fig. 9.3** Plan validation and goal feasibility in CH09-SYN-06. The submitted plan omits approval. A search in the same environment finds a sequence that obtains approval before submission. The dashed arrow carries this evidence into plan revision
+
 ### 9.3.9 Why Validation Conclusions Need Semantic Scope
 
 For a finite task graph, successive state updates explain the verdict. If the initial state is correct, each step’s preconditions hold at that point, and action effects describe transitions accurately, simulation yields the same states as executing those steps in the model. Checking invariants at every step and the goal at the end determines whether the ordering meets the model requirements. Graph-level admission requires establishing validity for every permitted ordering, whether by enumeration or by an equivalent analysis.

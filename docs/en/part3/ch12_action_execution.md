@@ -43,13 +43,13 @@ In a simulated policy review, a user asks the assistant to create a ticket await
 
 The initial assumption is that a timeout means the server did not complete the operation. The client log records only the send time and timeout event, so it cannot support that assumption. The server business table shows that the first ticket was already committed. What was lost was the post-commit response. The second call used a new business-request identity, so the server had no reason to treat it as a duplicate. The fix must change both execution semantics and evidence. Keep an idempotency key for the original business intent, query the result with that key, and record the timeout as an uncertain observation instead of an immediate business failure. This is a typical problem addressed by idempotent APIs [1](#ref-12-1), [2](#ref-12-2).
 
-Fig. 12.1 distinguishes a server commit from delivery of the response. When the response is lost in step 4, the client can still look up the operation by its original key in steps 5–7.
+The service commits at step 3 in Fig. 12.1. The client times out at step 5 and learns the result only at step 7. If the lookup in step 6 is unavailable, the outcome remains unknown and the client must preserve the original key.
 
 <a id="fig-12-1"></a>
 
-![Ticket 1 commits before its response is lost. A lookup by tenant and original key confirms creation without a second write.](../../images/ch12/figures/Fig-12-01-EN.svg)
+![The database commits ticket 1 and its key together. After the reply is lost, the client queries the tenant and original key, learns the ticket ID and avoids a second write.](../../images/ch12/figures/Fig-12-01-EN.svg)
 
-**Fig. 12.1** A committed write with a lost response
+**Fig. 12.1** A committed write with a lost response. Dashed arrows indicate replies. The cross marks the lost reply. A lookup by tenant and key K confirms creation of ticket 1. Approval requires a separate check
 
 The problem must be understood on two timelines. The server's critical moment is transaction commit. The client's critical moment is obtaining enough evidence to judge the result. These moments often differ. A disconnect before commit, a disconnect after commit, and a client that stops waiting while the service is still processing can all appear as similar timeout exceptions. From the exception type alone, the executor cannot infer which moment the server reached.
 
