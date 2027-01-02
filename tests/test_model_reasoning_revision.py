@@ -29,7 +29,7 @@ def chinese_count(text):
 
 
 @pytest.mark.parametrize('number', CHAPTERS)
-def test_chapters_have_sustained_sections_and_two_existing_figures(number):
+def test_chapters_have_sustained_sections_and_expected_figures(number):
     path = next((ROOT / 'docs/zh').glob(f'part*/ch{number:02d}_*.md'))
     source = manuscript(number)
     assert source.startswith(f'# 第{number}章 ')
@@ -51,7 +51,8 @@ def test_chapters_have_sustained_sections_and_two_existing_figures(number):
         contents = body[heading.end():heading.end() + end.start()] if end else body[heading.end():]
         assert chinese_count(contents) >= 300, heading[0]
     images = re.findall(r'!\[[^\]]*\]\(([^)]+)\)', source)
-    assert len(images) == 2
+    expected = 3 if number in (6, 7) else 2
+    assert len(images) == len(set(images)) == expected
     assert all((path.parent / image).is_file() for image in images)
     assert not re.search(r'不是[^。\n]{0,90}而是|不仅[^。\n]{0,60}(?:而且|更)|'
                          r'值得注意的是|不难发现|显而易见|综上所述|赋能|'

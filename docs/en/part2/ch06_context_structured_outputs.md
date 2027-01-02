@@ -563,6 +563,14 @@ Check that the conversion is idempotent. After an old object is migrated to v3, 
 
 During dual-version rollout, tag migrated records explicitly by origin. When a v2 `approval_state` is converted into a v3 `needs_confirmation` record, audit logs should separate migration-induced pending items from newly generated v3 outputs that lacked an approval ID. Mixing the two counts in operational dashboards can make a routine backlog migration look like a sudden spike in missing-field errors.
 
+The adapter in Fig. 6.3 rejects unregistered schema versions at entry. For a registered v2 record, migration preserves the original object reference and the conversion rule for audit. Repeating that conversion supplies no new approval evidence. Once the approval service returns a reference, the system checks its owner, scope and expiry and validates the rebuilt candidate. Only a valid candidate can enter the ready state. The system checks the version again at commit.
+
+![A confirmed v2 user intent becomes a pending v3 candidate. Migration history supports audit. A new ready candidate requires an approval ID from a trusted service and fresh checks.](../../images/part2/fig-06-03-approval-migration-en.svg)
+
+<a id="fig-6-3"></a>
+
+**Fig. 6.3** Approval evidence during migration from v2 to v3. The dashed arrow leads to an audit record. Only a verified approval from the approval service can supply the missing identifier
+
 ### 6.6.2 Context Contracts and Delivery Checks
 
 The context assembler takes entries with provenance, trust class, validity period, and task relationship, and produces a versioned call manifest and exclusion record. The structured-output pipeline returns explicit states such as success, refusal, needs confirmation, protocol error, semantic error, or budget stop. Chapter 11 explains how these states guide tool selection. Chapter 14 covers state across calls and working memory, and Chapter 23 covers persistent session events.

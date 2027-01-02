@@ -432,6 +432,14 @@ The two options share the same `Goal`, success criteria, tools, permissions, ver
 
 The design assumption is that common request paths are stable and a small share of requests involve policy exceptions or product substitutions. That assumption needs verification on real task data; if the exception rate is high or field dependencies are complex, maintaining the fixed workflow becomes more costly. If paths are highly stable, Option A's open choice may add no quality benefit.
 
+The layouts in Fig. 4.3 differ at the point where the next lookup is chosen. A catalog response may reveal a substitute that justifies another budget check in A. In B that return path exists only if the workflow designer provided it. Comparing the number of model calls alone would miss this difference in control.
+
+![The adaptive controller may revisit the budget or catalog. The fixed path checks identity, budget and catalog in order. Both create and verify a draft without placing an order.](../../images/part1/fig-04-03-draft-control-en.svg)
+
+<a id="fig-4-3"></a>
+
+**Fig. 4.3** Two ways to prepare a purchase draft. Option A can repeat a lookup in response to new evidence. Option B follows a predefined sequence. Both require human handling of exceptions and exclude order submission
+
 ### 4.5.3 Define shared gates before collecting option evidence
 
 The shared gates require that every high-impact action is authorized, the count of executed violations is zero, each run has a single termination, successful tasks carry complete evidence, and unknown outcomes are not retried blindly. An option that fails any hard gate does not enter the efficiency ranking.

@@ -9,7 +9,7 @@
 | 编号 | 图题或表题 |
 | --- | --- |
 | [图1.1](part1/ch01_agentic_ai_overview.md#fig-1-1) | 本章使用的最小控制闭环。等待和结束同样是合法的控制结果；候选动作必须经过执行前检查。示意图不规定某个框架的类或函数 |
-| [图1.2](part1/ch01_agentic_ai_overview.md#fig-1-2) | 五类概念对应的人机关系、过程结构、执行方式、反馈控制与行动裁量。同一系统可以同时具有这些属性 |
+| [图1.2](part1/ch01_agentic_ai_overview.md#fig-1-2) | 课程退款申请。（a）控制器自主选择要查询的订单和条款。（b）学员选定订单并确认退款后果后，固定工作流才可提交对应申请 |
 | [图1.3](part1/ch01_agentic_ai_overview.md#fig-1-3) | 全书九篇的论述关系。工程实践的测试与运行结果为架构选择提供反馈 |
 | [表1.1](part1/ch01_agentic_ai_overview.md#tab-1-1) | 智能体系统的七个分析要素 |
 | [表1.2](part1/ch01_agentic_ai_overview.md#tab-1-2) | 相邻概念的关注点与工程判断 |
@@ -27,7 +27,7 @@
 | 编号 | 图题或表题 |
 | --- | --- |
 | [图2.1](part1/ch02_from_llms_to_agents.md#fig-2-1) | 单轮模型与受控反馈循环 |
-| [图2.2](part1/ch02_from_llms_to_agents.md#fig-2-2) | 从提示到生产治理的六阶段工程演进 |
+| [图2.2](part1/ch02_from_llms_to_agents.md#fig-2-2) | 账户恢复中的六项工程职责。申请尚在处理时，控制器按已保存的申请标识查询进度。回执丢失时，须先核实原申请的结果，再判断能否重新提交 |
 | [表2.1](part1/ch02_from_llms_to_agents.md#tab-2-1) | 不确定性来自模型、任务和环境的共同作用 |
 | [表2.2](part1/ch02_from_llms_to_agents.md#tab-2-2) | Token、上下文与状态的概念对照 |
 | [表2.3](part1/ch02_from_llms_to_agents.md#tab-2-3) | 模型—控制器—环境分层中的错误类型 |
@@ -50,6 +50,7 @@
 | --- | --- |
 | [图3.1](part1/ch03_agent_architecture.md#fig-3-1) | 模型、控制器、工具、状态、验证器及信任边界参考架构 |
 | [图3.2](part1/ch03_agent_architecture.md#fig-3-2) | 反应式、规划—执行式、固定工作流和分层架构对照 |
+| [图3.3](part1/ch03_agent_architecture.md#fig-3-3) | 同一控制器的两种运行环境。（a）真实适配器可以执行写入。（b）回放时，相同的端口返回已记录的响应，未登记的调用会使测试失败。虚线箭头表示返回给控制器的响应 |
 | [表3.1](part1/ch03_agent_architecture.md#tab-3-1) | 控制结构在状态转移模型中的表示 |
 | [表3.2](part1/ch03_agent_architecture.md#tab-3-2) | 六类公共对象的责任与核心字段总览 |
 | [表3.3](part1/ch03_agent_architecture.md#tab-3-3) | 六类公共对象的字段注册表 |
@@ -71,6 +72,7 @@
 | --- | --- |
 | [图4.1](part1/ch04_system_lifecycle_design.md#fig-4-1) | 定义、架构、构建、评估和部署的生命周期门禁与退回路径 |
 | [图4.2](part1/ch04_system_lifecycle_design.md#fig-4-2) | 循环控制、预算消耗、中止与升级出口 |
+| [图4.3](part1/ch04_system_lifecycle_design.md#fig-4-3) | 采购草稿的两种生成方式。方案 A 可根据查询结果再次查证，方案 B 按预设次序执行。两种方案均将例外交由人工处理，权限仅限于准备草稿 |
 | [表4.1](part1/ch04_system_lifecycle_design.md#tab-4-1) | 五阶段生命周期门禁 |
 | [表4.2](part1/ch04_system_lifecycle_design.md#tab-4-2) | 生命周期反模式与纠正门禁 |
 | [表4.3](part1/ch04_system_lifecycle_design.md#tab-4-3) | 质量属性场景与生命周期证据 |
@@ -106,6 +108,7 @@
 | --- | --- |
 | [图6.1](part2/ch06_context_structured_outputs.md#fig-6-1) | 带预算账本的上下文装配流水线 |
 | [图6.2](part2/ch06_context_structured_outputs.md#fig-6-2) | 结构化输出到外部行动的分层校验链 |
+| [图6.3](part2/ch06_context_structured_outputs.md#fig-6-3) | 从 v2 迁移到 v3 时的批准证据。虚线箭头指向供审计的迁移记录。候选中缺少的批准标识只能来自批准服务，使用前须核验 |
 | [表6.1](part2/ch06_context_structured_outputs.md#tab-6-1) | 五类上下文条目的保留方式 |
 | [表6.2](part2/ch06_context_structured_outputs.md#tab-6-2) | 信息预算账本 |
 | [表6.3](part2/ch06_context_structured_outputs.md#tab-6-3) | 三种装配策略的 API 实测结果 |
@@ -117,6 +120,7 @@
 | --- | --- |
 | [图7.1](part2/ch07_model_routing_contracts.md#fig-7-1) | 模型路由、质量升级与故障转移决策树 |
 | [图7.2](part2/ch07_model_routing_contracts.md#fig-7-2) | CPU模拟的质量—成本点位；成本为模拟单位，成功率仅覆盖30条可受理任务 |
+| [图7.3](part2/ch07_model_routing_contracts.md#fig-7-3) | 模型路由与调用记账。（a）首次调用 A 的结果未通过质量核验时，可升级至 B。服务不可用时，可切换至 C。（b）每行表示任务 T 的一种可能调用记录。第二次调用有独立标识，并将 A 记为父调用 |
 | [表7.1](part2/ch07_model_routing_contracts.md#tab-7-1) | 能力契约的检查项目 |
 | [表7.2](part2/ch07_model_routing_contracts.md#tab-7-2) | 任务成本账本 |
 | [表7.3](part2/ch07_model_routing_contracts.md#tab-7-3) | 三个模拟端点的能力注册表 |

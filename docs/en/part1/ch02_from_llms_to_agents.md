@@ -847,11 +847,11 @@ Evidence for production governance includes accountable owners, risk acceptance,
 
 The responsibilities in Figure 2.2 can coexist in one request. The model proposes, the host authorizes, the tool reports and the controller updates state. A single “success” message obscures whether generation, authorization or execution succeeded. Chapter 3 gives these distinctions separate representations.
 
-![Six-stage engineering evolution across prompt engineering, context engineering, ReAct, loop engineering, runtime engineering, and production governance, showing the added responsibility, key boundary, and corresponding chapters for each stage](../../images/part1/fig_02_02_engineering_evolution-EN.svg)
+![Prompt and context guide model proposals. A controller checks each call. The runtime preserves the request ID and revision for recovery under the approved release and access policy.](../../images/part1/fig_02_02_engineering_evolution-EN.svg)
 
 <a id="fig-2-2"></a>
 
-**Fig. 2.2** Six-stage engineering evolution from prompts to production governance
+**Fig. 2.2** Six responsibilities in account recovery. The controller uses the saved request ID to check a pending request or reconcile a lost reply before considering a new submission
 
 ## Chapter summary
 
