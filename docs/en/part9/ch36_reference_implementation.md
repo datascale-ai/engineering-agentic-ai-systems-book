@@ -496,13 +496,13 @@ This example stores local outputs for examination. Remove a disposable output on
 
 The same recovery run can support both persistence and avoiding a repeated write. Cite it as one shared trace when using it for both claims.
 
-Figure 36.4 freezes the two stores just after the interruption. The service has already recorded the creation under K, while the session still awaits a receipt. The upper recovery path uses K to find and verify that ticket. The lower path illustrates the hypothetical version mismatch. A uniqueness constraint can admit both K and K′ even when the two requests express the same intent.
+In Fig. 36.4a the service has recorded the creation under K, while the session still awaits a receipt. Both paths in Fig. 36.4b begin with that discrepancy. A miss for K′ tells the client nothing about the outcome under K. A uniqueness constraint can admit both keys for the same business intent. If the client cannot interpret the saved ID reliably, it must suspend recovery before issuing another write.
 
-![The session retains K without a receipt. The service already has ticket T under K. Looking up K recovers T. A hypothetical old client constructs K′, misses T and creates a second ticket.](../../images/ch36/fig-36-04-saved-operation-id-en.svg)
+![The service has already stored ticket T under key K. The client recovers T by reading K from the session. In the hypothetical second path, an older client derives K′ and creates a duplicate ticket.](../../images/ch36/fig-36-04-saved-operation-id-en.svg)
 
 <a id="fig-36-4"></a>
 
-**Fig. 36.4** Recovery using a saved operation ID and a counterexample after a client rollback
+**Fig. 36.4** Recovery with a saved operation ID. (a) The service commits ticket T before the client saves its receipt. (b) Looking up K recovers T. In the hypothetical lower path, an older client reconstructs a different key K′ and creates a duplicate
 
 ### 36.5.5 Providing checkable materials for handoff
 

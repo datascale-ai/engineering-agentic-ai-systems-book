@@ -392,7 +392,7 @@ Figure 38.4 locates the three observations used by the FI-04 runner. A caught ex
 
 <a id="fig-38-4"></a>
 
-**Fig. 38.4** Interruption and recovery evidence in the FI-04 sandbox
+**Fig. 38.4** Evidence in the FI-04 sandbox. The runner checks for an interruption after commit, recovery by a new engine in the same process and one ticket in the service database. It does not monitor every file or network write
 
 ### 38.4.2 Nine-class sandbox fault matrix and recovery contracts
 

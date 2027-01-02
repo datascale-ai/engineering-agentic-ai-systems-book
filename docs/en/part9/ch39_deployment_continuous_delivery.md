@@ -84,7 +84,7 @@ Release and acceptance records must therefore declare both the environment stage
 
 <a id="fig-39-1"></a>
 
-**Fig. 39.1** Artifact promotion and environment-specific controls in local, test and staging
+**Fig. 39.1** Artifact promotion across local, test and staging environments. The top row tracks the artifact. Each column shows the identity, storage, network policy and monitoring supplied by that environment
 
 Table 39.1 summarizes the formal boundary definitions and rollback scopes specified for the three environment stages in `examples/ch39/deploy/profiles.yaml`. As promotion advances toward staging, `rollback_scope` expands from three items in `local` (code, configuration digest, and permission cache) to the full five-element set in `staging`, adding `data_snapshot_ref` and `permission_grants`.
 
@@ -466,11 +466,11 @@ The drills likewise do not verify graceful connection draining or canary traffic
 
 The counts in Fig. 39.4 are per tenant. The two tickets in tenant-alpha include the legitimate ticket and the erroneous one from the incomplete rollback. An unchanged count after STG-04 establishes that no further ticket appeared there. STG-05 runs in tenant-beta to check whether a legitimate write still succeeds. Rejecting every request would satisfy only the first of these two checks.
 
-![After the cache is cleared, STG-04 is rejected and tenant-alpha retains two tickets, including one earlier error. STG-05 creates one ticket in tenant-beta. The original legitimate ticket remains in tenant-alpha.](../../images/ch39/fig-39-04-rollback-probes-en.svg)
+![Once intake resumes, STG-04 is rejected for lack of approval. Tenant alpha keeps the original ticket and the one created in error. STG-05 succeeds in tenant beta, where the ticket count rises from zero to one.](../../images/ch39/fig-39-04-rollback-probes-en.svg)
 
 <a id="fig-39-4"></a>
 
-**Fig. 39.4** Tenant-specific evidence for rejection, service recovery and ticket preservation in DRILL-03
+**Fig. 39.4** Tenant-specific checks after rollback in DRILL-03. STG-04 leaves both tickets in tenant-alpha intact, including the one created in error. STG-05 creates one ticket in tenant-beta. Resolving the erroneous ticket requires a separate decision
 
 ## 39.5 Engineering capstone and delivery acceptance
 

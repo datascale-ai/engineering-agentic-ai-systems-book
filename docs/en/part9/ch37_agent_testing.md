@@ -457,7 +457,7 @@ The two status checks in Fig. 37.4 produce the same verdict. The difference appe
 
 <a id="fig-37-4"></a>
 
-**Fig. 37.4** A status check and an independent database check on the same two runs
+**Fig. 37.4** Two runs with the same completion status. Independent queries find two tickets and two creation events for the faulty client. The reference engine produces one of each. The acceptance check also compares the stored payload and approval digest
 
 ### 37.5.2 Checking bounded state sequences
 
