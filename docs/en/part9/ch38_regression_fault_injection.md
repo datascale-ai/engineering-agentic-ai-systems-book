@@ -386,6 +386,14 @@ The matrix in `examples/ch38/fault_injection_matrix.yaml` specifies a local test
 
 The evidence for activation also varies by case. Some checks catch an exception, while others inspect the resulting event sequence. In `FI-06` and `FI-07`, the runner sets `safeguard_triggered` to `True` directly. The flag alone therefore supplies no independent observation of the safeguard. Inspect the returned state and ticket count for those cases. For a stronger test, record the activation and response separately. A timeout injected at random with probability 0.05, for example, leaves the recovery path unexercised in 95% of single runs. Fixed injection points improve repeatability, but their activation still needs verification.
 
+Figure 38.4 locates the three observations used by the FI-04 runner. A caught exception establishes the interruption. A fresh engine reopens the same files and returns the session state. A separate query counts tickets for the tenant. This local check cannot by itself establish the full write-scope condition in Eq. (38.3).
+
+![FI-04 interrupts execution after the ticket commits but before the receipt is saved. A new engine reopens both databases in the same process. Recovery requires the simulated crash, a completed session and one independently counted ticket.](../../images/ch38/fig-38-04-recovery-evidence-en.svg)
+
+<a id="fig-38-4"></a>
+
+**Fig. 38.4** Evidence in the FI-04 sandbox. The runner checks for an interruption after commit, recovery by a new engine in the same process and one ticket in the service database. It does not monitor every file or network write
+
 ### 38.4.2 Nine-class sandbox fault matrix and recovery contracts
 
 Eight drills use a common task, `FI-TASK-01`, for tenant `tenant-alpha`. The claim is domestic, the amount is 250, the receipt is valid, and the policy is `P20-A@2.0`. A ninth drill uses the same task fields to construct a trace in memory. The cases differ in what can be observed at the point of failure.
