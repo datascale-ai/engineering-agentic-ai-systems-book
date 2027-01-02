@@ -543,13 +543,13 @@ Random model behavior and deterministic control should be tested separately. Con
 
 Event times and identifiers can use fixed generators in replay to avoid producing different snapshots on each run. Production implementations still use real unique identifiers and time sources but keep tests controllable through dependency injection. This design is also an application of ports-and-adapters thinking to infrastructure.
 
-In Fig. 3.3 the controller asks the tool port to create a ticket in both runs. In the live run the adapter can submit the request. In replay the adapter matches the call against the next recorded interaction and returns its saved result. A second, unexpected request therefore fails the test at the port, before it can affect the service.
+In Fig. 3.3 the controller asks the tool port to create a ticket in both runs. In the live run the adapter can submit the request. In replay the adapter matches the call against the next recorded interaction and returns its saved result. A second, unexpected request therefore fails the test at the port, before it can affect the service. The test compares the event sequence and final state under a fixed clock and fixed identifiers.
 
 ![Live ports reach a model and a tool. Replay connects both ports to recorded interactions with a fixed clock and IDs. Unexpected calls fail without reaching an external service.](../../images/part1/fig-03-03-replay-ports-en.svg)
 
 <a id="fig-3-3"></a>
 
-**Fig. 3.3** Live adapters and replay fixtures behind the same controller ports
+**Fig. 3.3** One controller in two environments. (a) Live adapters can issue writes. (b) Replay supplies recorded responses through the same ports and fails on an unexpected call. Dashed arrows return responses to the controller
 
 ### 3.5.7 Trace quality requires completeness, order, and data boundaries together
 

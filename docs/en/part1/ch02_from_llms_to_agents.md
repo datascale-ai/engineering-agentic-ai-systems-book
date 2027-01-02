@@ -851,7 +851,7 @@ The responsibilities in Figure 2.2 can coexist in one request. The model propose
 
 <a id="fig-2-2"></a>
 
-**Fig. 2.2** Six engineering responsibilities in an account recovery request
+**Fig. 2.2** Six responsibilities in account recovery. The controller uses the saved request ID to check a pending request or reconcile a lost reply before considering a new submission
 
 ## Chapter summary
 

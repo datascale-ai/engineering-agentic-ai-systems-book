@@ -473,13 +473,13 @@ Roll out routing rules in reversible increments. Apply a new threshold first to 
 
 Canary traffic splitting must also preserve contract consistency across a task's full lifecycle. Deterministic hashing of `tenant_id` and `task_id` assigns the initial cohort, and persisting the bound release manifest on first dispatch ensures that retries and escalations stay pinned to that registry and routing-rule revision even if canary weights shift mid-flight. Pair every rollout with automated rollback triggers on schema-rejection rate, escalation-rate drift, and task-level P95 latency so anomalous traffic reverts before wider expansion.
 
-Figure 7.3 traces two possible call sequences for a single task. If the first endpoint responds but its result fails verification, the router can record a quality escalation from A to B. An unavailable endpoint gives a different history, A to C. Preserving the parent call and the resolved version makes those histories distinguishable after a registry change.
+The router in Fig. 7.3 binds task T to a tested release manifest. Each call must satisfy the capability contract, access rules and remaining budget. The ledger records the resolved endpoint version and parent call ID so that the route can be reconstructed after a registry change. A retry receives a new call ID. The ledger counts a redelivered billing event only once by checking its event ID.
 
-![A tested registry supplies a versioned manifest. After call A, the router may escalate for quality or fail over for availability. Each call has a distinct ID under the same task.](../../images/part2/fig-07-03-registry-ledger-en.svg)
+![Task T uses a fixed release. A valid result from A ends the route. A quality shortfall may lead to B, an outage to C. The router rechecks eligibility before either call and stops or defers if no endpoint qualifies. Each alternative records A as the parent.](../../images/part2/fig-07-03-registry-ledger-en.svg)
 
 <a id="fig-7-3"></a>
 
-**Fig. 7.3** Version binding and call accounting in a model router
+**Fig. 7.3** Conditional routing and call accounting. (a) After call A, a quality shortfall can trigger escalation to B and an outage can trigger failover to C. (b) Each row shows a possible history of task T. Each new call records A as its parent
 
 ## 7.7 Comparing Research Methods and Assessing Their Use in Practice
 

@@ -438,7 +438,7 @@ The layouts in Fig. 4.3 differ at the point where the next lookup is chosen. A c
 
 <a id="fig-4-3"></a>
 
-**Fig. 4.3** Two control structures under the same purchase-draft contract
+**Fig. 4.3** Two ways to prepare a purchase draft. Option A can repeat a lookup in response to new evidence. Option B follows a predefined sequence. Both require human handling of exceptions and exclude order submission
 
 ### 4.5.3 Define shared gates before collecting option evidence
 

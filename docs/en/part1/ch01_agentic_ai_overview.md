@@ -112,7 +112,7 @@ The learner in Fig. 1.2 can stop after reading the preview. The assistant may ha
 
 <a id="fig-1-2"></a>
 
-**Fig. 1.2** Discretion and confirmation in a course refund system
+**Fig. 1.2** A course refund request. (a) The controller chooses which orders and terms to inspect. (b) The workflow submits a request only after the learner selects an order and confirms the consequences of the refund
 
 ### 1.1.4 Model capability, control structure, and autonomy
 

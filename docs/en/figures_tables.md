@@ -11,7 +11,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Fig. 1.1](part1/ch01_agentic_ai_overview.md#fig-1-1) | A minimal feedback loop. Waiting and stopping are valid outcomes. Each proposed action must pass a pre-execution check. The components are independent of any particular framework's classes or functions |
 | [Table 1.1](part1/ch01_agentic_ai_overview.md#tab-1-1) | Seven aspects of an agentic system |
 | [Table 1.2](part1/ch01_agentic_ai_overview.md#tab-1-2) | What each description tells us and what remains to be established |
-| [Fig. 1.2](part1/ch01_agentic_ai_overview.md#fig-1-2) | Discretion and confirmation in a course refund system |
+| [Fig. 1.2](part1/ch01_agentic_ai_overview.md#fig-1-2) | A course refund request. (a) The controller chooses which orders and terms to inspect. (b) The workflow submits a request only after the learner selects an order and confirms the consequences of the refund |
 | [Table 1.3](part1/ch01_agentic_ai_overview.md#tab-1-3) | Decision variables and engineering objects |
 | [Table 1.4](part1/ch01_agentic_ai_overview.md#tab-1-4) | A hypothetical literature search and the decisions it prompts |
 | [Table 1.5](part1/ch01_agentic_ai_overview.md#tab-1-5) | Three implementations for the refund scenario |
@@ -42,7 +42,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Table 2.13](part1/ch02_from_llms_to_agents.md#tab-2-13) | Task-level result record template for the three-way comparison experiment |
 | [Table 2.14](part1/ch02_from_llms_to_agents.md#tab-2-14) | Six engineering layers carry different responsibilities |
 | [Table 2.15](part1/ch02_from_llms_to_agents.md#tab-2-15) | Choosing the minimal sufficient design based on task conditions |
-| [Fig. 2.2](part1/ch02_from_llms_to_agents.md#fig-2-2) | Six engineering responsibilities in an account recovery request |
+| [Fig. 2.2](part1/ch02_from_llms_to_agents.md#fig-2-2) | Six responsibilities in account recovery. The controller uses the saved request ID to check a pending request or reconcile a lost reply before considering a new submission |
 
 ## [Chapter 3: Foundations of Agent Architectures](part1/ch03_agent_architecture.md)
 
@@ -57,7 +57,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Table 3.5](part1/ch03_agent_architecture.md#tab-3-5) | Sample architecture decision record for the ticket task |
 | [Table 3.6](part1/ch03_agent_architecture.md#tab-3-6) | Shared error codes and default handling |
 | [Table 3.7](part1/ch03_agent_architecture.md#tab-3-7) | Task state transitions and termination contract |
-| [Fig. 3.3](part1/ch03_agent_architecture.md#fig-3-3) | Live adapters and replay fixtures behind the same controller ports |
+| [Fig. 3.3](part1/ch03_agent_architecture.md#fig-3-3) | One controller in two environments. (a) Live adapters can issue writes. (b) Replay supplies recorded responses through the same ports and fails on an unexpected call. Dashed arrows return responses to the controller |
 | [Table 3.8](part1/ch03_agent_architecture.md#tab-3-8) | Inspection questions for trace quality |
 | [Table 3.9](part1/ch03_agent_architecture.md#tab-3-9) | Frozen conditions for the adapter-replacement experiment |
 | [Table 3.10](part1/ch03_agent_architecture.md#tab-3-10) | Deterministic contract and replay examples |
@@ -78,7 +78,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Table 4.5](part1/ch04_system_lifecycle_design.md#tab-4-5) | Design and acceptance fields for the loop elements |
 | [Table 4.6](part1/ch04_system_lifecycle_design.md#tab-4-6) | Responsibilities and timing of loop gates |
 | [Fig. 4.2](part1/ch04_system_lifecycle_design.md#fig-4-2) | Loop control, budget consumption, abort, and escalation exits |
-| [Fig. 4.3](part1/ch04_system_lifecycle_design.md#fig-4-3) | Two control structures under the same purchase-draft contract |
+| [Fig. 4.3](part1/ch04_system_lifecycle_design.md#fig-4-3) | Two ways to prepare a purchase draft. Option A can repeat a lookup in response to new evidence. Option B follows a predefined sequence. Both require human handling of exceptions and exclude order submission |
 | [Table 4.7](part1/ch04_system_lifecycle_design.md#tab-4-7) | Design decision record for the purchase-draft options |
 | [Table 4.8](part1/ch04_system_lifecycle_design.md#tab-4-8) | Decision confidence and permitted scope of action |
 | [Table 4.9](part1/ch04_system_lifecycle_design.md#tab-4-9) | Design review checklist for agentic systems |
@@ -112,7 +112,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Table 6.3](part2/ch06_context_structured_outputs.md#tab-6-3) | API results for three context assembly strategies |
 | [Fig. 6.2](part2/ch06_context_structured_outputs.md#fig-6-2) | Validation stages between structured output and external action |
 | [Table 6.4](part2/ch06_context_structured_outputs.md#tab-6-4) | Output error and recovery matrix |
-| [Fig. 6.3](part2/ch06_context_structured_outputs.md#fig-6-3) | Approval evidence during migration from v2 to v3 |
+| [Fig. 6.3](part2/ch06_context_structured_outputs.md#fig-6-3) | Approval evidence during migration from v2 to v3. The dashed arrow leads to an audit record. Only a verified approval from the approval service can supply the missing identifier |
 
 ## [Chapter 7: Model Selection, Routing, and Capability Contracts](part2/ch07_model_routing_contracts.md)
 
@@ -124,7 +124,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Table 7.3](part2/ch07_model_routing_contracts.md#tab-7-3) | Capability registry for three simulated endpoints |
 | [Table 7.4](part2/ch07_model_routing_contracts.md#tab-7-4) | CPU simulation results for three routing strategies |
 | [Fig. 7.2](part2/ch07_model_routing_contracts.md#fig-7-2) | Quality and cost in the CPU simulation. Costs are in simulated units. Success rates cover only the 30 eligible tasks |
-| [Fig. 7.3](part2/ch07_model_routing_contracts.md#fig-7-3) | Version binding and call accounting in a model router |
+| [Fig. 7.3](part2/ch07_model_routing_contracts.md#fig-7-3) | Conditional routing and call accounting. (a) After call A, a quality shortfall can trigger escalation to B and an outage can trigger failover to C. (b) Each row shows a possible history of task T. Each new call records A as its parent |
 
 ## [Chapter 8: Reasoning with Foundation Models](part2/ch08_foundation_model_reasoning.md)
 
